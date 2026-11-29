@@ -26,10 +26,15 @@ export async function GET(req: Request) {
   const p = await phoneAccount(req);
   if (!p) return loggedOut();
   try {
-    const got = await needStore().getSync(p.account.id);
+    const store = needStore();
+    // The phone that has the current file (most checks) gets 304 from the version alone, without the file being read.
+    const has = versionOf(req.headers.get("if-none-match"));
+    if (has !== null && (await store.syncVersion(p.account.id)) === has)
+      return new Response(null, { status: 304, headers: { ETag: tag(has), "Cache-Control": "no-store" } });
+    const got = await store.getSync(p.account.id);
     if (!got) return json({ error: "No sync file yet." }, 404);
     const headers = { ETag: tag(got.version), "Cache-Control": "no-store" };
-    if (versionOf(req.headers.get("if-none-match")) === got.version) return new Response(null, { status: 304, headers });
+    if (has === got.version) return new Response(null, { status: 304, headers });
     return new Response(Buffer.from(got.bytes), { headers: { ...headers, "Content-Type": "application/gzip" } });
   } catch (e) {
     return errorResponse(e);
@@ -54,7 +59,7 @@ export async function PUT(req: Request) {
     const store = needStore();
     const ifMatch = req.headers.get("if-match");
     const onlyNew = (req.headers.get("if-none-match") ?? "").trim() === "*";
-    const current = await store.getSync(p.account.id);
+    const currentVersion = await store.syncVersion(p.account.id);
     let expected: number | null;
     if (ifMatch !== null) {
       expected = versionOf(ifMatch);
@@ -64,7 +69,12 @@ export async function PUT(req: Request) {
     else return json({ error: "Send If-Match or If-None-Match: *." }, 428);
     const now = Date.now();
     // The day's safety copy (the last 3 days with changes, under Settings → Backups), before the first save of a day.
-    if (current && current.version === expected) await store.backupOnce(p.account.id, new Date(now).toISOString().slice(0, 10), current.bytes, KEEP_DB_BACKUPS);
+    // The file is read only when that day has no copy yet.
+    const day = new Date(now).toISOString().slice(0, 10);
+    if (currentVersion !== null && currentVersion === expected && !(await store.backups(p.account.id)).includes(day)) {
+      const current = await store.getSync(p.account.id);
+      if (current && current.version === expected) await store.backupOnce(p.account.id, day, current.bytes, KEEP_DB_BACKUPS);
+    }
     const version = await store.putSync(p.account.id, bytes, expected, now);
     if (version === null) return json({ error: "Changed meanwhile." }, 412);
     // The decks whose list changed get their win turn worked out now, without making the phone wait (lib/winturns.ts).

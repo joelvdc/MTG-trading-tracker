@@ -73,7 +73,9 @@ describe.each([
     const s = await make();
     const a = (await s.create("joel", "h", true, NOW))!;
     expect(await s.getSync(a.id)).toBeNull();
+    expect(await s.syncVersion(a.id)).toBeNull();
     expect(await s.putSync(a.id, new Uint8Array([1, 2]), null, NOW)).toBe(1);
+    expect(await s.syncVersion(a.id)).toBe(1);
     expect(await s.putSync(a.id, new Uint8Array([3]), null, NOW)).toBeNull();
     expect(await s.putSync(a.id, new Uint8Array([3]), 1, NOW + 5)).toBe(2);
     expect(await s.putSync(a.id, new Uint8Array([4]), 1, NOW + 6)).toBeNull();
@@ -321,5 +323,71 @@ describe.each([
     expect(await s.passwordResetCount(a.id, 0)).toBe(2);
     await s.usePasswordReset("new", NOW + 86_400_000 + 3002, 86_400_000);
     expect(await s.usePasswordReset("new", NOW + 86_400_000 + 3002, 86_400_000)).toBeNull();
+  });
+});
+
+/**
+ * Neon's free plan allows 5 GB out of the database a month, and on 2026-11-28 it ran out: every phone check read the
+ * whole sync file and every win turn result. Two stores on one database stand for two website instances here; each
+ * keeps copies and reads the big columns again only when they changed.
+ */
+describe("the Postgres store reads big columns only when they changed", () => {
+  async function twoInstances() {
+    const db = new PGlite();
+    const reads: string[] = [];
+    const make = () =>
+      sqlStore(async (text, params) => {
+        if (/SELECT[^;]*\b(body|result|categories|tags)\b/.test(text) && !/^\s*(INSERT|CREATE|UPDATE)/.test(text)) reads.push(text);
+        return (await db.query<Row>(text, params)).rows;
+      });
+    return { one: make(), two: make(), reads };
+  }
+
+  it("the sync file", async () => {
+    const { one, two, reads } = await twoInstances();
+    const a = (await one.create("joel", "h", true, NOW))!;
+    await one.putSync(a.id, new Uint8Array([1]), null, NOW);
+    expect([...(await one.getSync(a.id))!.bytes]).toEqual([1]); // the instance that saved it keeps it
+    expect(reads).toHaveLength(0);
+    expect([...(await two.getSync(a.id))!.bytes]).toEqual([1]);
+    expect([...(await two.getSync(a.id))!.bytes]).toEqual([1]);
+    expect(reads).toHaveLength(1);
+    await one.putSync(a.id, new Uint8Array([2]), 1, NOW + 1);
+    expect(await two.syncVersion(a.id)).toBe(2);
+    expect(reads).toHaveLength(1);
+    expect(await two.getSync(a.id)).toMatchObject({ version: 2, writtenAt: NOW + 1 }); // changed: read again
+    expect([...(await two.getSync(a.id))!.bytes]).toEqual([2]);
+    expect(reads).toHaveLength(2);
+  });
+
+  it("win turns", async () => {
+    const { one, two, reads } = await twoInstances();
+    const a = (await one.create("joel", "h", true, NOW))!;
+    await one.putWinTurn(a.id, 1, { key: "k1", result: '{"a":1}', at: NOW });
+    await one.putWinTurn(a.id, 2, { key: "k2", result: '{"b":2}', at: NOW });
+    expect((await two.winTurns(a.id)).size).toBe(2);
+    expect((await two.winTurns(a.id)).get(1)?.result).toBe('{"a":1}');
+    expect(reads).toHaveLength(1);
+    await one.putWinTurn(a.id, 2, { key: "k3", result: '{"c":3}', at: NOW + 1 });
+    await one.dropWinTurns(a.id, [1]);
+    expect(Object.fromEntries(await two.winTurns(a.id))).toEqual({ "2": { key: "k3", result: '{"c":3}', at: NOW + 1 } });
+    expect(reads).toHaveLength(2);
+    // The caller may change what it gets without changing the copy.
+    (await two.winTurns(a.id)).get(2)!.result = "x";
+    expect((await two.winTurns(a.id)).get(2)?.result).toBe('{"c":3}');
+  });
+
+  it("the shared card tables, until rebuilt", async () => {
+    const { one, reads } = await twoInstances();
+    await one.replaceTagCategories([{ key: "sol ring", categories: ["Ramp"] }], NOW);
+    await one.replaceCardFacts([{ key: "sol ring", fact: { tags: ["ramp"], gameChanger: true, salt: 1.5 } }], NOW);
+    expect(Object.fromEntries(await one.tagCategories(["sol ring", "nope"]))).toEqual({ "sol ring": ["Ramp"] });
+    expect(Object.fromEntries(await one.tagCategories(["nope", "sol ring"]))).toEqual({ "sol ring": ["Ramp"] });
+    expect((await one.cardFacts(["sol ring", "nope"])).size).toBe(1);
+    expect((await one.cardFacts(["sol ring"])).get("sol ring")?.gameChanger).toBe(true);
+    expect(reads).toHaveLength(2);
+    await one.replaceTagCategories([{ key: "sol ring", categories: ["Mana"] }], NOW + 1);
+    expect((await one.tagCategories(["sol ring"])).get("sol ring")).toEqual(["Mana"]);
+    expect(reads).toHaveLength(3);
   });
 });

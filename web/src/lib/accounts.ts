@@ -131,6 +131,8 @@ export interface AccountStore {
   removeDevice(id: string): Promise<void>;
   removeDevices(accountId: number): Promise<void>;
   getSync(accountId: number): Promise<StoredSync | null>;
+  /** Only the sync file's version (null: none yet), without reading the file itself. */
+  syncVersion(accountId: number): Promise<number | null>;
   /** Saves only if the stored version is still [ifVersion] (null: only if there is none yet); the new version, or null. */
   putSync(accountId: number, bytes: Uint8Array, ifVersion: number | null, now: number): Promise<number | null>;
   /** Keeps [bytes] as the day's backup unless that day has one; keeps the newest [keep]. */
@@ -437,6 +439,7 @@ export function memoryStore(): AccountStore {
       for (let i = devices.length - 1; i >= 0; i--) if (devices[i].accountId === accountId) devices.splice(i, 1);
     },
     getSync: async (id) => syncs.get(id) ?? null,
+    syncVersion: async (id) => syncs.get(id)?.version ?? null,
     putSync: async (id, bytes, ifVersion, now) => {
       const cur = syncs.get(id);
       if ((cur?.version ?? null) !== ifVersion) return null;
@@ -757,6 +760,34 @@ export function sqlStore(run: (text: string, params: unknown[]) => Promise<Row[]
     await ready;
     return run(text, params);
   };
+  // This instance's copies of what is read often but changes rarely, so the same bytes aren't sent out of the database
+  // again and again (Neon's free plan allows 5 GB out a month; it ran out on 2026-11-28, mostly from phones fetching
+  // the whole sync file every few seconds). The account's copies are checked against a small query first; the shared
+  // card tables (rebuilt nightly) are kept for an hour.
+  const syncCopies = new Map<number, StoredSync>();
+  const winCopies = new Map<number, Map<number, StoredWinTurn>>();
+  let tagCopies = { at: 0, map: new Map<string, string[] | null>() };
+  let factCopies = { at: 0, map: new Map<string, CardFact | null>() };
+  const SHARED_MS = 60 * 60_000;
+  /** The shared copies for [keys]: fetches only the keys this instance hasn't looked up in the last hour. */
+  const shared = async <T>(
+    copies: { at: number; map: Map<string, T | null> },
+    keys: string[],
+    fetch: (missing: string[]) => Promise<[string, T][]>,
+  ): Promise<Map<string, T>> => {
+    const missing = [...new Set(keys)].filter((k) => !copies.map.has(k));
+    if (missing.length) {
+      const found = await fetch(missing);
+      for (const k of missing) copies.map.set(k, null);
+      for (const [k, v] of found) copies.map.set(k, v);
+    }
+    return new Map(keys.flatMap((k) => {
+      const v = copies.map.get(k);
+      return v === null || v === undefined ? [] : [[k, v] as [string, T]];
+    }));
+  };
+  const freshTags = () => (Date.now() - tagCopies.at > SHARED_MS ? (tagCopies = { at: Date.now(), map: new Map() }) : tagCopies);
+  const freshFacts = () => (Date.now() - factCopies.at > SHARED_MS ? (factCopies = { at: Date.now(), map: new Map() }) : factCopies);
   const acc = (r: Row): UserAccount => ({ id: num(r.id), username: String(r.username), admin: Boolean(r.admin), createdAt: num(r.created_at) });
   const dev = (r: Row): Device => ({ id: String(r.id), accountId: num(r.account_id), name: String(r.name), createdAt: num(r.created_at), lastUsed: num(r.last_used) });
   return {
@@ -820,15 +851,32 @@ export function sqlStore(run: (text: string, params: unknown[]) => Promise<Row[]
     removeDevice: async (id) => void (await q("DELETE FROM devices WHERE id = $1", [id])),
     removeDevices: async (accountId) => void (await q("DELETE FROM devices WHERE account_id = $1", [accountId])),
     getSync: async (id) => {
-      const r = (await q("SELECT * FROM sync_files WHERE account_id = $1", [id]))[0];
-      return r ? { bytes: unb64(r.body), version: num(r.version), writtenAt: num(r.written_at) } : null;
+      const head = (await q("SELECT version, written_at FROM sync_files WHERE account_id = $1", [id]))[0];
+      if (!head) {
+        syncCopies.delete(id);
+        return null;
+      }
+      const copy = syncCopies.get(id);
+      if (copy && copy.version === num(head.version) && copy.writtenAt === num(head.written_at)) return copy;
+      const r = (await q("SELECT body, version, written_at FROM sync_files WHERE account_id = $1", [id]))[0];
+      if (!r) return null;
+      const got = { bytes: unb64(r.body), version: num(r.version), writtenAt: num(r.written_at) };
+      syncCopies.set(id, got);
+      return got;
+    },
+    syncVersion: async (id) => {
+      const r = (await q("SELECT version FROM sync_files WHERE account_id = $1", [id]))[0];
+      return r ? num(r.version) : null;
     },
     putSync: async (id, bytes, ifVersion, now) => {
       const r =
         ifVersion === null
           ? await q("INSERT INTO sync_files (account_id, body, version, written_at) VALUES ($1, $2, 1, $3) ON CONFLICT (account_id) DO NOTHING RETURNING version", [id, b64(bytes), now])
           : await q("UPDATE sync_files SET body = $2, version = version + 1, written_at = $4 WHERE account_id = $1 AND version = $3 RETURNING version", [id, b64(bytes), ifVersion, now]);
-      return r[0] ? num(r[0].version) : null;
+      if (!r[0]) return null;
+      const version = num(r[0].version);
+      syncCopies.set(id, { bytes, version, writtenAt: now });
+      return version;
     },
     backupOnce: async (id, day, bytes, keep) => {
       await q("INSERT INTO backups (account_id, day, body) VALUES ($1, $2, $3) ON CONFLICT DO NOTHING", [id, day, b64(bytes)]);
@@ -860,16 +908,16 @@ export function sqlStore(run: (text: string, params: unknown[]) => Promise<Row[]
             [id, k.provider, k.sealedKey, k.savedAt],
           )
         : await q("DELETE FROM ai_keys WHERE account_id = $1", [id])),
-    tagCategories: async (keys) =>
-      new Map(
-        keys.length === 0
-          ? []
-          : (await q("SELECT name_key, categories FROM card_tags WHERE name_key = ANY($1::text[])", [keys])).map((r) => [
-              String(r.name_key),
-              String(r.categories).split("\n").filter(Boolean),
-            ]),
-      ),
+    tagCategories: async (keys) => {
+      const found = await shared(freshTags(), keys, async (missing) =>
+        (await q("SELECT name_key, categories FROM card_tags WHERE name_key = ANY($1::text[])", [missing])).map(
+          (r) => [String(r.name_key), String(r.categories).split("\n").filter(Boolean)] as [string, string[]],
+        ),
+      );
+      return new Map([...found].map(([k, v]) => [k, [...v]]));
+    },
     replaceTagCategories: async (rows, now) => {
+      tagCopies = { at: 0, map: new Map() };
       for (let i = 0; i < rows.length; i += 2000) {
         const part = rows.slice(i, i + 2000);
         await q(
@@ -885,25 +933,27 @@ export function sqlStore(run: (text: string, params: unknown[]) => Promise<Row[]
       const r = (await q("SELECT COUNT(*) AS n, MAX(updated_at) AS at FROM card_tags"))[0];
       return { cards: num(r.n), updatedAt: r.at === null ? null : num(r.at) };
     },
-    cardFacts: async (keys) =>
-      new Map(
-        keys.length === 0
-          ? []
-          : (
-              await q("SELECT name_key, tags, game_changer, salt FROM card_facts WHERE name_key = ANY($1::text[])", [keys])
-            ).map((r) => [
+    cardFacts: async (keys) => {
+      const found = await shared(freshFacts(), keys, async (missing) =>
+        (await q("SELECT name_key, tags, game_changer, salt FROM card_facts WHERE name_key = ANY($1::text[])", [missing])).map(
+          (r) =>
+            [
               String(r.name_key),
               {
                 tags: String(r.tags).split(",").filter(Boolean),
                 gameChanger: Boolean(r.game_changer),
                 salt: r.salt === null || r.salt === undefined ? null : num(r.salt),
               } as CardFact,
-            ]),
-      ),
+            ] as [string, CardFact],
+        ),
+      );
+      return new Map([...found].map(([k, v]) => [k, { ...v, tags: [...v.tags] }]));
+    },
     // One statement for the whole table, so it is replaced in one go (no reader sees half a rebuild). The old rows
     // are deleted by a data-modifying CTE, and the insert must read that CTE's result (the WHERE below) for Postgres
     // to run it first: a CTE nothing reads may run after the insert, and then a row of the same name clashes.
     replaceCardFacts: async (rows, now) => {
+      factCopies = { at: 0, map: new Map() };
       await q(
         `WITH gone AS (DELETE FROM card_facts RETURNING name_key)
          INSERT INTO card_facts (name_key, tags, game_changer, salt, updated_at)
@@ -977,15 +1027,30 @@ export function sqlStore(run: (text: string, params: unknown[]) => Promise<Row[]
           [name, at, staleMs],
         )
       ).length === 1,
-    winTurns: async (id) =>
-      new Map(
-        (await q("SELECT deck_id, list_key, result, at FROM win_turns WHERE account_id = $1", [id])).map((r) => [num(r.deck_id), { key: String(r.list_key), result: String(r.result), at: num(r.at) }]),
-      ),
-    putWinTurn: async (id, deckId, w) =>
-      void (await q(
+    // The results (up to ~100 KB each) are fetched only for decks whose list or time changed since this instance's copy.
+    winTurns: async (id) => {
+      const old = winCopies.get(id) ?? new Map<number, StoredWinTurn>();
+      const now = new Map<number, StoredWinTurn>();
+      const need: number[] = [];
+      for (const h of await q("SELECT deck_id, list_key, at FROM win_turns WHERE account_id = $1", [id])) {
+        const deck = num(h.deck_id);
+        const c = old.get(deck);
+        if (c && c.key === String(h.list_key) && c.at === num(h.at)) now.set(deck, c);
+        else need.push(deck);
+      }
+      if (need.length)
+        for (const r of await q("SELECT deck_id, list_key, result, at FROM win_turns WHERE account_id = $1 AND deck_id = ANY($2::bigint[])", [id, need]))
+          now.set(num(r.deck_id), { key: String(r.list_key), result: String(r.result), at: num(r.at) });
+      winCopies.set(id, now);
+      return new Map([...now].map(([k, v]) => [k, { ...v }]));
+    },
+    putWinTurn: async (id, deckId, w) => {
+      await q(
         "INSERT INTO win_turns (account_id, deck_id, list_key, result, at) VALUES ($1, $2, $3, $4, $5) ON CONFLICT (account_id, deck_id) DO UPDATE SET list_key = EXCLUDED.list_key, result = EXCLUDED.result, at = EXCLUDED.at",
         [id, deckId, w.key, w.result, w.at],
-      )),
+      );
+      winCopies.get(id)?.set(deckId, { ...w });
+    },
     dropWinTurns: async (id, deckIds) => {
       if (deckIds.length) await q("DELETE FROM win_turns WHERE account_id = $1 AND deck_id = ANY($2::bigint[])", [id, deckIds]);
     },
