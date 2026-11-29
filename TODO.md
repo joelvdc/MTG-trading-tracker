@@ -14,8 +14,15 @@ How to use this file:
 (Trimmed on 2026-11-02 and tidied on 2026-11-12: finished plans and design notes were removed; they are in the git
 history, the release notes and `web/README.md`.)
 
-## Right now (2026-11-28, app 1.124)
-- **Newest (2026-11-28):** app 1.124: deck snapshots (app and website, synced; sync format 17, database 32), the
+## Right now (2026-11-29, app 1.124)
+- **Website down since 2026-11-28 00:34 (Danish time):** the free Neon database ran out of its monthly 5 GB
+  "network transfer" (data sent out of the database; compute 21/100 h and storage 0.06/0.5 GB were fine). Logins,
+  sync, decks, the nightly backup and the weekly email fail until it resets (Neon says "usage since Nov 6", so probably
+  around 6 December) or the owner upgrades Neon. Cause: every phone sync check read the whole sync file, and every win
+  turn call every stored result. Fixed on the website 2026-11-29 (commit 6dcc164: 304 from the version alone,
+  per-instance copies checked against a small version query, shared card rows kept an hour). Not checked live yet:
+  once the database is back, check `/api/health` (`database: true`) and Neon's Network transfer over a few days.
+- **Newest app (2026-11-28):** app 1.124: deck snapshots (app and website, synced; sync format 17, database 32), the
   website's right-click card menu (links-only on shared decks), playtester Power ›/Toughness ›/+X/+X › with a P/T
   badge, and win turn version 17 (Landers, Station, Farragut, creature lands, landfall counters/mana, one landfall
   mode, Planar Genesis, Will of the Abzan, Saw in Half, Coiling Rebirth; Emergency Eject no longer ramp). All code by
