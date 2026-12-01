@@ -14,7 +14,12 @@ How to use this file:
 (Trimmed on 2026-11-02 and tidied on 2026-11-12: finished plans and design notes were removed; they are in the git
 history, the release notes and `web/README.md`.)
 
-## Right now (2026-11-29, app 1.124)
+## Right now (2026-12-01, app 1.124)
+- **Security scan fixes (website only, 2026-12-01):** changing the account email now asks for the current password
+  (Settings → Email shows a "Current password" box when the address changes); registering checks the invite before
+  the user name; spreadsheet and sync uploads have size caps; `/api/cards/categories` allows 60 calls a minute per
+  address and counts the table only every 10 minutes. Left on purpose: the sort suggestion's cost on absurd copy
+  counts (only the account itself can trigger it). All code by DeepSeek (Mistral, Vibe), review by Opus.
 - **Website down since 2026-11-28 00:34 (Danish time):** the free Neon database ran out of its monthly 5 GB
   "network transfer" (data sent out of the database; compute 21/100 h and storage 0.06/0.5 GB were fine). Logins,
   sync, decks, the nightly backup and the weekly email fail until it resets (Neon says "usage since Nov 6", so probably
