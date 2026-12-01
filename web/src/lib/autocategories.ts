@@ -70,6 +70,29 @@ export async function autoCategories(cards: AutoCard[]): Promise<AutoMap> {
 /** The most names one call to /api/cards/categories may ask for (the app sends them in chunks). */
 export const MAX_NAMES = 500;
 
+/** How long this instance remembers that the table is built (it only changes when the weekly job rebuilds it). */
+const BUILT_TTL_MS = 10 * 60_000;
+let builtUntil = 0;
+
+/**
+ * Whether the table has been built yet, for /api/cards/categories. Once it has, this instance remembers that for
+ * BUILT_TTL_MS instead of counting the table's rows on every call (each call used to cost a count of card_tags).
+ * "Not built" is asked again every time, so the table's first build is noticed at once.
+ */
+export async function tagCategoriesBuilt(now = Date.now()): Promise<boolean> {
+  if (builtUntil > now) return true;
+  const store = accountStore();
+  if (!store) return false;
+  if (((await store.tagCategoryStats())?.cards ?? 0) <= 0) return false;
+  builtUntil = now + BUILT_TTL_MS;
+  return true;
+}
+
+/** For the tests: forget the remembered answer (the next call asks the database again). */
+export function resetTagCategoriesBuilt(): void {
+  builtUntil = 0;
+}
+
 /**
  * The categories of each name, keyed by the name as asked (for the app's "Auto categories for new cards", since
  * 1.81, so the phone and the website agree). Names the table doesn't have are left out.
