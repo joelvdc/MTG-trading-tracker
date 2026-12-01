@@ -108,8 +108,17 @@ export interface SyncFile {
 
 export class SyncFormatError extends Error {}
 
+/** The most a sync file may unpack to: the phones write a few megabytes at most. */
+export const MAX_SYNC_BYTES = 256 * 1024 * 1024;
+
 export function decode(bytes: Uint8Array): SyncFile {
-  const text = gunzipSync(bytes).toString("utf8");
+  let text: string;
+  try {
+    text = gunzipSync(bytes, { maxOutputLength: MAX_SYNC_BYTES }).toString("utf8");
+  } catch (e) {
+    if ((e as { code?: string }).code === "ERR_BUFFER_TOO_LARGE") throw new SyncFormatError("The sync file is too big.");
+    throw e;
+  }
   return parse(text);
 }
 

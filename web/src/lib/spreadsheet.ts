@@ -5,6 +5,13 @@ import { csvDelimiter, parseCsv } from "./csvimport";
 
 export class Unreadable extends Error {}
 
+// Caps, so a tiny but specially made file can't make the server allocate gigabytes. Real exports stay far below them.
+const MAX_ROWS = 100_000;
+const MAX_COLS = 1_000;
+const MAX_CELLS = 5_000_000;
+const MAX_PART = 50 * 1024 * 1024;
+const MAX_TOTAL = 100 * 1024 * 1024;
+
 export function readSpreadsheet(bytes: Uint8Array): string[][] {
   let rows: string[][];
   if (bytes.length >= 8 && bytes[0] === 0xd0 && bytes[1] === 0xcf && bytes[2] === 0x11 && bytes[3] === 0xe0) rows = readXls(bytes);
@@ -29,6 +36,7 @@ function grid(cells: Map<string, string>): string[][] {
     rows = Math.max(rows, r + 1);
     cols = Math.max(cols, c + 1);
   }
+  if (rows > MAX_ROWS || cols > MAX_COLS || rows * cols > MAX_CELLS) throw new Unreadable("The spreadsheet is too big.");
   return Array.from({ length: rows }, (_, r) => Array.from({ length: cols }, (_, c) => cells.get(`${r},${c}`) ?? ""));
 }
 
@@ -110,8 +118,14 @@ function workbookStream(file: Uint8Array): Uint8Array {
   if (!root) throw new Unreadable("The Excel file has no contents.");
   const book = entries.find((e) => e.type === 2 && (e.name === "Workbook" || e.name === "Book"));
   if (!book) throw new Unreadable("The file has no Excel workbook in it.");
+  // The sizes are the file's own claim: a stream can't be bigger than the file holding it.
+  const room = (size: number) => {
+    if (size < 0 || size > file.length) throw new Unreadable("The Excel file is damaged.");
+  };
+  room(book.size);
   if (book.size >= miniCutoff) return readChain(book.start, book.size);
 
+  room(root.size);
   const miniStream = readChain(root.start, root.size);
   const miniFatBytes = readChain(firstMiniFat, chain(firstMiniFat).length * sectorSize);
   const miniFat = new Int32Array(Math.floor(miniFatBytes.length / 4));
@@ -296,6 +310,11 @@ function xlsCells(stream: Uint8Array): Map<string, string> {
 
 function unzip(bytes: Uint8Array): Map<string, Uint8Array> {
   const files = new Map<string, Uint8Array>();
+  let total = 0;
+  const add = (n: number) => {
+    total += n;
+    if (total > MAX_TOTAL) throw new Unreadable("The Excel file is too big.");
+  };
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
   // The end of central directory record: the last "PK\5\6".
   let eocd = -1;
@@ -323,8 +342,20 @@ function unzip(bytes: Uint8Array): Map<string, Uint8Array> {
     const lExtra = view.getUint16(local + 28, true);
     const start = local + 30 + lName + lExtra;
     const raw = bytes.subarray(start, start + compSize);
-    if (method === 0) files.set(name, raw);
-    else if (method === 8) files.set(name, new Uint8Array(inflateRawSync(raw)));
+    if (method === 0) {
+      add(raw.length);
+      files.set(name, raw);
+    } else if (method === 8) {
+      let out: Uint8Array;
+      try {
+        out = new Uint8Array(inflateRawSync(raw, { maxOutputLength: MAX_PART }));
+      } catch (e) {
+        if ((e as { code?: string }).code === "ERR_BUFFER_TOO_LARGE") throw new Unreadable("The Excel file is too big.");
+        throw e;
+      }
+      add(out.length);
+      files.set(name, out);
+    }
   }
   return files;
 }
