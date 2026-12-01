@@ -2,6 +2,7 @@ import { currentAccount, errorResponse, fromOurPages, json } from "@/lib/auth";
 import { needStore } from "@/lib/accountweb";
 import { MailError, mailReady, NOT_READY, sendMail } from "@/lib/mailer";
 import { isUser } from "@/lib/session";
+import { passwordMatches } from "@/lib/users";
 import { cleanAddress, newEmailSettings } from "@/lib/weekly";
 import { buildWeekly, confirmMail, defaultWeeklyDeps, newEmailToken, stopUrl } from "@/lib/weeklyjob";
 
@@ -21,7 +22,8 @@ export async function GET() {
 }
 
 /**
- * {action: "save", address, day, enabled}: keeps the settings; a new address gets a confirmation email first.
+ * {action: "save", address, day, enabled, password}: keeps the settings; a new address needs the account's password
+ * (it's where reset links go) and gets a confirmation email first.
  * {action: "test"}: sends this week's email now (to a confirmed address). {action: "remove"}: turns the weekly email
  * off; the address stays (it's the account's, for resets).
  */
@@ -31,7 +33,7 @@ export async function POST(req: Request) {
   if (!a || !isUser(a)) return json({ error: "Log in first.", loggedOut: true }, 401);
   try {
     const store = needStore();
-    const body = (await req.json().catch(() => ({}))) as { action?: string; address?: string; day?: number; enabled?: boolean };
+    const body = (await req.json().catch(() => ({}))) as { action?: string; address?: string; day?: number; enabled?: boolean; password?: string };
     const had = await store.emailSettings(a.accountId);
     if (body.action === "remove") {
       if (had) await store.setEmailSettings(a.accountId, { ...had, enabled: false });
@@ -42,6 +44,13 @@ export async function POST(req: Request) {
       if (!address) return json({ error: "That doesn't look like an email address." }, 400);
       const day = Number(body.day);
       if (!Number.isInteger(day) || day < 0 || day > 6) return json({ error: "Pick a day of the week." }, 400);
+      // This address is where password-reset links go: a new one needs the account's own password (a new day or on/off
+      // doesn't). Nothing is changed until it is right.
+      if (!had || had.address.toLowerCase() !== address.toLowerCase()) {
+        if (!(await passwordMatches(store, a.username, typeof body.password === "string" ? body.password : ""))) {
+          return json({ error: "The current password is wrong.", needPassword: true }, 400);
+        }
+      }
       const s = { ...newEmailSettings(address, day, newEmailToken, had), enabled: body.enabled !== false };
       await store.setEmailSettings(a.accountId, s);
       if (s.confirmed) return json({ ok: true, confirmed: true });

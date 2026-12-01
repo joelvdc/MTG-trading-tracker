@@ -53,9 +53,10 @@ export async function register(store: AccountStore, invite: string, username: st
   const address = cleanAddress(email);
   if (!address) throw new AccountError("That doesn't look like an email address.");
   const name = checkNew(username, password);
-  if (await store.byName(name)) throw new AccountError("That user name is taken.");
+  // The invite code first: without a valid one, nobody can find out which user names exist.
   const code = normalizeCode(invite);
   if (!(await store.invites()).some((i) => i.code === code && i.usedBy === null)) throw new AccountError("That invite code isn't valid (or was used already).");
+  if (await store.byName(name)) throw new AccountError("That user name is taken.");
   const hash = await hashPassword(password);
   if (!(await store.useInvite(code, name, now))) throw new AccountError("That invite code isn't valid (or was used already).");
   const a = await store.create(name, hash, false, now);
@@ -258,9 +259,14 @@ export async function stopTwoFactor(store: AccountStore, a: UserAccount, passwor
   await store.setTwoFactor(a.id, null);
 }
 
+/** Whether [password] is the account's own: asked before changing the password, or the email address a reset link goes to. */
+export async function passwordMatches(store: AccountStore, username: string, password: string): Promise<boolean> {
+  const full = await store.byName(cleanUsername(username) ?? "");
+  return !!full && (await checkPassword(password, full.passwordHash));
+}
+
 export async function changePassword(store: AccountStore, a: UserAccount, current: string, next: string, keepDevice: string | null): Promise<void> {
-  const full = await store.byName(a.username);
-  if (!full || !(await checkPassword(current, full.passwordHash))) throw new AccountError("The current password is wrong.");
+  if (!(await passwordMatches(store, a.username, current))) throw new AccountError("The current password is wrong.");
   const p = passwordProblem(next);
   if (p) throw new AccountError(p);
   await store.setPassword(a.id, await hashPassword(next));

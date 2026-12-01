@@ -21,6 +21,7 @@ import {
   loginStep,
   makeInvite,
   MAX_FAILURES,
+  passwordMatches,
   register,
   requestReset,
   resetPassword,
@@ -83,6 +84,15 @@ describe("passwords", () => {
     expect(cleanUsername("no spaces")).toBeNull();
     expect(normalizeCode(" k7qd m2xp ")).toBe("K7QD-M2XP");
   });
+  it("tells whether a password is the account's own, whatever the case of the name", async () => {
+    const s = memoryStore();
+    await createFromNextcloud(s, "joel", "a long password", 1);
+    expect(await passwordMatches(s, "joel", "a long password")).toBe(true);
+    expect(await passwordMatches(s, "JOEL", "a long password")).toBe(true);
+    expect(await passwordMatches(s, "joel", "a long Password")).toBe(false);
+    expect(await passwordMatches(s, "joel", "")).toBe(false);
+    expect(await passwordMatches(s, "nobody", "a long password")).toBe(false);
+  });
 });
 
 describe("accounts", () => {
@@ -101,6 +111,16 @@ describe("accounts", () => {
 
   it("rejects short passwords", async () => {
     await expect(createFromNextcloud(memoryStore(), "joel", "short", 1)).rejects.toThrow(/10 characters/);
+  });
+
+  it("asks for a valid invite code before it says whether a user name is taken", async () => {
+    const s = memoryStore();
+    const owner = await createFromNextcloud(s, "joel", "a long password", 1);
+    // Without a valid code the answer says nothing about who exists.
+    await expect(register(s, "NOPE-NOPE", "joel", "another long one", "kid@example.com", 2)).rejects.toThrow(/invite/);
+    // With one, a taken name is named as such, and the code isn't used up by it.
+    await expect(register(s, await makeInvite(s, owner, 3), "joel", "another long one", "kid@example.com", 4)).rejects.toThrow("That user name is taken.");
+    expect((await s.invites())[0].usedBy).toBeNull();
   });
 
   it("waits after too many wrong passwords", async () => {

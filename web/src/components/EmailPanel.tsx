@@ -20,6 +20,7 @@ export function EmailPanel() {
   const [address, setAddress] = useState("");
   const [day, setDay] = useState(0);
   const [enabled, setEnabled] = useState(true);
+  const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -63,11 +64,17 @@ export function EmailPanel() {
     const r = await api<{ note?: string }>("/api/account/email", body);
     setBusy(false);
     if (!r.ok) setError(r.data.error ?? "That didn't work.");
-    else setNote(r.data.note ?? "Saved.");
+    else {
+      setNote(r.data.note ?? "Saved.");
+      setPassword("");
+    }
     load();
   }
 
   const s = loaded?.settings ?? null;
+  // The address is where password-reset links go, so a new one is saved with the account's password. Nothing is asked
+  // before the settings have loaded (an account with no settings row does count as a new address).
+  const newAddress = !!loaded && (!s || s.address.toLowerCase() !== address.trim().toLowerCase());
   const changed = !s || s.address !== address.trim() || s.day !== day || s.enabled !== enabled;
   return (
     <section className="card stack">
@@ -79,6 +86,12 @@ export function EmailPanel() {
         <span className="small">Your email</span>
         <input type="email" value={address} onChange={(e) => setAddress(e.target.value)} placeholder="you@example.com" autoComplete="email" />
       </label>
+      {newAddress && (
+        <label className="stack tight">
+          <span className="small">Current password</span>
+          <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="current-password" />
+        </label>
+      )}
       <h3 className="mini-head">Weekly email</h3>
       <label className="stack tight">
         <span className="small">Day</span>
@@ -101,7 +114,11 @@ export function EmailPanel() {
         </p>
       )}
       <div className="controls">
-        <button className="btn primary" disabled={busy || !address.trim() || !changed} onClick={() => act({ action: "save", address: address.trim(), day, enabled })}>
+        <button
+          className="btn primary"
+          disabled={busy || !address.trim() || !changed || (newAddress && !password)}
+          onClick={() => act({ action: "save", address: address.trim(), day, enabled, ...(newAddress ? { password } : {}) })}
+        >
           Save
         </button>
         {s && !s.confirmed && (
