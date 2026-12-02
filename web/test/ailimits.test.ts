@@ -151,7 +151,7 @@ describe("startAiUse and finishAiUse", () => {
   it("says a feature is turned off when its limit is 0, whatever the count", async () => {
     await store.setAiLimits(USER_ID, { primer: 0, rules: 0, upgrades: 0 });
     for (const feature of ["primer", "rules", "upgrades"] as const) {
-      await expect(startAiUse(store, USER_ID, feature, NOW)).rejects.toThrow("This AI feature is turned off under Settings → AI.");
+      await expect(startAiUse(store, USER_ID, feature, NOW)).rejects.toThrow("This AI feature is turned off under Settings → AI key.");
     }
     expect(await leftToday(store, USER_ID, NOW)).toEqual({ primer: 0, rules: 0, upgrades: 0 });
     // Nothing was counted by the refused looks.

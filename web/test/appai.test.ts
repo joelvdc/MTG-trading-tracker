@@ -300,7 +300,7 @@ describe("writing a primer from the phone", () => {
     await store.setAiLimits(OWNER_ID, { primer: 0, rules: 100, upgrades: 20 });
     const off = await primerCall({ deckId: DECK_ID }, ownerToken);
     expect(off.status).toBe(400);
-    expect(((await off.json()) as { error: string }).error).toBe("This AI feature is turned off under Settings → AI.");
+    expect(((await off.json()) as { error: string }).error).toBe("This AI feature is turned off under Settings → AI key.");
     expect(never.spy).not.toHaveBeenCalled();
   });
 });
