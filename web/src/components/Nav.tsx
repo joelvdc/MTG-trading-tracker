@@ -68,6 +68,17 @@ const SHORTCUTS: Shortcut[] = [
     ),
   },
   {
+    href: "/rules",
+    title: "Rules chat",
+    note: "Ask how cards interact",
+    icon: (
+      <>
+        <path d="M4 5h16v11H9l-5 4z" />
+        <path d="M9 10h6" />
+      </>
+    ),
+  },
+  {
     href: "/collection/stats",
     title: "Collection stats",
     note: "Value, colours, risers and fallers",

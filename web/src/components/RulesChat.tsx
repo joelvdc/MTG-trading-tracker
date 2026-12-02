@@ -1,0 +1,312 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import {
+  CONTROLLERS,
+  CONTROLLER_LABELS,
+  DEFAULT_QUESTION,
+  MAX_CARDS,
+  MAX_SITUATION,
+  ZONES,
+  ZONE_LABELS,
+  type RulesController,
+  type RulesZone,
+} from "@/lib/airulesshared";
+import { CHATS_KEY, chatTitle, historyFor, keepChat, readChats, type RulesChat, type RulesChatCard, type RulesChatMessage } from "@/lib/ruleschats";
+import type { FoundCard } from "@/lib/scryfall";
+import { api, formatDate } from "./api";
+import { PrimerText } from "./DeckNotes";
+import { Dialog } from "./Dialog";
+
+/** The card a card window starts its chat with. */
+export interface RulesChatStart {
+  name: string;
+  scryfallId: string;
+}
+
+/** What one answer gives back besides its words. */
+interface RulesAnswer {
+  text: string;
+  model: string;
+  left: number;
+  seconds: number;
+}
+
+/** A card row as a chat starts it: the phone's own default, "not specified" for both. */
+function rowOf(start: RulesChatStart): RulesChatCard {
+  return { name: start.name, scryfallId: start.scryfallId, zone: "none", controller: "none" };
+}
+
+/** An answer's seconds as its line shows them ("2.4"), or "" when the website didn't say. */
+function secondsText(seconds: number | undefined): string {
+  if (seconds === undefined || seconds <= 0) return "";
+  return seconds.toFixed(1).replace(/\.0$/, "");
+}
+
+/** The cards a question was about, as one muted line: "Sol Ring · Battlefield · Mine". */
+function cardsLine(cards: RulesChatCard[]): string {
+  return cards
+    .map((c) => [c.name, c.zone === "none" ? "" : ZONE_LABELS[c.zone], c.controller === "none" ? "" : CONTROLLER_LABELS[c.controller]].filter((s) => s !== "").join(" · "))
+    .join(" · ");
+}
+
+/**
+ * A rules chat: the cards at the table with where they are and whose they are, the situation, and the website's AI's
+ * answers. Every send passes the cards as they are now and what was said before, so a follow-up needs no repeating.
+ * Each answer is kept in this browser, so the chat can be found again at the table. Inline shows the chat as a section
+ * of a page instead of a window.
+ */
+export function RulesChatDialog({ start, onClose, inline = false }: { start?: RulesChatStart; onClose?: () => void; inline?: boolean }) {
+  if (inline) {
+    return (
+      <section className="card">
+        <h2>Rules question</h2>
+        <RulesChatBody start={start} />
+      </section>
+    );
+  }
+  return (
+    <Dialog title="Rules question" wide onClose={onClose ?? (() => undefined)}>
+      <RulesChatBody start={start} />
+    </Dialog>
+  );
+}
+
+/** The chat itself: the kept chats' list, the cards, the question, and what was asked and answered. */
+function RulesChatBody({ start }: { start?: RulesChatStart }) {
+  const [cards, setCards] = useState<RulesChatCard[]>(() => (start ? [rowOf(start)] : []));
+  const [situation, setSituation] = useState("");
+  const [messages, setMessages] = useState<RulesChatMessage[]>([]);
+  // The chat being added to: its id and when it started, so each save replaces the same kept chat.
+  const [chat, setChat] = useState<{ id: string; startedAt: number } | null>(null);
+  const [kept, setKept] = useState<RulesChat[]>([]);
+  const [listing, setListing] = useState(false);
+  const [asking, setAsking] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  // How many rules questions today's latest answer left; null until this visit got an answer.
+  const [left, setLeft] = useState<number | null>(null);
+  const [query, setQuery] = useState("");
+  const [found, setFound] = useState<FoundCard[]>([]);
+  // The end of the chat: what a new answer scrolls into sight, just above the question box.
+  const newest = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    setKept(readChats(localStorage.getItem(CHATS_KEY)));
+  }, []);
+
+  // Each new message scrolls into sight, just above the question box.
+  useEffect(() => {
+    if (messages.length === 0) return;
+    newest.current?.scrollIntoView({ block: "nearest" });
+  }, [messages.length]);
+
+  // Card names while typing, a moment after the last letter (as the card search does).
+  useEffect(() => {
+    const q = query.trim();
+    if (q.length < 2) {
+      setFound([]);
+      return;
+    }
+    let live = true;
+    const t = setTimeout(async () => {
+      const r = await api<{ results?: FoundCard[] }>(`/api/cards/search?q=${encodeURIComponent(q)}`);
+      if (!live) return;
+      if (r.ok) {
+        setError(null);
+        setFound((r.data.results ?? []).slice(0, 8));
+      } else setError(r.data.error ?? "Search failed.");
+    }, 300);
+    return () => {
+      live = false;
+      clearTimeout(t);
+    };
+  }, [query]);
+
+  /** Keeps [spoken] in this browser, first in the kept list. */
+  function save(spoken: RulesChat) {
+    const next = keepChat(readChats(localStorage.getItem(CHATS_KEY)), spoken);
+    localStorage.setItem(CHATS_KEY, JSON.stringify(next));
+    setKept(next);
+  }
+
+  /** Shows [old], a chat kept earlier, in place of what is here. */
+  function show(old: RulesChat) {
+    setCards(old.cards.map((c) => ({ ...c })));
+    setMessages(old.messages);
+    setChat({ id: old.id, startedAt: old.startedAt });
+    setSituation("");
+    setLeft(null);
+    setError(null);
+    setListing(false);
+  }
+
+  /** Starts again: empty, or with the card the window was opened for. */
+  function restart() {
+    setCards(start ? [rowOf(start)] : []);
+    setMessages([]);
+    setChat(null);
+    setSituation("");
+    setLeft(null);
+    setError(null);
+    setQuery("");
+    setFound([]);
+    setListing(false);
+  }
+
+  /** Sends the question: the cards as they are now, the situation, and what was said before as its history. */
+  async function ask() {
+    if (asking || cards.length === 0) return;
+    const question = situation.trim();
+    const now = Date.now();
+    const id = chat?.id ?? String(now);
+    const startedAt = chat?.startedAt ?? now;
+    const before: RulesChat = { id, startedAt, cards, messages };
+    setAsking(true);
+    setError(null);
+    const r = await api<RulesAnswer>("/api/airules", { cards, situation: question, history: historyFor(before) });
+    setAsking(false);
+    if (!r.ok || typeof r.data.text !== "string") {
+      setError(r.data.error ?? "Could not ask the rules question.");
+      return;
+    }
+    const said: RulesChatMessage[] = [
+      ...messages,
+      // The question keeps the cards as they were, so the chat still shows them when a later question changes them.
+      { role: "user", content: question === "" ? DEFAULT_QUESTION : question, cards },
+      { role: "assistant", content: r.data.text, model: r.data.model, seconds: r.data.seconds },
+    ];
+    setChat({ id, startedAt });
+    setMessages(said);
+    setSituation("");
+    setLeft(r.data.left);
+    save({ id, startedAt, cards, messages: said });
+  }
+
+  const setCard = (i: number, patch: Partial<RulesChatCard>) => setCards((old) => old.map((c, j) => (j === i ? { ...c, ...patch } : c)));
+  const removeCard = (i: number) => setCards((old) => old.filter((_, j) => j !== i));
+  const addCard = (card: FoundCard) => {
+    setQuery("");
+    setFound([]);
+    setCards((old) => (old.length >= MAX_CARDS || old.some((c) => c.name === card.card.name) ? old : [...old, { name: card.card.name, scryfallId: card.card.scryfallId, zone: "none", controller: "none" }]));
+  };
+
+  return (
+    <div className="stack">
+      <div className="controls">
+        <button type="button" className="btn small-btn" aria-expanded={listing} onClick={() => setListing((open) => !open)}>
+          Kept chats {listing ? "▴" : "▾"}
+        </button>
+      </div>
+
+      {listing ? (
+        <div className="stack tight">
+          <div className="controls">
+            <button type="button" className="btn small-btn" disabled={asking} onClick={restart}>
+              New chat
+            </button>
+          </div>
+          {kept.length === 0 ? (
+            <div className="muted small">No kept chats.</div>
+          ) : (
+            <ul className="names">
+              {kept.map((c) => (
+                <li key={c.id}>
+                  <button type="button" className="name-btn" onClick={() => show(c)}>
+                    <span>{chatTitle(c)}</span>
+                    <span className="muted small">{formatDate(c.startedAt)}</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      ) : (
+        <>
+          {messages.length > 0 && (
+            <div className="rules-messages">
+              {messages.map((m, i) => {
+                if (m.role === "user")
+                  return (
+                    <div key={i}>
+                      <div className="rules-question">{m.content}</div>
+                      {m.cards && m.cards.length > 0 && <div className="muted small">{cardsLine(m.cards)}</div>}
+                    </div>
+                  );
+                const seconds = secondsText(m.seconds);
+                // The latest answer also says how many rules questions today has left.
+                const note = [m.model ?? "", seconds === "" ? "" : `${seconds} s`, i === messages.length - 1 && left !== null ? `${left} left today` : ""]
+                  .filter((s) => s !== "")
+                  .join(" · ");
+                return (
+                  <div key={i}>
+                    <PrimerText text={m.content} />
+                    {note !== "" && <div className="muted small">{note}</div>}
+                  </div>
+                );
+              })}
+              <div ref={newest} />
+            </div>
+          )}
+          <div className="stack tight">
+            {cards.map((c, i) => (
+              <div key={`${i}:${c.name}`} className="rules-card-row">
+                <strong className="small">{c.name}</strong>
+                <label className="small">
+                  Where
+                  <select value={c.zone} onChange={(e) => setCard(i, { zone: e.target.value as RulesZone })}>
+                    {ZONES.map((z) => (
+                      <option key={z} value={z}>
+                        {ZONE_LABELS[z]}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <label className="small">
+                  Whose
+                  <select value={c.controller} onChange={(e) => setCard(i, { controller: e.target.value as RulesController })}>
+                    {CONTROLLERS.map((k) => (
+                      <option key={k} value={k}>
+                        {CONTROLLER_LABELS[k]}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <button type="button" className="btn small-btn" aria-label={`Remove ${c.name}`} onClick={() => removeCard(i)}>
+                  ×
+                </button>
+              </div>
+            ))}
+            {cards.length < MAX_CARDS && (
+              <div className="stack tight">
+                <input type="search" aria-label="Add a card" placeholder="Add card" value={query} onChange={(e) => setQuery(e.target.value)} />
+                {found.length > 0 && (
+                  <ul className="names">
+                    {found.map((f) => (
+                      <li key={f.card.scryfallId}>
+                        <button type="button" className="name-btn" onClick={() => addCard(f)}>
+                          <span>{f.card.name}</span>
+                          <span className="muted small">{f.typeLine}</span>
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            )}
+          </div>
+
+          <label className="field">
+            <span>Situation</span>
+            <textarea rows={3} maxLength={MAX_SITUATION} placeholder="What happens when…" value={situation} onChange={(e) => setSituation(e.target.value)} />
+          </label>
+          <div className="controls">
+            <button type="button" className="btn primary" disabled={asking || cards.length === 0} onClick={() => void ask()}>
+              {asking ? "Asking…" : "Ask"}
+            </button>
+          </div>
+          {error && <div className="bar error">{error}</div>}
+        </>
+      )}
+    </div>
+  );
+}
