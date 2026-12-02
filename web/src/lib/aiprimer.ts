@@ -359,11 +359,11 @@ function usageNumbers(value: unknown): unknown {
 /**
  * One line saying why an answer came back empty, so a failure on the live site can be read from the logs: the status,
  * the body's type and length, how it ended, which fields it had, whether reasoning was there, the usage numbers and the
- * model. Never the key, the prompt or any of the answer's text.
+ * model. Never the key, the prompt or any of the answer's text. [label] names the feature that asked ("aiprimer").
  */
-function warnEmpty(status: number, contentType: string, bodyLength: number, answer: ChatAnswer): void {
+function warnEmpty(status: number, contentType: string, bodyLength: number, answer: ChatAnswer, label: string): void {
   console.warn(
-    `aiprimer empty: ${JSON.stringify({
+    `${label} empty: ${JSON.stringify({
       status,
       contentType,
       bodyLength,
@@ -376,8 +376,27 @@ function warnEmpty(status: number, contentType: string, bodyLength: number, answ
   );
 }
 
-/** What one primer request gave back: the text for the editor, and the numbers the dialog shows beside it. */
-export interface PrimerAnswer {
+/** A message as the services take it: the system text first, then the conversation, oldest first. */
+export interface ChatMessage {
+  role: "system" | "user" | "assistant";
+  content: string;
+}
+
+/** What one chat request takes: the room the answer gets, how playful it may be, the model, and two words for the logs. */
+export interface ChatRequestOptions {
+  maxTokens: number;
+  temperature: number;
+  /** The model id; the service's default when empty. */
+  model: string;
+  /** What an empty answer's warn line starts with ("aiprimer" for the deck page's primer). */
+  warnLabel?: string;
+  /** What this request's conversation id starts with ("primer" for the deck page's primer). */
+  sessionLabel?: string;
+}
+
+/** One chat answer as the service sent it, with the numbers the pages show beside it; nothing is cleaned here. */
+export interface ChatReply {
+  /** The answer text, untouched. */
   text: string;
   /** Seconds from just before the request to the whole answer being read, to one decimal. */
   seconds: number;
@@ -385,37 +404,43 @@ export interface PrimerAnswer {
   outputTokens: number | null;
   /** The tokens spent thinking, when the model reports them; null otherwise. */
   reasoningTokens: number | null;
+  /** Why the answer ended ("stop", "length"…); null when the service didn't say. */
+  finishReason: string | null;
 }
 
-/** One chat request for a primer, cleaned for the editor; its answer, or an EditError saying what went wrong. */
-export async function writePrimer(access: AiAccess, input: PrimerInput, options: AiOptions, model: string, fetchFn: typeof fetch = fetch): Promise<PrimerAnswer> {
+/**
+ * One chat request to the account's service, for any feature: the answer as it came, or an EditError saying what went
+ * wrong (no answer, a refused key, an empty one). The clock starts as the request leaves and stops once the whole body
+ * has been read, so the wait the caller saw and the number it shows are the same.
+ */
+export async function chatRequest(
+  access: AiAccess,
+  messages: ChatMessage[],
+  options: ChatRequestOptions,
+  fetchFn: typeof fetch = fetch,
+): Promise<ChatReply> {
   const service = SERVICES[access.provider];
-  const prompt = buildPrompt(input, options);
+  const warnLabel = options.warnLabel ?? "aichat";
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), ANSWER_TIMEOUT_MS);
-  // The dialog tells the owner how long a primer took: the clock starts as the request leaves, and stops once the whole
-  // body has been read, so the wait it saw and the number it shows are the same.
   const startedAt = Date.now();
   try {
     let res: Response;
     try {
       res = await fetchFn(service.chatUrl, {
         method: "POST",
-        // Go refuses a chat without a session header (400): each primer is its own one-question conversation, so a new
+        // Go refuses a chat without a session header (400): each request is its own one-question conversation, so a new
         // random id per call, carrying nothing about the account, the deck or the owner.
         headers: {
           ...headers(access.key),
           "Content-Type": "application/json",
-          ...(service.sessionHeader ? { "x-opencode-session": `primer-${crypto.randomUUID()}` } : {}),
+          ...(service.sessionHeader ? { "x-opencode-session": `${options.sessionLabel ?? "chat"}-${crypto.randomUUID()}` } : {}),
         },
         body: JSON.stringify({
-          model: model || AI_PROVIDERS[access.provider].defaultModel,
-          messages: [
-            { role: "system", content: prompt.system },
-            { role: "user", content: prompt.user },
-          ],
-          temperature: 0.7,
-          max_tokens: MAX_TOKENS[options.length],
+          model: options.model || AI_PROVIDERS[access.provider].defaultModel,
+          messages: messages.map((m) => ({ role: m.role, content: m.content })),
+          temperature: options.temperature,
+          max_tokens: options.maxTokens,
           // Read the answer whole: a streamed one is still handled below, in case the service streams anyway.
           stream: false,
         }),
@@ -436,9 +461,8 @@ export async function writePrimer(access: AiAccess, input: PrimerInput, options:
     }
     const seconds = Math.round((Date.now() - startedAt) / 100) / 10;
     const answer = readAnswer(raw);
-    const text = cleanPrimer(answer.text);
-    if (!text) {
-      warnEmpty(res.status, contentType, raw.length, answer);
+    if (answer.text.trim() === "") {
+      warnEmpty(res.status, contentType, raw.length, answer, warnLabel);
       // A service can say the model itself is the problem with a 200; its own words never reach the page.
       if (answer.serviceError) throw new EditError(`${AI_PROVIDERS[access.provider].label} reported a problem with this model; try again or pick another.`);
       if (answer.finishReason === "length") {
@@ -446,10 +470,45 @@ export async function writePrimer(access: AiAccess, input: PrimerInput, options:
       }
       throw new EditError("The AI's answer was empty.");
     }
-    return { text, seconds, outputTokens: outputTokensOf(answer.usage), reasoningTokens: reasoningTokensOf(answer.usage) };
+    return {
+      text: answer.text,
+      seconds,
+      outputTokens: outputTokensOf(answer.usage),
+      reasoningTokens: reasoningTokensOf(answer.usage),
+      finishReason: answer.finishReason,
+    };
   } finally {
     clearTimeout(timer);
   }
+}
+
+/** What one primer request gave back: the text for the editor, and the numbers the dialog shows beside it. */
+export interface PrimerAnswer {
+  text: string;
+  /** Seconds from just before the request to the whole answer being read, to one decimal. */
+  seconds: number;
+  /** The answer's completion tokens; null when the service sent no usage. */
+  outputTokens: number | null;
+  /** The tokens spent thinking, when the model reports them; null otherwise. */
+  reasoningTokens: number | null;
+}
+
+/** One chat request for a primer, cleaned for the editor; its answer, or an EditError saying what went wrong. */
+export async function writePrimer(access: AiAccess, input: PrimerInput, options: AiOptions, model: string, fetchFn: typeof fetch = fetch): Promise<PrimerAnswer> {
+  const prompt = buildPrompt(input, options);
+  const reply = await chatRequest(
+    access,
+    [
+      { role: "system", content: prompt.system },
+      { role: "user", content: prompt.user },
+    ],
+    // A primer may be playful, gets the room its length needs, and is logged and named as the primer's own request.
+    { maxTokens: MAX_TOKENS[options.length], temperature: 0.7, model, warnLabel: "aiprimer", sessionLabel: "primer" },
+    fetchFn,
+  );
+  const text = cleanPrimer(reply.text);
+  if (!text) throw new EditError("The AI's answer was empty.");
+  return { text, seconds: reply.seconds, outputTokens: reply.outputTokens, reasoningTokens: reply.reasoningTokens };
 }
 
 /** "Bracket 2 (Core)" for a bracket, or null (the app's bracketName). */
