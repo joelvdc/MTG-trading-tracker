@@ -1891,18 +1891,25 @@ button.link.left {
   align-self: center;
 }
 
-/* The scores' date and the deck's legality, right of the scores (inside the deck page's scores card). */
+/* The scores' date and the deck's legality, right of the scores (inside the deck page's scores card). The box keeps its
+   natural width so its lines never wrap word by word (2026-12-02). */
 .deck-meta {
   display: flex;
   flex-direction: column;
   gap: 2px;
   align-self: center;
   min-width: 0;
-  flex: 0 1 320px;
+  flex: 0 0 auto;
 }
 
 .deck-meta p {
   margin: 0;
+  white-space: nowrap;
+}
+
+/* A problem sentence may still wrap on a phone. */
+.deck-meta p.warn-text {
+  white-space: normal;
 }
 
 /* In the scores card the legality needs no line above it (the shared page keeps it). */
@@ -1917,7 +1924,7 @@ button.link.left {
 }
 
 /* On a wide window the scores card stays on one line: the scores, the legality and date, then the buttons. The legality
-   takes the leftover room and its text may wrap inside it; below 1100px the rows wrap as before. */
+   keeps its natural width too (only its problem sentences wrap); below 1100px the rows wrap as before. */
 @media (min-width: 1100px) {
   .deck-scores {
     flex-wrap: nowrap;
@@ -1929,7 +1936,7 @@ button.link.left {
   }
 
   .deck-meta {
-    flex: 1 1 auto;
+    flex: 0 0 auto;
     min-width: 0;
   }
 
@@ -3276,8 +3283,30 @@ details.deck-section > summary .mini-head {
   margin: 4px 0;
   white-space: pre-line;
 }
-.card-window-tabs {
+/* The Versions / Rulings tabs of a card window: plain underlined tabs, the chosen one in the accent colour (2026-12-02). */
+.card-tabs {
+  display: flex;
+  gap: 4px;
+  border-bottom: 1px solid var(--line-soft);
   margin-bottom: 10px;
+}
+.card-tabs button {
+  background: none;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+  padding: 8px 14px;
+  color: var(--muted);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.card-tabs button:hover {
+  color: var(--text);
+}
+.card-tabs button.on {
+  color: var(--accent);
+  border-bottom-color: var(--accent);
 }
 .legal-grid {
   list-style: none;

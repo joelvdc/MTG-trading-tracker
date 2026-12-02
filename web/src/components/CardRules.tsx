@@ -105,7 +105,7 @@ export function CardRulesTabs({ scryfallId, between, children }: { scryfallId: s
     <>
       <CardText {...r} />
       {between}
-      <div className="seg text card-window-tabs" role="tablist" aria-label="Card information">
+      <div className="card-tabs" role="tablist" aria-label="Card information">
         <button role="tab" aria-selected={tab === "versions"} className={tab === "versions" ? "on" : ""} onClick={() => setTab("versions")}>
           Versions
         </button>

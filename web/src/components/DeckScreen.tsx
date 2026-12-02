@@ -935,8 +935,8 @@ export function DeckScreen({ source }: { source: { kind: "deck"; id: string } | 
                 Recommendations
               </button>
               {!precon && aiReady(ai) && (ai?.left.upgrades ?? 0) > 0 && (
-                <button className="btn small-btn" onClick={() => setUpgradesOpen(true)} title="Swaps from the cards you own, suggested by AI">
-                  Upgrades from my cards
+                <button className="btn small-btn" onClick={() => setUpgradesOpen(true)} title="Upgrades from my cards">
+                  Upgrades
                 </button>
               )}
               {!precon && (
