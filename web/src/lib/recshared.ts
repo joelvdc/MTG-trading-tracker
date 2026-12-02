@@ -5,6 +5,9 @@ import type { CardRef } from "./syncfile";
 export type RecSource = "edhrec" | "recommander";
 export const REC_SOURCES: Record<RecSource, string> = { edhrec: "EDHREC", recommander: "recommander.cards" };
 
+/** Where a set of recommendations came from: a service's card lists, or the AI's own suggestions (lib/airecs.ts). */
+export type RecResultSource = RecSource | "ai";
+
 export interface RecCard {
   name: string;
   card: CardRef | null;
@@ -25,6 +28,8 @@ export interface RecCard {
   owned?: number;
   /** Whether the card is on the wishlist and not received yet (filled in by the website's route). */
   wished?: boolean;
+  /** Why the AI suggests it, in its own words (lib/airecs.ts); missing for a service's picks. */
+  reason?: string;
 }
 
 export interface RecSection {
@@ -34,7 +39,7 @@ export interface RecSection {
 }
 
 export interface RecResult {
-  source: RecSource;
+  source: RecResultSource;
   fetchedAt: number;
   sections: RecSection[];
   note: string | null;
