@@ -149,8 +149,8 @@ class AppContainer(context: Context) {
     val sync = SyncManager(context, db, store, nextcloud, webAccount, network, appScope)
     /** The website's AI (since 1.125): primers, rules answers, upgrades and recommendations, within the account's daily limits. */
     val webAi = com.mtgtrader.data.WebAi(sync, webAccount)
-    /** The rules chats kept on this phone (since 1.125): never synced, at most twenty. */
-    val rulesChats = com.mtgtrader.data.RulesChats(context.filesDir)
+    /** The kept rules chats (since 1.125; since 1.126 kept with the account and shared with the website), at most fifty. */
+    val rulesChats = com.mtgtrader.data.RulesChats(context.filesDir, com.mtgtrader.data.WebRulesChats(sync, webAccount))
     val backups = com.mtgtrader.data.Backups(context, store, sync)
 
     /** The life tracker's games and players (since 1.47). */

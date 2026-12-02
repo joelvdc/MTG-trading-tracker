@@ -12,7 +12,7 @@ import {
   type RulesController,
   type RulesZone,
 } from "@/lib/airulesshared";
-import { CHATS_KEY, chatTitle, historyFor, keepChat, readChats, type RulesChat, type RulesChatCard, type RulesChatMessage } from "@/lib/ruleschats";
+import { chatMatches, chatTitle, historyFor, KEPT_CHATS, OLD_CHATS_KEY, readOldChats, type RulesChat, type RulesChatCard, type RulesChatMessage, type RulesChatSummary } from "@/lib/ruleschats";
 import type { FoundCard } from "@/lib/scryfall";
 import { api, formatDate } from "./api";
 import { PrimerText } from "./DeckNotes";
@@ -30,6 +30,11 @@ interface RulesAnswer {
   model: string;
   left: number;
   seconds: number;
+}
+
+/** A new chat's id: random, so a chat started on the phone and one started here never share one. */
+function newChatId(): string {
+  return typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2)}`;
 }
 
 /** A card row as a chat starts it: the phone's own default, "not specified" for both. */
@@ -53,7 +58,7 @@ function cardsLine(cards: RulesChatCard[]): string {
 /**
  * A rules chat: the cards at the table with where they are and whose they are, the situation, and the website's AI's
  * answers. Every send passes the cards as they are now and what was said before, so a follow-up needs no repeating.
- * Each answer is kept in this browser, so the chat can be found again at the table. Inline shows the chat as a section
+ * Each answer is kept with the account (shared with the phone), so the chat can be found again at the table. Inline shows the chat as a section
  * of a page instead of a window.
  */
 export function RulesChatDialog({ start, onClose, inline = false }: { start?: RulesChatStart; onClose?: () => void; inline?: boolean }) {
@@ -83,21 +88,38 @@ function RulesChatBody({ start }: { start?: RulesChatStart }) {
   const [situation, setSituation] = useState("");
   const [messages, setMessages] = useState<RulesChatMessage[]>([]);
   // The chat being added to: its id and when it started, so each save replaces the same kept chat.
-  const [chat, setChat] = useState<{ id: string; startedAt: number } | null>(null);
-  const [kept, setKept] = useState<RulesChat[]>([]);
+  const [chat, setChat] = useState<{ id: string; created: number } | null>(null);
+  // The account's kept chats (shared with the phone), without their messages; null until the list is first opened.
+  const [kept, setKept] = useState<RulesChatSummary[] | null>(null);
+  const [filter, setFilter] = useState("");
   const [listing, setListing] = useState(false);
   const [asking, setAsking] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  // How many rules questions today's latest answer left; null until this visit got an answer.
-  const [left, setLeft] = useState<number | null>(null);
   const [query, setQuery] = useState("");
   const [found, setFound] = useState<FoundCard[]>([]);
   // The end of the chat: what a new answer scrolls into sight, just above the question box.
   const newest = useRef<HTMLDivElement>(null);
 
+  // The kept chats are read when the list opens. The chats this browser kept before they moved to the account
+  // (2026-12-02) are sent there first, once.
   useEffect(() => {
-    setKept(readChats(localStorage.getItem(CHATS_KEY)));
-  }, []);
+    if (!listing) return;
+    let live = true;
+    void (async () => {
+      const old = readOldChats(localStorage.getItem(OLD_CHATS_KEY));
+      if (old.length > 0) {
+        const moved = await api<{ chats?: RulesChatSummary[] }>("/api/ruleschats", { chats: old.slice(0, KEPT_CHATS) });
+        if (moved.ok) localStorage.removeItem(OLD_CHATS_KEY);
+      }
+      const r = await api<{ chats?: RulesChatSummary[] }>("/api/ruleschats");
+      if (!live) return;
+      if (r.ok) setKept(r.data.chats ?? []);
+      else setError(r.data.error ?? "Could not read the kept chats.");
+    })();
+    return () => {
+      live = false;
+    };
+  }, [listing]);
 
   // Each new message scrolls into sight, just above the question box.
   useEffect(() => {
@@ -127,22 +149,36 @@ function RulesChatBody({ start }: { start?: RulesChatStart }) {
     };
   }, [query]);
 
-  /** Keeps [spoken] in this browser, first in the kept list. */
-  function save(spoken: RulesChat) {
-    const next = keepChat(readChats(localStorage.getItem(CHATS_KEY)), spoken);
-    localStorage.setItem(CHATS_KEY, JSON.stringify(next));
-    setKept(next);
+  /** Keeps [spoken] with the account, so the phone and every browser find it too. */
+  async function save(spoken: RulesChat) {
+    const r = await api<{ chats?: RulesChatSummary[] }>("/api/ruleschats", { chats: [spoken] });
+    if (r.ok) setKept(r.data.chats ?? null);
+    else setError(r.data.error ?? "Could not keep the chat.");
   }
 
-  /** Shows [old], a chat kept earlier, in place of what is here. */
-  function show(old: RulesChat) {
-    setCards(old.cards.map((c) => ({ ...c })));
-    setMessages(old.messages);
-    setChat({ id: old.id, startedAt: old.startedAt });
-    setSituation("");
-    setLeft(null);
+  /** Shows the kept chat [old] in place of what is here, read with its messages. */
+  async function show(old: RulesChatSummary) {
     setError(null);
+    const r = await api<{ chat?: RulesChat }>(`/api/ruleschats?id=${encodeURIComponent(old.id)}`);
+    if (!r.ok || !r.data.chat) {
+      setError(r.data.error ?? "Could not read the chat.");
+      return;
+    }
+    const got = r.data.chat;
+    setCards(got.cards.map((c) => ({ ...c })));
+    setMessages(got.messages);
+    setChat({ id: got.id, created: got.created });
+    setSituation("");
     setListing(false);
+  }
+
+  /** Forgets the kept chat [old], on the phone too. */
+  async function remove(old: RulesChatSummary) {
+    setError(null);
+    const r = await api<{ chats?: RulesChatSummary[] }>("/api/ruleschats", { delete: old.id });
+    if (r.ok) setKept(r.data.chats ?? []);
+    else setError(r.data.error ?? "Could not delete the chat.");
+    if (r.ok && chat?.id === old.id) setChat(null);
   }
 
   /** Starts again: empty, or with the card the window was opened for. */
@@ -151,7 +187,6 @@ function RulesChatBody({ start }: { start?: RulesChatStart }) {
     setMessages([]);
     setChat(null);
     setSituation("");
-    setLeft(null);
     setError(null);
     setQuery("");
     setFound([]);
@@ -162,13 +197,11 @@ function RulesChatBody({ start }: { start?: RulesChatStart }) {
   async function ask() {
     if (asking || cards.length === 0) return;
     const question = situation.trim();
-    const now = Date.now();
-    const id = chat?.id ?? String(now);
-    const startedAt = chat?.startedAt ?? now;
-    const before: RulesChat = { id, startedAt, cards, messages };
+    const id = chat?.id ?? newChatId();
+    const created = chat?.created ?? Date.now();
     setAsking(true);
     setError(null);
-    const r = await api<RulesAnswer>("/api/airules", { cards, situation: question, history: historyFor(before) });
+    const r = await api<RulesAnswer>("/api/airules", { cards, situation: question, history: historyFor({ messages }) });
     setAsking(false);
     if (!r.ok || typeof r.data.text !== "string") {
       setError(r.data.error ?? "Could not ask the rules question.");
@@ -177,14 +210,13 @@ function RulesChatBody({ start }: { start?: RulesChatStart }) {
     const said: RulesChatMessage[] = [
       ...messages,
       // The question keeps the cards as they were, so the chat still shows them when a later question changes them.
-      { role: "user", content: question === "" ? DEFAULT_QUESTION : question, cards },
-      { role: "assistant", content: r.data.text, model: r.data.model, seconds: r.data.seconds },
+      { role: "user", text: question === "" ? DEFAULT_QUESTION : question, cards },
+      { role: "assistant", text: r.data.text, model: r.data.model, seconds: r.data.seconds, left: r.data.left },
     ];
-    setChat({ id, startedAt });
+    setChat({ id, created });
     setMessages(said);
     setSituation("");
-    setLeft(r.data.left);
-    save({ id, startedAt, cards, messages: said });
+    void save({ id, created, updated: Date.now(), cards, messages: said });
   }
 
   const setCard = (i: number, patch: Partial<RulesChatCard>) => setCards((old) => old.map((c, j) => (j === i ? { ...c, ...patch } : c)));
@@ -194,6 +226,7 @@ function RulesChatBody({ start }: { start?: RulesChatStart }) {
     setFound([]);
     setCards((old) => (old.length >= MAX_CARDS || old.some((c) => c.name === card.card.name) ? old : [...old, { name: card.card.name, scryfallId: card.card.scryfallId, zone: "none", controller: "none" }]));
   };
+  const shown = (kept ?? []).filter((c) => chatMatches(c, filter));
 
   return (
     <div className="stack">
@@ -209,16 +242,23 @@ function RulesChatBody({ start }: { start?: RulesChatStart }) {
             <button type="button" className="btn small-btn" disabled={asking} onClick={restart}>
               New chat
             </button>
+            <input type="search" aria-label="Filter by card" placeholder="Filter by card" value={filter} onChange={(e) => setFilter(e.target.value)} />
           </div>
-          {kept.length === 0 ? (
-            <div className="muted small">No kept chats.</div>
+          {error && <div className="bar error">{error}</div>}
+          {kept === null ? (
+            <div className="muted small">Loading…</div>
+          ) : shown.length === 0 ? (
+            <div className="muted small">{kept.length === 0 ? "No kept chats." : "No chats with that card."}</div>
           ) : (
             <ul className="names">
-              {kept.map((c) => (
-                <li key={c.id}>
-                  <button type="button" className="name-btn" onClick={() => show(c)}>
+              {shown.map((c) => (
+                <li key={c.id} className="rules-kept-row">
+                  <button type="button" className="name-btn" onClick={() => void show(c)}>
                     <span>{chatTitle(c)}</span>
-                    <span className="muted small">{formatDate(c.startedAt)}</span>
+                    <span className="muted small">{formatDate(c.updated)}</span>
+                  </button>
+                  <button type="button" className="btn small-btn" aria-label={`Delete ${chatTitle(c)}`} onClick={() => void remove(c)}>
+                    ×
                   </button>
                 </li>
               ))}
@@ -233,18 +273,17 @@ function RulesChatBody({ start }: { start?: RulesChatStart }) {
                 if (m.role === "user")
                   return (
                     <div key={i}>
-                      <div className="rules-question">{m.content}</div>
+                      <div className="rules-question">{m.text}</div>
                       {m.cards && m.cards.length > 0 && <div className="muted small">{cardsLine(m.cards)}</div>}
                     </div>
                   );
                 const seconds = secondsText(m.seconds);
-                // The latest answer also says how many rules questions today has left.
-                const note = [m.model ?? "", seconds === "" ? "" : `${seconds} s`, i === messages.length - 1 && left !== null ? `${left} left today` : ""]
+                const note = [m.model ?? "", seconds === "" ? "" : `${seconds} s`, m.left === undefined ? "" : `${m.left} left today`]
                   .filter((s) => s !== "")
                   .join(" · ");
                 return (
                   <div key={i}>
-                    <PrimerText text={m.content} />
+                    <PrimerText text={m.text} />
                     {note !== "" && <div className="muted small">{note}</div>}
                   </div>
                 );

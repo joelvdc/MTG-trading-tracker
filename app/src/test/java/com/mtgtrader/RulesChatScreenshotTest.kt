@@ -1,6 +1,9 @@
 package com.mtgtrader
 
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.ui.unit.dp
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.ui.Modifier
@@ -8,9 +11,11 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import com.github.takahirom.roborazzi.ExperimentalRoborazziApi
 import com.github.takahirom.roborazzi.captureScreenRoboImage
 import com.mtgtrader.data.RulesCard
+import com.mtgtrader.data.RulesChat
 import com.mtgtrader.data.RulesChatEntry
 import com.mtgtrader.ui.MtgColors
 import com.mtgtrader.ui.RulesChatContent
+import com.mtgtrader.ui.RulesChatsList
 import com.mtgtrader.ui.RulesChatState
 import org.junit.Rule
 import org.junit.Test
@@ -81,5 +86,27 @@ class RulesChatScreenshotTest {
         }
         // A whole screen, so the field and Ask under the messages are in the picture too.
         captureScreenRoboImage("src/test/screenshots/rules_chat.png", roborazziOptions = screenshotOptions)
+    }
+
+    /** The kept chats (since 1.126 the account's, shared with the website): the card filter, then three chats. */
+    @OptIn(ExperimentalRoborazziApi::class)
+    @Test
+    fun keptChats() {
+        val day = 86_400_000L
+        val start = 1_764_000_000_000L
+        val chats = listOf(
+            RulesChat("a", start, start + 2 * day, listOf(RulesCard("Sol Ring"), RulesCard("Shatter"))),
+            RulesChat("b", start, start + day, listOf(RulesCard("Teval, the Balanced Scale")), full = false),
+            RulesChat("c", start, start, listOf(RulesCard("Arcane Signet"), RulesCard("Torpor Orb"), RulesCard("Blood Artist"))),
+        )
+        compose.setContent {
+            MtgColors(dark = false) {
+                Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+                    // The window's inside: the window itself with a text field never settles in the computer's renderer.
+                    Box(Modifier.padding(24.dp)) { RulesChatsList(chats = chats, error = null, onOpen = {}, onDelete = {}) }
+                }
+            }
+        }
+        captureScreenRoboImage("src/test/screenshots/rules_kept_chats.png", roborazziOptions = screenshotOptions)
     }
 }

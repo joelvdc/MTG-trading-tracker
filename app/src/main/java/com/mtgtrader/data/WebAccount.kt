@@ -247,6 +247,29 @@ class WebAccountClient(http: OkHttpClient, private val base: String = BASE) {
             json.decodeFromString(RulesAnswer.serializer(), text)
         }
 
+    /** The account's kept rules chats without their messages, newest first (GET /api/app/ruleschats). Since 1.126. */
+    suspend fun rulesChatList(login: WebLogin): List<RulesChatSummary> = aiJson(login, "api/app/ruleschats") { text ->
+        json.decodeFromString(RulesChatList.serializer(), text).chats
+    }
+
+    /** One kept rules chat with its messages (GET /api/app/ruleschats?id=). Since 1.126. */
+    suspend fun rulesChat(login: WebLogin, id: String): RulesChat =
+        aiJson(login, "api/app/ruleschats?id=" + java.net.URLEncoder.encode(id, "UTF-8")) { text ->
+            json.decodeFromString(RulesChatOne.serializer(), text).chat
+        }
+
+    /** Keeps [chats] with the account and answers its list after (POST /api/app/ruleschats {chats}). Since 1.126. */
+    suspend fun saveRulesChats(login: WebLogin, chats: List<RulesChat>): List<RulesChatSummary> =
+        aiPost(login, "api/app/ruleschats", bodies.encodeToString(RulesChatSave.serializer(), RulesChatSave(chats))) { text ->
+            json.decodeFromString(RulesChatList.serializer(), text).chats
+        }
+
+    /** Forgets one kept rules chat and answers the list after (POST /api/app/ruleschats {delete}). Since 1.126. */
+    suspend fun deleteRulesChat(login: WebLogin, id: String): List<RulesChatSummary> =
+        aiPost(login, "api/app/ruleschats", buildJsonObject { put("delete", id) }.toString()) { text ->
+            json.decodeFromString(RulesChatList.serializer(), text).chats
+        }
+
     /** Swaps the AI suggests for a deck from the owner's spare cards (POST /api/app/aiupgrades). Since 1.125. */
     suspend fun aiUpgrades(login: WebLogin, request: UpgradesRequest): UpgradesAnswer =
         aiPost(login, "api/app/aiupgrades", bodies.encodeToString(UpgradesRequest.serializer(), request)) { text ->
@@ -417,3 +440,15 @@ class WebAccountClient(http: OkHttpClient, private val base: String = BASE) {
         const val AI_READ_SECONDS = 130L
     }
 }
+
+/** The website's list of kept rules chats. Since 1.126. */
+@kotlinx.serialization.Serializable
+internal data class RulesChatList(val chats: List<RulesChatSummary> = emptyList())
+
+/** One kept rules chat as the website answers it. Since 1.126. */
+@kotlinx.serialization.Serializable
+internal data class RulesChatOne(val chat: RulesChat)
+
+/** The chats a phone sends to be kept. Since 1.126. */
+@kotlinx.serialization.Serializable
+internal data class RulesChatSave(val chats: List<RulesChat>)

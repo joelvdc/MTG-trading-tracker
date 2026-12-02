@@ -307,3 +307,17 @@ class WebAi(private val sync: SyncManager, private val web: WebAccountClient) {
         const val LOGIN_NEEDED = "This needs an MTG Trader account (Settings → Sync)."
     }
 }
+
+/**
+ * The kept rules chats on the website (since 1.126), with this phone's web login: the account's one list, shared with
+ * the website's rules chat and the owner's other phones. Every call answers null without a web login.
+ */
+class WebRulesChats(private val sync: SyncManager, private val web: WebAccountClient) : RulesChatRemote {
+    override suspend fun list(): List<RulesChatSummary>? = sync.webLogin()?.let { web.rulesChatList(it) }
+
+    override suspend fun get(id: String): RulesChat? = sync.webLogin()?.let { web.rulesChat(it, id) }
+
+    override suspend fun save(chats: List<RulesChat>): List<RulesChatSummary>? = sync.webLogin()?.let { web.saveRulesChats(it, chats) }
+
+    override suspend fun delete(id: String): List<RulesChatSummary>? = sync.webLogin()?.let { web.deleteRulesChat(it, id) }
+}

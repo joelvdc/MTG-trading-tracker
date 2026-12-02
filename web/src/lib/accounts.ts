@@ -94,6 +94,17 @@ export interface BackupTarget {
 }
 
 /** An account's own AI key: which service, the key sealed with SESSION_SECRET, and when it was saved. */
+/** One kept rules chat as the rules_chats table holds it: its cards and messages as JSON (lib/ruleschatsync.ts). */
+export interface RulesChatRow {
+  id: string;
+  created: number;
+  updated: number;
+  /** The chat's cards, as JSON. */
+  cards: string;
+  /** The chat's messages, as JSON ("[]" in a list, which doesn't read them). */
+  messages: string;
+}
+
 export interface AiKey {
   provider: string;
   sealedKey: string;
@@ -156,6 +167,17 @@ export interface AccountStore {
   aiModels(accountId: number): Promise<Partial<Record<AiFeature, AiModelChoice>>>;
   /** Saves (or replaces) one feature's default model; null deletes it (the feature goes back to the service's default). */
   setAiModel(accountId: number, feature: AiFeature, choice: AiModelChoice | null, now: number): Promise<void>;
+  /** The account's kept rules chats, newest first, without their messages. */
+  rulesChatList(accountId: number): Promise<RulesChatRow[]>;
+  /** One kept rules chat with its messages; null when there is none with that id. */
+  rulesChat(accountId: number, id: string): Promise<RulesChatRow | null>;
+  /**
+   * Keeps one rules chat (replacing the one with its id unless that one was spoken in later), then only the newest
+   * [keep] of the account's chats.
+   */
+  saveRulesChat(accountId: number, chat: RulesChatRow, keep: number): Promise<void>;
+  /** Forgets one kept rules chat. */
+  deleteRulesChat(accountId: number, id: string): Promise<void>;
   /** Accounts with a backup target, for the nightly copy. */
   withBackupTargets(): Promise<{ accountId: number; target: BackupTarget }[]>;
   /** The automatic categories (lib/autocategories.ts) for these name keys, in order; shared by every account. */
@@ -365,6 +387,7 @@ export function memoryStore(): AccountStore {
   const aiKeys = new Map<number, AiKey>();
   const limitRows = new Map<number, AiLimits>();
   const modelRows = new Map<number, Map<AiFeature, AiModelChoice>>();
+  const chatRows = new Map<number, Map<string, RulesChatRow>>();
   let tags = new Map<string, string[]>();
   let tagsAt: number | null = null;
   let facts = new Map<string, CardFact>();
@@ -494,6 +517,20 @@ export function memoryStore(): AccountStore {
       if (saved.size > 0) modelRows.set(id, saved);
       else modelRows.delete(id);
     },
+    rulesChatList: async (id) =>
+      [...(chatRows.get(id)?.values() ?? [])].sort((a, b) => b.updated - a.updated).map((r) => ({ ...r, messages: "[]" })),
+    rulesChat: async (id, chatId) => {
+      const r = chatRows.get(id)?.get(chatId);
+      return r ? { ...r } : null;
+    },
+    saveRulesChat: async (id, chat, keep) => {
+      const rows = chatRows.get(id) ?? new Map<string, RulesChatRow>();
+      const old = rows.get(chat.id);
+      if (!old || old.updated <= chat.updated) rows.set(chat.id, { ...chat });
+      const kept = [...rows.values()].sort((a, b) => b.updated - a.updated).slice(0, keep);
+      chatRows.set(id, new Map(kept.map((r) => [r.id, r])));
+    },
+    deleteRulesChat: async (id, chatId) => void chatRows.get(id)?.delete(chatId),
     withBackupTargets: async () => [...targets.entries()].map(([accountId, target]) => ({ accountId, target })),
     tagCategories: async (keys) => new Map(keys.flatMap((k) => (tags.has(k) ? [[k, [...tags.get(k)!]] as [string, string[]]] : []))),
     replaceTagCategories: async (rows, now) => {
@@ -767,6 +804,16 @@ const SCHEMA = [
      model TEXT NOT NULL,
      saved_at BIGINT NOT NULL,
      PRIMARY KEY (account_id, feature))`,
+  // 2026-12-02: the kept rules chats an account shares between its phones and the website (lib/ruleschatsync.ts), at
+  // most 50 per account; cards and messages as JSON.
+  `CREATE TABLE IF NOT EXISTS rules_chats (
+     account_id INTEGER NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,
+     id TEXT NOT NULL,
+     created BIGINT NOT NULL,
+     updated BIGINT NOT NULL,
+     cards TEXT NOT NULL,
+     messages TEXT NOT NULL,
+     PRIMARY KEY (account_id, id))`,
   // 2026-11-22: optional two-step login (an authenticator app; the secret sealed with SESSION_SECRET) and the
   // "Forgot password?" links (one use, an hour).
   `CREATE TABLE IF NOT EXISTS two_factor (
@@ -977,6 +1024,33 @@ export function sqlStore(run: (text: string, params: unknown[]) => Promise<Row[]
             [id, feature, choice.provider, choice.model, now],
           )
         : await q("DELETE FROM ai_models WHERE account_id = $1 AND feature = $2", [id, feature])),
+    rulesChatList: async (id) =>
+      (await q("SELECT id, created, updated, cards FROM rules_chats WHERE account_id = $1 ORDER BY updated DESC", [id])).map((r) => ({
+        id: String(r.id),
+        created: Number(r.created),
+        updated: Number(r.updated),
+        cards: String(r.cards),
+        messages: "[]",
+      })),
+    rulesChat: async (id, chatId) => {
+      const [r] = await q("SELECT id, created, updated, cards, messages FROM rules_chats WHERE account_id = $1 AND id = $2", [id, chatId]);
+      return r ? { id: String(r.id), created: Number(r.created), updated: Number(r.updated), cards: String(r.cards), messages: String(r.messages) } : null;
+    },
+    saveRulesChat: async (id, chat, keep) => {
+      // A copy older than the one kept (a phone that was offline, or a first move) leaves the newer one as it is.
+      await q(
+        `INSERT INTO rules_chats (account_id, id, created, updated, cards, messages) VALUES ($1, $2, $3, $4, $5, $6)
+         ON CONFLICT (account_id, id) DO UPDATE SET created = EXCLUDED.created, updated = EXCLUDED.updated, cards = EXCLUDED.cards,
+           messages = EXCLUDED.messages WHERE rules_chats.updated <= EXCLUDED.updated`,
+        [id, chat.id, chat.created, chat.updated, chat.cards, chat.messages],
+      );
+      await q(
+        `DELETE FROM rules_chats WHERE account_id = $1 AND id NOT IN
+           (SELECT id FROM rules_chats WHERE account_id = $1 ORDER BY updated DESC, id LIMIT $2)`,
+        [id, keep],
+      );
+    },
+    deleteRulesChat: async (id, chatId) => void (await q("DELETE FROM rules_chats WHERE account_id = $1 AND id = $2", [id, chatId])),
     tagCategories: async (keys) => {
       const found = await shared(freshTags(), keys, async (missing) =>
         (await q("SELECT name_key, categories FROM card_tags WHERE name_key = ANY($1::text[])", [missing])).map(

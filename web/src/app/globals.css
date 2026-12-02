@@ -5050,6 +5050,16 @@ div.primer-ai-body {
 .rules-card-row .btn {
   margin-left: auto;
 }
+/* A kept chat in the list: its title and date, then the × that deletes it. */
+.rules-kept-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.rules-kept-row .name-btn {
+  flex: 1;
+  min-width: 0;
+}
 /* The questions and the answers, one under another. */
 .rules-messages {
   display: flex;

@@ -71,7 +71,7 @@ fun NavController.openRulesChat(name: String, scryfallId: String?) {
     navigate("ruleschat?name=" + Uri.encode(name) + id)
 }
 
-/** Opens a rules chat kept on this phone again (since 1.125), by its [chatId]. */
+/** Opens a kept rules chat again (since 1.125), by its [chatId]. */
 fun NavController.openKeptRulesChat(chatId: String) = navigate("ruleschat?chat=" + Uri.encode(chatId))
 
 /**
@@ -145,7 +145,7 @@ internal fun rulesCardsLine(cards: List<RulesCard>): String = cards.joinToString
 /**
  * A rules chat (since 1.125): the cards at the table and the situation, then the website's AI's answers, written like a
  * primer. Every send passes the cards as they are now and what was said before, so a follow-up needs no repeating. The
- * chat is kept on this phone after each answer, so it can be found again at the table.
+ * chat is kept with the account after each answer (since 1.126, shared with the website), so it can be found again.
  */
 @Composable
 fun RulesChatScreen(nav: NavController, name: String?, scryfallId: String?, chatId: String?) {
@@ -167,9 +167,10 @@ fun RulesChatScreen(nav: NavController, name: String?, scryfallId: String?, chat
         state.error = null
     }
 
-    // The chat the screen was opened for: a kept one by its id, or a new one about the card a window asked about.
+    // The chat the screen was opened for: a kept one by its id (read from the website when this phone only has it
+    // listed), or a new one about the card a window asked about.
     LaunchedEffect(chatId, name, scryfallId) {
-        val saved = chatId?.let { c.rulesChats.get(it) }
+        val saved = chatId?.let { id -> runCatching { c.rulesChats.open(id) }.getOrNull() ?: c.rulesChats.get(id)?.takeIf { it.full } }
         if (saved != null) {
             show(saved)
             return@LaunchedEffect
@@ -188,7 +189,7 @@ fun RulesChatScreen(nav: NavController, name: String?, scryfallId: String?, chat
         val before = state.messages
         state.error = null
         state.working = true
-        state.messages = before + RulesChatEntry("user", question)
+        state.messages = before + RulesChatEntry("user", question, cards = state.cards)
         scope.launch {
             try {
                 val answer = c.webAi.rules(
@@ -201,7 +202,8 @@ fun RulesChatScreen(nav: NavController, name: String?, scryfallId: String?, chat
                 state.messages = state.messages + RulesChatEntry("assistant", answer.text, answer.model, answer.seconds, answer.left)
                 state.situation = ""
                 state.working = false
-                c.rulesChats.save(RulesChat(state.id, state.created, System.currentTimeMillis(), state.cards, state.messages))
+                // Kept with the account, so the website and the owner's other phones find it too.
+                c.rulesChats.saveAndSend(RulesChat(state.id, state.created, System.currentTimeMillis(), state.cards, state.messages))
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -240,11 +242,49 @@ fun RulesChatScreen(nav: NavController, name: String?, scryfallId: String?, chat
     )
 
     if (historyOpen) {
+        var listError by remember { mutableStateOf<String?>(null) }
+        // The account's list, from the website (this phone's copy shows while it comes, and without a connection).
+        LaunchedEffect(Unit) {
+            try {
+                c.rulesChats.refresh()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                listError = e.message ?: "Couldn't read the kept chats."
+            }
+        }
         RulesChatsDialog(
             chats = kept,
+            error = listError,
             onDismiss = { historyOpen = false },
-            onOpen = { chat -> historyOpen = false; show(chat) },
-            onDelete = { c.rulesChats.delete(it) },
+            onOpen = { chat ->
+                scope.launch {
+                    try {
+                        val full = c.rulesChats.open(chat.id)
+                        if (full != null && full.full) {
+                            historyOpen = false
+                            show(full)
+                        } else {
+                            listError = "That chat isn't kept any more."
+                        }
+                    } catch (e: CancellationException) {
+                        throw e
+                    } catch (e: Exception) {
+                        listError = e.message ?: "Couldn't open the chat."
+                    }
+                }
+            },
+            onDelete = { id ->
+                scope.launch {
+                    try {
+                        c.rulesChats.remove(id)
+                    } catch (e: CancellationException) {
+                        throw e
+                    } catch (e: Exception) {
+                        listError = e.message ?: "Couldn't delete the chat."
+                    }
+                }
+            },
         )
     }
     picture?.let { CardImageDialog(it) { picture = null } }
@@ -311,7 +351,7 @@ internal fun RulesChatContent(
                         Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                             if (entry.text.isNotBlank()) Text(entry.text, style = MaterialTheme.typography.bodySmall)
                             Text(
-                                rulesCardsLine(state.cards),
+                                rulesCardsLine(entry.cards ?: state.cards),
                                 style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
@@ -416,33 +456,60 @@ private fun RulesCardsBlock(
     TextButton(onClick = { adding = !adding; query = ""; names = emptyList() }, enabled = !state.working) { Text("+ Card") }
 }
 
-/** The chats kept on this phone, newest first: their cards and date (tap one to open it again), and a ✕ to delete one. */
+/**
+ * The account's kept chats, newest first (since 1.126 shared with the website): a filter by card, then each chat's cards
+ * and date (tap one to open it again) and a ✕ to delete it everywhere.
+ */
 @Composable
-private fun RulesChatsDialog(chats: List<RulesChat>, onDismiss: () -> Unit, onOpen: (RulesChat) -> Unit, onDelete: (String) -> Unit) {
+internal fun RulesChatsDialog(
+    chats: List<RulesChat>,
+    error: String?,
+    onDismiss: () -> Unit,
+    onOpen: (RulesChat) -> Unit,
+    onDelete: (String) -> Unit,
+) {
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text("Kept chats") },
-        text = {
-            if (chats.isEmpty()) {
-                Text("No kept chats.", style = MaterialTheme.typography.bodyMedium)
-            } else {
-                Column(Modifier.heightIn(max = 420.dp).verticalScroll(rememberScrollState())) {
-                    chats.forEach { chat ->
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Column(Modifier.weight(1f).clickable { onOpen(chat) }.padding(vertical = 6.dp)) {
-                                Text(chat.title, style = MaterialTheme.typography.bodyMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                                Text(
-                                    Fmt.date(chat.updated),
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                )
-                            }
-                            IconButton(onClick = { onDelete(chat.id) }) { Icon(Icons.Default.Close, "Delete the chat") }
+        text = { RulesChatsList(chats, error, onOpen, onDelete) },
+        confirmButton = { TextButton(onClick = onDismiss) { Text("Close") } },
+    )
+}
+
+/** The kept chats window's inside (a screenshot test draws this): the filter, then the chats it shows. */
+@Composable
+internal fun RulesChatsList(chats: List<RulesChat>, error: String?, onOpen: (RulesChat) -> Unit, onDelete: (String) -> Unit) {
+    var filter by remember { mutableStateOf("") }
+    val shown = chats.filter { it.matches(filter) }
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        if (chats.isNotEmpty()) {
+            OutlinedTextField(
+                value = filter,
+                onValueChange = { filter = it },
+                label = { Text("Filter by card") },
+                singleLine = true,
+                modifier = Modifier.fillMaxWidth(),
+            )
+        }
+        error?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error) }
+        if (shown.isEmpty()) {
+            Text(if (chats.isEmpty()) "No kept chats." else "No chats with that card.", style = MaterialTheme.typography.bodyMedium)
+        } else {
+            Column(Modifier.heightIn(max = 420.dp).verticalScroll(rememberScrollState())) {
+                shown.forEach { chat ->
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f).clickable { onOpen(chat) }.padding(vertical = 6.dp)) {
+                            Text(chat.title, style = MaterialTheme.typography.bodyMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                            Text(
+                                Fmt.date(chat.updated),
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
                         }
+                        IconButton(onClick = { onDelete(chat.id) }) { Icon(Icons.Default.Close, "Delete the chat") }
                     }
                 }
             }
-        },
-        confirmButton = { TextButton(onClick = onDismiss) { Text("Close") } },
-    )
+        }
+    }
 }
