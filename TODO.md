@@ -14,32 +14,27 @@ How to use this file:
 (Trimmed on 2026-11-02 and tidied on 2026-11-12: finished plans and design notes were removed; they are in the git
 history, the release notes and `web/README.md`.)
 
-## Right now (2026-12-01, app 1.124)
-- **Security scan fixes (website only, 2026-12-01):** changing the account email now asks for the current password
-  (Settings → Email shows a "Current password" box when the address changes); registering checks the invite before
-  the user name; spreadsheet and sync uploads have size caps; `/api/cards/categories` allows 60 calls a minute per
-  address and counts the table only every 10 minutes. Left on purpose: the sort suggestion's cost on absurd copy
-  counts (only the account itself can trigger it). All code by DeepSeek (Mistral, Vibe), review by Opus.
-- **Website down since 2026-11-28 00:34 (Danish time):** the free Neon database ran out of its monthly 5 GB
-  "network transfer" (data sent out of the database; compute 21/100 h and storage 0.06/0.5 GB were fine). Logins,
-  sync, decks, the nightly backup and the weekly email fail until it resets (Neon says "usage since Nov 6", so probably
-  around 6 December) or the owner upgrades Neon. Cause: every phone sync check read the whole sync file, and every win
-  turn call every stored result. Fixed on the website 2026-11-29 (commit 6dcc164: 304 from the version alone,
-  per-instance copies checked against a small version query, shared card rows kept an hour). Not checked live yet:
-  once the database is back, check `/api/health` (`database: true`) and Neon's Network transfer over a few days.
-- **Newest app (2026-11-28):** app 1.124: deck snapshots (app and website, synced; sync format 17, database 32), the
-  website's right-click card menu (links-only on shared decks), playtester Power ›/Toughness ›/+X/+X › with a P/T
-  badge, and win turn version 17 (Landers, Station, Farragut, creature lands, landfall counters/mana, one landfall
-  mode, Planar Genesis, Will of the Abzan, Saw in Half, Coiling Rebirth; Emergency Eject no longer ramp). All code by
-  DeepSeek (Mistral, Vibe); review, fixes after the look-check, and release by Opus.
-- **Before:** 1.123 (website win turns on the phone, combo bracket tags), 1.122 (Combos section, ↻ win turn).
-- **Waiting on the owner:** update every phone to 1.124 (older ones stop syncing: format 17). Try Snapshots on a deck
-  (take, compare with Now, copy as deck), right-click a card on the website, and Power › in the playtester. Still
-  from before: Vercel's Usage page (Blob transfer should be down since 1.123's website change); Zur's combo share;
-  the playtester checks; "Show cards I own" colours; email/"Forgot password?"; the ✕ delete column in the wishlist;
-  Compare with a real Archidekt link; the email to support@moxfield.com; asking EDHREC/Archidekt.
-- **Expected to look odd:** every deck's win turn is worked out again (new simulator version), so win turns take a
-  while to come back and some move a turn or two (Landing Party decks most).
+## Right now (2026-12-02, app 1.125)
+- **Newest app (2026-12-02):** app 1.125, the AI release: a rules chat from every card window (app only; tag cards
+  with where they are and whose, a situation box, answers quoting the Comprehensive Rules, last 20 chats on the
+  phone), Upgrades from my cards (app and website: binders, skip cards in other decks, one Undo), an AI source on a
+  deck's Recommendations (app and website), Write with AI for primers in the app, and daily AI limits per feature
+  under the website's Settings → AI key (defaults primer 20, rules 100, upgrades+recommendations 20; 0 = off). All AI
+  runs through the website and its keys. No database or sync format change. Code by DeepSeek (Mistral, Vibe), review,
+  fixes and release by Opus.
+- **Checked live 2026-12-02 (owner's account, deck Teval):** Upgrades (5 swaps, 24 s) and AI recommendations (57 cards
+  in 6 sections, 18-28 s). One recommendations answer in four came back unreadable; the website now retries once and
+  logs "airecs unreadable"/"aiupgrades unreadable" lines in Vercel's runtime log.
+- **Not checked live yet:** the rules chat (needs the phone's login, so test it on a phone with 1.125). The website's
+  copy of the Comprehensive Rules is fetched on the first rules question or by the nightly job: `/api/health` then
+  shows `compRules` with about 3,180 rules (it is `null` until then).
+- **Waiting on the owner:** update the phones to 1.125; ask a rules question from a card window (e.g. scan a card); try
+  Upgrades from my cards and the AI source on Recommendations; set the limits under Settings → AI key if wanted.
+  Still from before: Neon's Network transfer over a few days (the website was down 2026-11-28 to about 12-01 when the
+  free 5 GB ran out; fixed by commit 6dcc164); Vercel's Usage page; Zur's combo share; the playtester checks; "Show
+  cards I own" colours; email/"Forgot password?"; Compare with a real Archidekt link; the email to
+  support@moxfield.com; asking EDHREC/Archidekt.
+- **Expected to look odd:** AI answers vary from one ask to the next; an Upgrades swap may cut a land for ramp.
 
 ## Finished: deck builder parity (green light 2026-11-15, all five releases done 2026-11-16)
 Owner: "keep improving" local and imported decks against Archidekt/Moxfield. Green light for everything; DeepSeek
@@ -59,17 +54,6 @@ Owner: "keep improving" local and imported decks against Archidekt/Moxfield. Gre
   apply in every deck + role counts line; packages; change history per deck (same-day merge, last 100 entries).
 - **Release 5, app 1.98 + website:** DONE 2026-11-16. Primer page in the app; website primer at the bottom of
   the deck page with in-page editor and Write with AI (OpenCode Go, 20 a day); health check `ai`.
-
-## In progress: AI release 1.125 (green light 2026-12-02, one release)
-Owner: add the website's AI primer to the app, plus "Upgrades from my cards" (choose binders, skip cards used in
-other active decks), an AI source on Recommendations ("like EDHREC and recommander.cards, but AI powered"), and a rules
-chat started from every card window ("we are often looking up rules on game nights"; tag more cards, each with where
-it is, plus a situation box). Also: daily AI limits per account in the website's Settings. Everything in ONE release
-(owner). Workers: DeepSeek through Mistral Vibe (`/deepseek-mistral`), Opus reviews and releases.
-- Design: everything AI runs through the website with the phone's login (keys stay on the website, one daily count);
-  rules answers get the cards' Oracle text, Scryfall rulings and matching Comprehensive Rules excerpts (Wizards' text
-  file, kept in Blob, refreshed weekly). Limits default primer 20, rules 100, upgrades+recommendations 20 (0 = off,
-  max 1000). Rules chats kept on the phone only (last 20). No database or sync format change.
 
 ## Collecting
 
@@ -166,6 +150,7 @@ for later:
   full-screen pictures. The life tracker stays on the phone.
 
 ## Done
+- 1.125 (2026-12-02): AI rules chat from every card window; Upgrades from my cards; AI recommendations; Write with AI in the app; daily AI limits in Settings
 - 1.124 (2026-11-28): deck snapshots; website right-click card menu; playtester power/toughness; win turn v17 (Landers, Station, creature lands, landfall)
 - 1.123 (2026-11-27): the app takes the website's win turns and sends its own; combo lines show Spellbook's tag with its bracket range
 - 1.122 (2026-11-27): Combos section on the deck page; win turns worked out in the background and with ↻, not on every edit
