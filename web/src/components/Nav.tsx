@@ -131,7 +131,7 @@ export function TopBar({
   page,
   folder,
 }: {
-  page: "collection" | "stats" | "decks" | "games" | "orders" | "trades" | "settings" | "precons";
+  page: "collection" | "stats" | "decks" | "games" | "orders" | "trades" | "settings" | "precons" | "rules";
   folder?: string;
 }) {
   useEffect(() => {
@@ -172,7 +172,7 @@ export function TopBar({
           {link("/trades", "Trades", page === "trades")}
           <span className="nav-divider" aria-hidden="true" />
           <details className="menu explore">
-            <summary className={page === "precons" ? "nav-link on" : "nav-link"}>Explore ▾</summary>
+            <summary className={page === "precons" || page === "rules" ? "nav-link on" : "nav-link"}>Explore ▾</summary>
             <div className="menu-items explore-panel">
               {SHORTCUTS.map((s) => (
                 <Link key={s.href} href={s.href} className="explore-tile" onClick={closeMenu}>

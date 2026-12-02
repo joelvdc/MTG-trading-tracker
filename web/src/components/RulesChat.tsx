@@ -60,7 +60,6 @@ export function RulesChatDialog({ start, onClose, inline = false }: { start?: Ru
   if (inline) {
     return (
       <section className="card">
-        <h2>Rules question</h2>
         <RulesChatBody start={start} />
       </section>
     );
@@ -68,6 +67,12 @@ export function RulesChatDialog({ start, onClose, inline = false }: { start?: Ru
   return (
     <Dialog title="Rules question" wide onClose={onClose ?? (() => undefined)}>
       <RulesChatBody start={start} />
+      <div className="dialog-actions">
+        <span className="spacer" />
+        <button className="btn" onClick={onClose}>
+          Close
+        </button>
+      </div>
     </Dialog>
   );
 }

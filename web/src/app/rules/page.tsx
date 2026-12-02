@@ -25,7 +25,7 @@ export default function RulesPage() {
 
   return (
     <>
-      <TopBar page="decks" folder={folder} />
+      <TopBar page="rules" folder={folder} />
       <main className="page">
         <h1 className="section-head">Rules chat</h1>
         {ai === null ? (
