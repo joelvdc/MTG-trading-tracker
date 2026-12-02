@@ -14,27 +14,24 @@ How to use this file:
 (Trimmed on 2026-11-02 and tidied on 2026-11-12: finished plans and design notes were removed; they are in the git
 history, the release notes and `web/README.md`.)
 
-## Right now (2026-12-02, app 1.125)
-- **Newest app (2026-12-02):** app 1.125, the AI release: a rules chat from every card window (app only; tag cards
-  with where they are and whose, a situation box, answers quoting the Comprehensive Rules, last 20 chats on the
-  phone), Upgrades from my cards (app and website: binders, skip cards in other decks, one Undo), an AI source on a
-  deck's Recommendations (app and website), Write with AI for primers in the app, and daily AI limits per feature
-  under the website's Settings → AI key (defaults primer 20, rules 100, upgrades+recommendations 20; 0 = off). All AI
-  runs through the website and its keys. No database or sync format change. Code by DeepSeek (Mistral, Vibe), review,
-  fixes and release by Opus.
-- **Checked live 2026-12-02 (owner's account, deck Teval):** Upgrades (5 swaps, 24 s) and AI recommendations (57 cards
-  in 6 sections, 18-28 s). One recommendations answer in four came back unreadable; the website now retries once and
-  logs "airecs unreadable"/"aiupgrades unreadable" lines in Vercel's runtime log.
-- **Not checked live yet:** the rules chat (needs the phone's login, so test it on a phone with 1.125). The website's
-  copy of the Comprehensive Rules is fetched on the first rules question or by the nightly job: `/api/health` then
-  shows `compRules` with about 3,180 rules (it is `null` until then).
-- **Waiting on the owner:** update the phones to 1.125; ask a rules question from a card window (e.g. scan a card); try
-  Upgrades from my cards and the AI source on Recommendations; set the limits under Settings → AI key if wanted.
-  Still from before: Neon's Network transfer over a few days (the website was down 2026-11-28 to about 12-01 when the
-  free 5 GB ran out; fixed by commit 6dcc164); Vercel's Usage page; Zur's combo share; the playtester checks; "Show
-  cards I own" colours; email/"Forgot password?"; Compare with a real Archidekt link; the email to
-  support@moxfield.com; asking EDHREC/Archidekt.
-- **Expected to look odd:** AI answers vary from one ask to the next; an Upgrades swap may cut a land for ramp.
+## Right now (2026-12-02, app 1.125 + website)
+- **Newest (2026-12-02, website only, no app release):** a default AI model per feature under Settings → AI key →
+  Default models (Primer, Rules, Recommendations & upgrades; the owner's account also picks the service; a model the
+  service drops shows "(no longer offered)" and the feature falls back to the service default; table `ai_models`). The
+  app's Write with AI and the website's dialog start on the saved primer model (saving the primer row clears the
+  browser's remembered model). A rules chat on the website: "Ask a rules question" beside the underlined Versions /
+  Rulings tabs in every card window, and Explore → Rules chat (`/rules`); last 20 chats kept in the browser, same
+  daily "rules" limit. Deck summary: the button reads "Upgrades" and "Commander legal ✓" / "Rated …" never wrap.
+  Code by DeepSeek (Mistral, Vibe), review and fixes by Opus.
+- **Checked live 2026-12-02:** saving a Rules default (mistral-medium-latest) and the website rules chat answering
+  with it (Sol Ring vs Shatter, 2.8 s); reset to the default afterwards. Deck summary at 1500 and 1050 px; tabs and
+  the rules window in a deck card window; `/api/airules` answers 401 without login.
+- **Waiting on the owner:** pick default models under Settings → AI key if wanted; try the rules chat on the phone
+  (app 1.125) and on the website. Still from before: Neon's Network transfer; Vercel's Usage page; Zur's combo share;
+  the playtester checks; "Show cards I own" colours; email/"Forgot password?"; Compare with a real Archidekt link; the
+  email to support@moxfield.com; asking EDHREC/Archidekt.
+- **Expected to look odd:** AI answers vary from one ask to the next; the website rules chat's kept chats live in
+  each browser (not synced with the phone's).
 
 ## Finished: deck builder parity (green light 2026-11-15, all five releases done 2026-11-16)
 Owner: "keep improving" local and imported decks against Archidekt/Moxfield. Green light for everything; DeepSeek
@@ -150,6 +147,7 @@ for later:
   full-screen pictures. The life tracker stays on the phone.
 
 ## Done
+- website (2026-12-02): default AI model per feature; website rules chat (card windows, /rules); underlined card tabs; deck summary "Upgrades"
 - 1.125 (2026-12-02): AI rules chat from every card window; Upgrades from my cards; AI recommendations; Write with AI in the app; daily AI limits in Settings
 - 1.124 (2026-11-28): deck snapshots; website right-click card menu; playtester power/toughness; win turn v17 (Landers, Station, creature lands, landfall)
 - 1.123 (2026-11-27): the app takes the website's win turns and sends its own; combo lines show Spellbook's tag with its bracket range
