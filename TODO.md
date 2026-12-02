@@ -14,24 +14,23 @@ How to use this file:
 (Trimmed on 2026-11-02 and tidied on 2026-11-12: finished plans and design notes were removed; they are in the git
 history, the release notes and `web/README.md`.)
 
-## Right now (2026-12-02, app 1.125 + website)
-- **Newest (2026-12-02, website only, no app release):** a default AI model per feature under Settings → AI key →
-  Default models (Primer, Rules, Recommendations & upgrades; the owner's account also picks the service; a model the
-  service drops shows "(no longer offered)" and the feature falls back to the service default; table `ai_models`). The
-  app's Write with AI and the website's dialog start on the saved primer model (saving the primer row clears the
-  browser's remembered model). A rules chat on the website: "Ask a rules question" beside the underlined Versions /
-  Rulings tabs in every card window, and Explore → Rules chat (`/rules`); last 20 chats kept in the browser, same
-  daily "rules" limit. Deck summary: the button reads "Upgrades" and "Commander legal ✓" / "Rated …" never wrap.
-  Code by DeepSeek (Mistral, Vibe), review and fixes by Opus.
-- **Checked live 2026-12-02:** saving a Rules default (mistral-medium-latest) and the website rules chat answering
-  with it (Sol Ring vs Shatter, 2.8 s); reset to the default afterwards. Deck summary at 1500 and 1050 px; tabs and
-  the rules window in a deck card window; `/api/airules` answers 401 without login.
-- **Waiting on the owner:** pick default models under Settings → AI key if wanted; try the rules chat on the phone
-  (app 1.125) and on the website. Still from before: Neon's Network transfer; Vercel's Usage page; Zur's combo share;
-  the playtester checks; "Show cards I own" colours; email/"Forgot password?"; Compare with a real Archidekt link; the
-  email to support@moxfield.com; asking EDHREC/Archidekt.
-- **Expected to look odd:** AI answers vary from one ask to the next; the website rules chat's kept chats live in
-  each browser (not synced with the phone's).
+## Right now (2026-12-02, app 1.126)
+- **Newest (2026-12-02): app 1.126 + website.** Kept rules chats are kept with the account (table `rules_chats`, at
+  most 50, newest first), shared between the phones and the website (`/api/ruleschats`, `/api/app/ruleschats`);
+  filter by card above the list (app and website); delete removes a chat everywhere. The first time the list opens,
+  the phone's own chats (file `rules-chats-moved` marks it) and the browser's old localStorage chats move to the
+  account. The phone keeps a copy for offline reading; a chat said offline is sent at the next refresh. Earlier the
+  same day (website only): default AI model per feature, the website rules chat (card windows, Explore → Rules chat),
+  underlined Versions / Rulings tabs, deck summary "Upgrades". Built by Opus (no helpers, owner's wish).
+- **Checked live 2026-12-02 (website):** the browser's old chat moved to the account, filter, open, delete; both new
+  addresses answer 401 without login. Not checked live: the phone side (needs the owner's phone login); it is covered
+  by unit tests with a fake website and a format test against the website's JSON.
+- **Waiting on the owner:** update the phones to 1.126, open Kept chats once on each phone (moves its old chats), and
+  check a chat started on the phone shows on the website. Still from before: Neon's Network transfer; Vercel's Usage
+  page; Zur's combo share; the playtester checks; "Show cards I own" colours; email/"Forgot password?"; Compare with a
+  real Archidekt link; the email to support@moxfield.com; asking EDHREC/Archidekt.
+- **Expected to look odd:** AI answers vary; chats moved from before 1.126 show no "left today" on their answers; if
+  the same chat is continued on two devices at once, the last one saved wins.
 
 ## Finished: deck builder parity (green light 2026-11-15, all five releases done 2026-11-16)
 Owner: "keep improving" local and imported decks against Archidekt/Moxfield. Green light for everything; DeepSeek
@@ -147,6 +146,7 @@ for later:
   full-screen pictures. The life tracker stays on the phone.
 
 ## Done
+- 1.126 (2026-12-02): kept rules chats shared between phones and website, filter by card, 50 kept
 - website (2026-12-02): default AI model per feature; website rules chat (card windows, /rules); underlined card tabs; deck summary "Upgrades"
 - 1.125 (2026-12-02): AI rules chat from every card window; Upgrades from my cards; AI recommendations; Write with AI in the app; daily AI limits in Settings
 - 1.124 (2026-11-28): deck snapshots; website right-click card menu; playtester power/toughness; win turn v17 (Landers, Station, creature lands, landfall)
