@@ -27,6 +27,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.DarkMode
+import androidx.compose.material.icons.filled.Gavel
 import androidx.compose.material.icons.outlined.AccountBalance
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.AddCircleOutline
@@ -89,7 +90,16 @@ private val SheetAccent @Composable get() = MaterialTheme.colorScheme.primary
  * and tiles for the other counters) and Player (who they are, their deck, their background).
  */
 @Composable
-internal fun PlayerSheet(g: LiveGame, seat: Int, look: PanelLook, startOnCounters: Boolean, onClose: () -> Unit, startFocus: Int? = null) {
+internal fun PlayerSheet(
+    g: LiveGame,
+    seat: Int,
+    look: PanelLook,
+    startOnCounters: Boolean,
+    onClose: () -> Unit,
+    startFocus: Int? = null,
+    /** Opens the rules chat about a card (since 1.125): the player's commander here. */
+    onAskRules: (String, String?) -> Unit = { _, _ -> },
+) {
     val c = LocalContext.current.container
     val s = g.seats.first { it.seat == seat }
     val turn = seatTurn(g.seats.size, g.seats.indexOf(s), g.ends)
@@ -130,7 +140,7 @@ internal fun PlayerSheet(g: LiveGame, seat: Int, look: PanelLook, startOnCounter
                     Spacer(Modifier.height(10.dp))
                     val f = focus
                     when {
-                        !counters -> PlayerTab(g, s, look, onPick = { picking = true }, onClose = onClose)
+                        !counters -> PlayerTab(g, s, look, onPick = { picking = true }, onClose = onClose, onAskRules = onAskRules)
                         f != null -> DamageDetail(g, s, f) { focus = it }
                         else -> CountersTab(g, s, onFocus = { focus = it }, onCustom = { custom = true }, onClose = onClose)
                     }
@@ -354,7 +364,7 @@ private fun TileView(t: Tile, w: Dp) {
 
 /** Who the player is and their deck (both can be changed), their background, contrast, and conceding. */
 @Composable
-private fun PlayerTab(g: LiveGame, s: LiveSeat, look: PanelLook, onPick: () -> Unit, onClose: () -> Unit) {
+private fun PlayerTab(g: LiveGame, s: LiveSeat, look: PanelLook, onPick: () -> Unit, onClose: () -> Unit, onAskRules: (String, String?) -> Unit) {
     val c = LocalContext.current.container
     val picture = (s.picture ?: look.pictures) && s.artUrl != null
     Row(Modifier.fillMaxSize()) {
@@ -382,6 +392,14 @@ private fun PlayerTab(g: LiveGame, s: LiveSeat, look: PanelLook, onPick: () -> U
                     )
                 }
                 Text("Change", color = SheetAccent, fontSize = 13.sp)
+                // The rules chat about their commander (since 1.125), only when the website's AI can answer.
+                if (s.commander.isNotBlank() && rulesAiOffered()) {
+                    Icon(
+                        Icons.Default.Gavel, "Ask a rules question",
+                        Modifier.clip(RoundedCornerShape(50)).clickable { onAskRules(s.commander, s.scryfallId) }.padding(4.dp).size(20.dp),
+                        tint = SheetMuted,
+                    )
+                }
             }
             Row(Modifier.clickable { c.games.update(undoable = false) { LiveGames.setContrast(it, s.seat, !s.contrast) } }, verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Outlined.Contrast, null, Modifier.size(20.dp), tint = SheetText)

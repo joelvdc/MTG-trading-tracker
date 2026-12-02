@@ -27,6 +27,7 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.CameraAlt
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.FileDownload
+import androidx.compose.material.icons.filled.Gavel
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Search
@@ -444,6 +445,16 @@ fun TradeEditorScreen(nav: NavController, tradeId: Long) {
             onChangePrinting = {
                 editing = null
                 nav.openSearch(CardTarget.ReplaceTradeItem(item.id), item.card.name)
+            },
+            // The rules chat about the trade item's card (since 1.125), only when the website's AI can answer.
+            extra = {
+                if (rulesAiOffered()) {
+                    TextButton(onClick = { editing = null; nav.openRulesChat(item.card.name, item.card.scryfallId) }) {
+                        Icon(Icons.Default.Gavel, null, Modifier.size(16.dp))
+                        Spacer(Modifier.width(6.dp))
+                        Text("Ask a rules question")
+                    }
+                }
             },
         )
     }

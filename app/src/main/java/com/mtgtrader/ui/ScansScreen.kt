@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -21,6 +22,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CameraAlt
 import androidx.compose.material.icons.filled.CollectionsBookmark
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Gavel
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Style
 import androidx.compose.material.icons.filled.SwapHoriz
@@ -224,6 +226,16 @@ fun ScansScreen(nav: NavController) {
                 nav.openSearch(CardTarget.ReplaceScan(item.id), item.card.name)
             },
             showPaid = true,
+            // The rules chat about the scanned card (since 1.125), only when the website's AI can answer.
+            extra = {
+                if (rulesAiOffered()) {
+                    TextButton(onClick = { editing = null; nav.openRulesChat(item.card.name, item.card.scryfallId) }) {
+                        Icon(Icons.Default.Gavel, null, Modifier.size(16.dp))
+                        Spacer(Modifier.width(6.dp))
+                        Text("Ask a rules question")
+                    }
+                }
+            },
         )
     }
 

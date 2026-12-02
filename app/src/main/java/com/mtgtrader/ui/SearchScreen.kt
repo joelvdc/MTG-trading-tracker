@@ -23,6 +23,7 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.CameraAlt
 import androidx.compose.material.icons.filled.Clear
+import androidx.compose.material.icons.filled.Gavel
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.AssistChipDefaults
@@ -190,6 +191,13 @@ fun SearchScreen(nav: NavController, target: CardTarget, initialQuery: String?) 
                 },
                 navigationIcon = { IconButton(onClick = { nav.safePopBackStack() }) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back") } },
                 actions = {
+                    // The rules chat about the card on show (since 1.125), only when the website's AI can answer.
+                    val chosen = selectedName
+                    if (chosen != null && rulesAiOffered()) {
+                        IconButton(onClick = { nav.openRulesChat(chosen, prints?.firstOrNull()?.id) }) {
+                            Icon(Icons.Default.Gavel, "Ask a rules question")
+                        }
+                    }
                     if (!target.isReplace) {
                         IconButton(onClick = {
                             nav.popBackStack()
