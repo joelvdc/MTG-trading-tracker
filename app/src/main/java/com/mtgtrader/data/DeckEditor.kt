@@ -243,6 +243,62 @@ class DeckEditor(
         return AddResult(dao.allLines(deckId).firstOrNull { it.lineUid == line.lineUid }?.id ?: 0, AddedTo.DECK)
     }
 
+    /**
+     * Takes the AI's swaps into an editable deck as one change, so one undo puts the deck back (since 1.125): each
+     * [swaps] pair is a card to cut and the card that comes in. One copy of the cut card leaves the deck (a line with
+     * more copies goes down by one, else the line goes); the commander and the maybeboard are never cut. The card that
+     * comes in is added the way [addCard] places one: next to the same printing and finish if the deck has it already,
+     * else in its auto category (or by card type). A swap whose cut card isn't in the deck is left out.
+     */
+    suspend fun swap(deckId: Long, swaps: List<Pair<String, CardRef>>): UndoAction {
+        if (swaps.isEmpty()) return nothingToUndo
+        prepare(deckId)
+        val info = DeckEdits.categories(dao.get(deckId)?.categoryInfo)
+        val original = dao.allLines(deckId).associateBy { it.lineUid }
+        // The deck as it is right now, line by line, as the swaps go through it.
+        val current = LinkedHashMap(original)
+        val touched = LinkedHashSet<String>()
+        val added = mutableListOf<DeckCard>()
+        for ((cutName, add) in swaps) {
+            val key = DeckNotes.nameKey(cutName)
+            val cut = current.values.firstOrNull { !it.commander && !it.maybeboard && DeckNotes.nameKey(it.card.name) == key } ?: continue
+            touched += cut.lineUid
+            if (cut.quantity > 1) current[cut.lineUid] = cut.copy(quantity = cut.quantity - 1) else current.remove(cut.lineUid)
+            val finish = add.resolveFinish(Finish.NONFOIL)
+            val same = current.values.firstOrNull {
+                it.card.scryfallId == add.scryfallId && it.foil == finish.foil && it.etched == finish.etched && !it.addedInApp && !it.maybeboard
+            }
+            if (same != null) {
+                touched += same.lineUid
+                current[same.lineUid] = same.copy(quantity = same.quantity + 1)
+                continue
+            }
+            val detail = db.cardInfoDao().getMany(listOf(add.scryfallId)).firstOrNull()?.takeIf { it.typeLine.isNotEmpty() }
+                ?: runCatching { scryfall.collection(listOf(ScryfallApi.idIdentifier(add.scryfallId))).firstOrNull()?.toInfo() }.getOrNull()
+                    ?.also { db.cardInfoDao().putAll(listOf(it)) }
+            val types = detail?.typeLine?.substringBefore(" — ") ?: ""
+            val cats = if (settings.deckAutoCategories.value) autoCategories(mapOf(add.scryfallId to add.name))[add.scryfallId] else null
+            val to = cats?.firstOrNull() ?: fallbackCategory(types)
+            added += DeckCard(
+                deckId = deckId,
+                card = add,
+                quantity = 1,
+                category = to,
+                categories = (cats ?: listOf(to)).joinToString("\n"),
+                types = types,
+                cmc = detail?.cmc ?: 0.0,
+                commander = false,
+                foil = finish.foil,
+                etched = finish.etched,
+                maybeboard = !DeckEdits.included(to, info),
+            )
+        }
+        val before = touched.mapNotNull { original[it] }
+        val after = touched.mapNotNull { current[it] } + added
+        if (before.isEmpty() && after.isEmpty()) return nothingToUndo
+        return change(deckId, before, after)
+    }
+
     /** Scanned cards into an editable deck (each in its auto category); unless [keep], they leave the scan list. */
     suspend fun addScans(scanIds: List<Long>, deckId: Long, keep: Boolean): UndoAction {
         val scans = repo.scansById(scanIds)

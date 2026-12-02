@@ -147,6 +147,8 @@ class AppContainer(context: Context) {
     private val store = SyncStore(db, settings)
     private val nextcloud = NextcloudClient(http)
     val sync = SyncManager(context, db, store, nextcloud, webAccount, network, appScope)
+    /** The website's AI (since 1.125): primers, rules answers, upgrades and recommendations, within the account's daily limits. */
+    val webAi = com.mtgtrader.data.WebAi(sync, webAccount)
     val backups = com.mtgtrader.data.Backups(context, store, sync)
 
     /** The life tracker's games and players (since 1.47). */

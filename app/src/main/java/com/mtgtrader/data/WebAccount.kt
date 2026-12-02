@@ -7,6 +7,7 @@ import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
@@ -16,6 +17,7 @@ import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
 import okhttp3.Response
 import java.io.IOException
+import java.util.concurrent.TimeUnit
 
 /** Logged in to an MTG Trader account on the website: the user name and this phone's device token. Since 1.79. */
 data class WebLogin(val username: String, val token: String)
@@ -34,6 +36,12 @@ class WebAccountClient(http: OkHttpClient, private val base: String = BASE) {
         .addInterceptor { it.proceed(it.request().newBuilder().header("User-Agent", "MTG Trader (Android)").build()) }
         .build()
     private val json = Json { ignoreUnknownKeys = true }
+
+    /** What the app sends: every field the website reads, nulls included (the AI bodies' own words for "no limit" and the like). */
+    private val bodies = Json { encodeDefaults = true }
+
+    /** The AI's answers take up to two minutes to write, so those calls wait that long (the rest keep the shorter timeout, since 1.125). */
+    private val aiHttp = http.newBuilder().readTimeout(AI_READ_SECONDS, TimeUnit.SECONDS).build()
 
     /**
      * Logs this phone in ([device] names it in the website's list of devices). [code]: the two-step code from the
@@ -205,6 +213,53 @@ class WebAccountClient(http: OkHttpClient, private val base: String = BASE) {
     }
 
     /**
+     * What the website's AI can do for the account: whether a key was found, the services, the daily limits and what's
+     * left of them today (GET /api/app/ai). Since 1.125.
+     */
+    suspend fun aiStatus(login: WebLogin): AiStatus = aiJson(login, "api/app/ai") { text ->
+        json.decodeFromString(AiStatus.serializer(), text)
+    }
+
+    /** The models [provider] offers (the account's own service when null), the service's default first. Since 1.125. */
+    suspend fun aiModels(login: WebLogin, provider: String?): List<String> =
+        aiJson(login, "api/app/ai/models" + (provider?.let { "?provider=$it" }.orEmpty())) { text ->
+            (json.parseToJsonElement(text).jsonObject["models"] as? JsonArray).orEmpty().mapNotNull { it.jsonPrimitive.contentOrNull }
+        }
+
+    /** A primer for deck [deckId] from the website's AI, written with [options] (POST /api/app/aiprimer). Since 1.125. */
+    suspend fun aiPrimer(login: WebLogin, deckId: Long, options: PrimerAiOptions): PrimerAiAnswer = aiPost(
+        login,
+        "api/app/aiprimer",
+        buildJsonObject {
+            put("deckId", deckId)
+            put("focus", options.focus)
+            put("length", options.length)
+            put("sections", JsonArray(options.sections.map { JsonPrimitive(it) }))
+            put("startFrom", options.startFrom)
+            put("provider", options.provider)
+            put("model", options.model)
+        }.toString(),
+    ) { text -> json.decodeFromString(PrimerAiAnswer.serializer(), text) }
+
+    /** The AI's answer to a rules question (POST /api/app/airules). Since 1.125. */
+    suspend fun aiRules(login: WebLogin, request: RulesRequest): RulesAnswer =
+        aiPost(login, "api/app/airules", bodies.encodeToString(RulesRequest.serializer(), request)) { text ->
+            json.decodeFromString(RulesAnswer.serializer(), text)
+        }
+
+    /** Swaps the AI suggests for a deck from the owner's spare cards (POST /api/app/aiupgrades). Since 1.125. */
+    suspend fun aiUpgrades(login: WebLogin, request: UpgradesRequest): UpgradesAnswer =
+        aiPost(login, "api/app/aiupgrades", bodies.encodeToString(UpgradesRequest.serializer(), request)) { text ->
+            json.decodeFromString(UpgradesAnswer.serializer(), text)
+        }
+
+    /** The AI's recommendations for a deck (POST /api/app/airecs). Since 1.125. */
+    suspend fun aiRecs(login: WebLogin, request: RecsAiRequest): RecsAiAnswer =
+        aiPost(login, "api/app/airecs", bodies.encodeToString(RecsAiRequest.serializer(), request)) { text ->
+            json.decodeFromString(RecsAiAnswer.serializer(), text)
+        }
+
+    /**
      * The website's auto categories for cards, by card name (no login needed): the first of each list is the card's
      * category, the others are extra categories. Cards the website doesn't know are left out. Throws when the website
      * can't be reached or answers badly.
@@ -313,6 +368,31 @@ class WebAccountClient(http: OkHttpClient, private val base: String = BASE) {
 
     private fun authed(login: WebLogin, path: String) = Request.Builder().url(base + path).header("Authorization", "Bearer ${login.token}")
 
+    /** GETs an AI answer and reads it with [read] (the AI waits as long as an answer takes, see [aiHttp]). Since 1.125. */
+    private suspend fun <T> aiJson(login: WebLogin, path: String, read: (String) -> T): T = aiSend(login, path, null, read)
+
+    /** POSTs an AI request's [body] as JSON and reads the answer with [read]. Since 1.125. */
+    private suspend fun <T> aiPost(login: WebLogin, path: String, body: String, read: (String) -> T): T = aiSend(login, path, body, read)
+
+    private suspend fun <T> aiSend(login: WebLogin, path: String, body: String?, read: (String) -> T): T = call {
+        val builder = authed(login, path)
+        val req = (if (body == null) builder.get() else builder.post(body.toRequestBody("application/json".toMediaType()))).build()
+        aiHttp.newCall(req).execute().use { r ->
+            val text = r.body?.string().orEmpty()
+            if (r.isSuccessful) read(text) else throw aiFailure(r, text)
+        }
+    }
+
+    /**
+     * An AI request that failed: the website's own words when it says why, else which answer it gave; a login it no
+     * longer accepts as everywhere else. Since 1.125.
+     */
+    private fun aiFailure(r: Response, text: String): Exception {
+        if (r.code == 401) return failure(r)
+        val error = runCatching { json.parseToJsonElement(text).jsonObject["error"]?.jsonPrimitive?.contentOrNull }.getOrNull()
+        return if (error != null) IOException(error) else IOException("The website answered ${r.code}")
+    }
+
     private fun failure(r: Response) = when (r.code) {
         401 -> SyncException("The website no longer accepts this phone's login (a new password, or logged out there). Log out here and log in again.")
         400 -> SyncException("The website didn't accept the sync file.")
@@ -332,5 +412,8 @@ class WebAccountClient(http: OkHttpClient, private val base: String = BASE) {
 
         /** The most printings asked for in one /api/app/tcgplayer request (the website takes up to 20,000). */
         const val TCGPLAYER_CHUNK = 5000
+
+        /** How long an AI answer may take: the website gives up after two minutes, so this phone waits a little longer. */
+        const val AI_READ_SECONDS = 130L
     }
 }

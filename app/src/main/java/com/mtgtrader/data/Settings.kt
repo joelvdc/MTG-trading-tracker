@@ -226,6 +226,17 @@ class Settings(context: Context) {
         prefs.edit().putString("deckPicks", encodePicks(v)).stamp().apply()
     }
 
+    /**
+     * A deck's "Upgrades from my cards": the binders ticked there, as their uids and "unsorted", or null until the
+     * owner picks (then every binder is ticked). This phone only. Since 1.125.
+     */
+    fun upgradesBinders(deckId: Long): String? = prefs.getString("upgradesBinders$deckId", null)
+
+    /** Keeps a deck's ticked binders for its next "Upgrades from my cards". Since 1.125. */
+    fun setUpgradesBinders(deckId: Long, ticked: String) {
+        prefs.edit().putString("upgradesBinders$deckId", ticked).apply()
+    }
+
     private val _cardOthersOpen = MutableStateFlow(prefs.getBoolean("cardOthersOpen", false))
     /** The card page lists all your other copies of the card, not just the first few. Since 1.21. */
     val cardOthersOpen: StateFlow<Boolean> = _cardOthersOpen

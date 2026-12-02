@@ -86,8 +86,12 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import coil.compose.AsyncImage
+import com.mtgtrader.data.RecsAiRequest
+import kotlinx.coroutines.CancellationException
 import java.io.IOException
 import kotlin.math.roundToInt
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Switch
 
 /** The card types to filter recommendations by, as the decklist groups them. */
 private val TYPE_FILTERS = listOf(
@@ -138,14 +142,52 @@ fun RecommendationsScreen(nav: NavController, deckId: Long) {
     var opened by remember { mutableStateOf<RecCard?>(null) }
     var gallery by remember { mutableStateOf<Pair<List<RecCard>, Int>?>(null) }
     val prices = rememberPrices(result)
+    // The website's AI (since 1.125): the deck's own source, offered only with a web login, a key and an upgrades limit
+    // above 0 (0 turns it off in Settings → AI on the website). Asked for once when there is a login and it isn't known.
+    val aiStatus by c.webAi.status.collectAsStateWithLifecycle(null)
+    val ai = aiStatus?.takeIf { it.available && it.limits.upgrades > 0 }
+    LaunchedEffect(aiStatus) { if (aiStatus == null && c.sync.webLogin() != null) c.webAi.refreshStatus() }
+    val sources = remember(ai) { RecSource.entries.filter { it != RecSource.AI || ai != null } }
+    // What the AI is asked for: the wishes, the most a card may cost (in the currency typed) and the bracket.
+    var wishes by rememberSaveable { mutableStateOf("") }
+    var keepBracket by rememberSaveable { mutableStateOf(true) }
+    val maxPrice = rememberMoneyInput(null)
+    var asking by remember { mutableStateOf(false) }
+    var aiError by remember { mutableStateOf<String?>(null) }
+
+    /** Asks the AI for cards, keeps its answer in the cache (so it shows again) and shows it. Never fetches: the AI answers on this screen only. */
+    fun askAi() {
+        asking = true
+        aiError = null
+        scope.launch {
+            try {
+                val answer = c.webAi.recs(
+                    RecsAiRequest(
+                        deckId = deckId,
+                        wishes = wishes.trim(),
+                        maxPrice = maxPrice.eur?.let { com.mtgtrader.data.Money.amountIn(it, maxPrice.currency) },
+                        keepBracket = keepBracket,
+                    ),
+                )
+                c.recommendations.save(deckId, RecSource.AI, answer.result)
+                result = answer.result
+                asking = false
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                asking = false
+                aiError = e.message ?: "That didn't work."
+            }
+        }
+    }
 
     LaunchedEffect(deck?.archidektId, source, refresh) {
         val d = deck ?: return@LaunchedEffect
         error = null
-        // Saved ones show straight away; ⟳ asks the source again.
+        // Saved ones show straight away; ⟳ asks the source again. The AI is never fetched: it shows what it answered.
         result = if (!force) c.recommendations.cached(deckId, source) else null
         force = false
-        if (result != null) return@LaunchedEffect
+        if (source == RecSource.AI || result != null) return@LaunchedEffect
         loading = true
         result = try {
             c.recommendations.fetch(d, source)
@@ -168,23 +210,45 @@ fun RecommendationsScreen(nav: NavController, deckId: Long) {
                     }
                 },
                 navigationIcon = { IconButton(onClick = { nav.safePopBackStack() }) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back") } },
-                actions = { IconButton(onClick = { force = true; refresh++ }, enabled = !loading) { Icon(Icons.Default.Refresh, "Get fresh recommendations") } },
+                actions = {
+                    IconButton(
+                        onClick = { if (source == RecSource.AI) askAi() else { force = true; refresh++ } },
+                        enabled = !loading && !asking,
+                    ) { Icon(Icons.Default.Refresh, "Get fresh recommendations") }
+                },
             )
         },
         snackbarHost = { SnackbarHost(snackbar) },
     ) { pad ->
         Column(Modifier.padding(pad)) {
-            SourceAndFilters(source, { c.settings.setRecSource(it) }, filter, { filter = it }, recView) { c.settings.setRecView(it) }
+            SourceAndFilters(sources, source, { c.settings.setRecSource(it) }, filter, { filter = it }, recView) { c.settings.setRecView(it) }
+            // The AI's own options, under the sources (since 1.125).
+            if (source == RecSource.AI && ai != null) {
+                AiRecsOptions(
+                    wishes = wishes,
+                    onWishes = { wishes = it },
+                    price = maxPrice,
+                    keepBracket = keepBracket,
+                    onKeepBracket = { keepBracket = it },
+                    asking = asking,
+                    asked = result != null,
+                    error = aiError,
+                    onAsk = ::askAi,
+                )
+            }
             val r = result
             when {
                 loading -> Loading(if (source == RecSource.EDHREC) "Asking EDHREC…" else "Asking recommander.cards…")
-                r == null -> EmptyState("No recommendations", error ?: "Pull them with the ⟳ button.")
+                r == null -> EmptyState("No recommendations", error ?: if (source == RecSource.AI) "Ask the AI above." else "Pull them with the ⟳ button.")
                 else -> {
                     val sections = r.sections.map { s -> s.copy(cards = s.cards.filter { filter.keep(it, owned.keys) }) }.filter { it.cards.isNotEmpty() }
                     val about = (error?.let { "$it — showing the ones from ${Fmt.dateTime(r.fetchedAt)}. " } ?: "From ${Fmt.dateTime(r.fetchedAt)}. ") +
                         (r.note?.let { "$it " } ?: "") +
-                        if (source == RecSource.EDHREC) "Cards in the deck are left out; the share is of the EDHREC decks with this commander that could play the card."
-                        else "recommander.cards ranks cards for this decklist; cards in the deck are left out."
+                        when (source) {
+                            RecSource.EDHREC -> "Cards in the deck are left out; the share is of the EDHREC decks with this commander that could play the card."
+                            RecSource.RECOMMANDER -> "recommander.cards ranks cards for this decklist; cards in the deck are left out."
+                            RecSource.AI -> "The website's AI suggests these for this deck; cards in the deck are left out."
+                        }
                     // Swiping through enlarged pictures goes through the cards in the order shown.
                     val flat = sections.flatMap { it.cards }.distinctBy { it.name }
                     if (recView == RecView.IMAGES) {
@@ -255,7 +319,9 @@ fun AllDeckRecommendationsScreen(nav: NavController) {
     val c = LocalContext.current.container
     val scope = rememberCoroutineScope()
     val snackbar = remember { SnackbarHostState() }
-    val source by c.settings.recSource.collectAsStateWithLifecycle()
+    // The AI answers on one deck's own screen only (since 1.125), so here it falls back to EDHREC.
+    val chosen by c.settings.recSource.collectAsStateWithLifecycle()
+    val source = if (chosen == RecSource.AI) RecSource.EDHREC else chosen
     val recView by c.settings.recView.collectAsStateWithLifecycle()
     val usage by remember { c.db.deckDao().observeUsage() }.collectAsStateWithLifecycle(emptyList())
     val usageByName = remember(usage) { DeckUsage.byName(usage) }
@@ -285,7 +351,7 @@ fun AllDeckRecommendationsScreen(nav: NavController) {
         snackbarHost = { SnackbarHost(snackbar) },
     ) { pad ->
         Column(Modifier.padding(pad)) {
-            SourceAndFilters(source, { c.settings.setRecSource(it) }, filter, { filter = it }, recView) { c.settings.setRecView(it) }
+            SourceAndFilters(RecSource.entries.filter { it != RecSource.AI }, source, { c.settings.setRecSource(it) }, filter, { filter = it }, recView) { c.settings.setRecView(it) }
             job?.let { j ->
                 Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp)) {
                     Text("Getting recommendations: ${j.current} (${j.done + 1} of ${j.total})", style = MaterialTheme.typography.bodySmall)
@@ -411,14 +477,15 @@ private fun rememberPrices(result: RecResult?): Map<Int, PriceEntity> {
     return map
 }
 
+/** The source and view chips, the new-cards and owned chips and the card types; [sources] leaves the AI out where it can't answer. */
 @Composable
 private fun SourceAndFilters(
-    source: RecSource, onSource: (RecSource) -> Unit, filter: RecFilter, onFilter: (RecFilter) -> Unit,
+    sources: List<RecSource>, source: RecSource, onSource: (RecSource) -> Unit, filter: RecFilter, onFilter: (RecFilter) -> Unit,
     view: RecView, onView: (RecView) -> Unit,
 ) {
     Column(Modifier.padding(top = 4.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
         LazyRow(contentPadding = PaddingValues(horizontal = 12.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            items(RecSource.entries) { s -> FilterChip(selected = s == source, onClick = { onSource(s) }, label = { Text(s.label) }) }
+            items(sources) { s -> FilterChip(selected = s == source, onClick = { onSource(s) }, label = { Text(s.label) }) }
             item { Spacer(Modifier.width(8.dp)) }
             items(RecView.entries) { v -> FilterChip(selected = v == view, onClick = { onView(v) }, label = { Text(v.label) }) }
             item { Spacer(Modifier.width(8.dp)) }
@@ -427,6 +494,56 @@ private fun SourceAndFilters(
         }
         LazyRow(contentPadding = PaddingValues(horizontal = 12.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             items(TYPE_FILTERS) { (t, label) -> FilterChip(selected = filter.type == t, onClick = { onFilter(filter.copy(type = t)) }, label = { Text(label) }) }
+        }
+    }
+}
+
+/**
+ * The AI's own choices on a deck's Recommendations (since 1.125): what the owner wishes for, the most a card may cost in
+ * the currency typed, and whether the suggestions keep the deck's bracket; then Ask ("Ask again" once an answer shows).
+ */
+@Composable
+private fun AiRecsOptions(
+    wishes: String,
+    onWishes: (String) -> Unit,
+    price: MoneyInput,
+    keepBracket: Boolean,
+    onKeepBracket: (Boolean) -> Unit,
+    asking: Boolean,
+    asked: Boolean,
+    error: String?,
+    onAsk: () -> Unit,
+) {
+    Card(
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp),
+    ) {
+        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            OutlinedTextField(
+                value = wishes,
+                onValueChange = { onWishes(it.take(MAX_WISHES)) },
+                label = { Text("Wishes") },
+                minLines = 1,
+                maxLines = 3,
+                enabled = !asking,
+                modifier = Modifier.fillMaxWidth(),
+            )
+            MoneyField(price, "Max price per card", enabled = !asking)
+            Row(
+                Modifier.fillMaxWidth().clickable(enabled = !asking) { onKeepBracket(!keepBracket) },
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text("Keep the bracket", style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+                Switch(checked = keepBracket, onCheckedChange = onKeepBracket, enabled = !asking)
+            }
+            Button(onClick = onAsk, enabled = !asking) { Text(if (asked) "Ask again" else "Ask") }
+            if (asking) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    CircularProgressIndicator(Modifier.size(16.dp))
+                    Text("Thinking…", style = MaterialTheme.typography.bodyMedium)
+                }
+            }
+            error?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error) }
         }
     }
 }
@@ -475,6 +592,8 @@ private fun RecRow(card: RecCard, owned: Int, price: PriceEntity?, priceType: Pr
         Column(Modifier.weight(1f)) {
             Text(card.name, maxLines = 1, overflow = TextOverflow.Ellipsis, fontWeight = FontWeight.Medium)
             Text(card.typeLine, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            // Why the AI suggests it (since 1.125); the other sources have no reason to give.
+            card.reason?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis) }
             Text(card.stats(), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
             extra?.let { Text(it, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary, maxLines = 2, overflow = TextOverflow.Ellipsis) }
         }
@@ -515,6 +634,8 @@ private fun RecCardDialog(
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                         Text(card.typeLine, style = MaterialTheme.typography.bodySmall)
                         Text(card.stats(), style = MaterialTheme.typography.bodySmall)
+                        // Why the AI suggests it (since 1.125).
+                        card.reason?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
                         Text(if (owned > 0) "You own $owned" else "Not in your collection", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         if (using.isEmpty()) Text("Not in any deck.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         else Text("In ${using.size} ${if (using.size == 1) "deck" else "decks"}: " + using.joinToString { "${it.deckName} ×${it.quantity}" }, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -569,7 +690,11 @@ private fun RecCardDialog(
                         }
                     }
                     Text(
-                        if (source == RecSource.EDHREC) "Recommendation data: EDHREC." else "Recommendations by recommander.cards.",
+                        when (source) {
+                            RecSource.EDHREC -> "Recommendation data: EDHREC."
+                            RecSource.RECOMMANDER -> "Recommendations by recommander.cards."
+                            RecSource.AI -> "Suggested by the website's AI."
+                        },
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )

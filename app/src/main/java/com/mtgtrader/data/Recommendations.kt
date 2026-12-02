@@ -36,7 +36,13 @@ import java.time.LocalDate
 /** Where recommendations come from. Since 1.18. */
 enum class RecSource(val key: String, val label: String) {
     EDHREC("edhrec", "EDHREC"),
-    RECOMMANDER("recommander", "recommander.cards");
+    RECOMMANDER("recommander", "recommander.cards"),
+
+    /**
+     * The website's AI (since 1.125): asked for on the deck's own screen with its own options, so it's never one of the
+     * sources fetched for every deck.
+     */
+    AI("ai", "AI");
 
     companion object {
         fun fromKey(k: String?) = entries.firstOrNull { it.key == k } ?: EDHREC
@@ -70,6 +76,8 @@ data class RecCard(
     /** First printed in the last year. */
     val isNew: Boolean = false,
     val releasedAt: String? = null,
+    /** Why the AI suggests the card (only the AI's recommendations have one, since 1.125). */
+    val reason: String? = null,
 ) {
     val inclusionPct: Int? get() = if (decks != null && potentialDecks != null && potentialDecks > 0) decks * 100 / potentialDecks else null
     val primaryType: String get() = DeckGrouping.primaryType(typeLine.substringBefore(" // ").substringBefore(" — "))
@@ -275,7 +283,10 @@ class Recommendations(
         runCatching { json.decodeFromString(RecResult.serializer(), c.json) }.getOrNull()?.let { c.deckId to it }
     }.toMap()
 
-    /** Fetches fresh recommendations for a deck and saves them. */
+    /**
+     * Fetches fresh recommendations for a deck and saves them. The AI isn't one of the sources fetched here: its
+     * recommendations are asked for on the deck's own screen (since 1.125), so it throws.
+     */
     suspend fun fetch(deck: Deck, source: RecSource): RecResult = lock.withLock {
         val cards = db.deckDao().cards(deck.archidektId)
         val commanders = cards.filter { it.commander }.map { it.card.name }.ifEmpty { deck.commanders.split(" & ") }
@@ -283,13 +294,22 @@ class Recommendations(
         val result = when (source) {
             RecSource.EDHREC -> fromEdhrec(commanders, inDeck)
             RecSource.RECOMMANDER -> fromRecommander(commanders, cards.filterNot { it.commander }.map { it.card.name }, deck.colorIdentity, inDeck)
+            RecSource.AI -> throw IllegalArgumentException("AI recommendations are asked for on the deck's screen, with their own options.")
         }
         dao.put(RecCache(deck.archidektId, source.key, result.fetchedAt, json.encodeToString(RecResult.serializer(), result)))
         result
     }
 
-    /** Fetches every deck's recommendations in the background, one deck after the other. */
+    /**
+     * Keeps recommendations that came from elsewhere in the cache, so they show again without asking (the AI's own,
+     * asked for on the deck's screen, since 1.125).
+     */
+    suspend fun save(deckId: Long, source: RecSource, result: RecResult) =
+        dao.put(RecCache(deckId, source.key, result.fetchedAt, json.encodeToString(RecResult.serializer(), result)))
+
+    /** Fetches every deck's recommendations in the background, one deck after the other; never for the AI (since 1.125). */
     fun fetchAll(source: RecSource): Boolean {
+        if (source == RecSource.AI) return false
         if (_job.value != null) return false
         _job.value = RecJob(0, 0, "")
         scope.launch {
