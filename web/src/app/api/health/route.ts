@@ -3,6 +3,7 @@ import { AI_PROVIDERS, type AiProvider } from "@/lib/aiprimershared";
 import { json } from "@/lib/auth";
 import { loadCardKingdom } from "@/lib/cardkingdom";
 import { loadDetails } from "@/lib/carddetails";
+import { keptCompRules } from "@/lib/comprules";
 import { accountStore } from "@/lib/accounts";
 import { blobDownloads } from "@/lib/blobcache";
 import { loadPreconIndex } from "@/lib/preconindex";
@@ -66,12 +67,14 @@ async function aiHealth(store: ReturnType<typeof accountStore>) {
 /** For the weekly health check: no secrets, no owner data. */
 export async function GET() {
   const store = accountStore();
-  const [prices, details, ck, accounts, precons] = await Promise.all([
+  const [prices, details, ck, accounts, precons, compRules] = await Promise.all([
     loadPrices(),
     loadDetails(),
     loadCardKingdom(),
     store ? store.count().catch(() => null) : Promise.resolve(null),
     loadPreconIndex(),
+    // The rules chat's copy of the Comprehensive Rules: the kept one only, never a download (the nightly job fetches).
+    keptCompRules(),
   ]);
   const tags = store ? await store.tagCategoryStats().catch(() => null) : null;
   const facts = store ? await store.cardFactStats().catch(() => null) : null;
@@ -136,6 +139,9 @@ export async function GET() {
     // The AI deck primers (Mistral and/or OpenCode Go, the website's own keys): set up, which services, each one answering
     // and whether its model list names its default model; the top-level fields are the first service's.
     ai,
+    // The rules chat's copy of the Comprehensive Rules (Magic's own rules text, downloaded from Wizards once a week):
+    // the date it is effective from, its age and how many rules it holds; null when there is no copy at all.
+    compRules: compRules ? { effective: compRules.effective, ageHours: hours(compRules.fetchedAt), rules: compRules.rules.length } : null,
     // EDHREC and Archidekt aren't fetched by the health check (their terms forbid automated requests): how the website's
     // own requests for people went (since app 1.105).
     services: await serviceNotes(Date.now(), store),

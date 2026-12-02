@@ -3,11 +3,13 @@
 //   phone's history (sent once by the app) and the website's days make one chart, and each pile's price (9 days,
 //   for the weekly email's gainers and losers);
 // - the wishlist's price alerts against Cardmarket at the alert price type (the app's PriceAlerts rules), with
-//   the levels reached written to the account's alert history. CardTrader is left to the phones.
+//   the levels reached written to the account's alert history. CardTrader is left to the phones;
+// - the rules chat's copy of the Comprehensive Rules, downloaded again when the kept one is more than a week old.
 import { accountStore, type AlertEvent, type ValueDay } from "./accounts";
 import { addDetails, loadDetails, type DetailsFile } from "./carddetails";
 import { loadCardKingdom, type CkFile } from "./cardkingdom";
 import { displayName } from "./colquery";
+import { loadCompRules, type CompRules } from "./comprules";
 import { USER_AGENT } from "./config";
 import { scryFetch } from "./scrylimit";
 import { toEur } from "./money";
@@ -194,9 +196,11 @@ export interface NightlyDeps {
   /** Looks up card details the shared file lacks (TCGplayer's prices); a batch at a time. */
   addDetails: (ids: string[]) => Promise<unknown>;
   printingsOf: PrintingsOf;
+  /** The rules chat's copy of the Comprehensive Rules, replaced when older than a week (lib/comprules.ts). */
+  compRules?: () => Promise<CompRules | null>;
 }
 
-const defaultDeps = (): NightlyDeps => ({ prices: loadPrices, details: () => loadDetails(true), ck: loadCardKingdom, addDetails, printingsOf: scryfallPrintings() });
+const defaultDeps = (): NightlyDeps => ({ prices: loadPrices, details: () => loadDetails(true), ck: loadCardKingdom, addDetails, printingsOf: scryfallPrintings(), compRules: () => loadCompRules() });
 
 /** Runs the job for every account; one account failing doesn't stop the others. The counts go to the jobs table. */
 export async function runNightly(now = Date.now(), deps: NightlyDeps = defaultDeps(), deadline = now + 240_000): Promise<NightlyResult> {
@@ -254,5 +258,12 @@ export async function runNightly(now = Date.now(), deps: NightlyDeps = defaultDe
     }
   }
   await store.setJob("nightly", now, { ...result, pricesCreatedAt: prices?.createdAt ?? null });
+  // The rules chat's copy of the Comprehensive Rules: downloaded again when the kept one is more than a week old. A
+  // failure leaves the older copy in use and never fails the night's work for the accounts.
+  try {
+    await deps.compRules?.();
+  } catch (e) {
+    console.warn("Nightly: the Comprehensive Rules copy couldn't be refreshed:", e);
+  }
   return result;
 }
