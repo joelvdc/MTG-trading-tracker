@@ -33,6 +33,8 @@ export interface AiAnswer {
   outputTokens: number | null;
   /** The tokens spent thinking, when the model reports them; null otherwise. */
   reasoningTokens: number | null;
+  /** Why the answer ended ("stop", "length"…); null (or absent) when the service didn't say. */
+  finishReason?: string | null;
 }
 
 /** One chat request: the messages and how much room the answer gets. */
@@ -529,6 +531,51 @@ export function parseSwaps(text: string): ParsedSwap[] {
   });
 }
 
+/** Whether an error is the unreadable answer, and only that one: the other EditErrors say what went wrong themselves. */
+function isUnreadable(err: unknown): boolean {
+  return err instanceof EditError && err.message === UNREADABLE;
+}
+
+/** Two answers' token numbers added up: one the service didn't send counts as nothing, and none at all stays null. */
+function addedTokens(first: number | null, second: number | null): number | null {
+  return first === null && second === null ? null : (first ?? 0) + (second ?? 0);
+}
+
+/** One line in the logs saying why an answer couldn't be read: how it ended, how long it was and how it began. */
+function warnUnreadable(label: string, answer: AiAnswer): void {
+  console.warn(`${label} unreadable: ${JSON.stringify({ finishReason: answer.finishReason ?? null, length: answer.text.length, start: answer.text.slice(0, 300) })}`);
+}
+
+/** What one Upgrades answer gives back: the swaps it holds, and the numbers of every call it took to get them. */
+interface ReadSwaps {
+  swaps: ParsedSwap[];
+  seconds: number;
+  outputTokens: number | null;
+  reasoningTokens: number | null;
+}
+
+/**
+ * The swaps in the AI's answer: one chat request, and, when its answer can't be read, one more with the same messages
+ * and options, since a model that wrote no JSON the first time often writes it the second. The first answer goes to
+ * the logs, and the seconds and tokens add up both calls; a second unreadable answer throws as the first would.
+ */
+async function askSwaps(chat: AiChat, messages: AiMessage[], options: { maxTokens: number; temperature: number }): Promise<ReadSwaps> {
+  const first = await chat(messages, options);
+  try {
+    return { swaps: parseSwaps(first.text), seconds: first.seconds, outputTokens: first.outputTokens, reasoningTokens: first.reasoningTokens };
+  } catch (err) {
+    if (!isUnreadable(err)) throw err;
+    warnUnreadable("aiupgrades", first);
+  }
+  const second = await chat(messages, options);
+  return {
+    swaps: parseSwaps(second.text),
+    seconds: Math.round((first.seconds + second.seconds) * 10) / 10,
+    outputTokens: addedTokens(first.outputTokens, second.outputTokens),
+    reasoningTokens: addedTokens(first.reasoningTokens, second.reasoningTokens),
+  };
+}
+
 /** A swap the deck can take: the card cut from it and the candidate added, with their roles. */
 export interface UpgradeSwap {
   cut: { name: string; scryfallId: string; roles: string[] };
@@ -606,9 +653,9 @@ export async function suggestUpgrades(file: SyncFile, deckId: number, request: u
   const context = await upgradeContext(file, deckId, options, deps);
   if (!context) throw new EditError("That deck isn't in the sync file (any more).");
   if (context.candidates.length === 0) throw new EditError("You have no free cards that fit this deck.");
-  const answer = await deps.chat(buildUpgradesMessages(context.deck, context.candidates, options), { maxTokens: MAX_ANSWER_TOKENS, temperature: 0.4 });
-  const swaps = validateSwaps(parseSwaps(answer.text), context.deck, context.candidates, options);
-  return { swaps, seconds: answer.seconds, outputTokens: answer.outputTokens, reasoningTokens: answer.reasoningTokens };
+  const read = await askSwaps(deps.chat, buildUpgradesMessages(context.deck, context.candidates, options), { maxTokens: MAX_ANSWER_TOKENS, temperature: 0.4 });
+  const swaps = validateSwaps(read.swaps, context.deck, context.candidates, options);
+  return { swaps, seconds: read.seconds, outputTokens: read.outputTokens, reasoningTokens: read.reasoningTokens };
 }
 
 // ---- The website's own functions -----------------------------------------------------------------------------------

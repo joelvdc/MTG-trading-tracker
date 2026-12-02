@@ -423,6 +423,37 @@ describe("suggestRecs", () => {
     expect(got.result.sections).toHaveLength(1);
   });
 
+  it("asks again when the first answer can't be read, and adds up both calls", async () => {
+    let calls = 0;
+    const deps = depsOf({
+      chat: async () => {
+        calls++;
+        return calls === 1
+          ? { text: "I would rather write prose about the deck.", seconds: 2.1, outputTokens: 300, reasoningTokens: 20 }
+          : answer([{ title: "Ramp", cards: [{ name: "Mana Rock", reason: "Two mana" }] }]);
+      },
+      lookup: lookupOf({ "Mana Rock": {} }),
+    });
+    const got = await suggestRecs(smallFile(3), -1, {}, deps);
+    expect(calls).toBe(2);
+    expect(got.result.sections.map((s) => s.cards.map((c) => c.name))).toEqual([["Mana Rock"]]);
+    expect(got.seconds).toBe(7.7);
+    expect(got.outputTokens).toBe(1000);
+    expect(got.reasoningTokens).toBe(60);
+  });
+
+  it("says so when both answers can't be read", async () => {
+    let calls = 0;
+    const deps = depsOf({
+      chat: async () => {
+        calls++;
+        return { text: "Still no JSON here.", seconds: 1, outputTokens: null, reasoningTokens: null };
+      },
+    });
+    await expect(suggestRecs(smallFile(3), -1, {}, deps)).rejects.toThrow("The AI's answer couldn't be read; try again.");
+    expect(calls).toBe(2);
+  });
+
   it("says so when the deck isn't in the sync file", async () => {
     await expect(suggestRecs(smallFile(3), -9, {}, depsOf())).rejects.toThrow("That deck isn't in the sync file (any more).");
   });

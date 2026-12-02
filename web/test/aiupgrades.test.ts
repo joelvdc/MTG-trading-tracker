@@ -630,6 +630,38 @@ describe("suggestUpgrades", () => {
     await expect(suggestUpgrades(file, -1, {}, depsOf())).rejects.toThrow("You have no free cards that fit this deck.");
   });
 
+  it("asks again when the first answer can't be read, and adds up both calls", async () => {
+    let calls = 0;
+    const deps = depsOf({
+      chat: async () => {
+        calls++;
+        return calls === 1
+          ? { text: "Here is a nice paragraph about your deck.", seconds: 1.5, outputTokens: 100, reasoningTokens: 5 }
+          : answer([{ cut: "Old Ramp", add: "Mana Rock", reason: "Better ramp" }]);
+      },
+      addDetails: found({ "Mana Rock": { i: "", t: "Artifact", v: 2, r: 40 }, "Old Ramp": { i: "U", t: "Sorcery", v: 3 } }),
+      categories: async () => ({ "Mana Rock": ["Ramp"] }),
+    });
+    const got = await suggestUpgrades(smallFile(3), -1, {}, deps);
+    expect(calls).toBe(2);
+    expect(got.swaps.map((s) => [s.cut.name, s.add.name])).toEqual([["Old Ramp", "Mana Rock"]]);
+    expect(got.seconds).toBe(5.7);
+    expect(got.outputTokens).toBe(400);
+    expect(got.reasoningTokens).toBe(17);
+  });
+
+  it("says so when both answers can't be read", async () => {
+    let calls = 0;
+    const deps = depsOf({
+      chat: async () => {
+        calls++;
+        return { text: "Sorry, still prose.", seconds: 1, outputTokens: null, reasoningTokens: null };
+      },
+    });
+    await expect(suggestUpgrades(smallFile(), -1, {}, deps)).rejects.toThrow("The AI's answer couldn't be read; try again.");
+    expect(calls).toBe(2);
+  });
+
   it("says so when the deck isn't in the sync file", async () => {
     await expect(suggestUpgrades(smallFile(), -9, {}, depsOf())).rejects.toThrow("That deck isn't in the sync file (any more).");
   });

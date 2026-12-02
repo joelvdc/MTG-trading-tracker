@@ -9,6 +9,7 @@ import {
   FIRST_GAME_CHANGER_BRACKET,
   MAX_WISHES,
   upgradeDeck,
+  type AiAnswer,
   type AiChat,
   type AiMessage,
   type UpgradeDeck,
@@ -223,6 +224,51 @@ export function parseRecSections(text: string): ParsedRecSection[] {
   });
 }
 
+/** Whether an error is the unreadable answer, and only that one: the other EditErrors say what went wrong themselves. */
+function isUnreadable(err: unknown): boolean {
+  return err instanceof EditError && err.message === UNREADABLE;
+}
+
+/** Two answers' token numbers added up: one the service didn't send counts as nothing, and none at all stays null. */
+function addedTokens(first: number | null, second: number | null): number | null {
+  return first === null && second === null ? null : (first ?? 0) + (second ?? 0);
+}
+
+/** One line in the logs saying why an answer couldn't be read: how it ended, how long it was and how it began. */
+function warnUnreadable(answer: AiAnswer): void {
+  console.warn(`airecs unreadable: ${JSON.stringify({ finishReason: answer.finishReason ?? null, length: answer.text.length, start: answer.text.slice(0, 300) })}`);
+}
+
+/** What one AI recommendations answer gives back: the sections it holds, and the numbers of every call it took. */
+interface ReadSections {
+  sections: ParsedRecSection[];
+  seconds: number;
+  outputTokens: number | null;
+  reasoningTokens: number | null;
+}
+
+/**
+ * The sections in the AI's answer: one chat request, and, when its answer can't be read, one more with the same
+ * messages and options, since a model that wrote no JSON the first time often writes it the second. The first answer
+ * goes to the logs, and the seconds and tokens add up both calls; a second unreadable answer throws as the first would.
+ */
+async function askSections(chat: AiChat, messages: AiMessage[], options: { maxTokens: number; temperature: number }): Promise<ReadSections> {
+  const first = await chat(messages, options);
+  try {
+    return { sections: parseRecSections(first.text), seconds: first.seconds, outputTokens: first.outputTokens, reasoningTokens: first.reasoningTokens };
+  } catch (err) {
+    if (!isUnreadable(err)) throw err;
+    warnUnreadable(first);
+  }
+  const second = await chat(messages, options);
+  return {
+    sections: parseRecSections(second.text),
+    seconds: Math.round((first.seconds + second.seconds) * 10) / 10,
+    outputTokens: addedTokens(first.outputTokens, second.outputTokens),
+    reasoningTokens: addedTokens(first.reasoningTokens, second.reasoningTokens),
+  };
+}
+
 /** A section's key from its title: "Card draw" → "card-draw", the same title getting the same key. */
 function sectionKey(title: string, used: Set<string>): string {
   const base = title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "section";
@@ -332,10 +378,10 @@ export async function suggestRecs(file: SyncFile, deckId: number, request: unkno
   if (!deck) throw new EditError("That deck isn't in the sync file (any more).");
   const lines = main.map((c) => ({ name: c.card.name, commander: c.commander }));
   const messages = buildRecsMessages(deck, await seedOf(deck, lines, deps), options);
-  const answer = await deps.chat(messages, { maxTokens: MAX_ANSWER_TOKENS, temperature: 0.5 });
-  const sections = await validateRecs(parseRecSections(answer.text), deck, options, deps);
+  const read = await askSections(deps.chat, messages, { maxTokens: MAX_ANSWER_TOKENS, temperature: 0.5 });
+  const sections = await validateRecs(read.sections, deck, options, deps);
   const result: RecResult = { source: "ai", fetchedAt: Date.now(), sections, note: null, listKey: recListKey(lines) };
-  return { result, seconds: answer.seconds, outputTokens: answer.outputTokens, reasoningTokens: answer.reasoningTokens };
+  return { result, seconds: read.seconds, outputTokens: read.outputTokens, reasoningTokens: read.reasoningTokens };
 }
 
 // ---- The website's own functions -----------------------------------------------------------------------------------
