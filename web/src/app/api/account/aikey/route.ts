@@ -1,7 +1,9 @@
 // Settings → AI key: an account's own key for the AI deck primers (OpenCode Go, Mistral or OpenRouter). The owner's
 // account uses the website's key instead, so it never saves one. A key is only ever answered as its last four characters.
+// The same page keeps the daily limits (lib/ailimits.ts) and each feature's default model (lib/aimodels.ts).
 import { aiConfigured, checkAiKey, cleanAiKey, openAiKey, sealAiKey, websiteAccess, websiteServices } from "@/lib/aiprimer";
 import { cleanAiLimits, leftToday, limitsFor, MAX_AI_LIMIT } from "@/lib/ailimits";
+import { cleanAiModelChoice, isAiFeature } from "@/lib/aimodels";
 import { AI_PROVIDERS, isAiProvider, type AiProvider } from "@/lib/aiprimershared";
 import { needStore } from "@/lib/accountweb";
 import { currentAccount, errorResponse, fromOurPages, json } from "@/lib/auth";
@@ -10,7 +12,16 @@ import { EditError } from "@/lib/wishlist";
 
 export const dynamic = "force-dynamic";
 
-/** Which key this account writes with, the one it has saved (never the key itself), its daily limits and what's left. */
+/** The services this account can keep a default model for: the website's own keys for the owner's, else its key's one. */
+function servicesFor(admin: boolean, keyProvider: AiProvider | null): { id: AiProvider; label: string }[] {
+  if (admin) return websiteServices();
+  return keyProvider === null ? [] : [{ id: keyProvider, label: AI_PROVIDERS[keyProvider].label }];
+}
+
+/**
+ * Which key this account writes with, the one it has saved (never the key itself), its daily limits and what's left of
+ * them, and the default model each AI feature writes with.
+ */
 export async function GET() {
   const a = await currentAccount();
   if (!a || !isUser(a)) return json({ error: "Log in first.", loggedOut: true }, 401);
@@ -20,10 +31,8 @@ export async function GET() {
     const row = a.admin ? null : await store.aiKey(a.accountId);
     const key = row ? openAiKey(row.sealedKey) : null;
     // A row whose service this website doesn't know, or whose key SESSION_SECRET can no longer open, is unreadable.
-    const saved =
-      row !== null && isAiProvider(row.provider) && key !== null
-        ? { provider: row.provider, label: AI_PROVIDERS[row.provider].label, last4: key.slice(-4), savedAt: row.savedAt }
-        : null;
+    const keyProvider: AiProvider | null = row !== null && isAiProvider(row.provider) && key !== null ? row.provider : null;
+    const saved = keyProvider !== null && row !== null && key !== null ? { provider: keyProvider, label: AI_PROVIDERS[keyProvider].label, last4: key.slice(-4), savedAt: row.savedAt } : null;
     // The service the website's own key belongs to (the owner's account writes with it), or null when there is none.
     const website = websiteAccess();
     return json({
@@ -41,6 +50,9 @@ export async function GET() {
       limits: await limitsFor(store, a.accountId),
       left: await leftToday(store, a.accountId),
       maxLimit: MAX_AI_LIMIT,
+      // The default model each feature writes with, and the services this account may pick one from.
+      models: await store.aiModels(a.accountId).catch(() => ({})),
+      modelServices: servicesFor(a.admin, keyProvider),
     });
   } catch (e) {
     return errorResponse(e);
@@ -49,7 +61,8 @@ export async function GET() {
 
 /**
  * {action: "save", provider, key}: checks the key with the service, then keeps it sealed; {action: "remove"}: forgets it;
- * {action: "limits", primer, rules, upgrades}: keeps this account's daily AI limits.
+ * {action: "limits", primer, rules, upgrades}: keeps this account's daily AI limits; {action: "models", feature,
+ * provider, model}: keeps one feature's default model; {action: "models", feature, reset: true}: forgets it again.
  */
 export async function POST(req: Request) {
   if (!fromOurPages(req)) return json({ error: "Not allowed." }, 403);
@@ -57,7 +70,7 @@ export async function POST(req: Request) {
   if (!a || !isUser(a)) return json({ error: "Log in first.", loggedOut: true }, 401);
   try {
     const store = needStore();
-    const body = (await req.json().catch(() => ({}))) as { action?: unknown; provider?: unknown; key?: unknown; primer?: unknown; rules?: unknown; upgrades?: unknown };
+    const body = (await req.json().catch(() => ({}))) as { action?: unknown; provider?: unknown; key?: unknown; primer?: unknown; rules?: unknown; upgrades?: unknown; feature?: unknown; model?: unknown; reset?: unknown };
     const now = Date.now();
     if (body.action === "save") {
       if (a.admin) throw new EditError("Your account uses the website's own key.");
@@ -79,6 +92,24 @@ export async function POST(req: Request) {
       const limits = cleanAiLimits(body);
       await store.setAiLimits(a.accountId, limits);
       return json({ note: "Saved.", limits });
+    }
+    if (body.action === "models") {
+      if (!isAiFeature(body.feature)) throw new EditError("Pick one of the three AI features.");
+      const feature = body.feature;
+      if (body.reset === true) {
+        await store.setAiModel(a.accountId, feature, null, now);
+        return json({ note: "Saved." });
+      }
+      const choice = cleanAiModelChoice(body);
+      if (!choice) throw new EditError("Pick a model.");
+      // Only a service this account writes with: the website's own keys for the owner's account, the service its own
+      // key belongs to for any other.
+      const row = a.admin ? null : await store.aiKey(a.accountId);
+      const key = row ? openAiKey(row.sealedKey) : null;
+      const services = servicesFor(a.admin, row !== null && isAiProvider(row.provider) && key !== null ? row.provider : null);
+      if (!services.some((s) => s.id === choice.provider)) throw new EditError("That AI service isn't one this account can use.");
+      await store.setAiModel(a.accountId, feature, choice, now);
+      return json({ note: "Saved." });
     }
     return json({ error: "Unknown action." }, 400);
   } catch (e) {

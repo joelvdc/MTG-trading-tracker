@@ -21,7 +21,7 @@ export async function POST(req: Request) {
   try {
     const store = needStore();
     const body = ((await req.json().catch(() => ({}))) ?? {}) as Record<string, unknown>;
-    const { access, model } = await aiRunFor({ accountId: p.account.id, admin: p.account.admin }, store, body);
+    const { access, model } = await aiRunFor({ accountId: p.account.id, admin: p.account.admin }, store, body, "rules");
     // The question is checked before the day's count is looked at, so a wrong one costs nothing.
     const request = cleanRulesRequest(body);
     const use = await startAiUse(store, p.account.id, "rules");

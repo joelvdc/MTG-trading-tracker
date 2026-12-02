@@ -3,13 +3,13 @@
 // counts the answer for the account's UTC day. Nothing is saved to the deck: the caller shows the text for review.
 import type { AccountStore } from "./accounts";
 import { finishAiUse, startAiUse } from "./ailimits";
-import { accessFor, deckPrimerInput, writePrimer } from "./aiprimer";
-import { AI_PROVIDERS, DEFAULT_SECTIONS, FOCUS_LABELS, modelOf, SECTION_LABELS, type AiFocus, type AiLength, type AiOptions, type AiSection } from "./aiprimershared";
+import { deckPrimerInput, writePrimer } from "./aiprimer";
+import { aiRunFor } from "./airouteshared";
+import { DEFAULT_SECTIONS, FOCUS_LABELS, SECTION_LABELS, type AiFocus, type AiLength, type AiOptions, type AiSection } from "./aiprimershared";
 import { categoriesByName } from "./autocategories";
 import { syncDecks } from "./decks";
 import { parseCardTags } from "./deckroles";
 import { prefs, type SyncFile } from "./syncfile";
-import { EditError } from "./wishlist";
 
 /** What a primer request answers: the text for the editor and the numbers the page shows beside it. */
 export interface PrimerRunAnswer {
@@ -54,9 +54,9 @@ function startFromOf(value: unknown): string | null {
 /**
  * Writes one primer from [file] for the deck [deckId]: the body's provider, model, focus, length, sections and
  * start-from text, checked and defaulted; one AI request, then the account's count for the UTC day goes up by one.
- * Null when [file] has no such deck (the route answers its own 404); an EditError says what else went wrong. The body's
- * provider only names which of the website's keys the owner's account writes with; another account's saved key is the
- * one it writes with, whatever the body says.
+ * Null when [file] has no such deck (the route answers its own 404); an EditError says what else went wrong. Whose key
+ * it runs on and which model writes it is decided exactly as the other AI features decide it (aiRunFor): the body's own
+ * service and model when it names them, otherwise the account's saved default model for the primer.
  */
 export async function runPrimer(
   account: { accountId: number; admin: boolean },
@@ -66,20 +66,14 @@ export async function runPrimer(
   body: Record<string, unknown>,
   fetchFn: typeof fetch = fetch,
 ): Promise<PrimerRunAnswer | null> {
-  // Whose key the request runs on, decided before anything of the deck is read; the owner's account picks its service.
-  const access = await accessFor(account, store, Date.now(), body.provider);
-  if (!access) throw new EditError(account.admin ? "The AI isn't set up on this website." : "Add your own AI key under Settings → AI key first.");
-  // A service the website doesn't have would send one service's model id to the other: it is refused instead. (The
-  // question is never asked of another account: accessFor ignores the service it names.)
-  const asked = body.provider !== undefined && body.provider !== null;
-  if (account.admin && asked && body.provider !== access.provider) throw new EditError("That AI service isn't set up on this website.");
+  // Whose key the request runs on and the model it writes with, decided before anything of the deck is read.
+  const { access, model } = await aiRunFor(account, store, body, "primer");
   const options: AiOptions = {
     focus: focusOf(body.focus),
     length: lengthOf(body.length),
     sections: sectionsOf(body.sections),
     startFrom: startFromOf(body.startFrom),
   };
-  const model = modelOf(body.model, AI_PROVIDERS[access.provider].defaultModel);
 
   // One account's count for the UTC day, taken before the AI is asked; only answers that came back are counted.
   const use = await startAiUse(store, account.accountId, "primer");

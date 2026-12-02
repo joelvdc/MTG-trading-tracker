@@ -24,7 +24,7 @@ export async function POST(req: Request) {
   try {
     const store = needStore();
     const body = ((await req.json().catch(() => ({}))) ?? {}) as Record<string, unknown>;
-    const { access, model } = await aiRunFor({ accountId: p.account.id, admin: p.account.admin }, store, body);
+    const { access, model } = await aiRunFor({ accountId: p.account.id, admin: p.account.admin }, store, body, "upgrades");
     const got = await store.getSync(p.account.id);
     if (!got) return json({ error: NO_DECK }, 404);
     const file = decode(got.bytes);

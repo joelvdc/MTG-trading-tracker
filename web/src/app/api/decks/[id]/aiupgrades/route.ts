@@ -28,7 +28,7 @@ export async function POST(req: Request, { params }: Params) {
   try {
     const store = accountStore();
     const body = ((await req.json().catch(() => ({}))) ?? {}) as Record<string, unknown>;
-    const { access, model } = await aiRunFor(a, store, body);
+    const { access, model } = await aiRunFor(a, store, body, "upgrades");
     const { file } = await loadSync(a);
     const id = deckIdOf((await params).id);
     if (id === null || !syncDecks(file).some((d) => d.deck.archidektId === id)) return json({ error: NO_DECK }, 404);
