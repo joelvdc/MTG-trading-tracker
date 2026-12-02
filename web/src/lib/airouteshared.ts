@@ -2,7 +2,9 @@
 // asks for. Only the owner's account may pick a service (its own key is the website's), and a service the website has
 // no key for is refused rather than sending one service's model id to the other. Server only.
 import type { AccountStore } from "./accounts";
-import { accessFor, type AiAccess } from "./aiprimer";
+import type { AiFeature } from "./ailimits";
+import { savedChoice, type AiModelChoice } from "./aimodels";
+import { accessFor, listModels, type AiAccess } from "./aiprimer";
 import { AI_PROVIDERS, modelOf } from "./aiprimershared";
 import { EditError } from "./wishlist";
 
@@ -12,22 +14,52 @@ export interface AiRun {
   model: string;
 }
 
+/** Whether a body named [value] at all: a missing, empty or blank name is no name. */
+function named(value: unknown): boolean {
+  return value !== undefined && value !== null && !(typeof value === "string" && value.trim() === "");
+}
+
 /**
- * The key and the model for one AI request of [account], from the body's optional provider and model: the service's
- * own default model when the body names none it could know. The body's provider only names which of the website's keys
- * the owner's account writes with; another account's saved key is the one it writes with, whatever the body says.
- * Throws the EditError every AI feature shows when there is no key, or when the service asked for isn't set up.
+ * The model a saved choice writes with on [access]: the saved model while the service still lists it, the service's own
+ * default when its list loads without it, and the saved model anyway when the list can't be read (a list that is down
+ * must not throw the account's choice away).
+ */
+async function savedModelOn(access: AiAccess, saved: AiModelChoice): Promise<string> {
+  try {
+    return (await listModels(access)).includes(saved.model) ? saved.model : AI_PROVIDERS[access.provider].defaultModel;
+  } catch {
+    return saved.model;
+  }
+}
+
+/**
+ * The key and the model for one AI request of [account] for [feature], from the body's optional provider and model: the
+ * body's own model, else the account's saved default model for that feature, else the service's own default. The body's
+ * provider only names which of the website's keys the owner's account writes with; another account's saved key is the
+ * one it writes with, whatever the body says. Throws the EditError every AI feature shows when there is no key, or when
+ * the service asked for isn't set up.
  */
 export async function aiRunFor(
   account: { accountId: number; admin: boolean },
   store: AccountStore | null,
   body: Record<string, unknown>,
+  feature: AiFeature,
 ): Promise<AiRun> {
-  const access = await accessFor(account, store, Date.now(), body.provider);
+  const asked = named(body.provider);
+  const own = named(body.model);
+  // The saved default model is only looked at when the body names neither a service nor a model.
+  const saved = asked || own ? null : await savedChoice(store, account.accountId, feature);
+  // The saved service is asked for by name: for the owner's account that is which of the website's keys it wants, and
+  // for any other account accessFor ignores it and answers the service its own key belongs to.
+  const access = await accessFor(account, store, Date.now(), (asked ? body.provider : saved?.provider) ?? null);
   if (!access) throw new EditError(account.admin ? "The AI isn't set up on this website." : "Add your own AI key under Settings → AI key first.");
-  const asked = body.provider !== undefined && body.provider !== null;
   if (account.admin && asked && body.provider !== access.provider) throw new EditError("That AI service isn't set up on this website.");
-  return { access, model: modelOf(body.model, AI_PROVIDERS[access.provider].defaultModel) };
+  const fallback = AI_PROVIDERS[access.provider].defaultModel;
+  // Only a saved choice for the service this request runs on can be used: the owner's account when the website has a
+  // key for it, any other account when it is the service its own key belongs to.
+  const usable = saved !== null && saved.provider === access.provider ? saved : null;
+  const model = own ? modelOf(body.model, fallback) : usable !== null ? await savedModelOn(access, usable) : fallback;
+  return { access, model };
 }
 
 /** A deck id as a request gave it (a number, or a number as text); null when it can't be one. */

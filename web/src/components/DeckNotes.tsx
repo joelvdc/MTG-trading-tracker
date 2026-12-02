@@ -441,9 +441,12 @@ interface AiModels {
   services?: { id: string; label: string }[];
 }
 
-/** The last model and service, the focus, length and sections the owner picked, kept in this browser. */
-const AI_MODEL_KEY = "mtgtrader.aiModel";
-const AI_SERVICE_KEY = "mtgtrader.aiService";
+/**
+ * The last model and service, the focus, length and sections the owner picked, kept in this browser. Settings → AI key
+ * removes the first two when it saves or resets the primer's default model, so the dialog starts on that one.
+ */
+export const AI_MODEL_KEY = "mtgtrader.aiModel";
+export const AI_SERVICE_KEY = "mtgtrader.aiService";
 const AI_OPTIONS_KEY = "mtgtrader.aiOptions";
 
 /** Every section, in the order the prompt writes them. */

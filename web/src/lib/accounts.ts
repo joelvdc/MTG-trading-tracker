@@ -3,7 +3,9 @@
 import { createHash, randomBytes, randomInt, scrypt as scryptCb, timingSafeEqual } from "node:crypto";
 import { promisify } from "node:util";
 import { neon } from "@neondatabase/serverless";
-import type { AiLimits } from "./ailimits";
+import type { AiFeature, AiLimits } from "./ailimits";
+import { isAiFeature, type AiModelChoice } from "./aimodels";
+import { isAiProvider } from "./aiprimershared";
 import { daysToDrop, type PricePoint } from "./pricehistory";
 
 const scrypt = promisify(scryptCb) as (password: string, salt: Buffer, keylen: number, options: { N: number; r: number; p: number; maxmem: number }) => Promise<Buffer>;
@@ -150,6 +152,10 @@ export interface AccountStore {
   aiLimits(accountId: number): Promise<AiLimits | null>;
   /** Saves (or replaces) the account's daily AI limits. */
   setAiLimits(accountId: number, limits: AiLimits): Promise<void>;
+  /** The default AI model this account's features write with, by feature; none for a feature it never set one for. */
+  aiModels(accountId: number): Promise<Partial<Record<AiFeature, AiModelChoice>>>;
+  /** Saves (or replaces) one feature's default model; null deletes it (the feature goes back to the service's default). */
+  setAiModel(accountId: number, feature: AiFeature, choice: AiModelChoice | null, now: number): Promise<void>;
   /** Accounts with a backup target, for the nightly copy. */
   withBackupTargets(): Promise<{ accountId: number; target: BackupTarget }[]>;
   /** The automatic categories (lib/autocategories.ts) for these name keys, in order; shared by every account. */
@@ -358,6 +364,7 @@ export function memoryStore(): AccountStore {
   const targets = new Map<number, BackupTarget>();
   const aiKeys = new Map<number, AiKey>();
   const limitRows = new Map<number, AiLimits>();
+  const modelRows = new Map<number, Map<AiFeature, AiModelChoice>>();
   let tags = new Map<string, string[]>();
   let tagsAt: number | null = null;
   let facts = new Map<string, CardFact>();
@@ -478,6 +485,15 @@ export function memoryStore(): AccountStore {
       return l ? { ...l } : null;
     },
     setAiLimits: async (id, l) => void limitRows.set(id, { ...l }),
+    aiModels: async (id) => Object.fromEntries([...(modelRows.get(id) ?? [])].map(([feature, choice]) => [feature, { ...choice }])),
+    setAiModel: async (id, feature, choice, _now) => {
+      const saved = modelRows.get(id) ?? new Map<AiFeature, AiModelChoice>();
+      if (choice) saved.set(feature, { ...choice });
+      else saved.delete(feature);
+      // Nothing is kept for a feature that has no model of its own.
+      if (saved.size > 0) modelRows.set(id, saved);
+      else modelRows.delete(id);
+    },
     withBackupTargets: async () => [...targets.entries()].map(([accountId, target]) => ({ accountId, target })),
     tagCategories: async (keys) => new Map(keys.flatMap((k) => (tags.has(k) ? [[k, [...tags.get(k)!]] as [string, string[]]] : []))),
     replaceTagCategories: async (rows, now) => {
@@ -743,6 +759,14 @@ const SCHEMA = [
      rules INTEGER NOT NULL,
      upgrades INTEGER NOT NULL,
      saved_at BIGINT NOT NULL)`,
+  // 2026-12-02: the default AI model each feature writes with, per account (lib/aimodels.ts, Settings → AI key).
+  `CREATE TABLE IF NOT EXISTS ai_models (
+     account_id INTEGER NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,
+     feature TEXT NOT NULL,
+     provider TEXT NOT NULL,
+     model TEXT NOT NULL,
+     saved_at BIGINT NOT NULL,
+     PRIMARY KEY (account_id, feature))`,
   // 2026-11-22: optional two-step login (an authenticator app; the secret sealed with SESSION_SECRET) and the
   // "Forgot password?" links (one use, an hour).
   `CREATE TABLE IF NOT EXISTS two_factor (
@@ -936,6 +960,23 @@ export function sqlStore(run: (text: string, params: unknown[]) => Promise<Row[]
          ON CONFLICT (account_id) DO UPDATE SET primer = EXCLUDED.primer, rules = EXCLUDED.rules, upgrades = EXCLUDED.upgrades, saved_at = EXCLUDED.saved_at`,
         [id, l.primer, l.rules, l.upgrades, Date.now()],
       )),
+    aiModels: async (id) => {
+      const out: Partial<Record<AiFeature, AiModelChoice>> = {};
+      // A row of a service or a feature this website no longer knows is left out: nothing can write with it.
+      for (const r of await q("SELECT feature, provider, model FROM ai_models WHERE account_id = $1", [id])) {
+        if (!isAiFeature(r.feature) || !isAiProvider(r.provider)) continue;
+        out[r.feature] = { provider: r.provider, model: String(r.model) };
+      }
+      return out;
+    },
+    setAiModel: async (id, feature, choice, now) =>
+      void (choice
+        ? await q(
+            `INSERT INTO ai_models (account_id, feature, provider, model, saved_at) VALUES ($1, $2, $3, $4, $5)
+             ON CONFLICT (account_id, feature) DO UPDATE SET provider = EXCLUDED.provider, model = EXCLUDED.model, saved_at = EXCLUDED.saved_at`,
+            [id, feature, choice.provider, choice.model, now],
+          )
+        : await q("DELETE FROM ai_models WHERE account_id = $1 AND feature = $2", [id, feature])),
     tagCategories: async (keys) => {
       const found = await shared(freshTags(), keys, async (missing) =>
         (await q("SELECT name_key, categories FROM card_tags WHERE name_key = ANY($1::text[])", [missing])).map(
