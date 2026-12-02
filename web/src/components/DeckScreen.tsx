@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { api, formatDate, peek, remember } from "@/components/api";
+import { aiReady, useAiKey } from "@/components/AiStatus";
 import { CardMenu } from "@/components/CardMenu";
 import { AddCardDialog, CategoriesDialog, ConfirmDialog, deckAction, LineDialog, NameDialog } from "@/components/DeckEditDialogs";
 import { CopyTextDialog, PasteCardsDialog } from "@/components/DeckTextDialogs";
@@ -28,6 +29,7 @@ import { ColourPips, ManaCost } from "@/components/Mana";
 import { TopBar } from "@/components/Nav";
 import { OwnedIcon } from "@/components/OwnedIcon";
 import { RecommendationsPanel } from "@/components/RecommendationsPanel";
+import { UpgradesDialog } from "@/components/DeckUpgrades";
 import { BracketCardSvg, BracketPrintRoot, type BracketCardData } from "@/components/RuleZeroCards";
 import { usePointerDrag } from "@/components/useDragScroll";
 import { useWinOdds, type KeptWin, type WinState } from "@/components/useWinOdds";
@@ -45,7 +47,7 @@ import { DeckColumns } from "@/components/DeckColumns";
 import { ComboLine } from "@/components/ComboLine";
 import { format } from "@/lib/money";
 
-type Answer = DeckView & { stats: StatsCard[]; maybeStats?: StatsCard[]; maybeCategories?: Record<string, string>; tokenInfo: Record<string, { oi: string | null; pt: string | null }>; layouts: Record<string, string>; detailsError: string | null; saltCard: string | null; ratingStale?: boolean; saltSum?: SaltSum | null; winTurn: KeptWin; games?: Game[]; legality?: Legality | null; precon?: { fileName: string; name: string; code: string; releaseDate: string | null } };
+type Answer = DeckView & { stats: StatsCard[]; maybeStats?: StatsCard[]; maybeCategories?: Record<string, string>; tokenInfo: Record<string, { oi: string | null; pt: string | null }>; layouts: Record<string, string>; detailsError: string | null; saltCard: string | null; ratingStale?: boolean; saltSum?: SaltSum | null; winTurn: KeptWin; games?: Game[]; legality?: Legality | null; precon?: { fileName: string; name: string; code: string; releaseDate: string | null }; binders?: { uid: string; name: string }[] };
 
 const NO_CARDS: StatsCard[] = [];
 const NO_ROWS: DeckRow[] = [];
@@ -143,6 +145,7 @@ export function DeckScreen({ source }: { source: { kind: "deck"; id: string } | 
   const [flipped, setFlipped] = useState<Set<string>>(new Set());
   const [showStats, setShowStats] = useState(true);
   const [showRecs, setShowRecs] = useState(false);
+  const [upgradesOpen, setUpgradesOpen] = useState(false);
   const [showCompare, setShowCompare] = useState(false);
   const [missingOpen, setMissingOpen] = useState(false);
   const [printOpen, setPrintOpen] = useState(false);
@@ -194,6 +197,8 @@ export function DeckScreen({ source }: { source: { kind: "deck"; id: string } | 
     cancel: () => endDrag(),
   });
   const hover = useHoverCard(hoverOn);
+  // Whether this account may use the AI, and what is left of today's uses (the AI buttons wait for it).
+  const ai = useAiKey();
   // The main deck's and the maybeboard's cards with their details: the lines' mana costs and the filter use both.
   const allCards = useMemo(() => (view ? [...view.stats, ...(view.maybeStats ?? [])] : NO_CARDS), [view]);
   const filter = useDeckFilter(view?.rows ?? NO_ROWS, allCards);
@@ -929,6 +934,11 @@ export function DeckScreen({ source }: { source: { kind: "deck"; id: string } | 
               <button className={showRecs ? "btn small-btn on" : "btn small-btn"} onClick={() => setShowRecs((x) => !x)}>
                 Recommendations
               </button>
+              {!precon && aiReady(ai) && (ai?.left.upgrades ?? 0) > 0 && (
+                <button className="btn small-btn" onClick={() => setUpgradesOpen(true)} title="Swaps from the cards you own, suggested by AI">
+                  Upgrades from my cards
+                </button>
+              )}
               {!precon && (
                 <button className={showCompare ? "btn small-btn on" : "btn small-btn"} onClick={() => setShowCompare(true)} title="See which cards to add and remove to match another deck">
                   Compare
@@ -1245,6 +1255,21 @@ export function DeckScreen({ source }: { source: { kind: "deck"; id: string } | 
         <Dialog full title="Recommendations" onClose={() => setShowRecs(false)}>
           <RecommendationsPanel view={view} hover={hover} hoverOn={hoverOn} onHoverOn={setHoverOn} onAdded={(t) => reload(t)} onClose={() => setShowRecs(false)} />
         </Dialog>
+      )}
+      {upgradesOpen && view && (
+        <UpgradesDialog
+          deckId={view.id}
+          deckName={view.deck.name}
+          rows={view.rows}
+          roles={roles}
+          binders={view.binders ?? []}
+          editable={view.local && !view.readOnly}
+          onClose={() => setUpgradesOpen(false)}
+          onApplied={(t) => {
+            setUpgradesOpen(false);
+            void reload(t);
+          }}
+        />
       )}
       {showCompare && (
         <Dialog full title="Compare decks" onClose={() => setShowCompare(false)}>

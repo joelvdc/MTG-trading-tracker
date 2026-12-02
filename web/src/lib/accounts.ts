@@ -3,6 +3,7 @@
 import { createHash, randomBytes, randomInt, scrypt as scryptCb, timingSafeEqual } from "node:crypto";
 import { promisify } from "node:util";
 import { neon } from "@neondatabase/serverless";
+import type { AiLimits } from "./ailimits";
 import { daysToDrop, type PricePoint } from "./pricehistory";
 
 const scrypt = promisify(scryptCb) as (password: string, salt: Buffer, keylen: number, options: { N: number; r: number; p: number; maxmem: number }) => Promise<Buffer>;
@@ -145,6 +146,10 @@ export interface AccountStore {
   aiKey(accountId: number): Promise<AiKey | null>;
   /** Saves or replaces the account's key; null removes it. */
   setAiKey(accountId: number, key: AiKey | null): Promise<void>;
+  /** How many uses of each AI feature the account allows in a day; null when it never changed them. */
+  aiLimits(accountId: number): Promise<AiLimits | null>;
+  /** Saves (or replaces) the account's daily AI limits. */
+  setAiLimits(accountId: number, limits: AiLimits): Promise<void>;
   /** Accounts with a backup target, for the nightly copy. */
   withBackupTargets(): Promise<{ accountId: number; target: BackupTarget }[]>;
   /** The automatic categories (lib/autocategories.ts) for these name keys, in order; shared by every account. */
@@ -352,6 +357,7 @@ export function memoryStore(): AccountStore {
   const backups = new Map<number, Map<string, Uint8Array>>();
   const targets = new Map<number, BackupTarget>();
   const aiKeys = new Map<number, AiKey>();
+  const limitRows = new Map<number, AiLimits>();
   let tags = new Map<string, string[]>();
   let tagsAt: number | null = null;
   let facts = new Map<string, CardFact>();
@@ -467,6 +473,11 @@ export function memoryStore(): AccountStore {
       if (k) aiKeys.set(id, k);
       else aiKeys.delete(id);
     },
+    aiLimits: async (id) => {
+      const l = limitRows.get(id);
+      return l ? { ...l } : null;
+    },
+    setAiLimits: async (id, l) => void limitRows.set(id, { ...l }),
     withBackupTargets: async () => [...targets.entries()].map(([accountId, target]) => ({ accountId, target })),
     tagCategories: async (keys) => new Map(keys.flatMap((k) => (tags.has(k) ? [[k, [...tags.get(k)!]] as [string, string[]]] : []))),
     replaceTagCategories: async (rows, now) => {
@@ -725,6 +736,13 @@ const SCHEMA = [
      provider TEXT NOT NULL,
      sealed_key TEXT NOT NULL,
      saved_at BIGINT NOT NULL)`,
+  // 2026-12-01: how many AI requests each account allows itself per feature and day (lib/ailimits.ts).
+  `CREATE TABLE IF NOT EXISTS ai_limits (
+     account_id INTEGER PRIMARY KEY REFERENCES accounts(id) ON DELETE CASCADE,
+     primer INTEGER NOT NULL,
+     rules INTEGER NOT NULL,
+     upgrades INTEGER NOT NULL,
+     saved_at BIGINT NOT NULL)`,
   // 2026-11-22: optional two-step login (an authenticator app; the secret sealed with SESSION_SECRET) and the
   // "Forgot password?" links (one use, an hour).
   `CREATE TABLE IF NOT EXISTS two_factor (
@@ -908,6 +926,16 @@ export function sqlStore(run: (text: string, params: unknown[]) => Promise<Row[]
             [id, k.provider, k.sealedKey, k.savedAt],
           )
         : await q("DELETE FROM ai_keys WHERE account_id = $1", [id])),
+    aiLimits: async (id) => {
+      const r = (await q("SELECT primer, rules, upgrades FROM ai_limits WHERE account_id = $1", [id]))[0];
+      return r ? { primer: num(r.primer), rules: num(r.rules), upgrades: num(r.upgrades) } : null;
+    },
+    setAiLimits: async (id, l) =>
+      void (await q(
+        `INSERT INTO ai_limits (account_id, primer, rules, upgrades, saved_at) VALUES ($1, $2, $3, $4, $5)
+         ON CONFLICT (account_id) DO UPDATE SET primer = EXCLUDED.primer, rules = EXCLUDED.rules, upgrades = EXCLUDED.upgrades, saved_at = EXCLUDED.saved_at`,
+        [id, l.primer, l.rules, l.upgrades, Date.now()],
+      )),
     tagCategories: async (keys) => {
       const found = await shared(freshTags(), keys, async (missing) =>
         (await q("SELECT name_key, categories FROM card_tags WHERE name_key = ANY($1::text[])", [missing])).map(

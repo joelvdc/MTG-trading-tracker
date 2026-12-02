@@ -53,7 +53,16 @@ export function isAiProvider(value: unknown): value is AiProvider {
   return typeof value === "string" && Object.prototype.hasOwnProperty.call(AI_PROVIDERS, value);
 }
 
-/** How many primers one account may write with AI in a UTC day. */
+/**
+ * A model id a service could know: letters, digits and . _ : / + - (OpenRouter's ids may start with ~), at most 100
+ * characters; anything else, or nothing, is [fallback] (the service's own default). The service decides what it serves.
+ */
+export function modelOf(value: unknown, fallback: string): string {
+  const s = typeof value === "string" ? value.trim() : "";
+  return s !== "" && s.length <= 100 && /^~?[A-Za-z0-9][A-Za-z0-9._:/+-]*$/.test(s) ? s : fallback;
+}
+
+/** How many primers one account may write with AI in a UTC day until it sets its own limit (lib/ailimits.ts). */
 export const MAX_PER_DAY = 20;
 
 export interface AiOptions {

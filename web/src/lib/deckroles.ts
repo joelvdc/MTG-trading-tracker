@@ -115,6 +115,15 @@ function statusOf(role: string, count: number): RoleStatus {
   return count < guide[0] ? "low" : count > guide[1] ? "high" : "ok";
 }
 
+/**
+ * [item] with [delta] copies more (a swap's add) or fewer (its cut), its guideline colour worked out for the new count:
+ * the roles line a deck would have after the swaps it is asked to take.
+ */
+export function adjustRole(item: RoleCount, delta: number): RoleCount {
+  const count = Math.max(0, item.count + delta);
+  return { role: item.role, count, status: statusOf(item.role, count), extra: item.extra };
+}
+
 /** A card's type line: Scryfall's when known, else Archidekt's stored types. */
 function typeLineOf(card: RoleCard): string {
   return card.typeLine ? card.typeLine : card.types;

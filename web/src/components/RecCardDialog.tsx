@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import type { CardUse } from "@/lib/decks";
-import { recFacts, type RecCard, type RecSource } from "@/lib/recshared";
+import { recFacts, type RecCard, type RecResultSource } from "@/lib/recshared";
 import { api } from "./api";
 import { cardmarketUrlFor, cardtraderUrlFor, edhrecUrlFor } from "./cardLinks";
 import { CardRulesTabs } from "./CardRules";
@@ -32,7 +32,8 @@ export function RecCardDialog({
   onClose,
 }: {
   rec: RecCard;
-  source: RecSource;
+  /** Where it came from: a service's list, or the AI's own suggestions (lib/airecs.ts). */
+  source: RecResultSource;
   money: (eur: number | null) => string;
   /** The sync file can't be changed (no buttons that save). */
   readOnly: boolean;
@@ -138,8 +139,8 @@ export function RecCardDialog({
       </div>
       <CardRulesTabs scryfallId={card.scryfallId}>
         <p className="muted small">
-          {source === "edhrec" ? "Recommended by EDHREC for " : "Recommended by recommander.cards for "}
-          {!rows ? (source === "edhrec" ? "this commander." : "this commander and decklist.") : `${decks.map((d) => d.name).join(", ")}.`}
+          {source === "edhrec" ? "Recommended by EDHREC for " : source === "recommander" ? "Recommended by recommander.cards for " : "Suggested by the AI for "}
+          {!rows ? (source === "edhrec" ? "this commander." : source === "recommander" ? "this commander and decklist." : "this deck.") : `${decks.map((d) => d.name).join(", ")}.`}
         </p>
       </CardRulesTabs>
       <div className="dialog-actions">

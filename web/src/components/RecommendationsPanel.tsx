@@ -4,7 +4,8 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import type { DeckView } from "@/lib/deckshared";
 import { format } from "@/lib/money";
-import { NO_REC_FILTER, recKeep, REC_SOURCES, recState, type RecCard, type RecResult, type RecSource } from "@/lib/recshared";
+import { NO_REC_FILTER, recKeep, REC_SOURCES, recState, type RecCard, type RecResult, type RecResultSource, type RecSource } from "@/lib/recshared";
+import { aiReady, useAiKey } from "./AiStatus";
 import { api } from "./api";
 import { RefreshButton } from "./Icons";
 import { RecCardDialog } from "./RecCardDialog";
@@ -35,6 +36,15 @@ export function RecommendationsPanel({
   onClose?: () => void;
 }) {
   const [source, setSource] = useRecSource();
+  // The AI's own source (lib/airecs.ts), beside the services: shown only when this account can use it and has one
+  // suggestion left today. It is not one of REC_SOURCES: the all-decks page has no use for it.
+  const ai = useAiKey();
+  const [aiChosen, setAiChosen] = useState(false);
+  const aiOn = aiReady(ai) && (ai?.left.upgrades ?? 0) > 0;
+  const picked: RecResultSource = aiChosen ? "ai" : source;
+  const [wishes, setWishes] = useState("");
+  const [price, setPrice] = useState("");
+  const [keepBracket, setKeepBracket] = useState(true);
   const [mode, setMode] = useRecLayout();
   const [filter, pickFilter] = useRecFilter("mtg.recFilter", NO_REC_FILTER);
   const [keepDays] = useRecKeepDays();
@@ -55,7 +65,7 @@ export function RecommendationsPanel({
     setResult(null);
     setError(null);
     // The kept recommendations, with what you own and want now.
-    cachedRecs(view.id, source)
+    cachedRecs(view.id, picked)
       .then(async (r) => (r ? ((await withFreshMarks(new Map([[0, r]]))).get(0) ?? r) : null))
       .then((r) => {
         if (live) setResult(r);
@@ -63,8 +73,9 @@ export function RecommendationsPanel({
     return () => {
       live = false;
     };
-  }, [view.id, source]);
+  }, [view.id, picked]);
 
+  /** Gets a service's list for this deck. */
   async function load() {
     setBusy(true);
     setError(null);
@@ -76,6 +87,26 @@ export function RecommendationsPanel({
       setMaybe(new Set());
       await keepRecs(view.id, source, r.data);
     } else setError(r.data.error ?? "Could not get recommendations.");
+  }
+
+  /** Asks the AI for cards to add to this deck (lib/airecs.ts), and keeps its answer like a service's list. */
+  async function ask() {
+    setBusy(true);
+    setError(null);
+    const most = price.trim() === "" ? null : Number(price.replace(",", "."));
+    const r = await api<{ result?: RecResult }>(`/api/decks/${view.id}/airecs`, {
+      wishes,
+      // The most one card may cost, in the account's currency (null for no limit).
+      maxPrice: most !== null && Number.isFinite(most) && most > 0 ? most : null,
+      keepBracket,
+    });
+    setBusy(false);
+    if (r.ok && Array.isArray(r.data.result?.sections)) {
+      setResult(r.data.result);
+      setWished(new Set());
+      setMaybe(new Set());
+      await keepRecs(view.id, "ai", r.data.result);
+    } else setError(r.data.error ?? "That did not work.");
   }
 
   async function send(c: RecCard, to: RecTarget) {
@@ -146,26 +177,41 @@ export function RecommendationsPanel({
       <div className="controls">
         <div className="seg text" role="group" aria-label="Source">
           {(Object.keys(REC_SOURCES) as RecSource[]).map((s) => (
-            <button key={s} className={source === s ? "on" : ""} onClick={() => setSource(s)} disabled={busy}>
+            <button
+              key={s}
+              className={!aiChosen && source === s ? "on" : ""}
+              onClick={() => {
+                setAiChosen(false);
+                setSource(s);
+              }}
+              disabled={busy}
+            >
               {REC_SOURCES[s]}
             </button>
           ))}
+          {aiOn && (
+            <button className={aiChosen ? "on" : ""} onClick={() => setAiChosen(true)} disabled={busy}>
+              AI
+            </button>
+          )}
         </div>
         <ViewSwitch layout={mode} onLayout={setMode} hover={hoverOn} onHover={onHoverOn} />
-        <RefreshButton
-          onClick={load}
-          busy={busy}
-          label={result ? undefined : "Get recommendations"}
-          title={
-            busy
-              ? "Getting recommendations…"
-              : state === "fresh"
-                ? "Up to date (the list hasn't changed since); refresh anyway"
-                : result
-                  ? "Refresh recommendations"
-                  : "Get recommendations"
-          }
-        />
+        {!aiChosen && (
+          <RefreshButton
+            onClick={load}
+            busy={busy}
+            label={result ? undefined : "Get recommendations"}
+            title={
+              busy
+                ? "Getting recommendations…"
+                : state === "fresh"
+                  ? "Up to date (the list hasn't changed since); refresh anyway"
+                  : result
+                    ? "Refresh recommendations"
+                    : "Get recommendations"
+            }
+          />
+        )}
         {result ? (
           <span className="muted small rec-date">
             {new Date(result.fetchedAt).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" })}
@@ -180,6 +226,29 @@ export function RecommendationsPanel({
           </button>
         )}
       </div>
+      {aiChosen && (
+        <div className="primer-ai-body">
+          <label className="primer-ai-field small">
+            <span className="muted">Wishes</span>
+            <textarea value={wishes} onChange={(e) => setWishes(e.target.value)} maxLength={500} rows={2} disabled={busy} />
+          </label>
+          <div className="primer-ai-row">
+            <label className="primer-ai-field small">
+              <span className="muted">Max price per card ({view.currency})</span>
+              <input type="number" min={0} step="0.01" value={price} onChange={(e) => setPrice(e.target.value)} disabled={busy} />
+            </label>
+            <label className="primer-choice small">
+              <input type="checkbox" checked={keepBracket} onChange={() => setKeepBracket(!keepBracket)} disabled={busy} />
+              <span>Keep the bracket</span>
+            </label>
+          </div>
+          <div className="primer-ai-row">
+            <button type="button" className="btn small-btn" disabled={busy} onClick={ask}>
+              {busy ? "Thinking…" : result ? "Ask again" : "Ask"}
+            </button>
+          </div>
+        </div>
+      )}
       {result && <RecFilters filter={filter} onFilter={pickFilter} />}
       {!view.local && !view.readOnly && (
         <p className="muted small">Decks from Archidekt are read only: + Maybe puts a card in the deck&apos;s local maybeboard, kept here and in the app (Archidekt doesn&apos;t see it).</p>
@@ -195,21 +264,26 @@ export function RecommendationsPanel({
           </summary>
           <ul className={mode === "list" ? "rec-grid list" : "rec-grid images"}>
             {s.cards.map((c) => (
-              <RecTile key={c.name} c={c} mode={mode} hoverOn={hoverOn} hover={hover} money={money} actions={actions(c)} onOpen={() => setOpen(c)} />
+              <RecTile key={c.name} c={c} mode={mode} hoverOn={hoverOn} hover={hover} money={money} actions={actions(c)} note={c.reason} onOpen={() => setOpen(c)} />
             ))}
           </ul>
         </details>
       ))}
       {result && (
         <p className="muted small">
-          {result.source === "edhrec" ? "From EDHREC's page for this commander." : "From recommander.cards for this commander and decklist."} Cards already in the deck are left out;
+          {result.source === "edhrec"
+            ? "From EDHREC's page for this commander."
+            : result.source === "recommander"
+              ? "From recommander.cards for this commander and decklist."
+              : "The AI's own ideas for this deck, checked against Scryfall."}{" "}
+          Cards already in the deck are left out;
           &quot;New&quot; means first printed in the last year; a green corner or ✓ means you own the card. <Link href="/decks/recommendations">Recommendations for all decks ›</Link>
         </p>
       )}
       {open && (
         <RecCardDialog
           rec={open}
-          source={source}
+          source={picked}
           money={money}
           readOnly={view.readOnly}
           decks={[deck]}
