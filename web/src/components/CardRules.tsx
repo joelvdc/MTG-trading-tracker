@@ -2,8 +2,10 @@
 
 import { useEffect, useState, type ReactNode } from "react";
 import { formatName, LEGALITY_LABELS, orderedFormats, rulingDate, type CardRules, type Legality } from "@/lib/cardrules";
+import { aiReady, useAiKey } from "./AiStatus";
 import { api } from "./api";
 import { ManaCost, SymbolText } from "./Mana";
+import { RulesChatDialog } from "./RulesChat";
 
 type Loaded = { id: string; rules: CardRules | null; error: string | null };
 
@@ -96,24 +98,37 @@ function RulingsPanel({ rules, error, loading }: { rules: CardRules | null; erro
 
 /**
  * The card's text (every face) under its picture, then [between] (always shown), then the tabs "Versions" (the window's own content, [children]) and
- * "Rulings". A failed or slow load only affects the text and the Rulings tab.
+ * "Rulings", with "Ask a rules question" at their right end. A failed or slow load only affects the text and the Rulings tab.
  */
 export function CardRulesTabs({ scryfallId, between, children }: { scryfallId: string; between?: ReactNode; children: ReactNode }) {
   const [tab, setTab] = useState<"versions" | "rulings">("versions");
+  const [asking, setAsking] = useState(false);
+  const ai = useAiKey();
   const r = useCardRules(scryfallId);
+  // The card's own name, every face of it; empty while the text is on its way (the rules chat waits for it).
+  const name = r.rules?.faces.map((f) => f.name).join(" // ") ?? "";
+  const canAsk = name !== "" && aiReady(ai) && (ai?.left.rules ?? 0) > 0;
   return (
     <>
       <CardText {...r} />
       {between}
-      <div className="card-tabs" role="tablist" aria-label="Card information">
-        <button role="tab" aria-selected={tab === "versions"} className={tab === "versions" ? "on" : ""} onClick={() => setTab("versions")}>
-          Versions
-        </button>
-        <button role="tab" aria-selected={tab === "rulings"} className={tab === "rulings" ? "on" : ""} onClick={() => setTab("rulings")}>
-          Rulings
-        </button>
+      <div className="card-tabs-row">
+        <div className="card-tabs" role="tablist" aria-label="Card information">
+          <button role="tab" aria-selected={tab === "versions"} className={tab === "versions" ? "on" : ""} onClick={() => setTab("versions")}>
+            Versions
+          </button>
+          <button role="tab" aria-selected={tab === "rulings"} className={tab === "rulings" ? "on" : ""} onClick={() => setTab("rulings")}>
+            Rulings
+          </button>
+        </div>
+        {canAsk && (
+          <button type="button" className="btn small-btn" onClick={() => setAsking(true)}>
+            Ask a rules question
+          </button>
+        )}
       </div>
       {tab === "versions" ? children : <RulingsPanel {...r} />}
+      {asking && <RulesChatDialog start={{ name, scryfallId }} onClose={() => setAsking(false)} />}
     </>
   );
 }
