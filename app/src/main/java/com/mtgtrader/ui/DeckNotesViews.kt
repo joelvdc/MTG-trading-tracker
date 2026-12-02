@@ -294,11 +294,22 @@ private fun AnnotatedString.Builder.appendLinks(
 /**
  * Writing the deck's primer (since 1.97). The field keeps to [DeckNotes.MAX_PRIMER] characters; the light markdown
  * the primer page renders (# headings, - bullets, **bold**, and `[[Card name]]` links to the deck's cards) is written
- * as plain text here.
+ * as plain text here. [initial] starts the box from other text than the saved primer (the AI's draft, since 1.125),
+ * [note] is the line under the box about it, and [onWriteWithAi] adds its button, which hands over the text in the box
+ * (shown only when the AI is there).
  */
 @Composable
-fun PrimerEditorDialog(primer: String?, onDismiss: () -> Unit, onSave: (String) -> Unit) {
-    var text by rememberSaveable { mutableStateOf(primer.orEmpty()) }
+fun PrimerEditorDialog(
+    primer: String?,
+    onDismiss: () -> Unit,
+    initial: String? = null,
+    note: String? = null,
+    onWriteWithAi: ((String) -> Unit)? = null,
+    onSave: (String) -> Unit,
+) {
+    var text by rememberSaveable { mutableStateOf(initial ?: primer.orEmpty()) }
+    // A draft that arrives while the box is open (the AI's answer, since 1.125) replaces what's in it.
+    LaunchedEffect(initial) { if (initial != null) text = initial }
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text("Primer") },
@@ -317,10 +328,18 @@ fun PrimerEditorDialog(primer: String?, onDismiss: () -> Unit, onSave: (String) 
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
+                note?.let {
+                    Text(it, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
             }
         },
         confirmButton = { TextButton(onClick = { onSave(text) }) { Text("Save") } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+        dismissButton = {
+            Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                onWriteWithAi?.let { write -> TextButton(onClick = { write(text) }) { Text("Write with AI") } }
+                TextButton(onClick = onDismiss) { Text("Cancel") }
+            }
+        },
     )
 }
 

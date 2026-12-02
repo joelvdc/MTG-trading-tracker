@@ -3,6 +3,7 @@ package com.mtgtrader.ui
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.navigationBarsPadding
@@ -11,18 +12,21 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -63,6 +67,17 @@ fun PrimerScreen(nav: NavController, deckId: Long) {
         find
     }
     var editing by remember { mutableStateOf(false) }
+    // Write with AI (since 1.125): only with a web login and the AI turned on for this account (a limit of 0 is off);
+    // with today's uses spent the website's own words say so in the dialog.
+    val aiStatus by c.webAi.status.collectAsStateWithLifecycle(null)
+    val ai = aiStatus?.takeIf { it.available && it.limits.primer > 0 }
+    var writing by remember { mutableStateOf(false) }
+    // What the AI starts from: the box's own text when it was asked for from the editor; else the saved primer.
+    var aiSeed by remember { mutableStateOf<String?>(null) }
+    // What the AI wrote, waiting in the editor to be read, changed and saved.
+    var draft by remember { mutableStateOf<String?>(null) }
+    var draftNote by remember { mutableStateOf<String?>(null) }
+    LaunchedEffect(Unit) { if (c.sync.webLogin() != null) c.webAi.refreshStatus() }
 
     Scaffold(
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
@@ -75,7 +90,10 @@ fun PrimerScreen(nav: NavController, deckId: Long) {
                     }
                 },
                 navigationIcon = { IconButton(onClick = { nav.safePopBackStack() }) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back") } },
-                actions = { IconButton(onClick = { editing = true }) { Icon(Icons.Default.Edit, "Edit the primer") } },
+                actions = {
+                    if (ai != null) IconButton(onClick = { aiSeed = null; writing = true }) { Icon(Icons.Default.AutoAwesome, "Write with AI") }
+                    IconButton(onClick = { draft = null; draftNote = null; editing = true }) { Icon(Icons.Default.Edit, "Edit the primer") }
+                },
             )
         },
         snackbarHost = { SnackbarHost(snackbar) },
@@ -97,7 +115,10 @@ fun PrimerScreen(nav: NavController, deckId: Long) {
                     style = MaterialTheme.typography.bodyLarge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-                Button(onClick = { editing = true }) { Text("Write a primer") }
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Button(onClick = { draft = null; draftNote = null; editing = true }) { Text("Write a primer") }
+                    if (ai != null) OutlinedButton(onClick = { aiSeed = null; writing = true }) { Text("Write with AI") }
+                }
             }
         } else {
             Column(
@@ -118,12 +139,29 @@ fun PrimerScreen(nav: NavController, deckId: Long) {
     }
 
     if (editing) {
-        PrimerEditorDialog(deck?.primer, onDismiss = { editing = false }) { text ->
+        PrimerEditorDialog(
+            deck?.primer,
+            onDismiss = { editing = false; draft = null; draftNote = null },
+            initial = draft,
+            note = draftNote,
+            onWriteWithAi = if (ai != null) ({ text -> aiSeed = text; writing = true }) else null,
+        ) { text ->
             editing = false
+            draft = null
+            draftNote = null
             scope.launch {
                 val undo = c.deckEditor.setPrimer(deckId, text)
                 if (snackbar.showUndo("Primer saved")) undo()
             }
+        }
+    }
+    if (writing) {
+        AiPrimerDialog(deckId, aiSeed ?: deck?.primer, onDismiss = { writing = false; aiSeed = null }) { answer ->
+            // The AI's text opens in the editor: read it, change what you like, then Save (or Cancel to leave it be).
+            writing = false
+            draft = answer.text
+            draftNote = aiPrimerNote(answer)
+            editing = true
         }
     }
 }
