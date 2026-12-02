@@ -78,7 +78,8 @@ turn on two-step login with an authenticator app.
   website; **copy a deck as text** (Moxfield, Archidekt, MTG Arena or a plain list) and **paste cards** into one of
   your own decks, with a check first that shows what's new, what's already there and what wasn't found.
 - A **primer** per deck (on its own page in the app, at the bottom of the deck page on the website, where an AI can
-  write or improve it with your own OpenCode Go, Mistral or OpenRouter key), with clickable card links (`[[Sol Ring]]`; type `/` on the website to pick a card) and a **note** per card (also on shared links; a deck's Archidekt description fills an empty
+  write or improve it with your own OpenCode Go, Mistral or OpenRouter key, also from the app through your website
+  login), with clickable card links (`[[Sol Ring]]`; type `/` on the website to pick a card) and a **note** per card (also on shared links; a deck's Archidekt description fills an empty
   primer), **your own tags** that count in every deck, with a role line such as "Lands 37 · Ramp 11 · Draw 9"
   (`tag:ramp` in the search), **packages** (saved groups of cards to add to or take out of a deck), a **change
   history** and **snapshots** per deck (a named copy of the list with its bracket, win turn and price, to compare
@@ -101,6 +102,13 @@ turn on two-step login with an authenticator app.
   deck, its maybeboard or the wishlist (a deck from a link keeps a maybeboard of its own in the app and on the
   website); on the website also for the decks you pick at once, to find cards that fit several of them (decks whose
   list hasn't changed aren't asked about again while their recommendations are up to date; 1 day by default).
+- **AI features** through your website login (your own AI key under Settings → AI key, with daily limits per feature
+  there): **Upgrades from my cards** (swaps for a deck made only from the cards you own, from the binders you pick,
+  leaving out cards your other decks use, with the roles line after the swaps, applied with one Undo or as a copy),
+  an **AI source** on a deck's Recommendations (wishes, max price per card, keep the bracket; every card checked on
+  Scryfall, with a reason), and in the app a **rules chat** from any card window: tag more cards, say where each one is
+  (battlefield, hand, on the stack, entering or leaving, graveyard…) and whose it is, describe the situation and get an
+  answer quoting the current Comprehensive Rules; chats are kept on the phone.
 - On the website, **Compare** a deck with a public Archidekt deck, another of your decks or a pasted list: it lists the
   cards to add and to remove, matched by name so printings don't matter.
 - A **bracket card** per deck for rule zero (bracket, salt, win turn, criteria, the deck's lands, ramp, draw, removal,

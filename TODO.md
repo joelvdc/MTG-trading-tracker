@@ -60,6 +60,17 @@ Owner: "keep improving" local and imported decks against Archidekt/Moxfield. Gre
 - **Release 5, app 1.98 + website:** DONE 2026-11-16. Primer page in the app; website primer at the bottom of
   the deck page with in-page editor and Write with AI (OpenCode Go, 20 a day); health check `ai`.
 
+## In progress: AI release 1.125 (green light 2026-12-02, one release)
+Owner: add the website's AI primer to the app, plus "Upgrades from my cards" (choose binders, skip cards used in
+other active decks), an AI source on Recommendations ("like EDHREC and recommander.cards, but AI powered"), and a rules
+chat started from every card window ("we are often looking up rules on game nights"; tag more cards, each with where
+it is, plus a situation box). Also: daily AI limits per account in the website's Settings. Everything in ONE release
+(owner). Workers: DeepSeek through Mistral Vibe (`/deepseek-mistral`), Opus reviews and releases.
+- Design: everything AI runs through the website with the phone's login (keys stay on the website, one daily count);
+  rules answers get the cards' Oracle text, Scryfall rulings and matching Comprehensive Rules excerpts (Wizards' text
+  file, kept in Blob, refreshed weekly). Limits default primer 20, rules 100, upgrades+recommendations 20 (0 = off,
+  max 1000). Rules chats kept on the phone only (last 20). No database or sync format change.
+
 ## Collecting
 
 (Put back on 2026-11-18: the 1.98 update had dropped this section by accident. The older items were not re-checked
