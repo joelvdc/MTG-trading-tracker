@@ -16,7 +16,7 @@ import { deckLegality } from "./legalstore";
 import { saltSumOf, type SaltSum } from "./localratings";
 import type { PriceFile } from "./prices";
 import { isUser, type Account } from "./session";
-import { prefs, type SyncFile } from "./syncfile";
+import { binders, prefs, type Binder, type SyncFile } from "./syncfile";
 import { deckStatsCards, keptWins, parseWin } from "./winturns";
 
 export interface DeckAnswerOptions {
@@ -97,6 +97,10 @@ export async function deckAnswer(
     tokenInfo,
     layouts,
     detailsError,
+    // The collection's binders, by name: the deck page's "Upgrades from my cards" asks which of them to look in.
+    binders: binders(file)
+      .filter((b): b is Binder & { uid: string } => typeof b.uid === "string")
+      .map((b) => ({ uid: b.uid, name: b.name })),
     saltCard: synced.deck.saltCard ?? null,
     ratingStale: ratingStale(synced.deck.saltCard ?? null, stats, synced.deck.scoredAt ?? null),
     saltSum,

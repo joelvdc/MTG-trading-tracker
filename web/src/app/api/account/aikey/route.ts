@@ -1,7 +1,7 @@
 // Settings → AI key: an account's own key for the AI deck primers (OpenCode Go, Mistral or OpenRouter). The owner's
 // account uses the website's key instead, so it never saves one. A key is only ever answered as its last four characters.
 import { aiConfigured, checkAiKey, cleanAiKey, openAiKey, sealAiKey, websiteAccess, websiteServices } from "@/lib/aiprimer";
-import { cleanAiLimits, limitsFor, MAX_AI_LIMIT } from "@/lib/ailimits";
+import { cleanAiLimits, leftToday, limitsFor, MAX_AI_LIMIT } from "@/lib/ailimits";
 import { AI_PROVIDERS, isAiProvider, type AiProvider } from "@/lib/aiprimershared";
 import { needStore } from "@/lib/accountweb";
 import { currentAccount, errorResponse, fromOurPages, json } from "@/lib/auth";
@@ -10,7 +10,7 @@ import { EditError } from "@/lib/wishlist";
 
 export const dynamic = "force-dynamic";
 
-/** Which key this account writes with, the one it has saved (never the key itself), and its daily limits. */
+/** Which key this account writes with, the one it has saved (never the key itself), its daily limits and what's left. */
 export async function GET() {
   const a = await currentAccount();
   if (!a || !isUser(a)) return json({ error: "Log in first.", loggedOut: true }, 401);
@@ -36,8 +36,10 @@ export async function GET() {
       providers: (Object.keys(AI_PROVIDERS) as AiProvider[]).map((id) => ({ id, label: AI_PROVIDERS[id].label })),
       saved,
       unreadable: row !== null && saved === null,
-      // How many AI requests a day this account allows itself, and the most any of them can be set to.
+      // How many AI requests a day this account allows itself, how many of each are left today, and the most any limit
+      // can be set to (the pages hide a button whose feature has none left).
       limits: await limitsFor(store, a.accountId),
+      left: await leftToday(store, a.accountId),
       maxLimit: MAX_AI_LIMIT,
     });
   } catch (e) {

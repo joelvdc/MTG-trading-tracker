@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState, type ReactNode } from "react";
-import { DEFAULT_REC_KEEP_DAYS, recFacts, REC_KEEP_DAYS, REC_OWNED, REC_TYPES, withRecMarks, type RecCard, type RecFilter, type RecOwned, type RecResult, type RecSource } from "@/lib/recshared";
+import { DEFAULT_REC_KEEP_DAYS, recFacts, REC_KEEP_DAYS, REC_OWNED, REC_TYPES, withRecMarks, type RecCard, type RecFilter, type RecOwned, type RecResult, type RecResultSource, type RecSource } from "@/lib/recshared";
 import { api } from "./api";
 import { deckAction } from "./DeckEditDialogs";
 import { ManaCost } from "./Mana";
@@ -38,7 +38,7 @@ export async function sendRec(c: RecCard, to: RecTarget, deckId: number | null):
 const DB = "mtg-recs";
 const STORE = "recs";
 // v3: results from before owned / wished existed are not used.
-const keyOf = (deckId: number, source: RecSource) => `v3.${deckId}.${source}`;
+const keyOf = (deckId: number, source: RecResultSource) => `v3.${deckId}.${source}`;
 
 function openDb(): Promise<IDBDatabase | null> {
   return new Promise((resolve) => {
@@ -53,8 +53,8 @@ function openDb(): Promise<IDBDatabase | null> {
   });
 }
 
-/** A deck's kept recommendations from [source], or null. */
-export async function cachedRecs(deckId: number, source: RecSource): Promise<RecResult | null> {
+/** A deck's kept recommendations from [source] (a service's, or the AI's own), or null. */
+export async function cachedRecs(deckId: number, source: RecResultSource): Promise<RecResult | null> {
   const db = await openDb();
   if (!db) return null;
   return new Promise((resolve) => {
@@ -65,7 +65,7 @@ export async function cachedRecs(deckId: number, source: RecSource): Promise<Rec
 }
 
 /** Keeps a deck's recommendations (not kept when the browser has no room: they're fetched again next time). */
-export async function keepRecs(deckId: number, source: RecSource, result: RecResult): Promise<void> {
+export async function keepRecs(deckId: number, source: RecResultSource, result: RecResult): Promise<void> {
   const db = await openDb();
   if (!db) return;
   await new Promise<void>((resolve) => {
@@ -82,7 +82,7 @@ export async function keepRecs(deckId: number, source: RecSource, result: RecRes
 }
 
 /** Every deck's kept recommendations from [source], by deck id. */
-export async function allCachedRecs(source: RecSource): Promise<Map<number, RecResult>> {
+export async function allCachedRecs(source: RecResultSource): Promise<Map<number, RecResult>> {
   const out = new Map<number, RecResult>();
   const db = await openDb();
   if (!db) return out;
