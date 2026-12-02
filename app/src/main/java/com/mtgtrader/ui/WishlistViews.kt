@@ -14,6 +14,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.OpenInNew
+import androidx.compose.material.icons.filled.Gavel
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.HorizontalDivider
@@ -149,6 +150,8 @@ fun WishlistDialog(
     priceType: PriceType,
     alerts: WishAlertInfo,
     onDismiss: () -> Unit,
+    /** Asks the rules chat about this card (since 1.125); null when the website's AI can't answer. */
+    onAskRules: (() -> Unit)? = null,
     onSave: (WishlistItem) -> Unit,
     onDelete: () -> Unit,
 ) {
@@ -170,6 +173,9 @@ fun WishlistDialog(
     }
     val uriHandler = LocalUriHandler.current
     val wp = alerts.price
+    // The card's text and rules, and which tab of the window shows what (since 1.125).
+    val rules = rememberCardRules(card.scryfallId, card.name)
+    var tab by remember { mutableStateOf(CardTab.VERSIONS) }
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(card.displayName, maxLines = 2, overflow = TextOverflow.Ellipsis) },
@@ -203,82 +209,96 @@ fun WishlistDialog(
                                 Icon(Icons.AutoMirrored.Filled.OpenInNew, null, Modifier.size(16.dp))
                             }
                         }
+                        // The rules chat about this card (since 1.125).
+                        if (onAskRules != null) {
+                            TextButton(onClick = onAskRules) {
+                                Icon(Icons.Default.Gavel, null, Modifier.size(16.dp))
+                                Spacer(Modifier.width(6.dp))
+                                Text("Ask a rules question")
+                            }
+                        }
                     }
                 }
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text("Copies wanted", Modifier.weight(1f))
-                    QuantityStepper(item.quantity, { item = item.copy(quantity = it) })
-                }
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f)) {
-                        Text("Any printing will do")
-                        Text(
-                            if (item.anyPrinting) "Prices shown are for this printing" else "Only this printing counts as got",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                // The card's text and its rules, like every card window (since 1.125), above the fields.
+                CardTextBlock(rules.faces)
+                CardTabs(tab) { tab = it }
+                if (tab == CardTab.RULINGS) RulingsTab(rules)
+                if (tab == CardTab.VERSIONS) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text("Copies wanted", Modifier.weight(1f))
+                        QuantityStepper(item.quantity, { item = item.copy(quantity = it) })
+                    }
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f)) {
+                            Text("Any printing will do")
+                            Text(
+                                if (item.anyPrinting) "Prices shown are for this printing" else "Only this printing counts as got",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                        // A card added offline has no printing yet to keep to.
+                        Switch(checked = item.anyPrinting, onCheckedChange = { item = item.copy(anyPrinting = it) }, enabled = !card.isPending)
+                    }
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f)) {
+                            Text("Ordered, on its way")
+                            Text(
+                                item.orderedAt?.let { "Ticked ${Fmt.date(it)}" } ?: "Tick it once you've bought it",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                        // Unticking and ticking again before saving keeps the date it was ticked on.
+                        Checkbox(
+                            checked = item.orderedAt != null,
+                            onCheckedChange = { on -> item = item.copy(orderedAt = if (on) row.item.orderedAt ?: System.currentTimeMillis() else null) },
                         )
                     }
-                    // A card added offline has no printing yet to keep to.
-                    Switch(checked = item.anyPrinting, onCheckedChange = { item = item.copy(anyPrinting = it) }, enabled = !card.isPending)
-                }
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f)) {
-                        Text("Ordered, on its way")
-                        Text(
-                            item.orderedAt?.let { "Ticked ${Fmt.date(it)}" } ?: "Tick it once you've bought it",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    // Since 1.38: received cards move to the Received section; unticking puts the card back on the wishlist.
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f)) {
+                            Text("Received")
+                            Text(
+                                item.receivedAt?.let { "Ticked ${Fmt.date(it)}" } ?: "Tick it once it has arrived",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                        Checkbox(
+                            checked = item.receivedAt != null,
+                            onCheckedChange = { on -> item = item.copy(receivedAt = if (on) row.item.receivedAt ?: System.currentTimeMillis() else null) },
                         )
                     }
-                    // Unticking and ticking again before saving keeps the date it was ticked on.
-                    Checkbox(
-                        checked = item.orderedAt != null,
-                        onCheckedChange = { on -> item = item.copy(orderedAt = if (on) row.item.orderedAt ?: System.currentTimeMillis() else null) },
-                    )
-                }
-                // Since 1.38: received cards move to the Received section; unticking puts the card back on the wishlist.
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f)) {
-                        Text("Received")
-                        Text(
-                            item.receivedAt?.let { "Ticked ${Fmt.date(it)}" } ?: "Tick it once it has arrived",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    if (card.hasFoil && card.hasNonFoil) {
+                        DropdownSelector(
+                            "Finish", item.foil, listOf(false, true),
+                            { f -> card.finishName(if (f) Finish.FOIL else Finish.NONFOIL) },
+                            { item = item.copy(foil = it) }, Modifier.fillMaxWidth(),
                         )
                     }
-                    Checkbox(
-                        checked = item.receivedAt != null,
-                        onCheckedChange = { on -> item = item.copy(receivedAt = if (on) row.item.receivedAt ?: System.currentTimeMillis() else null) },
+                    HorizontalDivider()
+                    PriceAlertFields(item, level, alerts) {
+                        val typed = level.typed?.takeIf { it > 0 }
+                        item = item.copy(alertBelow = typed, alertCurrency = typed?.let { level.currency.name })
+                    }
+                    HorizontalDivider()
+                    OutlinedTextField(
+                        value = item.notes ?: "",
+                        onValueChange = { item = item.copy(notes = it.ifBlank { null }) },
+                        label = { Text("Notes (for which deck, max price…)") },
+                        minLines = 2,
+                        maxLines = 4,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                    DeckUsageLine(card.name)
+                    HorizontalDivider()
+                    PriceTable(
+                        row.price?.takeIf { samePrinting }?.toSet(item.foil) ?: PriceSet(trend = card.fallback(item.foil)),
+                        priceType,
+                        if (item.foil) "Cardmarket prices (foil)" else "Cardmarket prices",
                     )
                 }
-                if (card.hasFoil && card.hasNonFoil) {
-                    DropdownSelector(
-                        "Finish", item.foil, listOf(false, true),
-                        { f -> card.finishName(if (f) Finish.FOIL else Finish.NONFOIL) },
-                        { item = item.copy(foil = it) }, Modifier.fillMaxWidth(),
-                    )
-                }
-                HorizontalDivider()
-                PriceAlertFields(item, level, alerts) {
-                    val typed = level.typed?.takeIf { it > 0 }
-                    item = item.copy(alertBelow = typed, alertCurrency = typed?.let { level.currency.name })
-                }
-                HorizontalDivider()
-                OutlinedTextField(
-                    value = item.notes ?: "",
-                    onValueChange = { item = item.copy(notes = it.ifBlank { null }) },
-                    label = { Text("Notes (for which deck, max price…)") },
-                    minLines = 2,
-                    maxLines = 4,
-                    modifier = Modifier.fillMaxWidth(),
-                )
-                DeckUsageLine(card.name)
-                HorizontalDivider()
-                PriceTable(
-                    row.price?.takeIf { samePrinting }?.toSet(item.foil) ?: PriceSet(trend = card.fallback(item.foil)),
-                    priceType,
-                    if (item.foil) "Cardmarket prices (foil)" else "Cardmarket prices",
-                )
             }
         },
         confirmButton = { TextButton(onClick = { onSave(item) }) { Text("Save") } },

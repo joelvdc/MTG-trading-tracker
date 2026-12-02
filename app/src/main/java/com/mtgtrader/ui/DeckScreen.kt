@@ -128,6 +128,7 @@ import androidx.compose.ui.zIndex
 import androidx.compose.material.icons.filled.CloudUpload
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Folder
+import androidx.compose.material.icons.filled.Gavel
 import androidx.compose.material.icons.filled.LinkOff
 import androidx.compose.material.icons.filled.Checklist
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -1050,6 +1051,8 @@ fun DeckScreen(nav: NavController, deckId: Long) {
     selected?.let { row ->
         val key = DeckPrintings.nameKey(row.item.card.name)
         val inDeck = !row.item.maybeboard
+        // The rules chat about the card on show (since 1.125), only when the website's AI can answer.
+        val canAskRules = rulesAiOffered()
         DeckCardDialog(
             row, priceType, if (inDeck) tagsOf(row) else emptySet(), if (inDeck) saltCard?.combosOf(row.item.card.name).orEmpty() else emptyList(),
             original = matched.original[row.item.id],
@@ -1058,6 +1061,7 @@ fun DeckScreen(nav: NavController, deckId: Long) {
             copies = if (inDeck && myPrintings && !DeckToCollection.isBasic(key)) owned.filter { DeckPrintings.nameKey(it.item.card.name) == key } else emptyList(),
             binders = binders,
             picked = picks[key],
+            onAskRules = if (canAskRules) ({ nav.openRulesChat(row.item.card.name, row.item.card.scryfallId) }) else null,
             onPick = { value ->
                 c.settings.setDeckPick(deckId, key, value)
                 selected = null
@@ -1105,7 +1109,8 @@ fun DeckScreen(nav: NavController, deckId: Long) {
                 edit(if (text.isBlank()) "Note removed" else "Note saved") { c.deckEditor.setCardNote(deckId, row.item.card.name, text) }
             },
             onSetTags = { tags -> c.settings.setCardTags(row.item.card.name, tags) },
-        ) { selected = null }
+            onDismiss = { selected = null },
+        )
     }
     if (addingToCollection) {
         deck?.let { d ->
@@ -1969,6 +1974,8 @@ private fun DeckCardDialog(
     tagSuggestions: List<String> = emptyList(),
     onNote: ((String) -> Unit)? = null,
     onSetTags: ((List<String>) -> Unit)? = null,
+    /** Asks the rules chat about this card (since 1.125); null when the website's AI can't answer. */
+    onAskRules: (() -> Unit)? = null,
     onDismiss: () -> Unit,
 ) {
     val c = LocalContext.current.container
@@ -2000,6 +2007,10 @@ private fun DeckCardDialog(
                             Text("Open on Cardmarket")
                             Spacer(Modifier.width(4.dp))
                             Icon(Icons.AutoMirrored.Filled.OpenInNew, null, Modifier.size(16.dp))
+                        }
+                        // The rules chat about this card (since 1.125).
+                        if (onAskRules != null) {
+                            IconButton(onClick = onAskRules) { Icon(Icons.Default.Gavel, "Ask a rules question") }
                         }
                     }
                 }

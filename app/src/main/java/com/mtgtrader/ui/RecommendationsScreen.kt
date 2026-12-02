@@ -24,6 +24,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.OpenInNew
+import androidx.compose.material.icons.filled.Gavel
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.AlertDialog
@@ -288,6 +289,7 @@ fun RecommendationsScreen(nav: NavController, deckId: Long) {
             decks = deck?.let { listOf(it) }.orEmpty(),
             using = usageByName[nameKey(card.name)] ?: emptyList(),
             onDismiss = { opened = null },
+            onAskRules = if (rulesAiOffered()) ({ opened = null; nav.openRulesChat(card.name, card.card?.scryfallId) }) else null,
             onAddToDeck = { d ->
                 opened = null
                 scope.launch {
@@ -440,6 +442,7 @@ fun AllDeckRecommendationsScreen(nav: NavController) {
             card, source, owned[nameKey(card.name)] ?: 0, prices[card.card?.cardmarketId], priceType, forDecks,
             using = usageByName[nameKey(card.name)] ?: emptyList(),
             onDismiss = { opened = null },
+            onAskRules = if (rulesAiOffered()) ({ opened = null; nav.openRulesChat(card.name, card.card?.scryfallId) }) else null,
             onAddToDeck = { d ->
                 opened = null
                 scope.launch {
@@ -615,6 +618,8 @@ private fun RecCardDialog(
     /** The decks that play this card, with how many copies each (DeckUsage). */
     using: List<DeckUse>,
     onDismiss: () -> Unit,
+    /** Asks the rules chat about this card (since 1.125); null when the website's AI can't answer. */
+    onAskRules: (() -> Unit)? = null,
     onAddToDeck: (Deck) -> Unit,
     /** Into the deck's maybeboard: a local deck's own, or a deck from Archidekt's local maybeboard (since 1.86). */
     onAddToMaybe: (Deck) -> Unit,
@@ -643,6 +648,14 @@ private fun RecCardDialog(
                     }
                 }
                 CardTextBlock(rules.faces)
+                // The rules chat about this card (since 1.125).
+                if (onAskRules != null) {
+                    TextButton(onClick = onAskRules) {
+                        Icon(Icons.Default.Gavel, null, Modifier.size(16.dp))
+                        Spacer(Modifier.width(6.dp))
+                        Text("Ask a rules question")
+                    }
+                }
                 CardTabs(tab) { tab = it }
                 if (tab == CardTab.RULINGS) RulingsTab(rules)
                 if (tab == CardTab.VERSIONS) {

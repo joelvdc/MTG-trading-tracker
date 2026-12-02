@@ -53,6 +53,7 @@ import androidx.compose.material.icons.automirrored.filled.Undo
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.FlashOff
 import androidx.compose.material.icons.filled.FlashOn
+import androidx.compose.material.icons.filled.Gavel
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -406,6 +407,10 @@ fun ScannerScreen(nav: NavController, target: CardTarget) {
                         Column(Modifier.weight(1f)) {
                             Text(card.displayName, style = MaterialTheme.typography.titleSmall)
                             SetLine(card.toRef())
+                        }
+                        // The rules chat about the card just scanned (since 1.125), only when the AI can answer.
+                        if (rulesAiOffered()) {
+                            IconButton(onClick = { nav.openRulesChat(card.name, card.id) }) { Icon(Icons.Default.Gavel, "Ask a rules question") }
                         }
                         Button(onClick = { scope.launch { controller.add(found, lang) } }) { Text("Add") }
                     }

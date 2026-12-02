@@ -981,6 +981,8 @@ fun CollectionScreen(nav: NavController) {
             row, wishOwned[row.item.id], priceType,
             WishAlertInfo(wishPriceById[row.item.id], alertBasis, ctFilter, ctNeedsToken = ctOn && !ctStatus.hasToken, history = alertEvents.filter { it.wishId == row.item.id }),
             onDismiss = { editingWish = null },
+            // The rules chat about the wishlist card on show (since 1.125), only when the website's AI can answer.
+            onAskRules = if (rulesAiOffered()) ({ editingWish = null; nav.openRulesChat(row.item.card.name, row.item.card.scryfallId) }) else null,
             onSave = { updated ->
                 editingWish = null
                 // A new level asks for notifications (Android 13 and later), and looks the card's prices up.

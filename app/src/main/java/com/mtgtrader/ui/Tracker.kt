@@ -346,7 +346,11 @@ fun TrackerScreen(nav: NavController) {
     )
     sheet?.let { sh ->
         if (g.seats.none { it.seat == sh.seat }) sheet = null
-        else PlayerSheet(g, sh.seat, look, startOnCounters = sh.counters, onClose = { sheet = null })
+        else PlayerSheet(
+            g, sh.seat, look, startOnCounters = sh.counters, onClose = { sheet = null },
+            // The player's commander can be asked about (since 1.125).
+            onAskRules = { name, id -> sheet = null; nav.openRulesChat(name, id) },
+        )
     }
     when (page) {
         TrackerPage.SETTINGS -> GameSettingsPage(g, onClose = { page = null })

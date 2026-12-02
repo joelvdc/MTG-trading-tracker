@@ -24,6 +24,7 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.ExpandLess
 import androidx.compose.material.icons.filled.ExpandMore
+import androidx.compose.material.icons.filled.Gavel
 import androidx.compose.material.icons.filled.Remove
 import androidx.compose.material.icons.filled.SwapHoriz
 import androidx.compose.material3.AlertDialog
@@ -181,12 +182,18 @@ fun CollectionCardDialog(row: CollectionRow, nav: NavController, snackbar: Snack
                             }
                         }
                     }
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                         SmallAction("Other printing", Icons.Default.SwapHoriz) {
                             onDismiss()
                             nav.openSearch(CardTarget.ReplaceCollectionItem(item.id), card.name)
                         }
                         SmallAction("Cardmarket", Icons.AutoMirrored.Filled.OpenInNew) { runCatching { uriHandler.openUri(card.cardmarketUrl) } }
+                        // The rules chat about this card (since 1.125), only when the website's AI can answer.
+                        if (rulesAiOffered()) {
+                            IconButton(onClick = { onDismiss(); nav.openRulesChat(card.name, card.scryfallId) }) {
+                                Icon(Icons.Default.Gavel, "Ask a rules question")
+                            }
+                        }
                     }
                     CardTextBlock(rules.faces)
                     CardTabs(tab) { tab = it }

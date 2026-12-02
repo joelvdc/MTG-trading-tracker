@@ -293,6 +293,17 @@ fun AppNav() {
             ) {
                 ScannerScreen(nav, CardTarget.decode(it.arguments?.getString("target") ?: "collection"))
             }
+            // The rules chat (since 1.125): about a card a window asked about, or a chat kept on the phone.
+            composable(
+                "ruleschat?name={name}&id={id}&chat={chat}",
+                arguments = listOf(
+                    navArgument("name") { type = NavType.StringType; nullable = true; defaultValue = null },
+                    navArgument("id") { type = NavType.StringType; nullable = true; defaultValue = null },
+                    navArgument("chat") { type = NavType.StringType; nullable = true; defaultValue = null },
+                ),
+            ) {
+                RulesChatScreen(nav, it.arguments?.getString("name"), it.arguments?.getString("id"), it.arguments?.getString("chat"))
+            }
         }
     }
 }
