@@ -300,6 +300,13 @@ class Recommendations(
         result
     }
 
+    /**
+     * Keeps recommendations that came from elsewhere in the cache, so they show again without asking (the AI's own,
+     * asked for on the deck's screen, since 1.125).
+     */
+    suspend fun save(deckId: Long, source: RecSource, result: RecResult) =
+        dao.put(RecCache(deckId, source.key, result.fetchedAt, json.encodeToString(RecResult.serializer(), result)))
+
     /** Fetches every deck's recommendations in the background, one deck after the other; never for the AI (since 1.125). */
     fun fetchAll(source: RecSource): Boolean {
         if (source == RecSource.AI) return false

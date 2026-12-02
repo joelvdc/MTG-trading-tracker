@@ -260,6 +260,11 @@ fun DeckScreen(nav: NavController, deckId: Long) {
     val cardSort by c.settings.deckCardSort.collectAsStateWithLifecycle()
     val descending by c.settings.deckDescending.collectAsStateWithLifecycle()
     var layoutOptions by remember { mutableStateOf(false) }
+    // The website's AI (since 1.125): its "Upgrades from my cards" needs a web login, a key and an upgrades limit above
+    // 0 (0 turns it off in Settings → AI on the website). Asked for once, when there is a login and it isn't known yet.
+    val aiStatus by c.webAi.status.collectAsStateWithLifecycle(null)
+    val upgradesAi = aiStatus?.takeIf { it.available && it.limits.upgrades > 0 }
+    LaunchedEffect(aiStatus) { if (aiStatus == null && c.sync.webLogin() != null) c.webAi.refreshStatus() }
     var menu by remember { mutableStateOf(false) }
     var copyingText by remember { mutableStateOf(false) }
     var pasting by remember { mutableStateOf(false) }
@@ -557,6 +562,12 @@ fun DeckScreen(nav: NavController, deckId: Long) {
                             text = { Text("Primer…") },
                             leadingIcon = { Icon(Icons.Default.Article, null) },
                             onClick = { menu = false; nav.navigate("deck/$deckId/primer") },
+                        )
+                        // Upgrades from the cards the owner has spare, picked by the website's AI (since 1.125).
+                        if (upgradesAi != null) DropdownMenuItem(
+                            text = { Text("Upgrades from my cards…") },
+                            leadingIcon = { Icon(Icons.Default.AutoAwesome, null) },
+                            onClick = { menu = false; nav.navigate("deck/$deckId/upgrades") },
                         )
                         DropdownMenuItem(
                             text = { Text("Packages…") },

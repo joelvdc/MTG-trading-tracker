@@ -230,6 +230,10 @@ fun AppNav() {
             composable("deck/{id}/primer", arguments = listOf(navArgument("id") { type = NavType.LongType })) {
                 PrimerScreen(nav, it.arguments?.getLong("id") ?: 0L)
             }
+            // Upgrades from the owner's spare cards, picked by the website's AI (since 1.125).
+            composable("deck/{id}/upgrades", arguments = listOf(navArgument("id") { type = NavType.LongType })) {
+                UpgradesScreen(nav, it.arguments?.getLong("id") ?: 0L)
+            }
             composable("deck/{id}/missing", arguments = listOf(navArgument("id") { type = NavType.LongType })) {
                 MissingCardsScreen(nav, it.arguments?.getLong("id") ?: 0L)
             }
