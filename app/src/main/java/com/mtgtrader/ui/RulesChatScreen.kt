@@ -50,6 +50,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
 import com.mtgtrader.container
+import com.mtgtrader.data.AiService
 import com.mtgtrader.data.DeckNotes
 import com.mtgtrader.data.RulesCard
 import com.mtgtrader.data.RulesChat
@@ -108,7 +109,16 @@ class RulesChatState {
     /** What's going on, as typed: the question, or the follow-up after the first answer. */
     var situation by mutableStateOf("")
 
-    /** The website is answering: a spinner row says "Thinking…", and Ask waits. */
+    /** The step the website is on while it answers ("cards", "rules", "thinking", "writing"); null when it isn't answering. */
+    var stage by mutableStateOf<String?>(null)
+
+    /** The answer as it is written so far (since 1.127), shown under the messages while it comes. */
+    var streamed by mutableStateOf("")
+
+    /** When the question was sent, in epoch millis: the line under the spinner counts the seconds from it. */
+    var startedAt by mutableStateOf(0L)
+
+    /** The website is answering: a spinner row says what it is doing (and for how long), and Ask waits. */
     var working by mutableStateOf(false)
 
     /** What the website said when the question didn't go through. */
@@ -130,6 +140,21 @@ internal fun rulesNote(entry: RulesChatEntry): String {
 internal fun rulesSeconds(seconds: Double): String {
     val tenths = (seconds * 10).roundToLong()
     return if (tenths % 10 == 0L) "${tenths / 10}" else "${tenths / 10}.${tenths % 10}"
+}
+
+/** How many seconds an answer has been coming since [startedAt], in whole seconds (0 until it started). */
+internal fun rulesWaited(startedAt: Long, now: Long): Long =
+    if (startedAt <= 0L) 0L else ((now - startedAt) / 1000).coerceAtLeast(0L)
+
+/**
+ * What the website is doing while it answers, in the app's words: the step it is on ("cards", "rules", "thinking",
+ * "writing"), and "Thinking…" for anything a newer website says that this app doesn't know yet.
+ */
+internal fun rulesStageLabel(stage: String?): String = when (stage) {
+    "cards" -> "Looking up the cards…"
+    "rules" -> "Reading the rules…"
+    "writing" -> "Writing…"
+    else -> "Thinking…"
 }
 
 /**
@@ -156,6 +181,8 @@ fun RulesChatScreen(nav: NavController, name: String?, scryfallId: String?, chat
     var picture by remember { mutableStateOf<String?>(null) }
     val kept by c.rulesChats.chats.collectAsStateWithLifecycle()
     val status by c.webAi.status.collectAsStateWithLifecycle(null)
+    // The service and the model the website answers with, its last model for rules questions first.
+    val picker = rememberAiModelPicker("rules")
 
     /** Shows [chat], a kept one, in place of what the screen had. */
     fun show(chat: RulesChat) {
@@ -189,19 +216,32 @@ fun RulesChatScreen(nav: NavController, name: String?, scryfallId: String?, chat
         val before = state.messages
         state.error = null
         state.working = true
+        // The website's steps and the answer as it is written (since 1.127): the screen says what is going on meanwhile.
+        state.stage = "cards"
+        state.streamed = ""
+        state.startedAt = System.currentTimeMillis()
         state.messages = before + RulesChatEntry("user", question, cards = state.cards)
         scope.launch {
             try {
-                val answer = c.webAi.rules(
+                val answer = c.webAi.rulesStreamed(
                     RulesRequest(
                         cards = state.cards,
                         situation = question,
                         history = before.map { RulesMessage(it.role, it.text) },
+                        provider = picker.provider(),
+                        model = picker.modelOrNull(),
                     ),
+                    onStage = { state.stage = it },
+                    onText = {
+                        state.streamed += it
+                        state.stage = "writing"
+                    },
                 )
                 state.messages = state.messages + RulesChatEntry("assistant", answer.text, answer.model, answer.seconds, answer.left)
                 state.situation = ""
                 state.working = false
+                state.stage = null
+                state.streamed = ""
                 // Kept with the account, so the website and the owner's other phones find it too.
                 c.rulesChats.saveAndSend(RulesChat(state.id, state.created, System.currentTimeMillis(), state.cards, state.messages))
             } catch (e: CancellationException) {
@@ -210,6 +250,8 @@ fun RulesChatScreen(nav: NavController, name: String?, scryfallId: String?, chat
                 // The question comes back out of the chat, so a second try isn't a second copy of it.
                 state.messages = before
                 state.working = false
+                state.stage = null
+                state.streamed = ""
                 state.error = e.message ?: "That didn't work."
             }
         }
@@ -239,6 +281,8 @@ fun RulesChatScreen(nav: NavController, name: String?, scryfallId: String?, chat
                 ?.takeIf { it.length > 2 }?.let { scryfallImage(it) }
         },
         search = { query -> c.scryfall.autocomplete(query) },
+        picker = picker,
+        onService = { picker.pickService(c.webAi, scope, it) },
     )
 
     if (historyOpen) {
@@ -293,6 +337,8 @@ fun RulesChatScreen(nav: NavController, name: String?, scryfallId: String?, chat
 /**
  * The rules chat without the website behind it (a screenshot test draws this): the kept chats in the top bar, the cards
  * with where they are and whose they are, the field, Ask, and what was said. [search] looks card names up while typing.
+ * [picker] is the service and the model the answer comes from; null draws no picker. [now] says the time of day, for the
+ * seconds the answer has been coming (a screenshot passes a fixed one).
  */
 @Composable
 internal fun RulesChatContent(
@@ -307,7 +353,19 @@ internal fun RulesChatContent(
     onAddCard: (String) -> Unit,
     onOpenCard: (String) -> Unit,
     search: suspend (String) -> List<String>,
+    picker: AiModelPickerState? = null,
+    onService: (AiService) -> Unit = {},
+    now: () -> Long = System::currentTimeMillis,
 ) {
+    // The seconds the answer has been coming, counted while the website works so the line under the spinner moves on.
+    var waited by remember { mutableStateOf(rulesWaited(state.startedAt, now())) }
+    LaunchedEffect(state.working, state.startedAt) {
+        waited = rulesWaited(state.startedAt, now())
+        while (state.working) {
+            delay(1000)
+            waited = rulesWaited(state.startedAt, now())
+        }
+    }
     // What a `[[Card]]` link in an answer means: the chat's card of that name, or nothing when it isn't one of them.
     val cardLink: (String) -> String? = { link -> state.cards.firstOrNull { DeckNotes.linkMatches(link, it.name) }?.name }
     Scaffold(
@@ -330,10 +388,14 @@ internal fun RulesChatContent(
             }
             HorizontalDivider()
             val listState = rememberLazyListState()
-            // The newest message stays in sight, and with it the "Thinking…" row while the website writes.
-            LaunchedEffect(state.messages.size, state.working) {
+            // The newest message stays in sight, and with it what the website is writing while it answers. A streamed
+            // answer is jumped to the bottom piece by piece instead of rolled there, which would jitter as it comes.
+            LaunchedEffect(state.messages.size, state.working, state.streamed.length) {
                 if (state.messages.isEmpty()) return@LaunchedEffect
-                listState.animateScrollToItem(if (state.working) state.messages.size else state.messages.lastIndex)
+                val extra = (if (state.streamed.isEmpty()) 0 else 1) + (if (state.working) 1 else 0)
+                val bottom = (state.messages.size + extra - 1).coerceAtLeast(0)
+                if (state.working && state.streamed.isNotEmpty()) listState.scrollToItem(bottom)
+                else listState.animateScrollToItem(bottom)
             }
             LazyColumn(
                 Modifier.fillMaxWidth().weight(1f),
@@ -358,11 +420,16 @@ internal fun RulesChatContent(
                         }
                     }
                 }
+                if (state.streamed.isNotEmpty()) {
+                    // The answer as it is written (since 1.127), the same way the finished one shows.
+                    item { PrimerBody(state.streamed, cardLink = cardLink, onCard = onOpenCard) }
+                }
                 if (state.working) {
                     item {
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             CircularProgressIndicator(Modifier.size(16.dp))
-                            Text("Thinking…", style = MaterialTheme.typography.bodyMedium)
+                            // What the website is doing, and how long it has been at it: "Thinking… 12 s".
+                            Text("${rulesStageLabel(state.stage)} $waited s", style = MaterialTheme.typography.bodyMedium)
                         }
                     }
                 }
@@ -370,6 +437,10 @@ internal fun RulesChatContent(
             HorizontalDivider()
             // The question, always in sight under the messages, above the keyboard and the navigation bar.
             Column(Modifier.fillMaxWidth().imePadding().navigationBarsPadding().padding(horizontal = 16.dp, vertical = 8.dp)) {
+                // Which service and model the website answers with, above the field so the row keeps its room.
+                picker?.let {
+                    AiModelPicker(it, enabled = !state.working, onService = onService, modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp))
+                }
                 Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedTextField(
                         value = state.situation,

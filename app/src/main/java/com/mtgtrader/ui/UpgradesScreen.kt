@@ -46,6 +46,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
 import com.mtgtrader.container
+import com.mtgtrader.data.AiService
 import com.mtgtrader.data.Binder
 import com.mtgtrader.data.Deck
 import com.mtgtrader.data.DeckNotes
@@ -142,6 +143,8 @@ fun UpgradesScreen(nav: NavController, deckId: Long) {
     val state = remember(deckId) {
         UpgradesState().also { s -> s.ticked = c.settings.upgradesBinders(deckId)?.split(',')?.filter { it.isNotBlank() }?.toSet() }
     }
+    // The service and the model the website writes the suggestions with (recommendations share the same feature).
+    val picker = rememberAiModelPicker("upgrades")
     val images = remember(rows, state.answer) {
         val found = rows.map { it.item.card.name to it.item.card.imageUrl } +
             state.answer?.swaps.orEmpty().flatMap { s ->
@@ -179,6 +182,8 @@ fun UpgradesScreen(nav: NavController, deckId: Long) {
                         swaps = state.swaps,
                         keepBracket = state.keepBracket,
                         wishes = state.wishes.trim(),
+                        provider = picker.provider(),
+                        model = picker.modelOrNull(),
                     ),
                 )
                 state.answer = answer
@@ -258,6 +263,8 @@ fun UpgradesScreen(nav: NavController, deckId: Long) {
             onSwaps = { state.swaps = it },
             onKeepBracket = { state.keepBracket = it },
             onWishes = { state.wishes = it },
+            picker = picker,
+            onService = { picker.pickService(c.webAi, scope, it) },
             modifier = Modifier.padding(pad),
         )
     }
@@ -285,6 +292,9 @@ internal fun UpgradesContent(
     onSwaps: (Int) -> Unit,
     onKeepBracket: (Boolean) -> Unit,
     onWishes: (String) -> Unit,
+    /** The service and the model the website writes with; null draws no picker (the screenshot test). */
+    picker: AiModelPickerState? = null,
+    onService: (AiService) -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     var zoom by remember { mutableStateOf<String?>(null) }
@@ -329,6 +339,7 @@ internal fun UpgradesContent(
             enabled = !state.working,
             modifier = Modifier.fillMaxWidth(),
         )
+        picker?.let { AiModelPicker(it, enabled = !state.working, onService = onService) }
         Button(onClick = onAsk, enabled = !state.working && ticked.isNotEmpty()) {
             Text(if (answer == null) "Ask" else "Ask again")
         }
