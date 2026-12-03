@@ -256,8 +256,11 @@ class WebAi(private val sync: SyncManager, private val web: WebAccountClient) {
         return answer
     }
 
-    /** The models [provider] offers, the service's default first (the account's own service when null). */
-    suspend fun models(provider: String? = null): List<String> = web.aiModels(login(), provider)
+    /**
+     * The models [provider] offers for [feature] (the account's own service when null), the model the account last wrote
+     * that feature with first.
+     */
+    suspend fun models(feature: String, provider: String? = null): List<String> = web.aiModels(login(), feature, provider)
 
     /** Writes a primer for the deck as it is now: the deck is synced first, so the website has its latest list. */
     suspend fun primer(deckId: Long, options: PrimerAiOptions): PrimerAiAnswer {
@@ -272,6 +275,17 @@ class WebAi(private val sync: SyncManager, private val web: WebAccountClient) {
     suspend fun rules(request: RulesRequest): RulesAnswer {
         val login = login()
         val answer = web.aiRules(login, request)
+        _status.value = _status.value?.let { s -> answer.left?.let { s.copy(left = s.left.copy(rules = it)) } ?: s }
+        return answer
+    }
+
+    /**
+     * Answers a rules question as the website writes it (since 1.127), so the screen can say what is going on and show
+     * the answer while it comes: [onStage] gets each step and [onText] each piece. The answer is the same as [rules]'.
+     */
+    suspend fun rulesStreamed(request: RulesRequest, onStage: (String) -> Unit, onText: (String) -> Unit): RulesAnswer {
+        val login = login()
+        val answer = web.aiRulesStream(login, request, onStage, onText)
         _status.value = _status.value?.let { s -> answer.left?.let { s.copy(left = s.left.copy(rules = it)) } ?: s }
         return answer
     }

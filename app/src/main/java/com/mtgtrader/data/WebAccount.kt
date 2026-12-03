@@ -220,9 +220,16 @@ class WebAccountClient(http: OkHttpClient, private val base: String = BASE) {
         json.decodeFromString(AiStatus.serializer(), text)
     }
 
-    /** The models [provider] offers (the account's own service when null), the service's default first. Since 1.125. */
-    suspend fun aiModels(login: WebLogin, provider: String?): List<String> =
-        aiJson(login, "api/app/ai/models" + (provider?.let { "?provider=$it" }.orEmpty())) { text ->
+    /**
+     * The models [provider] offers for [feature] (the account's own service when null; "primer", "rules", "upgrades"),
+     * the model the account last wrote that feature with first, then the service's default. Since 1.125.
+     */
+    suspend fun aiModels(login: WebLogin, feature: String, provider: String? = null): List<String> =
+        aiJson(
+            login,
+            "api/app/ai/models?feature=" + java.net.URLEncoder.encode(feature, "UTF-8") +
+                (provider?.let { "&provider=" + java.net.URLEncoder.encode(it, "UTF-8") }.orEmpty()),
+        ) { text ->
             (json.parseToJsonElement(text).jsonObject["models"] as? JsonArray).orEmpty().mapNotNull { it.jsonPrimitive.contentOrNull }
         }
 
@@ -246,6 +253,44 @@ class WebAccountClient(http: OkHttpClient, private val base: String = BASE) {
         aiPost(login, "api/app/airules", bodies.encodeToString(RulesRequest.serializer(), request)) { text ->
             json.decodeFromString(RulesAnswer.serializer(), text)
         }
+
+    /**
+     * A rules answer as the website writes it (POST /api/app/airules with "stream": true, since 1.127): one JSON object a
+     * line. [onStage] gets each step it is on ("cards", "rules", "thinking", "writing") and [onText] each piece of the
+     * answer as it comes, both on the reading thread. A website from before streaming answers the whole answer as one
+     * piece of JSON, which is read the same way. That a stream stops without its last line is an [IOException].
+     */
+    suspend fun aiRulesStream(
+        login: WebLogin,
+        request: RulesRequest,
+        onStage: (String) -> Unit,
+        onText: (String) -> Unit,
+    ): RulesAnswer = call {
+        val fields = json.parseToJsonElement(bodies.encodeToString(RulesRequest.serializer(), request)).jsonObject
+        val body = buildJsonObject {
+            fields.forEach { (key, value) -> put(key, value) }
+            put("stream", true)
+        }.toString()
+        val req = authed(login, "api/app/airules").post(body.toRequestBody("application/json".toMediaType())).build()
+        aiHttp.newCall(req).execute().use { r ->
+            if (!r.isSuccessful) throw aiFailure(r, r.body?.string().orEmpty())
+            // Anything but a stream is the whole answer at once, as the website answered before it streamed.
+            if (!r.header("Content-Type").orEmpty().contains("ndjson")) {
+                return@call json.decodeFromString(RulesAnswer.serializer(), r.body?.string().orEmpty())
+            }
+            val lines = r.body!!.source()
+            while (true) {
+                val line = lines.readUtf8Line() ?: break
+                if (line.isBlank()) continue
+                val o = json.parseToJsonElement(line).jsonObject
+                o["stage"]?.jsonPrimitive?.contentOrNull?.let { onStage(it) }
+                o["text"]?.jsonPrimitive?.contentOrNull?.let { onText(it) }
+                o["error"]?.jsonPrimitive?.contentOrNull?.let { throw IOException(it) }
+                o["done"]?.let { return@call json.decodeFromJsonElement(RulesAnswer.serializer(), it) }
+            }
+            throw IOException("The answer stopped before it was finished; try again.")
+        }
+    }
 
     /** The account's kept rules chats without their messages, newest first (GET /api/app/ruleschats). Since 1.126. */
     suspend fun rulesChatList(login: WebLogin): List<RulesChatSummary> = aiJson(login, "api/app/ruleschats") { text ->

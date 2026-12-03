@@ -65,6 +65,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
 import com.mtgtrader.container
+import com.mtgtrader.data.AiService
 import com.mtgtrader.data.Deck
 import com.mtgtrader.data.PriceEntity
 import com.mtgtrader.data.PriceSet
@@ -155,6 +156,8 @@ fun RecommendationsScreen(nav: NavController, deckId: Long) {
     val maxPrice = rememberMoneyInput(null)
     var asking by remember { mutableStateOf(false) }
     var aiError by remember { mutableStateOf<String?>(null) }
+    // The service and the model the website writes the recommendations with (upgrades share the same feature).
+    val aiPicker = rememberAiModelPicker("upgrades")
 
     /** Asks the AI for cards, keeps its answer in the cache (so it shows again) and shows it. Never fetches: the AI answers on this screen only. */
     fun askAi() {
@@ -168,6 +171,8 @@ fun RecommendationsScreen(nav: NavController, deckId: Long) {
                         wishes = wishes.trim(),
                         maxPrice = maxPrice.eur?.let { com.mtgtrader.data.Money.amountIn(it, maxPrice.currency) },
                         keepBracket = keepBracket,
+                        provider = aiPicker.provider(),
+                        model = aiPicker.modelOrNull(),
                     ),
                 )
                 c.recommendations.save(deckId, RecSource.AI, answer.result)
@@ -235,6 +240,8 @@ fun RecommendationsScreen(nav: NavController, deckId: Long) {
                     asked = result != null,
                     error = aiError,
                     onAsk = ::askAi,
+                    picker = aiPicker,
+                    onService = { aiPicker.pickService(c.webAi, scope, it) },
                 )
             }
             val r = result
@@ -502,8 +509,9 @@ private fun SourceAndFilters(
 }
 
 /**
- * The AI's own choices on a deck's Recommendations (since 1.125): what the owner wishes for, the most a card may cost in
- * the currency typed, and whether the suggestions keep the deck's bracket; then Ask ("Ask again" once an answer shows).
+ * The AI's own choices on a deck's Recommendations (since 1.125): the service and the model it writes with, what the
+ * owner wishes for, the most a card may cost in the currency typed, and whether the suggestions keep the deck's bracket;
+ * then Ask ("Ask again" once an answer shows). A null [picker] draws no picker (a screenshot test draws this).
  */
 @Composable
 private fun AiRecsOptions(
@@ -516,6 +524,8 @@ private fun AiRecsOptions(
     asked: Boolean,
     error: String?,
     onAsk: () -> Unit,
+    picker: AiModelPickerState? = null,
+    onService: (AiService) -> Unit = {},
 ) {
     Card(
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
@@ -539,6 +549,7 @@ private fun AiRecsOptions(
                 Text("Keep the bracket", style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
                 Switch(checked = keepBracket, onCheckedChange = onKeepBracket, enabled = !asking)
             }
+            picker?.let { AiModelPicker(it, enabled = !asking, onService = onService) }
             Button(onClick = onAsk, enabled = !asking) { Text(if (asked) "Ask again" else "Ask") }
             if (asking) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
