@@ -275,7 +275,8 @@ class WebAccountClient(http: OkHttpClient, private val base: String = BASE) {
         aiHttp.newCall(req).execute().use { r ->
             if (!r.isSuccessful) throw aiFailure(r, r.body?.string().orEmpty())
             // Anything but a stream is the whole answer at once, as the website answered before it streamed.
-            if (!r.header("Content-Type").orEmpty().contains("ndjson")) {
+            val type = r.body?.contentType()?.toString() ?: r.header("Content-Type").orEmpty()
+            if (!type.contains("ndjson")) {
                 return@call json.decodeFromString(RulesAnswer.serializer(), r.body?.string().orEmpty())
             }
             val lines = r.body!!.source()
