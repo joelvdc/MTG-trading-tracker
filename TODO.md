@@ -56,6 +56,21 @@ Owner: "keep improving" local and imported decks against Archidekt/Moxfield. Gre
 (Put back on 2026-11-18: the 1.98 update had dropped this section by accident. The older items were not re-checked
 against the code since 2026-11-16.)
 
+### Thinking models fail in the rules chat; model picker (2026-12-03)
+Owner: "same issue using glm-5.3 flash. I think we need to plan a fix here. I would also like to add a model picker
+for the rules chat and the recommendations/upgrades section, to be planned as well."
+- Website rules chat: mistral-large-4 and glm-5.3-flash answer empty. Logs say "rules empty", finishReason
+  `length`, 7999 of 8000 tokens spent thinking (`RULES_MAX_TOKENS` in `web/src/lib/airules.ts`; 100 s answer timeout
+  in `web/src/lib/aiprimer.ts`). DeepSeek works. "No connection to the website" was also seen once (probably a
+  timeout).
+- Fix ideas: ask for a lower thinking level (does Mistral's API take `reasoning_effort`? test from a preview
+  deployment, which has the key), more room plus a longer wait, or streaming the answer.
+- Model picker in the rules chat and in recommendations/upgrades (website, and the app too?).
+- Open questions: picker on the website only or in the app too? Should it remember the last choice, or start from
+  Settings → Default models each time?
+- Rules quiz 2026-12-03 (15 questions, asked directly): Mistral Large 4 13/15, GLM-5.3 12/15, DeepSeek 1017 11/15
+  plus 3 self-corrections. GLM-5.4 not available on the owner's Mistral key.
+
 ### Moxfield deck import (2026-11-18)
 Owner: "would it be possible for the app/website to import decks from moxfield? The same way it does with archidekt."
 - Moxfield has no public API; other projects use its private one, and their documentation says Moxfield prohibits
