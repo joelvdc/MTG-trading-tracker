@@ -2,14 +2,14 @@
 // rulings and the Comprehensive Rules the question touches) and the answer. The chat request itself is handed in, so
 // this file never sees a key and the tests never touch the network. Server only.
 import { CONTROLLER_LABELS, DEFAULT_QUESTION, isRulesController, isRulesZone, MAX_CARDS, MAX_HISTORY, MAX_HISTORY_MESSAGE, MAX_SITUATION, ZONE_LABELS, type RulesCardQuestion, type RulesController, type RulesMessage, type RulesRequest, type RulesZone } from "./airulesshared";
-import { cleanPrimer } from "./aiprimershared";
+import { cleanPrimer, REASONING_EFFORT, type ReasoningEffort } from "./aiprimershared";
 import type { CardRules } from "./cardrules";
 import { pickRules, type CompRules, type RuleExcerpt } from "./comprules";
 import type { LookedUp } from "./scryfall";
 import { EditError } from "./wishlist";
 
-/** How much room one answer gets (a thinking model's reasoning counts against it too). */
-export const RULES_MAX_TOKENS = 8_000;
+/** How much room one answer gets (a thinking model's reasoning counts against it too; 8,000 ran out on 2026-12-03). */
+export const RULES_MAX_TOKENS = 16_000;
 /** Rules answers stick to the cards and the quoted rules: little room for invention. */
 export const RULES_TEMPERATURE = 0.2;
 
@@ -38,9 +38,14 @@ export interface RulesDeps {
   fuzzyNamed: (name: string) => Promise<LookedUp | null>;
   /** The kept Comprehensive Rules copy (lib/comprules.ts); null when there is none. */
   compRules: () => Promise<CompRules | null>;
-  /** One chat request, as lib/aiprimer.ts's chatRequest makes it. */
-  chat: (messages: RulesChatMessage[], options: { maxTokens: number; temperature: number }) => Promise<RulesChatResult>;
+  /** One chat request, as lib/aiprimer.ts's chatRequest (or chatStream) makes it. */
+  chat: (messages: RulesChatMessage[], options: { maxTokens: number; temperature: number; reasoningEffort: ReasoningEffort }) => Promise<RulesChatResult>;
+  /** Hears each step as it starts, for a streamed answer's status line; nothing listens when undefined. */
+  onStage?: (stage: RulesStage) => void;
 }
+
+/** The steps of one answer a page can show while it waits: the cards, the rules, then the AI (lib/airulesstream.ts). */
+export type RulesStage = "cards" | "rules" | "thinking";
 
 /** One card of the question, found on Scryfall. */
 export interface RulesCard {
@@ -194,12 +199,15 @@ export function buildRulesMessages(cards: RulesCard[], request: RulesRequest, ex
  * the answer cleaned for the chat. Throws an EditError when a card can't be found or the answer comes back empty.
  */
 export async function answerRules(request: RulesRequest, deps: RulesDeps): Promise<RulesAnswer> {
+  deps.onStage?.("cards");
   const cards = await rulesCardsFor(request, deps);
+  deps.onStage?.("rules");
   // A missing copy is not an error: the answer says what it can and the screen says the rules are missing.
   const cr = await deps.compRules().catch(() => null);
   const excerpts = cr ? pickRules(cr, cards.flatMap((c) => c.rules.faces.map((f) => f.oracleText)), [...new Set(request.cards.map((c) => c.zone))], request.situation) : [];
   const messages = buildRulesMessages(cards, request, excerpts, cr?.effective ?? null);
-  const answer = await deps.chat(messages, { maxTokens: RULES_MAX_TOKENS, temperature: RULES_TEMPERATURE });
+  deps.onStage?.("thinking");
+  const answer = await deps.chat(messages, { maxTokens: RULES_MAX_TOKENS, temperature: RULES_TEMPERATURE, reasoningEffort: REASONING_EFFORT.rules });
   const text = cleanPrimer(answer.text);
   if (!text) throw new EditError("The AI's answer was empty.");
   return {

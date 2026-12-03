@@ -152,3 +152,16 @@ export function cleanPrimer(text: string): string | null {
   if (out === "") return null;
   return out.slice(0, 20_000);
 }
+
+/**
+ * How hard a thinking model may think (`reasoning_effort`). Thinking models start on "high" when a request says
+ * nothing, and then spent all the room on thinking (2026-12-03: mistral-large-4 and glm-5.3-flash wrote nothing in
+ * the rules chat), so every feature names a lower level.
+ */
+export type ReasoningEffort = "low" | "medium" | "high";
+
+/**
+ * The thinking level each feature asks for: a rules answer is worth some thought; a primer and a list of upgrades are
+ * mostly writing. Checked on the live services 2026-12-03 (answers within the routes' time).
+ */
+export const REASONING_EFFORT: Record<"primer" | "rules" | "upgrades", ReasoningEffort> = { primer: "low", rules: "medium", upgrades: "low" };

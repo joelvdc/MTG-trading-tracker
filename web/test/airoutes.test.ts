@@ -405,8 +405,10 @@ describe("a rules question", () => {
     expect(headerOf(calls[0], "x-opencode-session")).toMatch(/^rules-/);
     const request = sent(calls[0]);
     expect(request.model).toBe(AI_PROVIDERS["opencode-go"].defaultModel);
-    expect(request.max_tokens).toBe(8000);
+    expect(request.max_tokens).toBe(16000);
     expect(request.temperature).toBe(0.2);
+    // A thinking model is asked to think at a medium level, or it spends all its room on thinking (1.127).
+    expect((request as unknown as Record<string, unknown>).reasoning_effort).toBe("medium");
     expect(request.messages.map((m) => m.role)).toEqual(["system", "user"]);
     expect(request.messages[1].content).toContain("Card: Sol Ring — where: Battlefield, controller: Mine");
     expect(request.messages[1].content).toContain("{T}: Add {C}{C}.");
@@ -415,6 +417,75 @@ describe("a rules question", () => {
 
     // It is the day's first rules question.
     expect((await store.job(dayKey("airules", OWNER_ID)))!.info).toEqual({ count: 1 });
+  });
+
+  it("streams the steps and the answer as NDJSON lines when asked to (1.127)", async () => {
+    // Mistral's way: thinking parts first, then the answer in text pieces, the usage in the last chunk.
+    const sse = [
+      { choices: [{ delta: { role: "assistant", content: [{ type: "thinking", thinking: [{ type: "text", text: "Hmm" }] }] } }] },
+      { choices: [{ delta: { content: "**Yes.** Two " } }] },
+      { choices: [{ delta: { content: "Sol Rings.\n\nRules: 110.4" }, finish_reason: "stop" }], usage: { completion_tokens: 40 } },
+    ]
+      .map((c) => `data: ${JSON.stringify(c)}\n\n`)
+      .join("")
+      .concat("data: [DONE]\n\n");
+    const { fn, calls } = fakeFetch(() => new Response(sse, { status: 200, headers: { "content-type": "text/event-stream" } }));
+    vi.stubGlobal("fetch", fn);
+
+    const answer = await rulesCall(question({ stream: true }), ownerToken);
+    expect(answer.status).toBe(200);
+    expect(answer.headers.get("content-type")).toContain("application/x-ndjson");
+    const lines = (await answer.text())
+      .trim()
+      .split("\n")
+      .map((l) => JSON.parse(l) as Record<string, unknown>);
+    expect(lines.slice(0, 4)).toEqual([{ stage: "cards" }, { stage: "rules" }, { stage: "thinking" }, { stage: "writing" }]);
+    expect(lines.filter((l) => "text" in l).map((l) => l.text)).toEqual(["**Yes.** Two ", "Sol Rings.\n\nRules: 110.4"]);
+    const done = lines[lines.length - 1].done as RulesAnswer;
+    expect(done.text).toBe("**Yes.** Two Sol Rings.\n\nRules: 110.4");
+    expect(done.left).toBe(DEFAULT_AI_LIMITS.rules - 1);
+    expect(done.outputTokens).toBe(40);
+    expect(done.rules).toEqual(["403.3"]);
+    // The service was asked for a stream.
+    expect((sent(calls[0]) as unknown as Record<string, unknown>).stream).toBe(true);
+    expect((await store.job(dayKey("airules", OWNER_ID)))!.info).toEqual({ count: 1 });
+  });
+
+  it("streams an empty answer as an error line, and counts nothing", async () => {
+    const sse = `data: ${JSON.stringify({ choices: [{ delta: { content: [{ type: "thinking", thinking: [] }] }, finish_reason: "length" }] })}\n\n`;
+    vi.stubGlobal("fetch", fakeFetch(() => new Response(sse, { status: 200, headers: { "content-type": "text/event-stream" } })).fn);
+    vi.spyOn(console, "warn").mockImplementation(() => undefined);
+
+    const lines = (await (await rulesCall(question({ stream: true }), ownerToken)).text()).trim().split("\n").map((l) => JSON.parse(l) as Record<string, unknown>);
+    expect(lines[lines.length - 1]).toEqual({ error: "The AI used all its room for thinking and wrote nothing; try again, or pick another model." });
+    expect(await store.job(dayKey("airules", OWNER_ID))).toBeNull();
+  });
+
+  it("still answers a failed check with an ordinary JSON error, even when a stream is asked for", async () => {
+    vi.stubGlobal("fetch", never().fn);
+    const answer = await rulesCall({ cards: [], stream: true }, ownerToken);
+    expect(answer.status).toBe(400);
+    expect(((await answer.json()) as { error: string }).error).toBe("Add the card you're asking about.");
+  });
+
+  it("asks once more without the thinking level when the service refuses it", async () => {
+    vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    const { fn, calls } = fakeFetch((_url, init) =>
+      "reasoning_effort" in (JSON.parse(String(init.body)) as Record<string, unknown>) ? jsonBody({ message: "unknown field" }, 422) : chatAnswer("**Yes.** Fine.\n\nRules: 110.4"),
+    );
+    vi.stubGlobal("fetch", fn);
+
+    const answer = await rulesCall(question(), ownerToken);
+    expect(answer.status).toBe(200);
+    expect(((await answer.json()) as RulesAnswer).text).toBe("**Yes.** Fine.\n\nRules: 110.4");
+    expect(calls).toHaveLength(2);
+    expect("reasoning_effort" in (sent(calls[1]) as unknown as Record<string, unknown>)).toBe(false);
+  });
+
+  it("remembers the model it was asked to write with for the next question, on any device", async () => {
+    vi.stubGlobal("fetch", fakeFetch(() => chatAnswer("**Yes.** Fine.\n\nRules: 110.4")).fn);
+    await rulesCall(question({ model: "picked-model" }), ownerToken);
+    expect((await store.aiModels(OWNER_ID)).rules).toEqual({ provider: "opencode-go", model: "picked-model" });
   });
 
   it("is refused when the feature is turned off, and no service is asked", async () => {

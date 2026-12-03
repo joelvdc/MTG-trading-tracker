@@ -2,7 +2,7 @@
 // leave this file (the website's own, or an account's sealed one), and a failure becomes an EditError the route shows
 // as its message.
 import type { AccountStore } from "./accounts";
-import { AI_PROVIDERS, buildPrompt, cleanPrimer, isAiProvider, type AiOptions, type AiProvider, type PrimerInput } from "./aiprimershared";
+import { AI_PROVIDERS, buildPrompt, cleanPrimer, isAiProvider, REASONING_EFFORT, type AiOptions, type AiProvider, type PrimerInput, type ReasoningEffort } from "./aiprimershared";
 import { USER_AGENT } from "./config";
 import { deckView, syncDecks, type DeckViewExtras } from "./decks";
 import { allCombos, bracketName, comboPiecesText, comboResultText, deckBracket, sections } from "./deckshared";
@@ -382,12 +382,18 @@ export interface ChatMessage {
   content: string;
 }
 
+
 /** What one chat request takes: the room the answer gets, how playful it may be, the model, and two words for the logs. */
 export interface ChatRequestOptions {
   maxTokens: number;
   temperature: number;
   /** The model id; the service's default when empty. */
   model: string;
+  /**
+   * How hard a thinking model may think; left out of the request when undefined. A service or model that refuses it
+   * (400 or 422) is asked once more without it.
+   */
+  reasoningEffort?: ReasoningEffort;
   /** What an empty answer's warn line starts with ("aiprimer" for the deck page's primer). */
   warnLabel?: string;
   /** What this request's conversation id starts with ("primer" for the deck page's primer). */
@@ -419,12 +425,53 @@ export async function chatRequest(
   options: ChatRequestOptions,
   fetchFn: typeof fetch = fetch,
 ): Promise<ChatReply> {
-  const service = SERVICES[access.provider];
-  const warnLabel = options.warnLabel ?? "aichat";
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), ANSWER_TIMEOUT_MS);
   const startedAt = Date.now();
   try {
+    const res = await sendChat(access, messages, options, false, controller.signal, fetchFn);
+    const contentType = res.headers.get("content-type") ?? "";
+    let raw: string;
+    try {
+      raw = await res.text();
+    } catch {
+      if (controller.signal.aborted) throw new EditError("The AI took too long; try again.");
+      throw new EditError("The AI didn't answer.");
+    }
+    return finishReply(access, readAnswer(raw), res.status, contentType, raw.length, options, startedAt);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+/** The request body for one chat: with `reasoning_effort` only when [effort] names one. */
+function chatBody(access: AiAccess, messages: ChatMessage[], options: ChatRequestOptions, stream: boolean, effort: ReasoningEffort | undefined): string {
+  return JSON.stringify({
+    model: options.model || AI_PROVIDERS[access.provider].defaultModel,
+    messages: messages.map((m) => ({ role: m.role, content: m.content })),
+    temperature: options.temperature,
+    max_tokens: options.maxTokens,
+    ...(effort ? { reasoning_effort: effort } : {}),
+    stream,
+  });
+}
+
+/**
+ * Sends one chat and answers the service's ok response (its body not read yet), or throws the EditError a page shows. A
+ * 400 or 422 to a request that named a thinking level is asked once more without it: a service or model that doesn't
+ * know `reasoning_effort` then still answers as it did before the level was sent.
+ */
+async function sendChat(
+  access: AiAccess,
+  messages: ChatMessage[],
+  options: ChatRequestOptions,
+  stream: boolean,
+  signal: AbortSignal,
+  fetchFn: typeof fetch,
+): Promise<Response> {
+  const service = SERVICES[access.provider];
+  let effort = options.reasoningEffort;
+  for (;;) {
     let res: Response;
     try {
       res = await fetchFn(service.chatUrl, {
@@ -434,51 +481,167 @@ export async function chatRequest(
         headers: {
           ...headers(access.key),
           "Content-Type": "application/json",
+          ...(stream ? { Accept: "text/event-stream" } : {}),
           ...(service.sessionHeader ? { "x-opencode-session": `${options.sessionLabel ?? "chat"}-${crypto.randomUUID()}` } : {}),
         },
-        body: JSON.stringify({
-          model: options.model || AI_PROVIDERS[access.provider].defaultModel,
-          messages: messages.map((m) => ({ role: m.role, content: m.content })),
-          temperature: options.temperature,
-          max_tokens: options.maxTokens,
-          // Read the answer whole: a streamed one is still handled below, in case the service streams anyway.
-          stream: false,
-        }),
-        signal: controller.signal,
+        body: chatBody(access, messages, options, stream, effort),
+        signal,
       });
     } catch {
-      if (controller.signal.aborted) throw new EditError("The AI took too long; try again.");
+      if (signal.aborted) throw new EditError("The AI took too long; try again.");
       throw new EditError("The AI didn't answer.");
     }
-    if (!res.ok) throw statusError(res.status, access);
+    if (res.ok) return res;
+    if (effort !== undefined && (res.status === 400 || res.status === 422)) {
+      console.warn(`${options.warnLabel ?? "aichat"}: ${res.status} with reasoning_effort ${effort} on ${options.model}; asking again without it`);
+      await res.body?.cancel().catch(() => undefined);
+      effort = undefined;
+      continue;
+    }
+    throw statusError(res.status, access);
+  }
+}
+
+/** The answer as a ChatReply, or the EditError an empty one is (with one warn line in the logs saying why). */
+function finishReply(access: AiAccess, answer: ChatAnswer, status: number, contentType: string, bodyLength: number, options: ChatRequestOptions, startedAt: number): ChatReply {
+  const seconds = Math.round((Date.now() - startedAt) / 100) / 10;
+  if (answer.text.trim() === "") {
+    warnEmpty(status, contentType, bodyLength, answer, options.warnLabel ?? "aichat");
+    // A service can say the model itself is the problem with a 200; its own words never reach the page.
+    if (answer.serviceError) throw new EditError(`${AI_PROVIDERS[access.provider].label} reported a problem with this model; try again or pick another.`);
+    if (answer.finishReason === "length") {
+      // The primer's room grows with its length and sections; every other feature's only way out is another model.
+      const way = options.warnLabel === "aiprimer" ? "pick Short or fewer sections" : "pick another model";
+      throw new EditError(`The AI used all its room for thinking and wrote nothing; try again, or ${way}.`);
+    }
+    throw new EditError("The AI's answer was empty.");
+  }
+  return {
+    text: answer.text,
+    seconds,
+    outputTokens: outputTokensOf(answer.usage),
+    reasoningTokens: reasoningTokensOf(answer.usage),
+    finishReason: answer.finishReason,
+  };
+}
+
+/** What a streamed answer tells while it comes: the model is thinking, or here is the next piece of its text. */
+export type ChatStreamEvent = { kind: "thinking" } | { kind: "text"; text: string };
+
+/** A streamed answer may take this long in all (the rules routes may run 300 s). */
+const STREAM_TIMEOUT_MS = 270_000;
+/** A streamed answer that sends nothing for this long has stopped. */
+const STREAM_IDLE_MS = 120_000;
+
+/** Whether a content part is a thinking model's thinking (Mistral: `{ type: "thinking", thinking: [...] }`). */
+function isThinkingPart(part: unknown): boolean {
+  return part !== null && typeof part === "object" && (part as { type?: unknown }).type === "thinking";
+}
+
+/**
+ * The pieces one streamed chunk carries: its thinking (reasoning_content / reasoning, or Mistral's thinking parts) and
+ * its answer text (a string, or text parts).
+ */
+function chunkPieces(delta: ChatFields | undefined): { thinking: boolean; text: string } {
+  if (!delta) return { thinking: false, text: "" };
+  const content = delta.content;
+  const parts = Array.isArray(content) ? content : [];
+  const thinking = reasoningOf(delta) !== "" || parts.some(isThinkingPart);
+  const text = Array.isArray(content) ? contentText(parts.filter((p) => !isThinkingPart(p))) : contentText(content);
+  return { thinking, text };
+}
+
+/**
+ * One chat request whose answer streams in: [onEvent] hears "thinking" while the model thinks and each piece of text as
+ * it is written, and the whole answer comes back at the end like chatRequest's (or the same EditErrors). A service that
+ * answers in one JSON body instead is read whole and told as one piece. [signal] stops it (the page went away).
+ */
+export async function chatStream(
+  access: AiAccess,
+  messages: ChatMessage[],
+  options: ChatRequestOptions,
+  onEvent: (event: ChatStreamEvent) => void,
+  signal?: AbortSignal,
+  fetchFn: typeof fetch = fetch,
+): Promise<ChatReply> {
+  const controller = new AbortController();
+  const stop = () => controller.abort();
+  signal?.addEventListener("abort", stop);
+  const total = setTimeout(stop, STREAM_TIMEOUT_MS);
+  let idle = setTimeout(stop, STREAM_IDLE_MS);
+  const startedAt = Date.now();
+  try {
+    const res = await sendChat(access, messages, options, true, controller.signal, fetchFn);
     const contentType = res.headers.get("content-type") ?? "";
-    let raw: string;
-    try {
-      raw = await res.text();
-    } catch {
-      if (controller.signal.aborted) throw new EditError("The AI took too long; try again.");
-      throw new EditError("The AI didn't answer.");
-    }
-    const seconds = Math.round((Date.now() - startedAt) / 100) / 10;
-    const answer = readAnswer(raw);
-    if (answer.text.trim() === "") {
-      warnEmpty(res.status, contentType, raw.length, answer, warnLabel);
-      // A service can say the model itself is the problem with a 200; its own words never reach the page.
-      if (answer.serviceError) throw new EditError(`${AI_PROVIDERS[access.provider].label} reported a problem with this model; try again or pick another.`);
-      if (answer.finishReason === "length") {
-        throw new EditError("The AI used all its room for thinking and wrote nothing; try again, or pick Short or fewer sections.");
+    if (!res.body || !contentType.includes("event-stream")) {
+      let raw: string;
+      try {
+        raw = await res.text();
+      } catch {
+        if (controller.signal.aborted) throw new EditError("The AI took too long; try again.");
+        throw new EditError("The AI didn't answer.");
       }
-      throw new EditError("The AI's answer was empty.");
+      const whole = readAnswer(raw);
+      if (whole.text !== "") onEvent({ kind: "text", text: whole.text });
+      return finishReply(access, whole, res.status, contentType, raw.length, options, startedAt);
     }
-    return {
-      text: answer.text,
-      seconds,
-      outputTokens: outputTokensOf(answer.usage),
-      reasoningTokens: reasoningTokensOf(answer.usage),
-      finishReason: answer.finishReason,
+    const answer: ChatAnswer = { ...NO_ANSWER, messageKeys: [] };
+    const reader = res.body.getReader();
+    const decoder = new TextDecoder();
+    let buffer = "";
+    let bodyLength = 0;
+    /** Reads one `data:` line of the stream into the answer, telling what it carried. */
+    const readLine = (line: string) => {
+      const data = /^\s*data:\s?(.*)$/.exec(line);
+      if (!data) return;
+      const payload = data[1].trim();
+      if (payload === "" || payload === "[DONE]") return;
+      let chunk: ChatBody | null;
+      try {
+        chunk = JSON.parse(payload) as ChatBody | null;
+      } catch {
+        return;
+      }
+      if (chunk === null || typeof chunk !== "object") return;
+      if (hadError(chunk)) answer.serviceError = true;
+      const choice = Array.isArray(chunk.choices) ? chunk.choices[0] : undefined;
+      if (answer.messageKeys.length === 0) answer.messageKeys = keysOf(choice?.delta);
+      const pieces = chunkPieces(choice?.delta);
+      if (pieces.thinking) {
+        answer.hasReasoning = true;
+        onEvent({ kind: "thinking" });
+      }
+      if (pieces.text !== "") {
+        answer.text += pieces.text;
+        onEvent({ kind: "text", text: pieces.text });
+      }
+      if (typeof choice?.finish_reason === "string" && choice.finish_reason !== "") answer.finishReason = choice.finish_reason;
+      if (chunk.usage !== undefined && chunk.usage !== null) answer.usage = chunk.usage;
+      if (typeof chunk.model === "string") answer.model = chunk.model;
     };
+    try {
+      for (;;) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        clearTimeout(idle);
+        idle = setTimeout(stop, STREAM_IDLE_MS);
+        bodyLength += value.length;
+        buffer += decoder.decode(value, { stream: true });
+        const lines = buffer.split(/\r?\n/);
+        buffer = lines.pop() ?? "";
+        for (const line of lines) readLine(line);
+      }
+      buffer += decoder.decode();
+      if (buffer !== "") readLine(buffer);
+    } catch {
+      if (controller.signal.aborted) throw new EditError(signal?.aborted ? "Stopped." : "The AI took too long; try again.");
+      throw new EditError("The AI stopped answering; try again.");
+    }
+    return finishReply(access, answer, res.status, contentType, bodyLength, options, startedAt);
   } finally {
-    clearTimeout(timer);
+    clearTimeout(total);
+    clearTimeout(idle);
+    signal?.removeEventListener("abort", stop);
   }
 }
 
@@ -503,7 +666,7 @@ export async function writePrimer(access: AiAccess, input: PrimerInput, options:
       { role: "user", content: prompt.user },
     ],
     // A primer may be playful, gets the room its length needs, and is logged and named as the primer's own request.
-    { maxTokens: MAX_TOKENS[options.length], temperature: 0.7, model, warnLabel: "aiprimer", sessionLabel: "primer" },
+    { maxTokens: MAX_TOKENS[options.length], temperature: 0.7, model, reasoningEffort: REASONING_EFFORT.primer, warnLabel: "aiprimer", sessionLabel: "primer" },
     fetchFn,
   );
   const text = cleanPrimer(reply.text);

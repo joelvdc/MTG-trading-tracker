@@ -4,6 +4,7 @@
 import { loggedOut, needStore, phoneAccount } from "@/lib/accountweb";
 import { finishAiUse, startAiUse } from "@/lib/ailimits";
 import { chatRequest } from "@/lib/aiprimer";
+import { REASONING_EFFORT } from "@/lib/aiprimershared";
 import { aiRunFor, deckIdOf } from "@/lib/airouteshared";
 import { defaultUpgradeDeps, suggestUpgrades } from "@/lib/aiupgrades";
 import { errorResponse, json } from "@/lib/auth";
@@ -33,7 +34,7 @@ export async function POST(req: Request) {
     const use = await startAiUse(store, p.account.id, "upgrades");
     const answer = await suggestUpgrades(file, id, body, {
       ...defaultUpgradeDeps(),
-      chat: (messages, o) => chatRequest(access, messages, { maxTokens: o.maxTokens, temperature: o.temperature, model, warnLabel: "upgrades", sessionLabel: "upgrades" }),
+      chat: (messages, o) => chatRequest(access, messages, { maxTokens: o.maxTokens, temperature: o.temperature, model, reasoningEffort: REASONING_EFFORT.upgrades, warnLabel: "upgrades", sessionLabel: "upgrades" }),
     });
     const left = await finishAiUse(store, use.key, use.used);
     return json({ swaps: answer.swaps, model, left, seconds: answer.seconds, outputTokens: answer.outputTokens, reasoningTokens: answer.reasoningTokens });
