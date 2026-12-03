@@ -43,8 +43,8 @@ export async function GET(req: Request) {
           }
         }),
     });
-    return Response.json({ model, effort: effortParam, ok: true, totalMs: Date.now() - started, firstTextMs: firstText, thinkingEvents, textEvents, textLength: answer.text.length, outputTokens: answer.outputTokens, reasoningTokens: answer.reasoningTokens, head: answer.text.slice(0, 300) });
+    return Response.json({ provider: access.provider, model, effort: effortParam, ok: true, totalMs: Date.now() - started, firstTextMs: firstText, thinkingEvents, textEvents, textLength: answer.text.length, outputTokens: answer.outputTokens, reasoningTokens: answer.reasoningTokens, head: answer.text.slice(0, 300) });
   } catch (e) {
-    return Response.json({ model, effort: effortParam, ok: false, totalMs: Date.now() - started, error: e instanceof Error ? e.message : String(e), thinkingEvents, textEvents });
+    return Response.json({ provider: access.provider, model, effort: effortParam, ok: false, totalMs: Date.now() - started, error: e instanceof Error ? e.message : String(e), thinkingEvents, textEvents });
   }
 }
