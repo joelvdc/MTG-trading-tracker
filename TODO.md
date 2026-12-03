@@ -14,23 +14,21 @@ How to use this file:
 (Trimmed on 2026-11-02 and tidied on 2026-11-12: finished plans and design notes were removed; they are in the git
 history, the release notes and `web/README.md`.)
 
-## Right now (2026-12-02, app 1.126)
-- **Newest (2026-12-02): app 1.126 + website.** Kept rules chats are kept with the account (table `rules_chats`, at
-  most 50, newest first), shared between the phones and the website (`/api/ruleschats`, `/api/app/ruleschats`);
-  filter by card above the list (app and website); delete removes a chat everywhere. The first time the list opens,
-  the phone's own chats (file `rules-chats-moved` marks it) and the browser's old localStorage chats move to the
-  account. The phone keeps a copy for offline reading; a chat said offline is sent at the next refresh. Earlier the
-  same day (website only): default AI model per feature, the website rules chat (card windows, Explore → Rules chat),
-  underlined Versions / Rulings tabs, deck summary "Upgrades". Built by Opus (no helpers, owner's wish).
-- **Checked live 2026-12-02 (website):** the browser's old chat moved to the account, filter, open, delete; both new
-  addresses answer 401 without login. Not checked live: the phone side (needs the owner's phone login); it is covered
-  by unit tests with a fake website and a format test against the website's JSON.
-- **Waiting on the owner:** update the phones to 1.126, open Kept chats once on each phone (moves its old chats), and
-  check a chat started on the phone shows on the website. Still from before: Neon's Network transfer; Vercel's Usage
-  page; Zur's combo share; the playtester checks; "Show cards I own" colours; email/"Forgot password?"; Compare with a
-  real Archidekt link; the email to support@moxfield.com; asking EDHREC/Archidekt.
-- **Expected to look odd:** AI answers vary; chats moved from before 1.126 show no "left today" on their answers; if
-  the same chat is continued on two devices at once, the last one saved wins.
+## Right now (2026-12-03, app 1.127)
+- **Newest (2026-12-03): app 1.127 + website.** Every AI feature asks for a thinking level (`REASONING_EFFORT` in
+  `web/src/lib/aiprimershared.ts`: primer low, rules medium, upgrades low) and steps down to low, then none, when a
+  model refuses it (GLM-5.3 Flash refuses medium). Rules chat: 16,000 tokens of room, streams NDJSON (`stream: true`)
+  with stages cards → rules → thinking → writing, 270 s cap. Model pickers in rules chat, Write with AI, Upgrades and
+  Recommendations (app and website); the last choice per feature is kept with the account (`ai_models`), Default
+  models gone from Settings. Built by DeepSeek 1017 through Vibe (pickers, app streaming); Opus did the rest.
+- **Not checked live:** Mistral Large 4 on the real site (the preview had no Mistral key). The owner should ask the
+  rules chat one question with mistral-large-4 on the website and on a phone.
+- **Waiting on the owner:** update phones to 1.127 and try the above. Still from before: open Kept chats once on each
+  phone; Neon's Network transfer; Vercel's Usage page; Zur's combo share; the playtester checks; "Show cards I own"
+  colours; email/"Forgot password?"; Compare with a real Archidekt link; email to support@moxfield.com; EDHREC/Archidekt.
+- **Expected to look odd:** AI answers vary; a slow thinking model sits on "Thinking…" for up to a minute or more
+  before text appears; all models in the quiz got the Niko/Skyhunter melee count wrong (each Shard copy has several
+  melee instances, 702.121b).
 
 ## Finished: deck builder parity (green light 2026-11-15, all five releases done 2026-11-16)
 Owner: "keep improving" local and imported decks against Archidekt/Moxfield. Green light for everything; DeepSeek
@@ -55,21 +53,6 @@ Owner: "keep improving" local and imported decks against Archidekt/Moxfield. Gre
 
 (Put back on 2026-11-18: the 1.98 update had dropped this section by accident. The older items were not re-checked
 against the code since 2026-11-16.)
-
-### Thinking models fail in the rules chat; model picker (2026-12-03)
-Owner: "same issue using glm-5.3 flash. I think we need to plan a fix here. I would also like to add a model picker
-for the rules chat and the recommendations/upgrades section, to be planned as well."
-- Website rules chat: mistral-large-4 and glm-5.3-flash answer empty. Logs say "rules empty", finishReason
-  `length`, 7999 of 8000 tokens spent thinking (`RULES_MAX_TOKENS` in `web/src/lib/airules.ts`; 100 s answer timeout
-  in `web/src/lib/aiprimer.ts`). DeepSeek works. "No connection to the website" was also seen once (probably a
-  timeout).
-- Fix ideas: ask for a lower thinking level (does Mistral's API take `reasoning_effort`? test from a preview
-  deployment, which has the key), more room plus a longer wait, or streaming the answer.
-- Model picker in the rules chat and in recommendations/upgrades (website, and the app too?).
-- Open questions: picker on the website only or in the app too? Should it remember the last choice, or start from
-  Settings → Default models each time?
-- Rules quiz 2026-12-03 (15 questions, asked directly): Mistral Large 4 13/15, GLM-5.3 12/15, DeepSeek 1017 11/15
-  plus 3 self-corrections. GLM-5.4 not available on the owner's Mistral key.
 
 ### Moxfield deck import (2026-11-18)
 Owner: "would it be possible for the app/website to import decks from moxfield? The same way it does with archidekt."
@@ -161,6 +144,8 @@ for later:
   full-screen pictures. The life tracker stays on the phone.
 
 ## Done
+- 1.127 (2026-12-03): rules chat streams with a status line (app and website), model pickers in every AI feature
+  that remember the last choice per feature, Default models removed, lower thinking level so Mistral Large 4 / GLM answer
 - 1.126 (2026-12-02): kept rules chats shared between phones and website, filter by card, 50 kept
 - website (2026-12-02): default AI model per feature; website rules chat (card windows, /rules); underlined card tabs; deck summary "Upgrades"
 - 1.125 (2026-12-02): AI rules chat from every card window; Upgrades from my cards; AI recommendations; Write with AI in the app; daily AI limits in Settings
