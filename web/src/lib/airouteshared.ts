@@ -3,7 +3,7 @@
 // no key for is refused rather than sending one service's model id to the other. Server only.
 import type { AccountStore } from "./accounts";
 import type { AiFeature } from "./ailimits";
-import { savedChoice, type AiModelChoice } from "./aimodels";
+import { cleanAiModelChoice, savedChoice, type AiModelChoice } from "./aimodels";
 import { accessFor, listModels, type AiAccess } from "./aiprimer";
 import { AI_PROVIDERS, modelOf } from "./aiprimershared";
 import { EditError } from "./wishlist";
@@ -34,10 +34,11 @@ async function savedModelOn(access: AiAccess, saved: AiModelChoice): Promise<str
 
 /**
  * The key and the model for one AI request of [account] for [feature], from the body's optional provider and model: the
- * body's own model, else the account's saved default model for that feature, else the service's own default. The body's
+ * body's own model, else the model the account last picked for that feature, else the service's own default. The body's
  * provider only names which of the website's keys the owner's account writes with; another account's saved key is the
- * one it writes with, whatever the body says. Throws the EditError every AI feature shows when there is no key, or when
- * the service asked for isn't set up.
+ * one it writes with, whatever the body says. A model the body names is remembered as the feature's choice (since app
+ * 1.127 the pickers start on the last one picked, on the website and every phone alike). Throws the EditError every AI
+ * feature shows when there is no key, or when the service asked for isn't set up.
  */
 export async function aiRunFor(
   account: { accountId: number; admin: boolean },
@@ -47,8 +48,9 @@ export async function aiRunFor(
 ): Promise<AiRun> {
   const asked = named(body.provider);
   const own = named(body.model);
-  // The saved default model is only looked at when the body names neither a service nor a model.
-  const saved = asked || own ? null : await savedChoice(store, account.accountId, feature);
+  const remembered = await savedChoice(store, account.accountId, feature);
+  // The saved model is only written with when the body names neither a service nor a model.
+  const saved = asked || own ? null : remembered;
   // The saved service is asked for by name: for the owner's account that is which of the website's keys it wants, and
   // for any other account accessFor ignores it and answers the service its own key belongs to.
   const access = await accessFor(account, store, Date.now(), (asked ? body.provider : saved?.provider) ?? null);
@@ -59,7 +61,14 @@ export async function aiRunFor(
   // key for it, any other account when it is the service its own key belongs to.
   const usable = saved !== null && saved.provider === access.provider ? saved : null;
   const model = own ? modelOf(body.model, fallback) : usable !== null ? await savedModelOn(access, usable) : fallback;
+  if (own) await remember(store, account.accountId, feature, remembered, cleanAiModelChoice({ provider: access.provider, model }));
   return { access, model };
+}
+
+/** Keeps [picked] as [feature]'s last choice unless it is the one already kept; a save that fails never stops the request. */
+async function remember(store: AccountStore | null, accountId: number, feature: AiFeature, kept: AiModelChoice | null, picked: AiModelChoice | null): Promise<void> {
+  if (!store || picked === null || (kept !== null && kept.provider === picked.provider && kept.model === picked.model)) return;
+  await store.setAiModel(accountId, feature, picked, Date.now()).catch(() => undefined);
 }
 
 /** A deck id as a request gave it (a number, or a number as text); null when it can't be one. */

@@ -119,10 +119,12 @@ class WebAiTest {
 
     @Test
     fun readsTheModelsOfAService() = runBlocking {
-        assertEquals(listOf("deepseek-v4.1-flash", "mistral-large"), client.aiModels(login, null))
-        // The service asked for goes in the address; none means the account's own.
+        assertEquals(listOf("deepseek-v4.1-flash", "mistral-large"), client.aiModels(login, "primer", null))
+        // The feature asked for goes in the address, and with it the service; none means the account's own.
+        assertEquals("primer", site.seen.last().url.queryParameter("feature"))
         assertNull(site.seen.last().url.queryParameter("provider"))
-        client.aiModels(login, "mistral")
+        client.aiModels(login, "upgrades", "mistral")
+        assertEquals("upgrades", site.seen.last().url.queryParameter("feature"))
         assertEquals("mistral", site.seen.last().url.queryParameter("provider"))
     }
 

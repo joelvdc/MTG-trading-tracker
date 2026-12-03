@@ -6,6 +6,7 @@ import type { DeckView } from "@/lib/deckshared";
 import { format } from "@/lib/money";
 import { NO_REC_FILTER, recKeep, REC_SOURCES, recState, type RecCard, type RecResult, type RecResultSource, type RecSource } from "@/lib/recshared";
 import { aiReady, useAiKey } from "./AiStatus";
+import { AiModelPicker, useAiModels } from "./AiModelPicker";
 import { api } from "./api";
 import { RefreshButton } from "./Icons";
 import { RecCardDialog } from "./RecCardDialog";
@@ -40,6 +41,8 @@ export function RecommendationsPanel({
   // suggestion left today. It is not one of REC_SOURCES: the all-decks page has no use for it.
   const ai = useAiKey();
   const [aiChosen, setAiChosen] = useState(false);
+  // The model the AI's suggestions are asked of, starting on the one this feature last wrote with.
+  const picker = useAiModels("upgrades");
   const aiOn = aiReady(ai) && (ai?.left.upgrades ?? 0) > 0;
   const picked: RecResultSource = aiChosen ? "ai" : source;
   const [wishes, setWishes] = useState("");
@@ -95,6 +98,7 @@ export function RecommendationsPanel({
     setError(null);
     const most = price.trim() === "" ? null : Number(price.replace(",", "."));
     const r = await api<{ result?: RecResult }>(`/api/decks/${view.id}/airecs`, {
+      ...picker.fields(),
       wishes,
       // The most one card may cost, in the account's currency (null for no limit).
       maxPrice: most !== null && Number.isFinite(most) && most > 0 ? most : null,
@@ -243,7 +247,8 @@ export function RecommendationsPanel({
             </label>
           </div>
           <div className="primer-ai-row">
-            <button type="button" className="btn small-btn" disabled={busy} onClick={ask}>
+            <AiModelPicker state={picker} busy={busy} />
+            <button type="button" className="btn small-btn" disabled={busy || picker.switching} onClick={ask}>
               {busy ? "Thinking…" : result ? "Ask again" : "Ask"}
             </button>
           </div>

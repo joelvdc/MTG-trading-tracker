@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
@@ -19,7 +18,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -58,8 +56,9 @@ val aiSectionOptions = listOf(
 val aiDefaultSections: List<String> = aiSectionOptions.map { it.first }.filter { it != "upgrades" }
 
 /**
- * What the "Write with AI" dialog holds while it's open (since 1.125): the choices, the services and models the website
- * offers, and whether it's writing or what went wrong.
+ * What the "Write with AI" dialog holds while it's open (since 1.125): the choices, and whether it's writing or what went
+ * wrong. The service and the model it writes with are [AiModelPickerState]'s (since the website remembers each feature's
+ * last model, the primer's own is listed first).
  */
 class AiPrimerState(hasMine: Boolean = false) {
     /** Whether the deck already has a primer: then it can be improved instead of replaced. */
@@ -71,11 +70,6 @@ class AiPrimerState(hasMine: Boolean = false) {
 
     /** Improve the owner's primer instead of starting from nothing (only offered when there is one). */
     var keepMine by mutableStateOf(true)
-
-    var services by mutableStateOf<List<AiService>>(emptyList())
-    var service by mutableStateOf<AiService?>(null)
-    var models by mutableStateOf<List<String>>(emptyList())
-    var model by mutableStateOf("")
 
     /** The website is writing: a spinner and "Writing…" show, and the choices wait. */
     var working by mutableStateOf(false)
@@ -118,26 +112,13 @@ fun AiPrimerDialog(deckId: Long, primer: String?, onDismiss: () -> Unit, onWritt
     val c = LocalContext.current.container
     val scope = rememberCoroutineScope()
     val state = remember { AiPrimerState(hasMine = !primer.isNullOrBlank()) }
+    // The services and the models the website offers for primers, the account's last model for them first.
+    val picker = rememberAiModelPicker("primer")
 
-    // The services and the models the website offers: its default service and model to start with.
-    LaunchedEffect(Unit) {
-        val status = c.webAi.status.value ?: runCatching { c.webAi.refreshStatus() }.getOrNull()
-        state.services = status?.services.orEmpty()
-        state.service = state.services.firstOrNull()
-        val models = runCatching { c.webAi.models(null) }.getOrDefault(emptyList())
-        state.models = models.ifEmpty { listOfNotNull(status?.defaultModel) }
-        state.model = state.models.firstOrNull().orEmpty()
-    }
-
-    /** Another service: its own models, starting on the one it lists first. */
+    /** Another service: its own models for the primer, starting on the one it lists first. */
     fun pickService(service: AiService) {
-        state.service = service
         state.error = null
-        scope.launch {
-            val models = runCatching { c.webAi.models(service.id) }.getOrDefault(emptyList())
-            state.models = models
-            state.model = models.firstOrNull().orEmpty()
-        }
+        picker.pickService(c.webAi, scope, service)
     }
 
     /** Asks the website for the primer; the answer goes to [onWritten] as a draft. */
@@ -155,8 +136,8 @@ fun AiPrimerDialog(deckId: Long, primer: String?, onDismiss: () -> Unit, onWritt
                         sections = aiSectionOptions.map { it.first }.filter { it in state.sections },
                         startFrom = if (state.keepMine) primer?.takeIf { it.isNotBlank() } else null,
                         // Only the owner's account has services to choose from; anyone else's key is the one saved.
-                        provider = state.service?.id.takeIf { state.services.size > 1 },
-                        model = state.model.ifBlank { null },
+                        provider = picker.provider(),
+                        model = picker.modelOrNull(),
                     ),
                 )
                 state.working = false
@@ -170,7 +151,7 @@ fun AiPrimerDialog(deckId: Long, primer: String?, onDismiss: () -> Unit, onWritt
         }
     }
 
-    AiPrimerDialogFrame(state, ::pickService, ::write, onDismiss)
+    AiPrimerDialogFrame(state, picker, ::pickService, ::write, onDismiss)
 }
 
 /**
@@ -178,13 +159,19 @@ fun AiPrimerDialog(deckId: Long, primer: String?, onDismiss: () -> Unit, onWritt
  * draws this). Since 1.125.
  */
 @Composable
-internal fun AiPrimerDialogFrame(state: AiPrimerState, onService: (AiService) -> Unit, onWrite: () -> Unit, onDismiss: () -> Unit) {
+internal fun AiPrimerDialogFrame(
+    state: AiPrimerState,
+    picker: AiModelPickerState,
+    onService: (AiService) -> Unit,
+    onWrite: () -> Unit,
+    onDismiss: () -> Unit,
+) {
     AlertDialog(
         onDismissRequest = { if (!state.working) onDismiss() },
         title = { Text("Write with AI") },
         text = {
             Column(Modifier.heightIn(max = 440.dp).verticalScroll(rememberScrollState())) {
-                AiPrimerOptions(state, onService)
+                AiPrimerOptions(state, picker, onService)
             }
         },
         confirmButton = { TextButton(onClick = onWrite, enabled = !state.working) { Text("Write") } },
@@ -193,21 +180,14 @@ internal fun AiPrimerDialogFrame(state: AiPrimerState, onService: (AiService) ->
 }
 
 /**
- * The choices in the "Write with AI" window: the service and the model, the focus, the length, the sections and what to
- * do with a primer the deck already has. Picking in it changes [state]. Since 1.125.
+ * The choices in the "Write with AI" window: the service and the model ([picker]'s), the focus, the length, the sections
+ * and what to do with a primer the deck already has. Picking in it changes [state]. Since 1.125.
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-internal fun AiPrimerOptions(state: AiPrimerState, onService: (AiService) -> Unit = {}) {
+internal fun AiPrimerOptions(state: AiPrimerState, picker: AiModelPickerState, onService: (AiService) -> Unit = {}) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        // One service needs no choice; several are the owner's account, which can pick.
-        val service = state.service
-        if (state.services.size > 1 && service != null) {
-            DropdownSelector("Service", service, state.services, { it.label }, onService, Modifier.fillMaxWidth(), enabled = !state.working)
-        }
-        if (state.models.isNotEmpty()) {
-            DropdownSelector("Model", state.model, state.models, { it }, { state.model = it }, Modifier.fillMaxWidth(), enabled = !state.working)
-        }
+        AiModelPicker(picker, enabled = !state.working, onService = onService)
         ChoiceLine("Focus", aiFocusOptions, state.focus, !state.working) { state.focus = it }
         ChoiceLine("Length", aiLengthOptions, state.length, !state.working) { state.length = it }
         Text("Sections", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)

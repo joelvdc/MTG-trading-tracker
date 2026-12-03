@@ -199,8 +199,12 @@ describe("aiRunFor with a saved model", () => {
     // A service of its own starts on that service's default.
     expect((await aiRunFor(owner, store, { provider: "opencode-go" }, "rules")).model).toBe(DEFAULT_MODEL);
     expect(never.calls).toHaveLength(0);
-    // An empty name names nothing: the saved model still applies (and its list can't be read here, so it is kept).
-    expect((await aiRunFor(owner, store, { model: "" }, "rules")).model).toBe("saved-model");
+    // The model named is remembered as the feature's last choice (since 1.127), so a request that names nothing (an
+    // empty name names nothing) writes with it (its list can't be read here, so it is kept).
+    expect((await store.aiModels(OWNER_ID)).rules).toEqual({ provider: "opencode-go", model: "my-model" });
+    expect((await aiRunFor(owner, store, { model: "" }, "rules")).model).toBe("my-model");
+    // Another feature's choice stays as it was.
+    expect((await store.aiModels(OWNER_ID)).primer).toBeUndefined();
   });
 
   it("is ignored for another account when it belongs to another service", async () => {

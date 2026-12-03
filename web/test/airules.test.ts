@@ -361,7 +361,7 @@ describe("the rules chat", () => {
     expect(asked!.messages[0].content).toContain("rules expert");
     expect(asked!.messages[1].content).toBe("How does Trample work?");
     expect(asked!.messages[2].content).toBe("Trample assigns excess damage.");
-    expect(asked!.options).toEqual({ maxTokens: 8_000, temperature: 0.2 });
+    expect(asked!.options).toEqual({ maxTokens: 16_000, temperature: 0.2, reasoningEffort: "medium" });
     expect(answer.text).toBe("**Yes.** It works.\n\nRules: 702.19");
     expect(answer.seconds).toBe(3.4);
     expect(answer.outputTokens).toBe(120);

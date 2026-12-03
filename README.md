@@ -108,8 +108,10 @@ turn on two-step login with an authenticator app.
   an **AI source** on a deck's Recommendations (wishes, max price per card, keep the bracket; every card checked on
   Scryfall, with a reason), and a **rules chat** from any card window (app and website, and Explore → Rules chat on the
   website): tag more cards, say where each one is (battlefield, hand, on the stack, entering or leaving, graveyard…) and
-  whose it is, describe the situation and get an answer quoting the current Comprehensive Rules; the last 50 chats are
-  kept with your account, shared between your phones and the website, with a filter by card.
+  whose it is, describe the situation and get an answer quoting the current Comprehensive Rules, written out live with
+  a status line while it comes (looking up the cards, reading the rules, thinking, writing); the last 50 chats are
+  kept with your account, shared between your phones and the website, with a filter by card. Every AI feature has a
+  model picker that starts on the model you used last for it, on the website and every phone alike.
 - On the website, **Compare** a deck with a public Archidekt deck, another of your decks or a pasted list: it lists the
   cards to add and to remove, matched by name so printings don't matter.
 - A **bracket card** per deck for rule zero (bracket, salt, win turn, criteria, the deck's lands, ramp, draw, removal,

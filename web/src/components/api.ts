@@ -134,6 +134,56 @@ async function request<T>(path: string, body?: unknown): Promise<ApiAnswer<T>> {
   }
 }
 
+/**
+ * A POST whose answer streams as NDJSON lines (the rules chat, since app 1.127): each line goes to [onLine] as it comes,
+ * and the answer is the last line's `done` object, or the error of an `error` line. A route that answers ordinary JSON
+ * instead (a failed check: login, key, the day's limit, the question) is read as api() reads it.
+ */
+export async function apiStream<T>(path: string, body: unknown, onLine: (line: Record<string, unknown>) => void): Promise<ApiAnswer<T>> {
+  markStale();
+  try {
+    const res = await fetch(path, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "X-Requested-With": "mtgtrader" },
+      body: JSON.stringify(body),
+    });
+    if (!res.body || !(res.headers.get("content-type") ?? "").includes("ndjson")) {
+      const data = (await res.json().catch(() => ({}))) as ApiAnswer<T>["data"];
+      return { ok: res.ok, status: res.status, data };
+    }
+    const reader = res.body.getReader();
+    const decoder = new TextDecoder();
+    let buffer = "";
+    let last: ApiAnswer<T> | null = null;
+    const read = (text: string) => {
+      if (text.trim() === "") return;
+      let line: Record<string, unknown>;
+      try {
+        line = JSON.parse(text) as Record<string, unknown>;
+      } catch {
+        return;
+      }
+      if (line.done !== undefined) last = { ok: true, status: res.status, data: line.done as ApiAnswer<T>["data"] };
+      else if (typeof line.error === "string") last = { ok: false, status: 500, data: { error: line.error } as ApiAnswer<T>["data"] };
+      else onLine(line);
+    };
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      buffer += decoder.decode(value, { stream: true });
+      const lines = buffer.split("\n");
+      buffer = lines.pop() ?? "";
+      for (const l of lines) read(l);
+    }
+    read(buffer + decoder.decode());
+    return last ?? { ok: false, status: 0, data: { error: "The answer stopped before it was finished; try again." } as ApiAnswer<T>["data"] };
+  } catch {
+    return { ok: false, status: 0, data: { error: "The connection to the website was lost; try again." } as ApiAnswer<T>["data"] };
+  } finally {
+    markStale();
+  }
+}
+
 const dateFormat = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric" });
 
 export function formatDate(ms: number): string {

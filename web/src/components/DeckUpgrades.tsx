@@ -5,6 +5,7 @@ import { nameKey } from "@/lib/decknotes";
 import { adjustRole, type RoleCount } from "@/lib/deckroles";
 import type { DeckRow, SyncDeck } from "@/lib/deckshared";
 import type { CardRef } from "@/lib/syncfile";
+import { AiModelPicker, useAiModels } from "./AiModelPicker";
 import { api } from "./api";
 import { DeckRolesLine } from "./DeckRolesLine";
 import { offerUndo, snapshotOf } from "./DeckUndo";
@@ -112,6 +113,8 @@ export function UpgradesDialog({
   const [result, setResult] = useState<SwapsAnswer | null>(null);
   // The ticked swaps of the answer shown (by their place in it); all of them at first.
   const [ticked, setTicked] = useState<Set<number>>(new Set());
+  // The model the swaps are asked of, starting on the one this feature last wrote with.
+  const picker = useAiModels("upgrades");
 
   const all = result?.swaps ?? [];
   const chosen = all.filter((_, i) => ticked.has(i));
@@ -134,7 +137,7 @@ export function UpgradesDialog({
   async function ask() {
     setBusy(true);
     setError(null);
-    const r = await api<SwapsAnswer>(`/api/decks/${deckId}/aiupgrades`, { binders: [...look], skipOtherDecks, swaps, keepBracket, wishes });
+    const r = await api<SwapsAnswer>(`/api/decks/${deckId}/aiupgrades`, { ...picker.fields(), binders: [...look], skipOtherDecks, swaps, keepBracket, wishes });
     setBusy(false);
     if (!r.ok || !Array.isArray(r.data.swaps)) {
       setError(r.data.error ?? "That did not work.");
@@ -210,7 +213,8 @@ export function UpgradesDialog({
           <textarea value={wishes} onChange={(e) => setWishes(e.target.value)} maxLength={500} rows={2} disabled={busy || applying} />
         </label>
         <div className="primer-ai-row">
-          <button type="button" className="btn small-btn" disabled={busy || applying} onClick={ask}>
+          <AiModelPicker state={picker} busy={busy || applying} />
+          <button type="button" className="btn small-btn" disabled={busy || applying || picker.switching} onClick={ask}>
             {busy ? "Thinking…" : result ? "Ask again" : "Ask"}
           </button>
         </div>
