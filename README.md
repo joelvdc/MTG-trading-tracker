@@ -92,7 +92,8 @@ turn on two-step login with an authenticator app.
   lowest bracket of each combo's Spellbook tag as a floor, extra turns, land denial), with the reasons ("Why bracket
   4"), a **salt sum** like Archidekt's (lands included) with its saltiest cards, and a simulated **win turn** (combos
   played in Commander Spellbook's order, each piece starting where Spellbook says: hand, battlefield, graveyard, library
-  or exile, and a piece that has to enter can be blinked to enter again; worked out for every deck in the background,
+  or exile, and a piece that has to enter can be blinked to enter again; attack pumps such as melee, lieutenants, battle
+  cry and myriad count, and Niko's Shards turn into copies of your best attacker; worked out for every deck in the background,
   and on a deck's page again with ↻ after editing; logged in to an account, the phone takes the win turns the website
   already worked out and sends up its own); also game changers, a **Combos** section with each combo's Spellbook tag
   and its bracket range ("Spicy (bracket 3-4)") and link, mana stats and the chance to cast your commander on time.

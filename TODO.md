@@ -14,21 +14,22 @@ How to use this file:
 (Trimmed on 2026-11-02 and tidied on 2026-11-12: finished plans and design notes were removed; they are in the git
 history, the release notes and `web/README.md`.)
 
-## Right now (2026-12-03, app 1.127)
-- **Newest (2026-12-03): app 1.127 + website.** Every AI feature asks for a thinking level (`REASONING_EFFORT` in
-  `web/src/lib/aiprimershared.ts`: primer low, rules medium, upgrades low) and steps down to low, then none, when a
-  model refuses it (GLM-5.3 Flash refuses medium). Rules chat: 16,000 tokens of room, streams NDJSON (`stream: true`)
-  with stages cards → rules → thinking → writing, 270 s cap. Model pickers in rules chat, Write with AI, Upgrades and
-  Recommendations (app and website); the last choice per feature is kept with the account (`ai_models`), Default
-  models gone from Settings. Built by DeepSeek 1017 through Vibe (pickers, app streaming); Opus did the rest.
-- **Not checked live:** Mistral Large 4 on the real site (the preview had no Mistral key). The owner should ask the
-  rules chat one question with mistral-large-4 on the website and on a phone.
-- **Waiting on the owner:** update phones to 1.127 and try the above. Still from before: open Kept chats once on each
-  phone; Neon's Network transfer; Vercel's Usage page; Zur's combo share; the playtester checks; "Show cards I own"
-  colours; email/"Forgot password?"; Compare with a real Archidekt link; email to support@moxfield.com; EDHREC/Archidekt.
-- **Expected to look odd:** AI answers vary; a slow thinking model sits on "Thinking…" for up to a minute or more
-  before text appears; all models in the quiz got the Niko/Skyhunter melee count wrong (each Shard copy has several
-  melee instances, 702.121b).
+## Right now (2026-12-03, app 1.128)
+- **Newest (2026-12-03): app 1.128 + website win turn.** The win turn (`WinOdds.kt`, VERSION 18) reads melee and
+  lieutenants (stacking), battle cry, myriad after another keyword, Niko's Shards (enchantment tokens) and its copy
+  ability (`shardCopies`, before the beginning-of-combat triggers; populate can copy a Shard copy for good), Panharmonicon
+  and Flickerwisp; a Dovehawk token now sees itself enter. Owner's shared Niko deck T12 → T9; of the 19 Ready to Play
+  decks only The Council of Four moved (T10 → T9, Skyhunter Strike Force). Website copy rebuilt (`copyToWeb`), tallies
+  fixture re-recorded (same tallies).
+- **Still from 1.127, not checked live:** Mistral Large 4 on the real site. The owner should ask the rules chat one
+  question with mistral-large-4 on the website and on a phone.
+- **Waiting on the owner:** update phones to 1.128 (win turns are worked out again for every deck in the background).
+  Still from before: open Kept chats once on each phone; Neon's Network transfer; Vercel's Usage page; Zur's combo
+  share; the playtester checks; "Show cards I own" colours; email/"Forgot password?"; Compare with a real Archidekt
+  link; email to support@moxfield.com; EDHREC/Archidekt.
+- **Expected to look odd:** every deck shows "working out" for its win turn once after updating; Niko's commander
+  damage share drops (Niko taps for its ability instead of attacking); AI answers vary; a slow thinking model sits on
+  "Thinking…" for a minute or more.
 
 ## Finished: deck builder parity (green light 2026-11-15, all five releases done 2026-11-16)
 Owner: "keep improving" local and imported decks against Archidekt/Moxfield. Green light for everything; DeepSeek
@@ -144,6 +145,8 @@ for later:
   full-screen pictures. The life tracker stays on the phone.
 
 ## Done
+- 1.128 (2026-12-03): win turn reads melee, lieutenants, battle cry, myriad after a keyword, Niko's Shards and
+  copy ability, Panharmonicon, Flickerwisp (owner's Niko deck T12 → T9)
 - 1.127 (2026-12-03): rules chat streams with a status line (app and website), model pickers in every AI feature
   that remember the last choice per feature, Default models removed, lower thinking level so Mistral Large 4 / GLM answer
 - 1.126 (2026-12-02): kept rules chats shared between phones and website, filter by card, 50 kept
