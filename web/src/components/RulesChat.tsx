@@ -14,7 +14,8 @@ import {
 } from "@/lib/airulesshared";
 import { chatMatches, chatTitle, historyFor, KEPT_CHATS, OLD_CHATS_KEY, readOldChats, type RulesChat, type RulesChatCard, type RulesChatMessage, type RulesChatSummary } from "@/lib/ruleschats";
 import type { FoundCard } from "@/lib/scryfall";
-import { api, formatDate } from "./api";
+import { AiModelPicker, useAiModels } from "./AiModelPicker";
+import { api, apiStream, formatDate } from "./api";
 import { PrimerText } from "./DeckNotes";
 import { Dialog } from "./Dialog";
 
@@ -30,6 +31,23 @@ interface RulesAnswer {
   model: string;
   left: number;
   seconds: number;
+}
+
+/** What the status line says for each step of a streamed answer (lib/airulesstream.ts). */
+const STAGE_LABELS: Record<string, string> = {
+  cards: "Looking up the cards…",
+  rules: "Reading the rules…",
+  thinking: "Thinking…",
+  writing: "Writing…",
+};
+
+/** The question on its way: what was asked, the step the answer is at, when it was sent, and the answer so far. */
+interface Pending {
+  question: string;
+  cards: RulesChatCard[];
+  stage: string;
+  started: number;
+  text: string;
 }
 
 /** A new chat's id: random, so a chat started on the phone and one started here never share one. */
@@ -94,6 +112,10 @@ function RulesChatBody({ start }: { start?: RulesChatStart }) {
   const [filter, setFilter] = useState("");
   const [listing, setListing] = useState(false);
   const [asking, setAsking] = useState(false);
+  const [pending, setPending] = useState<Pending | null>(null);
+  // Ticks once a second while a question is on its way, so the status line's seconds count up.
+  const [, setTick] = useState(0);
+  const picker = useAiModels("rules");
   const [error, setError] = useState<string | null>(null);
   const [query, setQuery] = useState("");
   const [found, setFound] = useState<FoundCard[]>([]);
@@ -121,11 +143,17 @@ function RulesChatBody({ start }: { start?: RulesChatStart }) {
     };
   }, [listing]);
 
-  // Each new message scrolls into sight, just above the question box.
+  // Each new message scrolls into sight, just above the question box, and so does the question on its way.
   useEffect(() => {
-    if (messages.length === 0) return;
+    if (messages.length === 0 && pending === null) return;
     newest.current?.scrollIntoView({ block: "nearest" });
-  }, [messages.length]);
+  }, [messages.length, pending === null]);
+
+  useEffect(() => {
+    if (!asking) return;
+    const t = setInterval(() => setTick((n) => n + 1), 1000);
+    return () => clearInterval(t);
+  }, [asking]);
 
   // Card names while typing, a moment after the last letter (as the card search does).
   useEffect(() => {
@@ -201,8 +229,19 @@ function RulesChatBody({ start }: { start?: RulesChatStart }) {
     const created = chat?.created ?? Date.now();
     setAsking(true);
     setError(null);
-    const r = await api<RulesAnswer>("/api/airules", { cards, situation: question, history: historyFor({ messages }) });
+    setPending({ question: question === "" ? DEFAULT_QUESTION : question, cards, stage: "cards", started: Date.now(), text: "" });
+    // The answer streams: each step for the status line, then the answer's pieces as they are written.
+    const r = await apiStream<RulesAnswer>("/api/airules", { cards, situation: question, history: historyFor({ messages }), stream: true, ...picker.fields() }, (line) => {
+      if (typeof line.stage === "string") {
+        const stage = line.stage;
+        setPending((p) => (p ? { ...p, stage } : p));
+      } else if (typeof line.text === "string") {
+        const piece = line.text;
+        setPending((p) => (p ? { ...p, stage: "writing", text: p.text + piece } : p));
+      }
+    });
     setAsking(false);
+    setPending(null);
     if (!r.ok || typeof r.data.text !== "string") {
       setError(r.data.error ?? "Could not ask the rules question.");
       return;
@@ -267,7 +306,7 @@ function RulesChatBody({ start }: { start?: RulesChatStart }) {
         </div>
       ) : (
         <>
-          {messages.length > 0 && (
+          {(messages.length > 0 || pending !== null) && (
             <div className="rules-messages">
               {messages.map((m, i) => {
                 if (m.role === "user")
@@ -288,6 +327,16 @@ function RulesChatBody({ start }: { start?: RulesChatStart }) {
                   </div>
                 );
               })}
+              {pending !== null && (
+                <div>
+                  <div className="rules-question">{pending.question}</div>
+                  {pending.cards.length > 0 && <div className="muted small">{cardsLine(pending.cards)}</div>}
+                  {pending.text !== "" && <PrimerText text={pending.text} />}
+                  <div className="muted small rules-status" role="status">
+                    {STAGE_LABELS[pending.stage] ?? "Thinking…"} {Math.max(0, Math.floor((Date.now() - pending.started) / 1000))} s
+                  </div>
+                </div>
+              )}
               <div ref={newest} />
             </div>
           )}
@@ -344,7 +393,8 @@ function RulesChatBody({ start }: { start?: RulesChatStart }) {
             <textarea rows={3} maxLength={MAX_SITUATION} placeholder="What happens when…" value={situation} onChange={(e) => setSituation(e.target.value)} />
           </label>
           <div className="controls">
-            <button type="button" className="btn primary" disabled={asking || cards.length === 0} onClick={() => void ask()}>
+            <AiModelPicker state={picker} busy={asking} />
+            <button type="button" className="btn primary" disabled={asking || picker.switching || cards.length === 0} onClick={() => void ask()}>
               {asking ? "Asking…" : "Ask"}
             </button>
           </div>
