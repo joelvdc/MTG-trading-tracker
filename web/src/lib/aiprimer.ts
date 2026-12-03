@@ -391,7 +391,7 @@ export interface ChatRequestOptions {
   model: string;
   /**
    * How hard a thinking model may think; left out of the request when undefined. A service or model that refuses it
-   * (400 or 422) is asked once more without it.
+   * (400 or 422) is asked again with "low", then without it.
    */
   reasoningEffort?: ReasoningEffort;
   /** What an empty answer's warn line starts with ("aiprimer" for the deck page's primer). */
@@ -458,8 +458,8 @@ function chatBody(access: AiAccess, messages: ChatMessage[], options: ChatReques
 
 /**
  * Sends one chat and answers the service's ok response (its body not read yet), or throws the EditError a page shows. A
- * 400 or 422 to a request that named a thinking level is asked once more without it: a service or model that doesn't
- * know `reasoning_effort` then still answers as it did before the level was sent.
+ * 400 or 422 to a request that named a thinking level is asked again with "low", then without a level: a model that
+ * takes only some levels, or a service that doesn't know `reasoning_effort`, still answers.
  */
 async function sendChat(
   access: AiAccess,
@@ -470,7 +470,11 @@ async function sendChat(
   fetchFn: typeof fetch,
 ): Promise<Response> {
   const service = SERVICES[access.provider];
-  let effort = options.reasoningEffort;
+  // The levels to try in turn: the one asked for, then "low" (glm-5.3-flash takes only low, high and max: 2026-12-03),
+  // then none at all (a model that knows no thinking level).
+  const asked = options.reasoningEffort;
+  const levels: (ReasoningEffort | undefined)[] = asked === undefined ? [undefined] : asked === "low" ? ["low", undefined] : [asked, "low", undefined];
+  let effort = levels.shift();
   for (;;) {
     let res: Response;
     try {
@@ -493,9 +497,10 @@ async function sendChat(
     }
     if (res.ok) return res;
     if (effort !== undefined && (res.status === 400 || res.status === 422)) {
-      console.warn(`${options.warnLabel ?? "aichat"}: ${res.status} with reasoning_effort ${effort} on ${options.model}; asking again without it`);
+      const next = levels.shift();
+      console.warn(`${options.warnLabel ?? "aichat"}: ${res.status} with reasoning_effort ${effort} on ${options.model}; asking again with ${next ?? "none"}`);
       await res.body?.cancel().catch(() => undefined);
-      effort = undefined;
+      effort = next;
       continue;
     }
     throw statusError(res.status, access);

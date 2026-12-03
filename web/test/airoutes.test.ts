@@ -468,7 +468,19 @@ describe("a rules question", () => {
     expect(((await answer.json()) as { error: string }).error).toBe("Add the card you're asking about.");
   });
 
-  it("asks once more without the thinking level when the service refuses it", async () => {
+  it("steps down to a low thinking level when the model refuses medium (glm-5.3-flash)", async () => {
+    vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    const { fn, calls } = fakeFetch((_url, init) =>
+      (JSON.parse(String(init.body)) as Record<string, unknown>).reasoning_effort === "medium" ? jsonBody({ message: "reasoning_effort 'medium' is not supported" }, 400) : chatAnswer("**Yes.** Fine.\n\nRules: 110.4"),
+    );
+    vi.stubGlobal("fetch", fn);
+
+    expect((await rulesCall(question(), ownerToken)).status).toBe(200);
+    expect(calls).toHaveLength(2);
+    expect((sent(calls[1]) as unknown as Record<string, unknown>).reasoning_effort).toBe("low");
+  });
+
+  it("asks without a thinking level when the service refuses every level", async () => {
     vi.spyOn(console, "warn").mockImplementation(() => undefined);
     const { fn, calls } = fakeFetch((_url, init) =>
       "reasoning_effort" in (JSON.parse(String(init.body)) as Record<string, unknown>) ? jsonBody({ message: "unknown field" }, 422) : chatAnswer("**Yes.** Fine.\n\nRules: 110.4"),
@@ -478,8 +490,9 @@ describe("a rules question", () => {
     const answer = await rulesCall(question(), ownerToken);
     expect(answer.status).toBe(200);
     expect(((await answer.json()) as RulesAnswer).text).toBe("**Yes.** Fine.\n\nRules: 110.4");
-    expect(calls).toHaveLength(2);
-    expect("reasoning_effort" in (sent(calls[1]) as unknown as Record<string, unknown>)).toBe(false);
+    expect(calls).toHaveLength(3);
+    expect((sent(calls[1]) as unknown as Record<string, unknown>).reasoning_effort).toBe("low");
+    expect("reasoning_effort" in (sent(calls[2]) as unknown as Record<string, unknown>)).toBe(false);
   });
 
   it("remembers the model it was asked to write with for the next question, on any device", async () => {
