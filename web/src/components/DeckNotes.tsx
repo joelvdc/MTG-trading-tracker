@@ -2,8 +2,9 @@
 
 import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type MouseEvent, type ReactNode } from "react";
 import Link from "next/link";
-import { DEFAULT_MODEL, DEFAULT_SECTIONS, FOCUS_LABELS, SECTION_LABELS, type AiFocus, type AiLength, type AiSection } from "@/lib/aiprimershared";
+import { DEFAULT_SECTIONS, FOCUS_LABELS, SECTION_LABELS, type AiFocus, type AiLength, type AiSection } from "@/lib/aiprimershared";
 import { linkSegments, MAX_NOTE, MAX_PRIMER, nameKey } from "@/lib/decknotes";
+import { AiModelPicker, useAiModels } from "./AiModelPicker";
 import { api } from "./api";
 
 /** How a primer's [[card]] links meet the deck: which card a name is, and the picture that follows the mouse. */
@@ -429,24 +430,7 @@ export function PrimerEditor({
   );
 }
 
-/** What GET /api/ai/models answers. */
-interface AiModels {
-  configured: boolean;
-  models: string[];
-  defaultModel: string;
-  needsKey?: boolean;
-  /** The service this list belongs to ("mistral", "opencode-go"), for the owner's account. */
-  service?: string;
-  /** Every service the owner's account can switch between; empty for any other account. */
-  services?: { id: string; label: string }[];
-}
-
-/**
- * The last model and service, the focus, length and sections the owner picked, kept in this browser. Settings → AI key
- * removes the first two when it saves or resets the primer's default model, so the dialog starts on that one.
- */
-export const AI_MODEL_KEY = "mtgtrader.aiModel";
-export const AI_SERVICE_KEY = "mtgtrader.aiService";
+/** The focus, length and sections the owner picked last time, kept in this browser. */
 const AI_OPTIONS_KEY = "mtgtrader.aiOptions";
 
 /** Every section, in the order the prompt writes them. */
@@ -486,89 +470,29 @@ function keepOptions(options: KeptOptions): void {
  * there, whether to improve it or replace it. The answer goes in the box as a draft; nothing is saved here.
  */
 function WriteWithAi({ deckId, text, onWritten, onError }: { deckId: number; text: string; onWritten: (text: string, note: string) => void; onError: (message: string | null) => void }) {
-  const [models, setModels] = useState<AiModels | null>(null);
-  const [model, setModel] = useState(DEFAULT_MODEL);
+  const picker = useAiModels("primer");
   const [focus, setFocus] = useState<AiFocus>("CASUAL");
   const [length, setLength] = useState<AiLength>("FULL");
   const [sections, setSections] = useState<AiSection[]>([...DEFAULT_SECTIONS]);
   const [startMode, setStartMode] = useState<"IMPROVE" | "REPLACE">("IMPROVE");
   const [busy, setBusy] = useState(false);
-  /** A new service's list is on its way: the model and the Write button wait for it. */
-  const [switching, setSwitching] = useState(false);
-  // Which list load is the current one: an answer that comes late (after another service was picked, or after the
-  // section was closed) is dropped instead of replacing the list on screen.
-  const loadId = useRef(0);
 
-  /** Loads the models of [service] (the service's default when null); the newest request wins. Null when it failed. */
-  async function loadModels(service: string | null): Promise<AiModels | null> {
-    const id = ++loadId.current;
-    const r = await api<AiModels>(`/api/ai/models${service ? `?provider=${encodeURIComponent(service)}` : ""}`);
-    if (id !== loadId.current) return null;
-    if (!r.ok) {
-      onError(r.data.error ?? "Could not load the AI models.");
-      return null;
-    }
-    const next: AiModels = {
-      configured: r.data.configured,
-      models: r.data.models ?? [],
-      defaultModel: r.data.defaultModel ?? DEFAULT_MODEL,
-      needsKey: r.data.needsKey === true,
-      service: r.data.service,
-      services: r.data.services ?? [],
-    };
-    setModels(next);
-    // An ok answer can still say the list couldn't be read (the default model is all it has): the dialog says why.
-    if (r.data.error) onError(r.data.error);
-    return next;
-  }
-
+  // The options the owner picked last time.
   useEffect(() => {
-    try {
-      const kept = localStorage.getItem(AI_MODEL_KEY);
-      if (kept) setModel(kept);
-    } catch {
-      // Not remembered.
-    }
     const kept = readKeptOptions();
     if (kept) {
       setFocus(kept.focus);
       setLength(kept.length);
       setSections(kept.sections);
     }
-    let live = true;
-    // The service the owner picked last time; the website's own first key when nothing is kept.
-    let service: string | null = null;
-    try {
-      service = localStorage.getItem(AI_SERVICE_KEY);
-    } catch {
-      // Not remembered.
-    }
-    void loadModels(service).then((next) => {
-      if (next || !live) return;
-      // The default model still works if only the list is missing; an AI that isn't set up says so on Write.
-      setModels({ configured: true, models: [DEFAULT_MODEL], defaultModel: DEFAULT_MODEL, needsKey: false });
-    });
-    return () => {
-      live = false;
-      // A late answer from this section is dropped: it must not fill in the next time it opens.
-      loadId.current += 1;
-    };
-    // Once, when the section opens.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const list = models === null ? [] : models.models.length > 0 ? models.models : [models.defaultModel];
-  const chosen = list.includes(model) ? model : (models?.defaultModel ?? DEFAULT_MODEL);
-  const ordered = ALL_SECTIONS.filter((s) => sections.includes(s));
+  // Why the picker has no list of models (the default model is all it offers then) is the section's to show.
+  useEffect(() => {
+    if (picker.error) onError(picker.error);
+  }, [picker.error, onError]);
 
-  function pickModel(value: string) {
-    setModel(value);
-    try {
-      localStorage.setItem(AI_MODEL_KEY, value);
-    } catch {
-      // Not remembered.
-    }
-  }
+  const ordered = ALL_SECTIONS.filter((s) => sections.includes(s));
 
   /** Changes one kept option and remembers it with the others. */
   function pick(next: Partial<KeptOptions>) {
@@ -579,39 +503,22 @@ function WriteWithAi({ deckId, text, onWritten, onError }: { deckId: number; tex
     keepOptions(value);
   }
 
-  /** Another service: its models, its default model picked, and the choice kept in this browser. */
-  async function pickService(service: string) {
-    setSwitching(true);
-    onError(null);
-    const next = await loadModels(service);
-    setSwitching(false);
-    if (!next) return;
-    pickModel(next.defaultModel);
-    try {
-      localStorage.setItem(AI_SERVICE_KEY, service);
-    } catch {
-      // Not remembered.
-    }
-  }
-
   async function write() {
     setBusy(true);
     onError(null);
     const r = await api<{ text?: string; model?: string; left?: number; seconds?: number; outputTokens?: number | null; reasoningTokens?: number | null }>(`/api/decks/${deckId}/aiprimer`, {
-      model: chosen,
+      ...picker.fields(),
       focus,
       length,
       sections: ordered,
       startFrom: startMode === "IMPROVE" && text.trim() !== "" ? text : null,
-      // Only the owner's account has a service to name; any other account's key is the one saved, so it says nothing.
-      ...((models?.services?.length ?? 0) > 1 && models?.service ? { provider: models.service } : {}),
     });
     setBusy(false);
     if (!r.ok || !r.data.text) {
       onError(r.data.error ?? "That did not work.");
       return;
     }
-    const wrote = r.data.model ?? chosen;
+    const wrote = r.data.model ?? picker.model;
     const left = r.data.left;
     const seconds = typeof r.data.seconds === "number" ? Math.round(r.data.seconds * 10) / 10 : null;
     const tokens = typeof r.data.outputTokens === "number" ? r.data.outputTokens : null;
@@ -628,39 +535,18 @@ function WriteWithAi({ deckId, text, onWritten, onError }: { deckId: number; tex
   return (
     <details className="primer-ai">
       <summary>Write with AI</summary>
-      {models === null ? (
+      {picker.list === null ? (
         <p className="muted small primer-ai-body">Loading the models…</p>
-      ) : models.needsKey ? (
+      ) : picker.list.needsKey ? (
         <p className="small primer-ai-body">
           To write primers with AI, add your own OpenCode Go, Mistral or OpenRouter key under <Link href="/settings">Settings → AI key</Link>.
         </p>
-      ) : !models.configured ? (
+      ) : !picker.list.configured ? (
         <p className="small primer-ai-body">AI writing isn&apos;t set up on this website.</p>
       ) : (
         <div className="primer-ai-body">
           <div className="primer-ai-row">
-            {(models.services?.length ?? 0) > 1 && (
-              <label className="primer-ai-field small">
-                <span className="muted">Service</span>
-                <select value={models.service} onChange={(e) => void pickService(e.target.value)} disabled={busy || switching} aria-label="AI service">
-                  {(models.services ?? []).map((s) => (
-                    <option key={s.id} value={s.id}>
-                      {s.label}
-                    </option>
-                  ))}
-                </select>
-              </label>
-            )}
-            <label className="primer-ai-field small">
-              <span className="muted">Model</span>
-              <select value={chosen} onChange={(e) => pickModel(e.target.value)} disabled={busy || switching} aria-label="AI model">
-                {list.map((m) => (
-                  <option key={m} value={m}>
-                    {m}
-                  </option>
-                ))}
-              </select>
-            </label>
+            <AiModelPicker state={picker} busy={busy} />
           </div>
           <div className="primer-ai-row" role="group" aria-label="AI focus">
             <span className="muted small">Focus</span>
@@ -703,7 +589,7 @@ function WriteWithAi({ deckId, text, onWritten, onError }: { deckId: number; tex
             </div>
           )}
           <div className="primer-ai-row">
-            <button type="button" className="btn small-btn" disabled={busy || switching} onClick={write}>
+            <button type="button" className="btn small-btn" disabled={busy || picker.switching} onClick={write}>
               {busy ? "Writing… (up to a minute)" : "Write"}
             </button>
           </div>
