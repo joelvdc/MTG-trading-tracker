@@ -71,7 +71,7 @@ export function mergeRecord(old: BytesRecord | null | undefined, day: string, ad
 export function summarise(d: BytesDay | null | undefined, top = 15) {
   if (!d) return null;
   const rows = Object.entries(d.paths).sort((a, b) => b[1].b - a[1].b);
-  const mb = (b: number) => Math.round(b / 100_000) / 10;
+  const mb = (b: number) => Math.round(b / 1_000) / 1_000;
   return {
     day: d.day,
     megabytes: mb(rows.reduce((s, [, v]) => s + v.b, 0)),
@@ -80,20 +80,17 @@ export function summarise(d: BytesDay | null | undefined, top = 15) {
   };
 }
 
-// This copy's counts not yet saved, when it last saved, and the timer of the next save.
+// This copy's counts not yet saved, the save under way, and the timer of the next save.
 // Kept on globalThis: Next bundles this file once for instrumentation.ts and again for the routes, and both must share
 // the same counts.
 interface CounterState {
   pending: Record<string, PathBytes>;
-  lastFlush: number;
   saving: Promise<void>;
-  lastError: string | null;
-  sends: number;
   timer: ReturnType<typeof setTimeout> | null;
 }
 const STATE = Symbol.for("mtgtrader.bytesState");
 const g = globalThis as unknown as Record<symbol, CounterState | undefined>;
-const state: CounterState = (g[STATE] ??= { pending: {}, lastFlush: 0, saving: Promise.resolve(), lastError: null, sends: 0, timer: null });
+const state: CounterState = (g[STATE] ??= { pending: {}, saving: Promise.resolve(), timer: null });
 
 /** Asks Vercel to keep the copy running until [p] is done (its request context, as @vercel/functions does). */
 function keepAlive(p: Promise<void>): void {
@@ -107,21 +104,11 @@ function keepAlive(p: Promise<void>): void {
   }
 }
 
-/** This copy's state, for checking the counter works (temporary). */
-export function counterState() {
-  const proto = OutgoingMessage.prototype as unknown as Record<PropertyKey, unknown>;
-  return {
-    installed: Boolean(proto[Symbol.for("mtgtrader.bytesCounter")]),
-    sends: state.sends,
-    pending: Object.keys(state.pending).length,
-    lastFlush: state.lastFlush,
-    lastError: state.lastError,
-  };
-}
-
 /** Counts one answer of [bytes] for [url] in memory; the counts are saved [FLUSH_MS] later. */
 export function record(url: string | undefined | null, bytes: number): void {
   const key = pathKey(url);
+  // Vercel's own health pings: no body, many a minute; counting them would only cost database writes.
+  if (key.startsWith("/_vercel/")) return;
   addPaths(state.pending, { [key]: { b: bytes, n: 1 } });
   if (state.timer) return;
   keepAlive(
@@ -136,7 +123,6 @@ export function record(url: string | undefined | null, bytes: number): void {
 
 /** Adds this copy's counts to the database (one after the other, never failing a page). */
 export function flush(now = Date.now()): Promise<void> {
-  state.lastFlush = now;
   const add = state.pending;
   state.pending = {};
   if (Object.keys(add).length === 0) return state.saving;
@@ -148,9 +134,8 @@ export function flush(now = Date.now()): Promise<void> {
       const day = new Date(now).toISOString().slice(0, 10);
       const old = (await store.job(JOB))?.info as unknown as BytesRecord | undefined;
       await store.setJob(JOB, now, mergeRecord(old, day, add) as unknown as Record<string, unknown>);
-    } catch (e) {
+    } catch {
       // Only a statistic.
-      state.lastError = String(e).slice(0, 200);
     }
   });
   return state.saving;
@@ -184,8 +169,8 @@ const INSTALLED = Symbol.for("mtgtrader.bytesCounter");
 
 /**
  * Wraps Node's internal send step of every HTTP answer once (OutgoingMessage._send, which write and end both go
- * through even when a caller holds on to the original write/end, as the hosting code does on Vercel), so each answer's
- * body bytes are counted under its address when it finishes.
+ * through), so each answer's bytes are counted under its address when it finishes. Chunked answers include Node's few
+ * framing bytes per piece, as they really go out.
  */
 export function installByteCounter(): void {
   const proto = OutgoingMessage.prototype as unknown as Record<PropertyKey, unknown> & { _send?: (...a: unknown[]) => unknown };
@@ -195,7 +180,6 @@ export function installByteCounter(): void {
   type Res = OutgoingMessage & { [SENT]?: number; req?: { url?: string } };
   proto._send = function (this: Res, data: unknown, encoding: unknown, ...rest: unknown[]) {
     try {
-      state.sends++;
       if (this[SENT] === undefined) {
         this[SENT] = 0;
         this.once("finish", () => {

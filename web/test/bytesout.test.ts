@@ -63,6 +63,7 @@ describe("bytes sent per address (2026-12-04)", () => {
       record("/a", 100);
       record("/a", 200);
       record("/b", 5);
+      record("/_vercel/ping", 0); // Vercel's pings aren't counted
       expect(await bytesOut()).toBeNull();
       await vi.advanceTimersByTimeAsync(FLUSH_MS);
       await flush(); // waits for the save the timer started
