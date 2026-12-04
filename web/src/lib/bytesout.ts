@@ -78,16 +78,36 @@ export function summarise(d: BytesDay | null | undefined, top = 15) {
   };
 }
 
-// This copy's counts not yet saved, and when it last saved.
+// This copy's counts not yet saved, and when it last saved (0: never, so a new copy saves its first answer at once;
+// Vercel often starts a copy for a single visit).
 let pending: Record<string, PathBytes> = {};
-let lastFlush = Date.now();
+let lastFlush = 0;
 let saving: Promise<void> = Promise.resolve();
+let lastError: string | null = null;
+
+/** Asks Vercel to keep the copy running until [p] is done (its request context, as @vercel/functions does). */
+function keepAlive(p: Promise<void>): void {
+  try {
+    const ctx = (globalThis as Record<symbol, { get?: () => { waitUntil?: (p: Promise<unknown>) => void } } | undefined>)[
+      Symbol.for("@vercel/request-context")
+    ]?.get?.();
+    ctx?.waitUntil?.(p);
+  } catch {
+    // Not on Vercel (tests, next dev).
+  }
+}
+
+/** This copy's state, for checking the counter works (temporary). */
+export function counterState() {
+  const proto = ServerResponse.prototype as unknown as Record<PropertyKey, unknown>;
+  return { installed: Boolean(proto[Symbol.for("mtgtrader.bytesCounter")]), pending: Object.keys(pending).length, lastFlush, lastError };
+}
 
 /** Counts one answer of [bytes] for [url] in memory, and saves the counts when [FLUSH_MS] has passed. */
 export function record(url: string | undefined | null, bytes: number, now = Date.now()): void {
   const key = pathKey(url);
   addPaths(pending, { [key]: { b: bytes, n: 1 } });
-  if (now - lastFlush >= FLUSH_MS) void flush(now);
+  if (now - lastFlush >= FLUSH_MS) keepAlive(flush(now));
 }
 
 /** Adds this copy's counts to the database (one after the other, never failing a page). */
@@ -104,8 +124,9 @@ export function flush(now = Date.now()): Promise<void> {
       const day = new Date(now).toISOString().slice(0, 10);
       const old = (await store.job(JOB))?.info as unknown as BytesRecord | undefined;
       await store.setJob(JOB, now, mergeRecord(old, day, add) as unknown as Record<string, unknown>);
-    } catch {
+    } catch (e) {
       // Only a statistic.
+      lastError = String(e).slice(0, 200);
     }
   });
   return saving;

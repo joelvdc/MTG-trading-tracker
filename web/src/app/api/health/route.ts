@@ -6,7 +6,7 @@ import { loadDetails } from "@/lib/carddetails";
 import { keptCompRules } from "@/lib/comprules";
 import { accountStore } from "@/lib/accounts";
 import { blobDownloads } from "@/lib/blobcache";
-import { bytesOut, summarise } from "@/lib/bytesout";
+import { bytesOut, counterState, summarise } from "@/lib/bytesout";
 import { loadPreconIndex } from "@/lib/preconindex";
 import { loadPrices } from "@/lib/pricestore";
 import { mailReady } from "@/lib/mailer";
@@ -155,6 +155,7 @@ export async function GET() {
     bytesOut: await bytesOut()
       .then((r) => r && { today: summarise(r.today), yesterday: summarise(r.previous) })
       .catch(() => null),
+    bytesOutDebug: counterState(),
     configured: Boolean(process.env.SESSION_SECRET && process.env.NEXTCLOUD_SERVER && process.env.ALLOWED_USERS),
   });
 }
