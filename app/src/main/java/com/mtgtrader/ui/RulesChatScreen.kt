@@ -21,6 +21,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material3.AlertDialog
@@ -194,6 +195,16 @@ fun RulesChatScreen(nav: NavController, name: String?, scryfallId: String?, chat
         state.error = null
     }
 
+    /** Starts a new chat (since 1.129): no messages, a new kept chat, and the card the screen was opened for. */
+    fun restart() {
+        state.id = c.rulesChats.newId()
+        state.created = System.currentTimeMillis()
+        state.cards = name?.let { listOf(RulesCard(it, scryfallId?.takeIf { id -> id.isNotBlank() })) }.orEmpty()
+        state.messages = emptyList()
+        state.situation = ""
+        state.error = null
+    }
+
     // The chat the screen was opened for: a kept one by its id (read from the website when this phone only has it
     // listed), or a new one about the card a window asked about.
     LaunchedEffect(chatId, name, scryfallId) {
@@ -271,6 +282,7 @@ fun RulesChatScreen(nav: NavController, name: String?, scryfallId: String?, chat
             (state.situation.isNotBlank() || !state.answered),
         onBack = { nav.safePopBackStack() },
         onHistory = { historyOpen = true },
+        onNewChat = ::restart,
         onAsk = ::ask,
         onSituation = { state.situation = it },
         onCard = { i, card -> state.cards = state.cards.toMutableList().also { it[i] = card } },
@@ -335,10 +347,10 @@ fun RulesChatScreen(nav: NavController, name: String?, scryfallId: String?, chat
 }
 
 /**
- * The rules chat without the website behind it (a screenshot test draws this): the kept chats in the top bar, the cards
- * with where they are and whose they are, the field, Ask, and what was said. [search] looks card names up while typing.
- * [picker] is the service and the model the answer comes from; null draws no picker. [now] says the time of day, for the
- * seconds the answer has been coming (a screenshot passes a fixed one).
+ * The rules chat without the website behind it (a screenshot test draws this): New chat and the kept chats in the top
+ * bar, the cards with where they are and whose they are, the field, Ask, and what was said. [search] looks card names
+ * up while typing. [picker] is the service and the model the answer comes from; null draws no picker. [now] says the
+ * time of day, for the seconds the answer has been coming (a screenshot passes a fixed one).
  */
 @Composable
 internal fun RulesChatContent(
@@ -347,6 +359,7 @@ internal fun RulesChatContent(
     onBack: () -> Unit,
     onHistory: () -> Unit,
     onAsk: () -> Unit,
+    onNewChat: () -> Unit = {},
     onSituation: (String) -> Unit,
     onCard: (Int, RulesCard) -> Unit,
     onRemoveCard: (Int) -> Unit,
@@ -374,7 +387,13 @@ internal fun RulesChatContent(
             TopAppBar(
                 title = { Text("Rules question") },
                 navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back") } },
-                actions = { IconButton(onClick = onHistory) { Icon(Icons.Default.History, "Kept chats") } },
+                actions = {
+                    // A new chat, once this one has a question in it (since 1.129).
+                    if (state.messages.isNotEmpty()) {
+                        IconButton(onClick = onNewChat, enabled = !state.working) { Icon(Icons.Default.Add, "New chat") }
+                    }
+                    IconButton(onClick = onHistory) { Icon(Icons.Default.History, "Kept chats") }
+                },
             )
         },
     ) { pad ->

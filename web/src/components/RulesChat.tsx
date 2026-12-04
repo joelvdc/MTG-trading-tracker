@@ -273,14 +273,16 @@ function RulesChatBody({ start }: { start?: RulesChatStart }) {
         <button type="button" className="btn small-btn" aria-expanded={listing} onClick={() => setListing((open) => !open)}>
           Kept chats {listing ? "▴" : "▾"}
         </button>
+        {messages.length > 0 && (
+          <button type="button" className="btn small-btn" disabled={asking} onClick={restart}>
+            New chat
+          </button>
+        )}
       </div>
 
       {listing ? (
         <div className="stack tight">
           <div className="controls">
-            <button type="button" className="btn small-btn" disabled={asking} onClick={restart}>
-              New chat
-            </button>
             <input type="search" aria-label="Filter by card" placeholder="Filter by card" value={filter} onChange={(e) => setFilter(e.target.value)} />
           </div>
           {error && <div className="bar error">{error}</div>}

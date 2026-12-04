@@ -14,22 +14,19 @@ How to use this file:
 (Trimmed on 2026-11-02 and tidied on 2026-11-12: finished plans and design notes were removed; they are in the git
 history, the release notes and `web/README.md`.)
 
-## Right now (2026-12-03, app 1.128)
-- **Newest (2026-12-03): app 1.128 + website win turn.** The win turn (`WinOdds.kt`, VERSION 18) reads melee and
-  lieutenants (stacking), battle cry, myriad after another keyword, Niko's Shards (enchantment tokens) and its copy
-  ability (`shardCopies`, before the beginning-of-combat triggers; populate can copy a Shard copy for good), Panharmonicon
-  and Flickerwisp; a Dovehawk token now sees itself enter. Owner's shared Niko deck T12 → T9; of the 19 Ready to Play
-  decks only The Council of Four moved (T10 → T9, Skyhunter Strike Force). Website copy rebuilt (`copyToWeb`), tallies
-  fixture re-recorded (same tallies).
-- **Still from 1.127, not checked live:** Mistral Large 4 on the real site. The owner should ask the rules chat one
-  question with mistral-large-4 on the website and on a phone.
-- **Waiting on the owner:** update phones to 1.128 (win turns are worked out again for every deck in the background).
-  Still from before: open Kept chats once on each phone; Neon's Network transfer; Vercel's Usage page; Zur's combo
-  share; the playtester checks; "Show cards I own" colours; email/"Forgot password?"; Compare with a real Archidekt
-  link; email to support@moxfield.com; EDHREC/Archidekt.
-- **Expected to look odd:** every deck shows "working out" for its win turn once after updating; Niko's commander
-  damage share drops (Niko taps for its ability instead of attacking); AI answers vary; a slow thinking model sits on
-  "Thinking…" for a minute or more.
+## Right now (2026-12-04, app 1.129)
+- **Newest (2026-12-04): app 1.129 + website.** New chat in the rules chat: a + in the app's top bar (shown once the
+  chat has a question, keeps the card the chat was opened from) and, on the website, the New chat button moved out of
+  the Kept chats list to sit next to it (shown once the chat has a question).
+- **Website key (2026-12-04):** the owner swapped `MISTRAL_API_KEY` on Vercel from a Vibe key to a Studio key (pay per
+  use). Mistral Large 4 answered on the live website with it. Answers still cite wrong rule numbers at times (model,
+  not key).
+- **Still from 1.128:** win turn reads melee, lieutenants, battle cry, myriad, Niko's Shards, Panharmonicon, Flickerwisp.
+- **Waiting on the owner:** update phones to 1.129 and try Mistral Large 4 once on a phone. Still from before: open
+  Kept chats once on each phone; Neon's Network transfer; Vercel's Usage page; Zur's combo share; the playtester
+  checks; "Show cards I own" colours; email/"Forgot password?"; Compare with a real Archidekt link; email to
+  support@moxfield.com; EDHREC/Archidekt.
+- **Expected to look odd:** AI answers vary; a slow thinking model sits on "Thinking…" for a minute or more.
 
 ## Finished: deck builder parity (green light 2026-11-15, all five releases done 2026-11-16)
 Owner: "keep improving" local and imported decks against Archidekt/Moxfield. Green light for everything; DeepSeek
