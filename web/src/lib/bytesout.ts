@@ -1,12 +1,14 @@
 // How many bytes the website's server code sends out, per address and per day (2026-12-04). Vercel's free plan allows
 // 10 GB a month of "Fast Origin Transfer" (everything the functions answer) and shows no breakdown per address, so the
 // server counts it itself: instrumentation.ts wraps Node's response sending, each running copy adds the bytes up in
-// memory and writes them to the jobs table at most once every [FLUSH_MS]. /api/health shows today's and yesterday's
+// memory and writes them to the jobs table [FLUSH_MS] after the first unsaved answer (Vercel keeps the copy running
+// for that, and copies often live only a few minutes). /api/health shows today's and yesterday's
 // totals with the heaviest addresses. Only a statistic: copies saving at the same moment may lose a few counts.
 import { OutgoingMessage } from "node:http";
 
-/** How often a running copy adds its counts to the database (a small read and write). */
-export const FLUSH_MS = 60_000;
+/** How long after an answer a running copy adds its counts to the database (a small read and write), so the answers
+ * of one page visit are saved together. */
+export const FLUSH_MS = 3_000;
 /** The most addresses kept per day; the rest are added up under "other". */
 export const MAX_PATHS = 150;
 
@@ -78,8 +80,7 @@ export function summarise(d: BytesDay | null | undefined, top = 15) {
   };
 }
 
-// This copy's counts not yet saved, and when it last saved (0: never, so a new copy saves its first answer at once;
-// Vercel often starts a copy for a single visit).
+// This copy's counts not yet saved, when it last saved, and the timer of the next save.
 // Kept on globalThis: Next bundles this file once for instrumentation.ts and again for the routes, and both must share
 // the same counts.
 interface CounterState {
@@ -88,10 +89,11 @@ interface CounterState {
   saving: Promise<void>;
   lastError: string | null;
   sends: number;
+  timer: ReturnType<typeof setTimeout> | null;
 }
 const STATE = Symbol.for("mtgtrader.bytesState");
 const g = globalThis as unknown as Record<symbol, CounterState | undefined>;
-const state: CounterState = (g[STATE] ??= { pending: {}, lastFlush: 0, saving: Promise.resolve(), lastError: null, sends: 0 });
+const state: CounterState = (g[STATE] ??= { pending: {}, lastFlush: 0, saving: Promise.resolve(), lastError: null, sends: 0, timer: null });
 
 /** Asks Vercel to keep the copy running until [p] is done (its request context, as @vercel/functions does). */
 function keepAlive(p: Promise<void>): void {
@@ -117,11 +119,19 @@ export function counterState() {
   };
 }
 
-/** Counts one answer of [bytes] for [url] in memory, and saves the counts when [FLUSH_MS] has passed. */
-export function record(url: string | undefined | null, bytes: number, now = Date.now()): void {
+/** Counts one answer of [bytes] for [url] in memory; the counts are saved [FLUSH_MS] later. */
+export function record(url: string | undefined | null, bytes: number): void {
   const key = pathKey(url);
   addPaths(state.pending, { [key]: { b: bytes, n: 1 } });
-  if (now - state.lastFlush >= FLUSH_MS) keepAlive(flush(now));
+  if (state.timer) return;
+  keepAlive(
+    new Promise<void>((done) => {
+      state.timer = setTimeout(() => {
+        state.timer = null;
+        flush().then(done, done);
+      }, FLUSH_MS);
+    }),
+  );
 }
 
 /** Adds this copy's counts to the database (one after the other, never failing a page). */
@@ -154,10 +164,11 @@ export async function bytesOut(): Promise<BytesRecord | null> {
   return ((await store.job(JOB).catch(() => null))?.info as unknown as BytesRecord | undefined) ?? null;
 }
 
-/** Forgets the unsaved counts (tests). */
-export function resetPending(now = Date.now()): void {
+/** Forgets the unsaved counts and the planned save (tests). */
+export function resetPending(): void {
+  if (state.timer) clearTimeout(state.timer);
+  state.timer = null;
   state.pending = {};
-  state.lastFlush = now;
 }
 
 /** Byte length of one chunk handed to write or end. */

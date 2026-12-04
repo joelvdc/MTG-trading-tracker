@@ -1,6 +1,6 @@
 import { createServer, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
-import { afterAll, beforeEach, describe, expect, it } from "vitest";
+import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { resetMemoryStore } from "@/lib/accounts";
 import {
   FLUSH_MS,
@@ -20,7 +20,7 @@ describe("bytes sent per address (2026-12-04)", () => {
   beforeEach(() => {
     process.env.DATABASE_URL = "memory";
     resetMemoryStore();
-    resetPending(0);
+    resetPending();
   });
 
   it("counts an address once per page, without query or ids", () => {
@@ -57,14 +57,19 @@ describe("bytes sent per address (2026-12-04)", () => {
     expect(summarise(null)).toBeNull();
   });
 
-  it("saves to the database only after FLUSH_MS", async () => {
-    record("/a", 100, 10);
-    record("/a", 200, 20);
-    expect(await bytesOut()).toBeNull();
-    record("/b", 5, FLUSH_MS + 1);
-    await flush(FLUSH_MS + 2);
-    const r = await bytesOut();
-    expect(r?.today.paths).toEqual({ "/a": { b: 300, n: 2 }, "/b": { b: 5, n: 1 } });
+  it("saves to the database FLUSH_MS after the first unsaved answer, all answers together", async () => {
+    vi.useFakeTimers();
+    try {
+      record("/a", 100);
+      record("/a", 200);
+      record("/b", 5);
+      expect(await bytesOut()).toBeNull();
+      await vi.advanceTimersByTimeAsync(FLUSH_MS);
+      await flush(); // waits for the save the timer started
+      expect((await bytesOut())?.today.paths).toEqual({ "/a": { b: 300, n: 2 }, "/b": { b: 5, n: 1 } });
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   describe("counting real answers", () => {
@@ -82,7 +87,7 @@ describe("bytes sent per address (2026-12-04)", () => {
       });
       await new Promise<void>((ok) => server.listen(0, "127.0.0.1", ok));
       const { port } = server.address() as AddressInfo;
-      resetPending(Date.now());
+      resetPending();
       expect(await (await fetch(`http://127.0.0.1:${port}/decks/42?x=1`)).text()).toBe("12345678é");
       await flush();
       const r = await bytesOut();
