@@ -66,7 +66,7 @@ data class RecCard(
     val card: CardRef? = null,
     val typeLine: String = "",
     val cmc: Double = 0.0,
-    /** recommander.cards' score (0.7–1). */
+    /** recommander.cards' score (higher is better; above 1 possible with a full deck). */
     val score: Double? = null,
     /** EDHREC: how much more often the card is played with this commander than elsewhere (−1…1). */
     val synergy: Double? = null,
@@ -213,7 +213,7 @@ class RecommanderApi(private val http: OkHttpClient) {
 
     data class Rec(val oracleId: String, val name: String, val score: Double)
 
-    /** Up to 200 cards scoring above 0.7; with [candidates] (card names), only among those. */
+    /** Up to 200 cards with their scores (none cut off); with [candidates] (card names), only among those. */
     suspend fun recommend(commanders: List<String>, deck: List<String>, candidates: List<String>? = null): List<Rec> = withContext(Dispatchers.IO) {
         val payload = buildJsonObject {
             put("card_format", "name")
