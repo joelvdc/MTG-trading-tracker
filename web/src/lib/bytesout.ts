@@ -80,10 +80,18 @@ export function summarise(d: BytesDay | null | undefined, top = 15) {
 
 // This copy's counts not yet saved, and when it last saved (0: never, so a new copy saves its first answer at once;
 // Vercel often starts a copy for a single visit).
-let pending: Record<string, PathBytes> = {};
-let lastFlush = 0;
-let saving: Promise<void> = Promise.resolve();
-let lastError: string | null = null;
+// Kept on globalThis: Next bundles this file once for instrumentation.ts and again for the routes, and both must share
+// the same counts.
+interface CounterState {
+  pending: Record<string, PathBytes>;
+  lastFlush: number;
+  saving: Promise<void>;
+  lastError: string | null;
+  sends: number;
+}
+const STATE = Symbol.for("mtgtrader.bytesState");
+const g = globalThis as unknown as Record<symbol, CounterState | undefined>;
+const state: CounterState = (g[STATE] ??= { pending: {}, lastFlush: 0, saving: Promise.resolve(), lastError: null, sends: 0 });
 
 /** Asks Vercel to keep the copy running until [p] is done (its request context, as @vercel/functions does). */
 function keepAlive(p: Promise<void>): void {
@@ -100,23 +108,29 @@ function keepAlive(p: Promise<void>): void {
 /** This copy's state, for checking the counter works (temporary). */
 export function counterState() {
   const proto = OutgoingMessage.prototype as unknown as Record<PropertyKey, unknown>;
-  return { installed: Boolean(proto[Symbol.for("mtgtrader.bytesCounter")]), sends, pending: Object.keys(pending).length, lastFlush, lastError };
+  return {
+    installed: Boolean(proto[Symbol.for("mtgtrader.bytesCounter")]),
+    sends: state.sends,
+    pending: Object.keys(state.pending).length,
+    lastFlush: state.lastFlush,
+    lastError: state.lastError,
+  };
 }
 
 /** Counts one answer of [bytes] for [url] in memory, and saves the counts when [FLUSH_MS] has passed. */
 export function record(url: string | undefined | null, bytes: number, now = Date.now()): void {
   const key = pathKey(url);
-  addPaths(pending, { [key]: { b: bytes, n: 1 } });
-  if (now - lastFlush >= FLUSH_MS) keepAlive(flush(now));
+  addPaths(state.pending, { [key]: { b: bytes, n: 1 } });
+  if (now - state.lastFlush >= FLUSH_MS) keepAlive(flush(now));
 }
 
 /** Adds this copy's counts to the database (one after the other, never failing a page). */
 export function flush(now = Date.now()): Promise<void> {
-  lastFlush = now;
-  const add = pending;
-  pending = {};
-  if (Object.keys(add).length === 0) return saving;
-  saving = saving.then(async () => {
+  state.lastFlush = now;
+  const add = state.pending;
+  state.pending = {};
+  if (Object.keys(add).length === 0) return state.saving;
+  state.saving = state.saving.then(async () => {
     try {
       const { accountStore } = await import("./accounts");
       const store = accountStore();
@@ -126,10 +140,10 @@ export function flush(now = Date.now()): Promise<void> {
       await store.setJob(JOB, now, mergeRecord(old, day, add) as unknown as Record<string, unknown>);
     } catch (e) {
       // Only a statistic.
-      lastError = String(e).slice(0, 200);
+      state.lastError = String(e).slice(0, 200);
     }
   });
-  return saving;
+  return state.saving;
 }
 
 /** The stored counts (null without a database). */
@@ -142,8 +156,8 @@ export async function bytesOut(): Promise<BytesRecord | null> {
 
 /** Forgets the unsaved counts (tests). */
 export function resetPending(now = Date.now()): void {
-  pending = {};
-  lastFlush = now;
+  state.pending = {};
+  state.lastFlush = now;
 }
 
 /** Byte length of one chunk handed to write or end. */
@@ -156,7 +170,6 @@ function chunkBytes(chunk: unknown, encoding: unknown): number {
 
 const SENT = Symbol.for("mtgtrader.bytesSent");
 const INSTALLED = Symbol.for("mtgtrader.bytesCounter");
-let sends = 0;
 
 /**
  * Wraps Node's internal send step of every HTTP answer once (OutgoingMessage._send, which write and end both go
@@ -171,7 +184,7 @@ export function installByteCounter(): void {
   type Res = OutgoingMessage & { [SENT]?: number; req?: { url?: string } };
   proto._send = function (this: Res, data: unknown, encoding: unknown, ...rest: unknown[]) {
     try {
-      sends++;
+      state.sends++;
       if (this[SENT] === undefined) {
         this[SENT] = 0;
         this.once("finish", () => {
