@@ -1,9 +1,9 @@
 // How many bytes the website's server code sends out, per address and per day (2026-12-04). Vercel's free plan allows
 // 10 GB a month of "Fast Origin Transfer" (everything the functions answer) and shows no breakdown per address, so the
-// server counts it itself: instrumentation.ts wraps Node's response writes, each running copy adds the bytes up in
+// server counts it itself: instrumentation.ts wraps Node's response sending, each running copy adds the bytes up in
 // memory and writes them to the jobs table at most once every [FLUSH_MS]. /api/health shows today's and yesterday's
 // totals with the heaviest addresses. Only a statistic: copies saving at the same moment may lose a few counts.
-import { ServerResponse } from "node:http";
+import { OutgoingMessage } from "node:http";
 
 /** How often a running copy adds its counts to the database (a small read and write). */
 export const FLUSH_MS = 60_000;
@@ -99,8 +99,8 @@ function keepAlive(p: Promise<void>): void {
 
 /** This copy's state, for checking the counter works (temporary). */
 export function counterState() {
-  const proto = ServerResponse.prototype as unknown as Record<PropertyKey, unknown>;
-  return { installed: Boolean(proto[Symbol.for("mtgtrader.bytesCounter")]), pending: Object.keys(pending).length, lastFlush, lastError };
+  const proto = OutgoingMessage.prototype as unknown as Record<PropertyKey, unknown>;
+  return { installed: Boolean(proto[Symbol.for("mtgtrader.bytesCounter")]), sends, pending: Object.keys(pending).length, lastFlush, lastError };
 }
 
 /** Counts one answer of [bytes] for [url] in memory, and saves the counts when [FLUSH_MS] has passed. */
@@ -156,27 +156,36 @@ function chunkBytes(chunk: unknown, encoding: unknown): number {
 
 const SENT = Symbol.for("mtgtrader.bytesSent");
 const INSTALLED = Symbol.for("mtgtrader.bytesCounter");
+let sends = 0;
 
-/** Wraps Node's response writes once so every answer's body bytes are counted under its address. */
+/**
+ * Wraps Node's internal send step of every HTTP answer once (OutgoingMessage._send, which write and end both go
+ * through even when a caller holds on to the original write/end, as the hosting code does on Vercel), so each answer's
+ * body bytes are counted under its address when it finishes.
+ */
 export function installByteCounter(): void {
-  const proto = ServerResponse.prototype as unknown as Record<PropertyKey, unknown>;
-  if (proto[INSTALLED]) return;
+  const proto = OutgoingMessage.prototype as unknown as Record<PropertyKey, unknown> & { _send?: (...a: unknown[]) => unknown };
+  if (proto[INSTALLED] || typeof proto._send !== "function") return;
   proto[INSTALLED] = true;
-  const write = ServerResponse.prototype.write;
-  const end = ServerResponse.prototype.end;
-  type Res = ServerResponse & { [SENT]?: number };
-  ServerResponse.prototype.write = function (this: Res, chunk: unknown, ...rest: unknown[]) {
-    this[SENT] = (this[SENT] ?? 0) + chunkBytes(chunk, rest[0]);
-    return (write as (...a: unknown[]) => boolean).apply(this, [chunk, ...rest]);
-  } as typeof write;
-  ServerResponse.prototype.end = function (this: Res, chunk?: unknown, ...rest: unknown[]) {
-    const total = (this[SENT] ?? 0) + chunkBytes(chunk, rest[0]);
-    this[SENT] = 0;
+  const send = proto._send;
+  type Res = OutgoingMessage & { [SENT]?: number; req?: { url?: string } };
+  proto._send = function (this: Res, data: unknown, encoding: unknown, ...rest: unknown[]) {
     try {
-      record(this.req?.url, total);
+      sends++;
+      if (this[SENT] === undefined) {
+        this[SENT] = 0;
+        this.once("finish", () => {
+          try {
+            record(this.req?.url, this[SENT] ?? 0);
+          } catch {
+            // Never fail an answer over a statistic.
+          }
+        });
+      }
+      this[SENT] = (this[SENT] ?? 0) + chunkBytes(data, encoding);
     } catch {
       // Never fail an answer over a statistic.
     }
-    return (end as (...a: unknown[]) => ServerResponse).apply(this, [chunk, ...rest]);
-  } as typeof end;
+    return send.apply(this, [data, encoding, ...rest]);
+  };
 }

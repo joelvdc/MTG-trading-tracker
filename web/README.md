@@ -113,7 +113,10 @@ last commit counted, so a push whose last commit didn't touch `web/` skipped the
   `cardKingdomRows`, `cardKingdomListDate`, `cardKingdomFresh`), whether the accounts database answers (`database`,
   `accounts`: how many, no names), the auto categories table (`categoryCards`, `categoriesAgeHours`, `categoriesFresh`), the nightly job (`nightly`
   counts, `nightlyAgeHours`, `nightlyFresh`), the precon index (`preconIndexDecks`, `preconIndexAgeHours`,
-  `preconIndexMissing`, `preconIndexFresh`) and whether the settings are complete (no secrets).
+  `preconIndexMissing`, `preconIndexFresh`) and whether the settings are complete (no secrets). `bytesOut` (2026-12-04)
+  shows what the server code sent today and yesterday, heaviest addresses first: `src/instrumentation.ts` wraps Node's
+  response writes and `lib/bytesout.ts` saves the counts to the `jobs` table about once a minute per running copy
+  (Vercel's free plan has 10 GB a month of this "Fast Origin Transfer" and no breakdown of its own).
 - **Top bar** (`components/Nav.tsx`, 2026-11-17): Collection (the wishlist stays a binder inside it), Decks, Games, Trades, then **Explore ▾** (a
   panel of tiles: Commander precons, Recommendations, Collection stats, Cards in several decks, Bracket cards, Trade
   binder) and the account menu on the right (Orders, Settings, Log out).

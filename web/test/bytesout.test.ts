@@ -75,6 +75,7 @@ describe("bytes sent per address (2026-12-04)", () => {
       installByteCounter();
       installByteCounter(); // twice: still counted once
       server = createServer((req, res) => {
+        res.setHeader("Content-Length", "10"); // not chunked: exactly the body bytes
         res.write("12345");
         res.write(Buffer.from("678"));
         res.end("é"); // two bytes in UTF-8
