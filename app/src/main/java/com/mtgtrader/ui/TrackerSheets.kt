@@ -51,7 +51,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -63,10 +65,12 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -77,6 +81,7 @@ import com.mtgtrader.data.LiveGame
 import com.mtgtrader.data.LiveGames
 import com.mtgtrader.data.LiveSeat
 import com.mtgtrader.data.OutReason
+import kotlinx.coroutines.delay
 
 /** Ink on the players' pastel colours (the damage boxes). */
 internal val SheetInk = Color(0xFF15171C)
@@ -84,6 +89,24 @@ internal val SheetInk = Color(0xFF15171C)
 private val SheetText @Composable get() = MaterialTheme.colorScheme.onSurface
 private val SheetMuted @Composable get() = MaterialTheme.colorScheme.onSurfaceVariant
 private val SheetAccent @Composable get() = MaterialTheme.colorScheme.primary
+
+/**
+ * The commander damage added or taken off since the last pause in tapping, per box (a [LiveGames.cmdKey]): shown by
+ * its number for a moment, like the change by a life total (since 1.130).
+ */
+internal class CmdDeltas {
+    private val map = mutableStateMapOf<String, Pair<Int, Long>>()
+    fun add(key: String, by: Int, now: Long = System.currentTimeMillis()) {
+        if (by == 0) return
+        val was = map[key]?.takeIf { now - it.second < DELTA_MS }?.first ?: 0
+        map[key] = (was + by) to now
+    }
+    /** When [key] last changed, or null. */
+    fun stamp(key: String): Long? = map[key]?.second
+    fun value(key: String): Int? = map[key]?.first?.takeIf { it != 0 }
+    /** Forgets [key] once nothing was added after [stamp]. */
+    fun expire(key: String, stamp: Long) { if (map[key]?.second == stamp) map.remove(key) }
+}
 
 /**
  * A player's sheet (since 1.48), facing them: Counters (commander damage taken on a seating grid,
@@ -99,6 +122,8 @@ internal fun PlayerSheet(
     startFocus: Int? = null,
     /** Opens the rules chat about a card (since 1.125): the player's commander here. */
     onAskRules: (String, String?) -> Unit = { _, _ -> },
+    /** The commander damage just added, per box. */
+    deltas: CmdDeltas = remember(seat) { CmdDeltas() },
 ) {
     val c = LocalContext.current.container
     val s = g.seats.first { it.seat == seat }
@@ -141,8 +166,8 @@ internal fun PlayerSheet(
                     val f = focus
                     when {
                         !counters -> PlayerTab(g, s, look, onPick = { picking = true }, onClose = onClose, onAskRules = onAskRules)
-                        f != null -> DamageDetail(g, s, f) { focus = it }
-                        else -> CountersTab(g, s, onFocus = { focus = it }, onCustom = { custom = true }, onClose = onClose)
+                        f != null -> DamageDetail(g, s, f, deltas) { focus = it }
+                        else -> CountersTab(g, s, deltas, onFocus = { focus = it }, onCustom = { custom = true }, onClose = onClose)
                     }
                 }
             }
@@ -180,7 +205,7 @@ internal fun ReseatPicker(g: LiveGame, seat: Int, pictures: Boolean, onDismiss: 
 
 /** The commander damage grid and the counter tiles. Tap a grid box to add 1, hold it for −, partners and more. */
 @Composable
-private fun CountersTab(g: LiveGame, s: LiveSeat, onFocus: (Int) -> Unit, onCustom: () -> Unit, onClose: () -> Unit) {
+private fun CountersTab(g: LiveGame, s: LiveSeat, deltas: CmdDeltas, onFocus: (Int) -> Unit, onCustom: () -> Unit, onClose: () -> Unit) {
     val c = LocalContext.current.container
     val tiles = counterTiles(g, s, onCustom) {
         c.games.update { LiveGames.knockOut(it, s.seat, System.currentTimeMillis(), LiveGames.outCause(s) ?: OutReason.OTHER) }
@@ -199,7 +224,7 @@ private fun CountersTab(g: LiveGame, s: LiveSeat, onFocus: (Int) -> Unit, onCust
                 Text("Commander damage taken", color = SheetText, fontSize = 12.sp, modifier = Modifier.padding(bottom = 4.dp))
                 BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
                     SeatGrid(g, s.seat, maxWidth, maxHeight, colourise = true, ink = SheetText, gap = 6.dp, radius = 14.dp) { j ->
-                        BigCell(g, s, j, focused = false, onFocus = onFocus)
+                        BigCell(g, s, j, deltas, focused = false, onFocus = onFocus)
                     }
                 }
                 Text("Tap a box to add 1. Hold it for −, partners and more.", color = SheetMuted, fontSize = 10.sp, modifier = Modifier.padding(top = 4.dp))
@@ -212,14 +237,14 @@ private fun CountersTab(g: LiveGame, s: LiveSeat, onFocus: (Int) -> Unit, onCust
 
 /** One player's commander damage (an opponent's, or since 1.49 the player's own), big, with − and +; partners split it in two. */
 @Composable
-private fun DamageDetail(g: LiveGame, s: LiveSeat, focus: Int, onFocus: (Int?) -> Unit) {
+private fun DamageDetail(g: LiveGame, s: LiveSeat, focus: Int, deltas: CmdDeltas, onFocus: (Int?) -> Unit) {
     val c = LocalContext.current.container
     val o = g.seats.firstOrNull { it.seat == focus } ?: return
     Column(Modifier.fillMaxSize()) {
         Text(if (o.seat == s.seat) "Commander damage from your own commander" else "Commander damage from ${o.name}", color = SheetText, fontSize = 13.sp, modifier = Modifier.padding(bottom = 4.dp))
         BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
             SeatGrid(g, s.seat, maxWidth, maxHeight, colourise = true, ink = SheetText, gap = 8.dp, radius = 16.dp, focus = focus) { j ->
-                BigCell(g, s, j, focused = g.seats[j].seat == focus, onFocus = { onFocus(it) })
+                BigCell(g, s, j, deltas, focused = g.seats[j].seat == focus, onFocus = { onFocus(it) })
             }
         }
         val holdOne by c.settings.trackerHoldOne.collectAsStateWithLifecycle()
@@ -240,7 +265,7 @@ private fun DamageDetail(g: LiveGame, s: LiveSeat, focus: Int, onFocus: (Int?) -
  * the detail; [focused] (the detail) taps on the left take 1 off, on the right add 1, and holds 10 (since 1.57).
  */
 @Composable
-private fun BoxScope.BigCell(g: LiveGame, me: LiveSeat, j: Int, focused: Boolean, onFocus: (Int) -> Unit) {
+private fun BoxScope.BigCell(g: LiveGame, me: LiveSeat, j: Int, deltas: CmdDeltas, focused: Boolean, onFocus: (Int) -> Unit) {
     val c = LocalContext.current.container
     val holdOne by c.settings.trackerHoldOne.collectAsStateWithLifecycle()
     val buzz = rememberBuzz()
@@ -254,7 +279,14 @@ private fun BoxScope.BigCell(g: LiveGame, me: LiveSeat, j: Int, focused: Boolean
             if (k > 0) Box(Modifier.width(1.5.dp).fillMaxHeight().padding(vertical = 6.dp).background(ink.copy(alpha = 0.55f)))
             val key = LiveGames.cmdKey(o.seat, second)
             val value = me.cmd[key] ?: 0
-            fun add(by: Int) { buzz.tap(); c.games.update { LiveGames.commanderDamage(it, me.seat, key, by) } }
+            fun add(by: Int) {
+                buzz.tap()
+                // Only what really changed counts (damage doesn't go below 0).
+                deltas.add(key, (value + by).coerceAtLeast(0) - value)
+                c.games.update { LiveGames.commanderDamage(it, me.seat, key, by) }
+            }
+            val stamp = deltas.stamp(key)
+            LaunchedEffect(key, stamp) { if (stamp != null) { delay(DELTA_MS - (System.currentTimeMillis() - stamp)); deltas.expire(key, stamp) } }
             Box(
                 Modifier.weight(1f).fillMaxHeight().pointerInput(key, focused, holdOne) {
                     // In the detail − and + work as on a life panel (a hold gives ±10, since 1.57).
@@ -269,7 +301,20 @@ private fun BoxScope.BigCell(g: LiveGame, me: LiveSeat, j: Int, focused: Boolean
                     color = ink.copy(alpha = 0.75f), fontSize = 10.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center,
                     modifier = Modifier.align(Alignment.TopCenter).padding(top = 5.dp, start = 4.dp, end = 4.dp),
                 )
-                Text("$value", color = ink, fontSize = big, fontWeight = FontWeight.Medium, modifier = Modifier.align(Alignment.Center))
+                Box(Modifier.align(Alignment.Center)) {
+                    Text("$value", color = ink, fontSize = big, fontWeight = FontWeight.Medium)
+                    deltas.value(key)?.let {
+                        Text(
+                            if (it > 0) "+$it" else "−${-it}", color = if (it > 0) Color(0xFF1E7A3A) else Color(0xFFB3261E),
+                            fontSize = (big.value * 0.45f).sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false,
+                            // Takes no room, so the number stays in the middle of its box.
+                            modifier = Modifier.align(Alignment.TopEnd).layout { m, _ ->
+                                val p = m.measure(Constraints())
+                                layout(0, 0) { p.place(3.dp.roundToPx(), -p.height / 4) }
+                            },
+                        )
+                    }
+                }
                 if (focused) {
                     Text("−", color = ink, fontSize = 26.sp, modifier = Modifier.align(Alignment.CenterStart).padding(start = 8.dp))
                     Text("+", color = ink, fontSize = 26.sp, modifier = Modifier.align(Alignment.CenterEnd).padding(end = 8.dp))

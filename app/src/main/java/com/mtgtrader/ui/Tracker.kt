@@ -61,6 +61,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateMapOf
@@ -371,7 +372,7 @@ fun TrackerScreen(nav: NavController) {
     roll?.let { RollOverlay(it, animate = animations, onAgain = { buzz.roll(); roll = it.copy(value = reroll(it)) }) { roll = null } }
 }
 
-private const val DELTA_MS = 2_500L
+internal const val DELTA_MS = 2_500L
 
 /** How long the run around the table takes (since 1.49, 2 seconds more than before). */
 internal const val SPIN_MS = 3_300L
@@ -449,6 +450,9 @@ internal fun TrackerTable(
     val n = seats.size
     val rows = arrangement(n, g.ends)
     val barAfter = barAfterRow(n, g.ends)
+    // Every panel says how big a total fits it; all of them use the smallest, so the totals are the same size (since 1.130).
+    val fits = remember(n, g.ends, look.layout) { mutableStateMapOf<Int, Dp>() }
+    val shared = fits.values.minOrNull()
     Column(Modifier.fillMaxSize().background(Color.Black).padding(horizontal = 2.dp, vertical = 4.dp)) {
         rows.forEachIndexed { r, row ->
             Row(Modifier.weight(rowWeight(n, g.ends, r, rows.size)).fillMaxWidth()) {
@@ -468,6 +472,8 @@ internal fun TrackerTable(
                             onDead = { onDead(s.seat, it) },
                             onBack = { onBack(s.seat) },
                             onNextTurn = onNextTurn,
+                            sharedFont = shared,
+                            onFits = { fits[s.seat] = it },
                             modifier = Modifier.fillMaxSize(),
                         )
                     }
@@ -588,6 +594,10 @@ internal fun PlayerPanel(
     onDead: (Boolean) -> Unit = {},
     onBack: () -> Unit = {},
     onNextTurn: () -> Unit = {},
+    /** The size of the table's totals ([TrackerTable]), if known: at most what fits this panel. */
+    sharedFont: Dp? = null,
+    /** Reports how big a two-digit total fits this panel. */
+    onFits: (Dp) -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     val shape = RoundedCornerShape(24.dp)
@@ -680,7 +690,10 @@ internal fun PlayerPanel(
             BoxWithConstraints((if (beside) Modifier else Modifier.weight(1f)).fillMaxHeight().padding(vertical = 6.dp), contentAlignment = Alignment.Center) {
                 val big = look.layout == CardLayout.BIG
                 val digits = "${s.life}".length.coerceAtLeast(2)
-                val font = minOf(maxHeight * if (big) 1f else 0.9f, maxWidth / (0.6f * digits), small * if (big) 0.62f else 0.42f).coerceAtLeast(16.dp)
+                // What fits a two-digit total here; a longer one (100 or more) is made smaller on its own panel only.
+                val fits = minOf(maxHeight * if (big) 1f else 0.9f, maxWidth / (0.6f * 2), small * if (big) 0.62f else 0.42f).coerceAtLeast(16.dp)
+                SideEffect { onFits(fits) }
+                val font = minOf(sharedFont?.coerceAtMost(fits) ?: fits, maxWidth / (0.6f * digits)).coerceAtLeast(16.dp)
                 val fontSp = with(LocalDensity.current) { font.toSp() }
                 Box {
                     Text(

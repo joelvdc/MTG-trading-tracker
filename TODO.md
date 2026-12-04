@@ -14,25 +14,23 @@ How to use this file:
 (Trimmed on 2026-11-02 and tidied on 2026-11-12: finished plans and design notes were removed; they are in the git
 history, the release notes and `web/README.md`.)
 
-## Right now (2026-12-04, app 1.129)
-- **Newest (2026-12-04, website only): Vercel transfer counter.** Vercel's Usage page showed Fast Origin Transfer at
-  9.2 of 10 GB (30 days) and Blob transfer at 8 of 10 GB. Blob mostly predates the 2026-11-27 fix and should shrink as
-  those days roll out. Fast Origin follows use of the site (busy test days 500–900 MB, quiet days ~0) and Vercel shows
-  no per-address breakdown on Hobby (Observability Plus is paid), so `/api/health` now has `bytesOut` (today and
-  yesterday, heaviest addresses first; `lib/bytesout.ts`). **Next:** after a day or two of normal use, read
+## Right now (2026-12-04, app 1.130)
+- **Newest: app 1.130 (2026-12-04).** Life tracker: commander damage shows a +N/−N by its box for a moment; every
+  panel's life total is the same size (the lone panel of a 3- or 5-player table used to be bigger); the seat/deck
+  picker opens at full height and loads only the rows on screen, so it scrolls instead of resizing.
+- **Website (2026-12-04): Vercel transfer counter.** Fast Origin Transfer was at 9.2 of 10 GB (30 days), Blob transfer
+  at 8 of 10 GB (mostly from before the 2026-11-27 fix). `/api/health` now has `bytesOut` (today and yesterday,
+  heaviest addresses first; `lib/bytesout.ts`). **Next:** after a day or two of normal use, read
   `bytesOut.yesterday.top`, plan a fix for the heaviest pages.
-- **App 1.129 + website (2026-12-04).** New chat in the rules chat: a + in the app's top bar (shown once the
-  chat has a question, keeps the card the chat was opened from) and, on the website, the New chat button moved out of
-  the Kept chats list to sit next to it (shown once the chat has a question).
+- **Still from 1.129:** New chat in the rules chat (app top bar; on the website next to Kept chats).
 - **Website key (2026-12-04):** the owner swapped `MISTRAL_API_KEY` on Vercel from a Vibe key to a Studio key (pay per
   use). Mistral Large 4 answered on the live website with it. Answers still cite wrong rule numbers at times (model,
   not key).
-- **Still from 1.128:** win turn reads melee, lieutenants, battle cry, myriad, Niko's Shards, Panharmonicon, Flickerwisp.
-- **Waiting on the owner:** update phones to 1.129 and try Mistral Large 4 once on a phone. Still from before: open
+- **Waiting on the owner:** update phones to 1.130, try a 3-player table and the deck picker, and try Mistral Large 4 once on a phone. Still from before: open
   Kept chats once on each phone; Neon's Network transfer; Vercel's Usage page; Zur's combo share; the playtester
   checks; "Show cards I own" colours; email/"Forgot password?"; Compare with a real Archidekt link; email to
   support@moxfield.com; EDHREC/Archidekt.
-- **Expected to look odd:** AI answers vary; a slow thinking model sits on "Thinking…" for a minute or more.
+- **Expected to look odd:** the bottom panel of a 3-player table now has empty room around its total (on purpose). AI answers vary; a slow thinking model sits on "Thinking…" for a minute or more.
 
 ## Finished: deck builder parity (green light 2026-11-15, all five releases done 2026-11-16)
 Owner: "keep improving" local and imported decks against Archidekt/Moxfield. Green light for everything; DeepSeek
@@ -148,6 +146,9 @@ for later:
   full-screen pictures. The life tracker stays on the phone.
 
 ## Done
+- 1.130 (2026-12-04): commander damage +N/−N by its box, same-size life totals on every panel, deck picker opens at
+  full height and scrolls smoothly
+- 1.129 (2026-12-04): New chat in the rules chat (app and website)
 - 1.128 (2026-12-03): win turn reads melee, lieutenants, battle cry, myriad after a keyword, Niko's Shards and
   copy ability, Panharmonicon, Flickerwisp (owner's Niko deck T12 → T9)
 - 1.127 (2026-12-03): rules chat streams with a status line (app and website), model pickers in every AI feature

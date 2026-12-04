@@ -122,7 +122,8 @@ turn on two-step login with an authenticator app.
   and retiring decks you no longer play.
 
 **Games**
-- A life tracker for 2 to 6 players with commander damage, poison, counters, turns, dice and a game clock; its menus
+- A life tracker for 2 to 6 players with commander damage, poison, counters, turns, dice and a game clock; every
+  player's total is the same size, and changes to life and commander damage show as +3 or −2 for a moment; its menus
   follow the app's theme.
 - Every game is saved, with win rates per deck and player, head to head and an overview.
 

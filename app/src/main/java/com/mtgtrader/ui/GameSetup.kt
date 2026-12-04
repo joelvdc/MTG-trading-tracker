@@ -38,6 +38,12 @@ import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SegmentedButton
@@ -390,7 +396,7 @@ internal fun SeatPicture(url: String?, colour: Int, size: Dp) {
 }
 
 /** Who sits in a seat and which deck they play; friends and their decks can be added here. */
-@OptIn(ExperimentalLayoutApi::class)
+@OptIn(ExperimentalLayoutApi::class, ExperimentalMaterial3Api::class)
 @Composable
 internal fun SeatPickerSheet(
     seatIndex: Int,
@@ -412,91 +418,110 @@ internal fun SeatPickerSheet(
     var newPlayer by remember { mutableStateOf(false) }
     var newDeck by remember { mutableStateOf(false) }
     var guestCommander by remember { mutableStateOf(false) }
-    ModalBottomSheet(onDismissRequest = onDismiss) {
-        Column(Modifier.navigationBarsPadding().heightIn(max = menuMaxHeight()).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp).padding(bottom = 16.dp)) {
-            Text("Seat ${seatIndex + 1}", style = MaterialTheme.typography.titleLarge)
-            Text("Player", style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(top = 8.dp, bottom = 4.dp))
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                players.filter { it.uid != null && (it.uid !in taken || it.uid == choice.playerUid) }.forEach { p ->
-                    FilterChip(choice.playerUid == p.uid, {
-                        onChange(SeatChoice(p.uid, p.name, me = p.me, artUrl = choice.artUrl, colour = choice.colour))
-                    }, label = { Text(p.name + if (p.me) " (you)" else "") }, leadingIcon = { Icon(Icons.Default.Person, null, Modifier.size(16.dp)) })
+    @Composable
+    fun deckRow(selected: Boolean, title: String, sub: String, art: String?, enabled: Boolean = true, onClick: () -> Unit) = ListItem(
+        headlineContent = { Text(title, fontWeight = if (selected) FontWeight.Bold else null, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+        supportingContent = { Text(sub, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+        leadingContent = { SeatPicture(art, seatIndex, 40.dp) },
+        colors = ListItemDefaults.colors(containerColor = if (selected) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent),
+        modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).alpha(if (enabled) 1f else 0.4f).clickable(enabled = enabled, onClick = onClick),
+    )
+    val sortedDecks = remember(decks) { decks.sortedBy { it.name.lowercase() } }
+    val theirDecks = remember(friendDecks, choice.playerUid) { friendDecks.filter { it.playerUid == choice.playerUid } }
+    // Open at full height (since 1.130): at half height a scroll first dragged the sheet itself, and the list now only
+    // builds the rows on screen, so long deck lists scroll smoothly.
+    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
+        LazyColumn(
+            Modifier.navigationBarsPadding().heightIn(max = menuMaxHeight()),
+            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 16.dp),
+        ) {
+            item(key = "head") {
+                Column {
+                    Text("Seat ${seatIndex + 1}", style = MaterialTheme.typography.titleLarge)
+                    Text("Player", style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(top = 8.dp, bottom = 4.dp))
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        players.filter { it.uid != null && (it.uid !in taken || it.uid == choice.playerUid) }.forEach { p ->
+                            FilterChip(choice.playerUid == p.uid, {
+                                onChange(SeatChoice(p.uid, p.name, me = p.me, artUrl = choice.artUrl, colour = choice.colour))
+                            }, label = { Text(p.name + if (p.me) " (you)" else "") }, leadingIcon = { Icon(Icons.Default.Person, null, Modifier.size(16.dp)) })
+                        }
+                        FilterChip(choice.playerUid == null, { onChange(SeatChoice(name = "Player ${seatIndex + 1}", artUrl = choice.artUrl, colour = choice.colour)) }, label = { Text("Guest") })
+                        FilterChip(false, { newPlayer = true }, label = { Text("+ New player") })
+                    }
+                    Text("Deck", style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(top = 12.dp, bottom = 4.dp))
                 }
-                FilterChip(choice.playerUid == null, { onChange(SeatChoice(name = "Player ${seatIndex + 1}", artUrl = choice.artUrl, colour = choice.colour)) }, label = { Text("Guest") })
-                FilterChip(false, { newPlayer = true }, label = { Text("+ New player") })
             }
-            Text("Deck", style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(top = 12.dp, bottom = 4.dp))
-            @Composable
-            fun deckRow(selected: Boolean, title: String, sub: String, art: String?, enabled: Boolean = true, onClick: () -> Unit) = ListItem(
-                headlineContent = { Text(title, fontWeight = if (selected) FontWeight.Bold else null, maxLines = 1, overflow = TextOverflow.Ellipsis) },
-                supportingContent = { Text(sub, maxLines = 1, overflow = TextOverflow.Ellipsis) },
-                leadingContent = { SeatPicture(art, seatIndex, 40.dp) },
-                colors = ListItemDefaults.colors(containerColor = if (selected) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent),
-                modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).alpha(if (enabled) 1f else 0.4f).clickable(enabled = enabled, onClick = onClick),
-            )
             /** The owner's decks; one another seat plays is greyed out (since 1.82 friends and guests can borrow them). */
-            @Composable
-            fun ownDecks() = decks.sortedBy { it.name.lowercase() }.forEach { d ->
+            fun LazyListScope.ownDecks() = items(sortedDecks, key = { "own" + it.archidektId }) { d ->
                 val busy = d.archidektId in takenDecks && choice.deckId != d.archidektId
                 deckRow(choice.deckId == d.archidektId, d.name, if (busy) "Played by another seat" else d.commanders.ifBlank { "No commander" }, GameStore.artCrop(d.commanderScryfallId) ?: d.artUrl, enabled = !busy) {
                     onChange(choice.copy(deckId = d.archidektId, friendDeckUid = null, guest = null)); onDismiss()
                 }
             }
-            @Composable
-            fun lentDecks() {
+            fun LazyListScope.lentDecks() {
                 if (decks.isEmpty()) return
-                Text("Your decks (lent)", style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(top = 12.dp, bottom = 4.dp))
+                item(key = "lent") { Text("Your decks (lent)", style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(top = 12.dp, bottom = 4.dp)) }
                 ownDecks()
             }
             if (choice.me) {
                 ownDecks()
-                if (decks.isEmpty()) Text("Your decks are the app's decks (the Decks tab).", style = MaterialTheme.typography.bodySmall)
+                if (decks.isEmpty()) item(key = "none") { Text("Your decks are the app's decks (the Decks tab).", style = MaterialTheme.typography.bodySmall) }
             } else if (choice.playerUid != null) {
-                friendDecks.filter { it.playerUid == choice.playerUid }.forEach { f ->
+                items(theirDecks, key = { "friend" + it.uid }) { f ->
                     deckRow(choice.friendDeckUid == f.uid, f.name, listOfNotNull(f.commander, f.partner).joinToString(" & "), GameStore.artCrop(f.scryfallId)) {
                         onChange(choice.copy(friendDeckUid = f.uid, deckId = null, guest = null)); onDismiss()
                     }
                 }
-                TextButton(onClick = { newDeck = true }) { Icon(Icons.Default.Add, null); Spacer(Modifier.width(4.dp)); Text("New deck for ${choice.name}") }
+                item(key = "newDeck") {
+                    TextButton(onClick = { newDeck = true }) { Icon(Icons.Default.Add, null); Spacer(Modifier.width(4.dp)); Text("New deck for ${choice.name}") }
+                }
                 lentDecks()
             } else {
-                // A guest picks just a commander (since 1.58); the stats count it like a deck.
-                choice.guest?.let { gc ->
-                    deckRow(true, listOfNotNull(gc.commander, gc.partner).joinToString(" & "), "Commander", GameStore.artCrop(gc.scryfallId)) { guestCommander = true }
-                }
-                TextButton(onClick = { guestCommander = true }) {
-                    Icon(Icons.Default.Add, null); Spacer(Modifier.width(4.dp)); Text(if (choice.guest == null) "Pick a commander" else "Another commander")
-                }
-                Text("A guest plays without decks of their own; add them as a player to keep their decks.", style = MaterialTheme.typography.bodySmall)
-                lentDecks()
-            }
-            if (choice.deckId != null || choice.friendDeckUid != null || choice.guest != null) {
-                TextButton(onClick = { onChange(choice.copy(deckId = null, friendDeckUid = null, guest = null)) }) { Text(if (choice.guest != null) "No commander" else "No deck") }
-            }
-            if (showLook && !pictures) {
-                Text("Colour", style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(top = 12.dp, bottom = 4.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    LiveGames.PALETTE.indices.forEach { i ->
-                        val on = (choice.colour ?: seatIndex) == i
-                        Box(
-                            Modifier.size(40.dp).clip(RoundedCornerShape(10.dp)).background(Color(LiveGames.PALETTE[i]))
-                                .then(if (on) Modifier.border(3.dp, MaterialTheme.colorScheme.onSurface, RoundedCornerShape(10.dp)) else Modifier)
-                                .clickable { onChange(choice.copy(colour = i)) },
-                        )
+                item(key = "guest") {
+                    Column {
+                        // A guest picks just a commander (since 1.58); the stats count it like a deck.
+                        choice.guest?.let { gc ->
+                            deckRow(true, listOfNotNull(gc.commander, gc.partner).joinToString(" & "), "Commander", GameStore.artCrop(gc.scryfallId)) { guestCommander = true }
+                        }
+                        TextButton(onClick = { guestCommander = true }) {
+                            Icon(Icons.Default.Add, null); Spacer(Modifier.width(4.dp)); Text(if (choice.guest == null) "Pick a commander" else "Another commander")
+                        }
+                        Text("A guest plays without decks of their own; add them as a player to keep their decks.", style = MaterialTheme.typography.bodySmall)
                     }
                 }
+                lentDecks()
             }
-            if (showLook && pictures && seatDeck(choice, decks, friendDecks)?.artUrl == null) {
-                Text("Background", style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(top = 12.dp, bottom = 4.dp))
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    SeatPicture(choice.artUrl, seatIndex, 56.dp)
-                    Text(
-                        if (choice.artUrl == null) "A random commander's picture" else "Picked for this seat",
-                        style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f).padding(start = 10.dp),
-                    )
-                    TextButton(onClick = {
-                        c.games.randomArt(1, setOfNotNull(choice.artUrl)).firstOrNull()?.let { onChange(choice.copy(artUrl = it.url)) }
-                    }) { Icon(Icons.Default.Refresh, null); Spacer(Modifier.width(4.dp)); Text("Another") }
+            item(key = "tail") {
+                Column {
+                    if (choice.deckId != null || choice.friendDeckUid != null || choice.guest != null) {
+                        TextButton(onClick = { onChange(choice.copy(deckId = null, friendDeckUid = null, guest = null)) }) { Text(if (choice.guest != null) "No commander" else "No deck") }
+                    }
+                    if (showLook && !pictures) {
+                        Text("Colour", style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(top = 12.dp, bottom = 4.dp))
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            LiveGames.PALETTE.indices.forEach { i ->
+                                val on = (choice.colour ?: seatIndex) == i
+                                Box(
+                                    Modifier.size(40.dp).clip(RoundedCornerShape(10.dp)).background(Color(LiveGames.PALETTE[i]))
+                                        .then(if (on) Modifier.border(3.dp, MaterialTheme.colorScheme.onSurface, RoundedCornerShape(10.dp)) else Modifier)
+                                        .clickable { onChange(choice.copy(colour = i)) },
+                                )
+                            }
+                        }
+                    }
+                    if (showLook && pictures && seatDeck(choice, decks, friendDecks)?.artUrl == null) {
+                        Text("Background", style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(top = 12.dp, bottom = 4.dp))
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            SeatPicture(choice.artUrl, seatIndex, 56.dp)
+                            Text(
+                                if (choice.artUrl == null) "A random commander's picture" else "Picked for this seat",
+                                style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f).padding(start = 10.dp),
+                            )
+                            TextButton(onClick = {
+                                c.games.randomArt(1, setOfNotNull(choice.artUrl)).firstOrNull()?.let { onChange(choice.copy(artUrl = it.url)) }
+                            }) { Icon(Icons.Default.Refresh, null); Spacer(Modifier.width(4.dp)); Text("Another") }
+                        }
+                    }
                 }
             }
         }

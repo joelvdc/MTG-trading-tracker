@@ -1200,6 +1200,16 @@ class ScreenshotTest {
         com.mtgtrader.ui.PlayerSheet(g, 0, com.mtgtrader.ui.PanelLook(), startOnCounters = true, onClose = {}, startFocus = 2)
     }
 
+    /** 1.130: the commander damage just added shows by its box, like the change by a life total. */
+    @Test fun trackerDamageDelta() = tracker("tracker_damage_delta") { g ->
+        trackerTable(g)
+        val deltas = com.mtgtrader.ui.CmdDeltas().apply {
+            add(com.mtgtrader.data.LiveGames.cmdKey(1, false), 3, now = Long.MAX_VALUE / 2)
+            add(com.mtgtrader.data.LiveGames.cmdKey(2, true), -1, now = Long.MAX_VALUE / 2)
+        }
+        com.mtgtrader.ui.PlayerSheet(g, 0, com.mtgtrader.ui.PanelLook(), startOnCounters = true, onClose = {}, deltas = deltas)
+    }
+
     /** 1.48: the game's settings, from the middle bar. */
     @Test @Config(qualifiers = "w411dp-h2100dp-xhdpi") fun trackerSettings() = tracker("tracker_settings", height = 2100) { g ->
         com.mtgtrader.ui.GameSettingsPage(g, onClose = {})
