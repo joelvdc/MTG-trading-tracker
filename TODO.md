@@ -15,7 +15,13 @@ How to use this file:
 history, the release notes and `web/README.md`.)
 
 ## Right now (2026-12-04, app 1.129)
-- **Newest (2026-12-04): app 1.129 + website.** New chat in the rules chat: a + in the app's top bar (shown once the
+- **Newest (2026-12-04, website only): Vercel transfer counter.** Vercel's Usage page showed Fast Origin Transfer at
+  9.2 of 10 GB (30 days) and Blob transfer at 8 of 10 GB. Blob mostly predates the 2026-11-27 fix and should shrink as
+  those days roll out. Fast Origin follows use of the site (busy test days 500–900 MB, quiet days ~0) and Vercel shows
+  no per-address breakdown on Hobby (Observability Plus is paid), so `/api/health` now has `bytesOut` (today and
+  yesterday, heaviest addresses first; `lib/bytesout.ts`). **Next:** after a day or two of normal use, read
+  `bytesOut.yesterday.top`, plan a fix for the heaviest pages.
+- **App 1.129 + website (2026-12-04).** New chat in the rules chat: a + in the app's top bar (shown once the
   chat has a question, keeps the card the chat was opened from) and, on the website, the New chat button moved out of
   the Kept chats list to sit next to it (shown once the chat has a question).
 - **Website key (2026-12-04):** the owner swapped `MISTRAL_API_KEY` on Vercel from a Vibe key to a Studio key (pay per
