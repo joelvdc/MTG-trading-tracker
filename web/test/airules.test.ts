@@ -1,8 +1,8 @@
-import { describe, expect, it } from "vitest";
-import { answerRules, buildRulesMessages, cleanRulesRequest, rulesCardsFor, type RulesChatMessage, type RulesDeps } from "@/lib/airules";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { answerRules, buildPickMessages, buildRulesMessages, cleanRulesRequest, PICK_MAX_RULES, PICK_TIMEOUT_MS, rulesCardsFor, type RulesChatMessage, type RulesDeps } from "@/lib/airules";
 import { DEFAULT_QUESTION, MAX_CARDS, MAX_HISTORY, MAX_HISTORY_MESSAGE, MAX_SITUATION, ZONE_LABELS, type RulesRequest } from "@/lib/airulesshared";
 import type { CardRules, Ruling, RulesFace } from "@/lib/cardrules";
-import { findRulesUrl, MAX_PICK_CHARS, parseCompRules, pickRules, type CompRules, type RuleExcerpt } from "@/lib/comprules";
+import { askedRuleNumbers, findRulesUrl, MAX_ASKED_CHARS, MAX_PICK_CHARS, parseCompRules, pickRules, type CompRules, type RuleExcerpt } from "@/lib/comprules";
 import type { CardRef } from "@/lib/syncfile";
 import { EditError } from "@/lib/wishlist";
 
@@ -411,5 +411,115 @@ describe("the rules chat", () => {
     expect(messages[2].content).toContain("Card: Sol Ring — where: Hand, controller: \u2014");
     expect(messages[2].content).toContain("Situation: How do these cards interact?");
     expect(messages[2].content).toContain("101.1 The rules apply.");
+  });
+});
+
+describe("the AI naming the rules first", () => {
+  const rulesFor = rulesCopy([
+    ["101.1", "The rules apply."],
+    ["101.4", "The rules apply."],
+    ["614.12", "Some replacement effects modify how a permanent enters the battlefield."],
+    ["614.12a", "A subrule of 614.12."],
+    ["614.13", "Another rule."],
+    ["702.19", "Trample"],
+    ["702.19a", "Trample is a static ability."],
+  ]);
+  const answerText = "**No.** It enters tapped.\n\nRules: 614.12";
+
+  /** Every chat the AI got, in order: the first step's ("pick") and the answer's ("chat"). */
+  let calls: { kind: "pick" | "chat"; messages: RulesChatMessage[]; options: unknown }[] = [];
+
+  const deps = (pickText: string | (() => Promise<never>), over: Partial<RulesDeps> = {}): RulesDeps => ({
+    rulesOf: async (id) => (id === "sol" ? solRing : null),
+    fuzzyNamed: async () => null,
+    compRules: async () => rulesFor,
+    pick: async (messages, options) => {
+      calls.push({ kind: "pick", messages, options });
+      if (typeof pickText !== "string") return pickText();
+      return { text: pickText, seconds: 1, outputTokens: 10, reasoningTokens: null };
+    },
+    chat: async (messages, options) => {
+      calls.push({ kind: "chat", messages, options });
+      return { text: answerText, seconds: 3, outputTokens: 100, reasoningTokens: null };
+    },
+    ...over,
+  });
+
+  afterEach(() => {
+    calls = [];
+    vi.useRealTimers();
+  });
+
+  it("finds the rule numbers the kept copy has, each once, in the order written", () => {
+    const text = "614.12, 999.1, 614.12, 702.19a; 614 and 101.1.";
+    expect(askedRuleNumbers(rulesFor, text, PICK_MAX_RULES)).toEqual(["614.12", "702.19a", "101.1"]);
+    expect(askedRuleNumbers(rulesFor, text, 2)).toEqual(["614.12", "702.19a"]);
+    // A longer number that starts the same is not the rule itself.
+    expect(askedRuleNumbers(rulesFor, "614.123 and 1614.12", PICK_MAX_RULES)).toEqual([]);
+  });
+
+  it("quotes the asked rules first, with their subrules, then the usual picks", () => {
+    const got = numbers(pickRules(rulesFor, [], [], "", ["614.12"]));
+    expect(got.slice(0, 2)).toEqual(["614.12", "614.12a"]);
+    expect(got).toEqual(expect.arrayContaining(["101.1", "101.4"]));
+    expect(got).not.toContain("614.13");
+  });
+
+  it("keeps the asked rules to their share of the room", () => {
+    const long = "x".repeat(4_000);
+    const cr = rulesCopy([["101.1", "The rules apply."], ["101.4", "The rules apply."], ...Array.from({ length: 10 }, (_, i): [string, string] => [`500.${i + 1}`, long])]);
+    const got = pickRules(cr, [], [], "", Array.from({ length: 10 }, (_, i) => `500.${i + 1}`));
+    const asked = got.filter((e) => e.number.startsWith("500."));
+    expect(asked.reduce((n, e) => n + e.number.length + e.text.length + 1, 0)).toBeLessThanOrEqual(MAX_ASKED_CHARS);
+    expect(asked.length).toBeGreaterThan(0);
+    expect(numbers(got)).toContain("101.1");
+  });
+
+  it("asks for the rule numbers first, then answers with those rules quoted first", async () => {
+    const answer = await answerRules(question({ history: [{ role: "user", content: "Earlier question." }] }), deps("614.12, 123.4"));
+    expect(calls.map((c) => c.kind)).toEqual(["pick", "chat"]);
+    const pick = calls[0];
+    expect(pick.options).toEqual({ maxTokens: 4_000, temperature: 0, reasoningEffort: "low" });
+    expect(pick.messages[0].content).toContain("only the numbers");
+    expect(pick.messages[1].content).toBe("Earlier question.");
+    expect(pick.messages[pick.messages.length - 1].content).toContain("Card: Sol Ring");
+    expect(pick.messages[pick.messages.length - 1].content).not.toContain("Comprehensive Rules excerpts");
+    const prompt = calls[1].messages[calls[1].messages.length - 1].content;
+    expect(prompt).toContain("614.12 Some replacement effects modify how a permanent enters the battlefield.\n614.12a A subrule of 614.12.");
+    expect(answer.rules.slice(0, 2)).toEqual(["614.12", "614.12a"]);
+    expect(answer.text).toBe(answerText);
+  });
+
+  it("answers with the usual picks when the first step fails or names nothing usable", async () => {
+    const failed = await answerRules(question(), deps(async () => Promise.reject(new Error("down"))));
+    expect(failed.rules).not.toContain("614.12");
+    expect(failed.text).toBe(answerText);
+    calls = [];
+    const nothing = await answerRules(question(), deps("I think replacement effects matter."));
+    expect(nothing.rules).not.toContain("614.12");
+    expect(nothing.rules).toContain("101.1");
+  });
+
+  it("stops waiting for the first step after its time", async () => {
+    vi.useFakeTimers();
+    const pending = answerRules(question(), deps(() => new Promise<never>(() => {})));
+    await vi.advanceTimersByTimeAsync(PICK_TIMEOUT_MS + 10);
+    const answer = await pending;
+    expect(calls.map((c) => c.kind)).toEqual(["pick", "chat"]);
+    expect(answer.rules).toContain("101.1");
+  });
+
+  it("skips the first step without the rules copy or without a first-step request", async () => {
+    await answerRules(question(), deps("614.12", { compRules: async () => null }));
+    expect(calls.map((c) => c.kind)).toEqual(["chat"]);
+    calls = [];
+    await answerRules(question(), deps("614.12", { pick: undefined }));
+    expect(calls.map((c) => c.kind)).toEqual(["chat"]);
+  });
+
+  it("shows the first step only the newest earlier messages", () => {
+    const history = Array.from({ length: 8 }, (_, i) => ({ role: (i % 2 === 0 ? "user" : "assistant") as "user" | "assistant", content: `m${i}` }));
+    const messages = buildPickMessages([{ name: "Sol Ring", zone: "hand", controller: "none", rules: solRing }], question({ history }));
+    expect(messages.map((m) => m.content).slice(1, -1)).toEqual(["m4", "m5", "m6", "m7"]);
   });
 });

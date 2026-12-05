@@ -1,10 +1,11 @@
 // The AI rules chat: the checked request, the cards looked up on Scryfall, the prompt (the cards' Oracle texts, their
-// rulings and the Comprehensive Rules the question touches) and the answer. The chat request itself is handed in, so
+// rulings and the Comprehensive Rules the question touches) and the answer. Since 2026-12-06 in two steps: the AI first
+// names the rule numbers the question needs, and those rules are quoted before the fixed picks (lib/comprules.ts). The chat request itself is handed in, so
 // this file never sees a key and the tests never touch the network. Server only.
 import { CONTROLLER_LABELS, DEFAULT_QUESTION, isRulesController, isRulesZone, MAX_CARDS, MAX_HISTORY, MAX_HISTORY_MESSAGE, MAX_SITUATION, ZONE_LABELS, type RulesCardQuestion, type RulesController, type RulesMessage, type RulesRequest, type RulesZone } from "./airulesshared";
 import { cleanPrimer, REASONING_EFFORT, type ReasoningEffort } from "./aiprimershared";
 import type { CardRules } from "./cardrules";
-import { pickRules, type CompRules, type RuleExcerpt } from "./comprules";
+import { askedRuleNumbers, pickRules, type CompRules, type RuleExcerpt } from "./comprules";
 import type { LookedUp } from "./scryfall";
 import { EditError } from "./wishlist";
 
@@ -12,6 +13,15 @@ import { EditError } from "./wishlist";
 export const RULES_MAX_TOKENS = 16_000;
 /** Rules answers stick to the cards and the quoted rules: little room for invention. */
 export const RULES_TEMPERATURE = 0.2;
+
+/** The first step (the AI names the rules the question needs, 2026-12-06): at most this many rule numbers… */
+export const PICK_MAX_RULES = 12;
+/** …in an answer of at most this many tokens (a thinking model's reasoning counts too)… */
+export const PICK_MAX_TOKENS = 4_000;
+/** …within this time; after it the answer is written with the usual picks only. */
+export const PICK_TIMEOUT_MS = 20_000;
+/** How many of the newest earlier messages the first step sees, so a follow-up question finds its rules too. */
+export const PICK_HISTORY = 4;
 
 /** One message in a chat request. */
 export interface RulesChatMessage {
@@ -40,6 +50,11 @@ export interface RulesDeps {
   compRules: () => Promise<CompRules | null>;
   /** One chat request, as lib/aiprimer.ts's chatRequest (or chatStream) makes it. */
   chat: (messages: RulesChatMessage[], options: { maxTokens: number; temperature: number; reasoningEffort: ReasoningEffort }) => Promise<RulesChatResult>;
+  /**
+   * The first step's request, never streamed to the screen (lib/aiprimer.ts's chatRequest); without it the rules are
+   * picked from the fixed lists only.
+   */
+  pick?: (messages: RulesChatMessage[], options: { maxTokens: number; temperature: number; reasoningEffort: ReasoningEffort }) => Promise<RulesChatResult>;
   /** Hears each step as it starts, for a streamed answer's status line; nothing listens when undefined. */
   onStage?: (stage: RulesStage) => void;
 }
@@ -79,6 +94,13 @@ const SYSTEM_PROMPT = [
   "Write card names from the list in double square brackets exactly as given, like [[Sol Ring]].",
   'Write plain text with only # or ## headings, lines starting with "- " and **bold**; no tables, links, HTML or code blocks.',
   "Write in English.",
+].join(" ");
+
+const PICK_PROMPT = [
+  "You pick the rules of Magic: The Gathering's Comprehensive Rules that a rules question at the table needs.",
+  `Reply with only the numbers of the rules that settle it, most important first, at most ${PICK_MAX_RULES}, separated by commas, like: 614.12, 603.2, 702.19.`,
+  "Name specific rules (like 614.12 or 702.19), not whole sections (like 614).",
+  "No other text.",
 ].join(" ");
 
 /** A place on the table as the cleaner takes it: a known one, or "none" for anything else. */
@@ -173,6 +195,48 @@ function statsOf(face: CardRules["faces"][number]): string {
  * missing).
  */
 export function buildRulesMessages(cards: RulesCard[], request: RulesRequest, excerpts: RuleExcerpt[], effective: string | null): RulesChatMessage[] {
+  const parts = questionParts(cards, request);
+  if (excerpts.length > 0) {
+    const date = effective && effective !== "" ? effective : "the current rules";
+    parts.push(`Comprehensive Rules excerpts (effective ${date}):\n${excerpts.map((e) => `${e.number} ${e.text}`).join("\n")}`);
+  }
+  return [
+    { role: "system", content: SYSTEM_PROMPT },
+    ...request.history.map((m): RulesChatMessage => ({ role: m.role, content: m.content })),
+    { role: "user", content: parts.join("\n") },
+  ];
+}
+
+/** The first step's chat: the cards, their rulings and the situation as the answer gets them, and the newest earlier messages. */
+export function buildPickMessages(cards: RulesCard[], request: RulesRequest): RulesChatMessage[] {
+  return [
+    { role: "system", content: PICK_PROMPT },
+    ...request.history.slice(-PICK_HISTORY).map((m): RulesChatMessage => ({ role: m.role, content: m.content })),
+    { role: "user", content: questionParts(cards, request).join("\n") },
+  ];
+}
+
+/**
+ * The rule numbers the AI names for the question, checked against the kept copy; none when it fails, takes longer
+ * than [PICK_TIMEOUT_MS] or names nothing usable (the answer then quotes the fixed picks, as before 2026-12-06).
+ */
+async function askedRules(cards: RulesCard[], request: RulesRequest, cr: CompRules, pick: NonNullable<RulesDeps["pick"]>): Promise<string[]> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  try {
+    const late = new Promise<never>((_, reject) => {
+      timer = setTimeout(() => reject(new Error("late")), PICK_TIMEOUT_MS);
+    });
+    const reply = await Promise.race([pick(buildPickMessages(cards, request), { maxTokens: PICK_MAX_TOKENS, temperature: 0, reasoningEffort: "low" }), late]);
+    return askedRuleNumbers(cr, reply.text, PICK_MAX_RULES);
+  } catch {
+    return [];
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+/** Each card with where it is, its Oracle texts and rulings, then the situation: the question both steps get. */
+function questionParts(cards: RulesCard[], request: RulesRequest): string[] {
   const parts: string[] = [];
   for (const c of cards) {
     parts.push(`Card: ${c.name} \u2014 where: ${ZONE_LABELS[c.zone]}, controller: ${CONTROLLER_LABELS[c.controller]}`);
@@ -183,15 +247,7 @@ export function buildRulesMessages(cards: RulesCard[], request: RulesRequest, ex
     parts.push(c.rules.rulings.length === 0 ? "Rulings: none." : `Rulings:\n${c.rules.rulings.map((r) => `- ${r.date}: ${r.text}`).join("\n")}`);
   }
   parts.push(`Situation: ${request.situation}`);
-  if (excerpts.length > 0) {
-    const date = effective && effective !== "" ? effective : "the current rules";
-    parts.push(`Comprehensive Rules excerpts (effective ${date}):\n${excerpts.map((e) => `${e.number} ${e.text}`).join("\n")}`);
-  }
-  return [
-    { role: "system", content: SYSTEM_PROMPT },
-    ...request.history.map((m): RulesChatMessage => ({ role: m.role, content: m.content })),
-    { role: "user", content: parts.join("\n") },
-  ];
+  return parts;
 }
 
 /**
@@ -204,7 +260,9 @@ export async function answerRules(request: RulesRequest, deps: RulesDeps): Promi
   deps.onStage?.("rules");
   // A missing copy is not an error: the answer says what it can and the screen says the rules are missing.
   const cr = await deps.compRules().catch(() => null);
-  const excerpts = cr ? pickRules(cr, cards.flatMap((c) => c.rules.faces.map((f) => f.oracleText)), [...new Set(request.cards.map((c) => c.zone))], request.situation) : [];
+  // The first step: the AI names the rules the question needs, quoted before the fixed picks.
+  const asked = cr && deps.pick ? await askedRules(cards, request, cr, deps.pick) : [];
+  const excerpts = cr ? pickRules(cr, cards.flatMap((c) => c.rules.faces.map((f) => f.oracleText)), [...new Set(request.cards.map((c) => c.zone))], request.situation, asked) : [];
   const messages = buildRulesMessages(cards, request, excerpts, cr?.effective ?? null);
   deps.onStage?.("thinking");
   const answer = await deps.chat(messages, { maxTokens: RULES_MAX_TOKENS, temperature: RULES_TEMPERATURE, reasoningEffort: REASONING_EFFORT.rules });

@@ -6,7 +6,7 @@ import { loggedOut, needStore, phoneAccount } from "@/lib/accountweb";
 import { finishAiUse, startAiUse } from "@/lib/ailimits";
 import { chatRequest, chatStream } from "@/lib/aiprimer";
 import { aiRunFor } from "@/lib/airouteshared";
-import { answerRules, cleanRulesRequest } from "@/lib/airules";
+import { answerRules, cleanRulesRequest, type RulesDeps } from "@/lib/airules";
 import { rulesReply, streamRulesAnswer } from "@/lib/airulesstream";
 import { errorResponse, json } from "@/lib/auth";
 import { loadCompRules } from "@/lib/comprules";
@@ -27,8 +27,14 @@ export async function POST(req: Request) {
     // The question is checked before the day's count is looked at, so a wrong one costs nothing.
     const request = cleanRulesRequest(body);
     const use = await startAiUse(store, p.account.id, "rules");
-    const deps = { rulesOf, fuzzyNamed, compRules: () => loadCompRules() };
     const chatOptions = { model, warnLabel: "rules", sessionLabel: "rules" };
+    // The first step (the AI names the rules the question needs) is never streamed to the screen.
+    const deps: Omit<RulesDeps, "chat"> = {
+      rulesOf,
+      fuzzyNamed,
+      compRules: () => loadCompRules(),
+      pick: (messages, o) => chatRequest(access, messages, { ...o, model, warnLabel: "rulespick", sessionLabel: "rules" }),
+    };
     if (body.stream === true) {
       return streamRulesAnswer(async ({ onStage, onEvent, signal }) => {
         const answer = await answerRules(request, { ...deps, onStage, chat: (messages, o) => chatStream(access, messages, { ...o, ...chatOptions }, onEvent, signal) });

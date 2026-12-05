@@ -199,12 +199,48 @@ function wordPattern(word: string): RegExp {
   return new RegExp(`(^|[^a-z])${escaped}([^a-z]|$)`);
 }
 
+/** How much of the room the rules the AI asked for may take, so the rules every answer rests on still fit. */
+export const MAX_ASKED_CHARS = 15_000;
+
 /**
- * The rules to quote with a question, most useful first and at most [MAX_PICK_CHARS] characters: the keyword abilities
- * and actions the cards or the question name, the few rules every answer rests on, the rules of the places the cards
- * are in, and the rules the cards' own words bring in. Each rule once.
+ * The rule numbers in [text] (the AI's first step, lib/airules.ts) that the kept copy has, each once, in the order
+ * written and at most [max]: a number it doesn't have (made up, or a whole section like "614") is left out.
  */
-export function pickRules(cr: CompRules, cards: string[], zones: RulesZone[], extraText: string): RuleExcerpt[] {
+export function askedRuleNumbers(cr: CompRules, text: string, max: number): string[] {
+  const known = new Set(cr.rules.map((r) => r[0]));
+  const out: string[] = [];
+  for (const m of text.matchAll(/(?<![\d.])(\d{3}\.\d+[a-z]?)(?![\d])/g)) {
+    if (out.length >= max) break;
+    if (known.has(m[1]) && !out.includes(m[1])) out.push(m[1]);
+  }
+  return out;
+}
+
+/**
+ * The rules to quote with a question, most useful first and at most [MAX_PICK_CHARS] characters: the rules the AI
+ * asked for ([asked], each with its subrules, at most [MAX_ASKED_CHARS] of them), the keyword abilities and actions the
+ * cards or the question name, the few rules every answer rests on, the rules of the places the cards are in, and the
+ * rules the cards' own words bring in. Each rule once.
+ */
+export function pickRules(cr: CompRules, cards: string[], zones: RulesZone[], extraText: string, asked: string[] = []): RuleExcerpt[] {
+  const out: RuleExcerpt[] = [];
+  const seen = new Set<string>();
+  let chars = 0;
+  /** Adds [packs]' rules while they fit under [cap]; a rule too long for what is left is left out, a shorter one after it may still fit. */
+  const add = (packs: string[], cap: number) => {
+    for (const pack of packs) {
+      for (const [number, rule] of rulesIn(cr, pack)) {
+        if (seen.has(number)) continue;
+        const size = number.length + rule.length + 1;
+        if (chars + size > cap) continue;
+        seen.add(number);
+        chars += size;
+        out.push({ number, text: rule });
+      }
+    }
+  };
+  // 0. The rules the AI named for this question (lib/airules.ts), first.
+  add(asked, Math.min(MAX_ASKED_CHARS, MAX_PICK_CHARS));
   const text = [...cards, extraText].join("\n").toLowerCase();
   const packs: string[] = [];
   // 1. The keyword abilities (702) and keyword actions (701) whose name the cards' text or the question uses.
@@ -218,20 +254,7 @@ export function pickRules(cr: CompRules, cards: string[], zones: RulesZone[], ex
   for (const zone of zones) packs.push(...ZONE_PACKS[zone]);
   // 4. The rules the cards' words and the situation bring in.
   for (const topic of TOPIC_PACKS) if (topic.words.some((w) => text.includes(w))) packs.push(...topic.packs);
-  const out: RuleExcerpt[] = [];
-  const seen = new Set<string>();
-  let chars = 0;
-  for (const pack of packs) {
-    for (const [number, rule] of rulesIn(cr, pack)) {
-      if (seen.has(number)) continue;
-      const size = number.length + rule.length + 1;
-      // A rule too long for what is left is left out; a shorter one after it may still fit.
-      if (chars + size > MAX_PICK_CHARS) continue;
-      seen.add(number);
-      chars += size;
-      out.push({ number, text: rule });
-    }
-  }
+  add(packs, MAX_PICK_CHARS);
   return out;
 }
 

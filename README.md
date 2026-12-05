@@ -117,7 +117,8 @@ turn on two-step login with an authenticator app.
   an **AI source** on a deck's Recommendations (wishes, max price per card, keep the bracket; every card checked on
   Scryfall, with a reason), and a **rules chat** from any card window (app and website, and Explore → Rules chat on the
   website): tag more cards, say where each one is (battlefield, hand, on the stack, entering or leaving, graveyard…) and
-  whose it is, describe the situation and get an answer quoting the current Comprehensive Rules, written out live with
+  whose it is, describe the situation and get an answer quoting the current Comprehensive Rules (the AI first names
+  the rules the question needs, and those rules' exact text is quoted along with the usual ones), written out live with
   a status line while it comes (looking up the cards, reading the rules, thinking, writing); the last 50 chats are
   kept with your account, shared between your phones and the website, with a filter by card, and New chat starts
   a fresh one. Every AI feature has a model picker that starts on the model you used last for it, on the website and

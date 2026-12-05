@@ -172,8 +172,10 @@ describe("the website's rules chat", () => {
     expect(ask0.spy).not.toHaveBeenCalled();
   });
 
-  it("is answered from the cards, the kept rules and one chat request, and counts against the day", async () => {
-    const { fn, calls } = fakeFetch(() => chatAnswer("**Yes.** Two Sol Rings make four mana.\n\nRules: 110.4"));
+  it("is answered from the cards, the kept rules, the rules the AI names and two chat requests, and counts against the day", async () => {
+    // The first step (it names the rules) has the small room; it names 403.3 here.
+    const isPick = (init: RequestInit) => (JSON.parse(String(init.body)) as { max_tokens?: number }).max_tokens === 4000;
+    const { fn, calls } = fakeFetch((_url, init) => (isPick(init) ? chatAnswer("403.3") : chatAnswer("**Yes.** Two Sol Rings make four mana.\n\nRules: 110.4")));
     vi.stubGlobal("fetch", fn);
 
     const answer = await ask(question());
@@ -192,8 +194,10 @@ describe("the website's rules chat", () => {
     });
     expect(body.seconds).toBeGreaterThanOrEqual(0);
 
-    // One request to the website's own key, with the card and the situation in it.
-    expect(calls).toHaveLength(1);
+    // Two requests to the website's own key (the rules, then the answer), the card and the situation in the answer's.
+    expect(calls).toHaveLength(2);
+    expect(isPick(calls[0].init)).toBe(true);
+    calls.shift();
     expect(calls[0].url).toBe("https://opencode.ai/inference/go/openai/v1/chat/completions");
     expect((calls[0].init.headers as Record<string, string>).Authorization).toBe(`Bearer ${WEBSITE_KEY}`);
     const sent = JSON.parse(String(calls[0].init.body)) as { messages: { role: string; content: string }[] };

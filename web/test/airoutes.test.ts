@@ -376,9 +376,13 @@ describe("without a login", () => {
 
 // ---- The rules chat -------------------------------------------------------------------------------------------------
 
+
+/** Whether a request is the rules chat's first step (it names the rules; 2026-12-06), told apart by its small room. */
+const isPick = (init: RequestInit) => (JSON.parse(String(init.body)) as { max_tokens?: number }).max_tokens === 4000;
+
 describe("a rules question", () => {
-  it("is answered from the cards, the kept rules and one chat request, and counts against the day", async () => {
-    const { fn, calls } = fakeFetch(() => chatAnswer("**Yes.** Two Sol Rings make four mana.\n\nRules: 110.4"));
+  it("is answered from the cards, the kept rules, the rules the AI names and two chat requests, and counts against the day", async () => {
+    const { fn, calls } = fakeFetch((_url, init) => (isPick(init) ? chatAnswer("110.4, 999.9") : chatAnswer("**Yes.** Two Sol Rings make four mana.\n\nRules: 110.4")));
     vi.stubGlobal("fetch", fn);
 
     const answer = await rulesCall(question(), ownerToken);
@@ -391,15 +395,25 @@ describe("a rules question", () => {
       seconds: 0,
       outputTokens: 50,
       reasoningTokens: 10,
-      // The battlefield pack the question's zone asks for, quoted from the kept copy.
-      rules: ["403.3"],
+      // The rule the AI named first (999.9 isn't in the kept copy), then the battlefield pack the question's zone asks for.
+      rules: ["110.4", "403.3"],
       effective: "November 6, 2026",
       rulesMissing: false,
     });
     expect(body.seconds).toBeGreaterThanOrEqual(0);
 
-    // One request, with the rules chat's own room and temperature, and the card and the excerpts in it.
-    expect(calls).toHaveLength(1);
+    // First the AI names the rules: a small room, no invention, a little thinking, the card but no excerpts.
+    expect(calls).toHaveLength(2);
+    const pick = sent(calls[0]);
+    expect(pick.max_tokens).toBe(4000);
+    expect(pick.temperature).toBe(0);
+    expect((pick as unknown as Record<string, unknown>).reasoning_effort).toBe("low");
+    expect(headerOf(calls[0], "x-opencode-session")).toMatch(/^rules-/);
+    expect(pick.messages[1].content).toContain("Card: Sol Ring");
+    expect(pick.messages[1].content).not.toContain("Comprehensive Rules excerpts");
+    calls.shift();
+
+    // Then the answer, with the rules chat's own room and temperature, and the card and the excerpts in it.
     expect(calls[0].url).toBe("https://opencode.ai/inference/go/openai/v1/chat/completions");
     expect(headerOf(calls[0], "Authorization")).toBe(`Bearer ${WEBSITE_KEY}`);
     expect(headerOf(calls[0], "x-opencode-session")).toMatch(/^rules-/);
@@ -429,7 +443,7 @@ describe("a rules question", () => {
       .map((c) => `data: ${JSON.stringify(c)}\n\n`)
       .join("")
       .concat("data: [DONE]\n\n");
-    const { fn, calls } = fakeFetch(() => new Response(sse, { status: 200, headers: { "content-type": "text/event-stream" } }));
+    const { fn, calls } = fakeFetch((_url, init) => (isPick(init) ? chatAnswer("403.3") : new Response(sse, { status: 200, headers: { "content-type": "text/event-stream" } })));
     vi.stubGlobal("fetch", fn);
 
     const answer = await rulesCall(question({ stream: true }), ownerToken);
@@ -446,8 +460,9 @@ describe("a rules question", () => {
     expect(done.left).toBe(DEFAULT_AI_LIMITS.rules - 1);
     expect(done.outputTokens).toBe(40);
     expect(done.rules).toEqual(["403.3"]);
-    // The service was asked for a stream.
-    expect((sent(calls[0]) as unknown as Record<string, unknown>).stream).toBe(true);
+    // The first step was not streamed to the screen; the answer was asked for as a stream.
+    expect((sent(calls[0]) as unknown as Record<string, unknown>).stream).not.toBe(true);
+    expect((sent(calls[1]) as unknown as Record<string, unknown>).stream).toBe(true);
     expect((await store.job(dayKey("airules", OWNER_ID)))!.info).toEqual({ count: 1 });
   });
 
@@ -476,8 +491,10 @@ describe("a rules question", () => {
     vi.stubGlobal("fetch", fn);
 
     expect((await rulesCall(question(), ownerToken)).status).toBe(200);
-    expect(calls).toHaveLength(2);
-    expect((sent(calls[1]) as unknown as Record<string, unknown>).reasoning_effort).toBe("low");
+    // The first step asks for low from the start; the answer asks for medium, then low.
+    expect(calls).toHaveLength(3);
+    expect((sent(calls[1]) as unknown as Record<string, unknown>).reasoning_effort).toBe("medium");
+    expect((sent(calls[2]) as unknown as Record<string, unknown>).reasoning_effort).toBe("low");
   });
 
   it("asks without a thinking level when the service refuses every level", async () => {
@@ -490,9 +507,11 @@ describe("a rules question", () => {
     const answer = await rulesCall(question(), ownerToken);
     expect(answer.status).toBe(200);
     expect(((await answer.json()) as RulesAnswer).text).toBe("**Yes.** Fine.\n\nRules: 110.4");
-    expect(calls).toHaveLength(3);
-    expect((sent(calls[1]) as unknown as Record<string, unknown>).reasoning_effort).toBe("low");
-    expect("reasoning_effort" in (sent(calls[2]) as unknown as Record<string, unknown>)).toBe(false);
+    // The first step: low, then none; the answer: medium, low, then none.
+    expect(calls).toHaveLength(5);
+    expect("reasoning_effort" in (sent(calls[1]) as unknown as Record<string, unknown>)).toBe(false);
+    expect((sent(calls[3]) as unknown as Record<string, unknown>).reasoning_effort).toBe("low");
+    expect("reasoning_effort" in (sent(calls[4]) as unknown as Record<string, unknown>)).toBe(false);
   });
 
   it("remembers the model it was asked to write with for the next question, on any device", async () => {
@@ -522,7 +541,8 @@ describe("a rules question", () => {
     const third = await rulesCall(question(), ownerToken);
     expect(third.status).toBe(400);
     expect(((await third.json()) as { error: string }).error).toBe("You've asked 2 rules questions today; more tomorrow.");
-    expect(calls).toHaveLength(2);
+    // Two requests per question (the rules first, then the answer), none for the refused one.
+    expect(calls).toHaveLength(4);
   });
 
   it("says which card it couldn't find, and asks nothing", async () => {
