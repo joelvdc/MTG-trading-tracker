@@ -15,6 +15,7 @@ import {
   resetPending,
   summarise,
 } from "@/lib/bytesout";
+import { last30 } from "@/lib/history30";
 
 describe("bytes sent per address (2026-12-04)", () => {
   beforeEach(() => {
@@ -49,6 +50,21 @@ describe("bytes sent per address (2026-12-04)", () => {
     expect(r.previous?.day).toBe("2026-12-04");
     // Garbage in the table starts over.
     expect(mergeRecord({} as never, "2026-12-05", {}).today).toEqual({ day: "2026-12-05", paths: {} });
+  });
+
+  it("keeps the bytes of the last 30 days, started from older records' two days", () => {
+    const old = { today: { day: "2026-12-04", paths: { "/a": { b: 40, n: 1 } } }, previous: { day: "2026-12-03", paths: { "/b": { b: 2, n: 1 } } } };
+    let r = mergeRecord(old, "2026-12-04", { "/a": { b: 10, n: 1 } });
+    expect(r.history).toEqual({ "2026-12-03": 2, "2026-12-04": 50 });
+    r = mergeRecord(r, "2027-01-02", { "/a": { b: 1, n: 1 } });
+    expect(r.history).toEqual({ "2026-12-04": 50, "2027-01-02": 1 });
+    expect(last30(r.history, "2027-01-02")).toEqual({ gigabytes: 0, since: "2026-12-04", days: 2 });
+    expect(last30({ "2026-12-01": 6_000_000_000, "2026-12-05": 3_456_000_000, "2026-11-01": 9e9 }, "2026-12-05")).toEqual({
+      gigabytes: 9.46,
+      since: "2026-12-01",
+      days: 2,
+    });
+    expect(last30(undefined, "2026-12-05")).toEqual({ gigabytes: 0, since: null, days: 0 });
   });
 
   it("summarises a day heaviest first", () => {

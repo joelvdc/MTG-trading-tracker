@@ -60,9 +60,12 @@ describe("Blob files kept in memory (2026-11-27)", () => {
     const day = Date.UTC(2026, 10, 27, 12);
     // At the same time, as a page reading several files does.
     await Promise.all([countDownload("a", 100, day), countDownload("a", 50, day), countDownload("b", 10, day)]);
-    expect(await blobDownloads(day)).toEqual({ day: "2026-11-27", count: 3, bytes: 160, files: { a: 2, b: 1 } });
-    expect(await blobDownloads(day + 86_400_000)).toEqual({ day: "2026-11-28", count: 0, bytes: 0, files: {} });
+    expect(await blobDownloads(day)).toEqual({ day: "2026-11-27", count: 3, bytes: 160, files: { a: 2, b: 1 }, history: { "2026-11-27": 160 } });
+    expect(await blobDownloads(day + 86_400_000)).toEqual({ day: "2026-11-28", count: 0, bytes: 0, files: {}, history: { "2026-11-27": 160 } });
     await countDownload("a", 5, day + 86_400_000);
-    expect((await blobDownloads(day + 86_400_000))?.count).toBe(1);
+    expect(await blobDownloads(day + 86_400_000)).toMatchObject({ count: 1, history: { "2026-11-27": 160, "2026-11-28": 5 } });
+    // 30 days later the first day has dropped out.
+    await countDownload("a", 7, day + 30 * 86_400_000);
+    expect((await blobDownloads(day + 30 * 86_400_000))?.history).toEqual({ "2026-11-28": 5, "2026-12-27": 7 });
   });
 });

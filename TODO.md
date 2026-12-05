@@ -27,6 +27,9 @@ history, the release notes and `web/README.md`.)
   (31 KB instead of 99 KB a page), and Browse cards no longer reads the 2 MB price file from Blob for the exchange rate
   (a small copy in the database instead, saved by the daily price job). The connector was already light (a few KB per
   answer, no Blob).
+- **Website (2026-12-05): 30-day Vercel totals.** `/api/health` → `bytesOut.last30` and `blobDownloads.last30`
+  (GB, first day, days counted); the health check reports both and warns above 8 GB of 10. Counting started
+  2026-12-05, so the totals stay partial (days < 30) until early January; Vercel's own gauge still holds older heavy days.
 - **Still to do from 2026-12-04:** after a day or two of normal use, read `bytesOut.yesterday.top` on `/api/health`
   and plan a fix for the heaviest pages (Vercel transfer was near its limit).
 - **Waiting on the owner:** update phones to 1.131 and try Browse cards; from before: try a 3-player table and the deck

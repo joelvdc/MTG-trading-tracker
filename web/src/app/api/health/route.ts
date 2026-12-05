@@ -7,6 +7,7 @@ import { keptCompRules } from "@/lib/comprules";
 import { accountStore } from "@/lib/accounts";
 import { blobDownloads } from "@/lib/blobcache";
 import { bytesOut, summarise } from "@/lib/bytesout";
+import { last30 } from "@/lib/history30";
 import { loadPreconIndex } from "@/lib/preconindex";
 import { loadPrices } from "@/lib/pricestore";
 import { mailReady } from "@/lib/mailer";
@@ -149,11 +150,14 @@ export async function GET() {
     // Real downloads of the Blob files today (UTC), by the pages and the phones (2026-11-27): how many, megabytes, per
     // file. Normally a few dozen a day; hundreds mean the in-memory copies stopped being reused (Vercel's free Blob
     // transfer is 10 GB a month).
-    blobDownloads: await blobDownloads().then((d) => d && { day: d.day, count: d.count, megabytes: Math.round(d.bytes / 100_000) / 10, files: d.files }).catch(() => null),
+    // last30: the last 30 days' total (counted since 2026-12-05), as Vercel's usage page adds it up.
+    blobDownloads: await blobDownloads()
+      .then((d) => d && { day: d.day, count: d.count, megabytes: Math.round(d.bytes / 100_000) / 10, files: d.files, last30: last30(d.history, d.day) })
+      .catch(() => null),
     // What the website's server code sent out (2026-12-04), today and yesterday (UTC): megabytes, answers and the 15
     // heaviest addresses. Vercel's free plan allows 10 GB a month of this ("Fast Origin Transfer"), about 330 MB a day.
     bytesOut: await bytesOut()
-      .then((r) => r && { today: summarise(r.today), yesterday: summarise(r.previous) })
+      .then((r) => r && { today: summarise(r.today), yesterday: summarise(r.previous), last30: last30(r.history, r.today.day) })
       .catch(() => null),
     configured: Boolean(process.env.SESSION_SECRET && process.env.NEXTCLOUD_SERVER && process.env.ALLOWED_USERS),
   });

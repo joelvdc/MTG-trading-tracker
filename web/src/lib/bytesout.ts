@@ -5,6 +5,7 @@
 // for that, and copies often live only a few minutes). /api/health shows today's and yesterday's
 // totals with the heaviest addresses. Only a statistic: copies saving at the same moment may lose a few counts.
 import { OutgoingMessage } from "node:http";
+import { addToHistory, type History } from "./history30";
 
 /** How long after an answer a running copy adds its counts to the database (a small read and write), so the answers
  * of one page visit are saved together. */
@@ -26,11 +27,15 @@ export interface BytesDay {
   paths: Record<string, PathBytes>;
 }
 
-/** What the jobs table holds: today, and the day before (so a check on any hour sees a whole day). */
+/** What the jobs table holds: today, and the day before (so a check on any hour sees a whole day), and the bytes of
+ * each of the last 30 days (since 2026-12-05; Vercel's limit is per 30 days). */
 export interface BytesRecord {
   today: BytesDay;
   previous: BytesDay | null;
+  history?: History;
 }
+
+const dayBytes = (paths: Record<string, PathBytes> | undefined) => Object.values(paths ?? {}).reduce((s, v) => s + v.b, 0);
 
 /**
  * The address an answer is counted under: no query, numbers and long ids turned into ":id" (one line per page, not per
@@ -62,9 +67,17 @@ export function addPaths(into: Record<string, PathBytes>, add: Record<string, Pa
 /** The stored record with [add] counted on [day]: a new day moves today to previous. */
 export function mergeRecord(old: BytesRecord | null | undefined, day: string, add: Record<string, PathBytes>): BytesRecord {
   const valid = old && old.today && typeof old.today.day === "string" && old.today.paths ? old : null;
-  if (valid && valid.today.day === day) return { today: { day, paths: addPaths({ ...valid.today.paths }, add) }, previous: valid.previous ?? null };
+  // Records from before the history: start it from the two days they hold.
+  let seed: unknown = valid?.history;
+  if (valid && !seed) {
+    seed = {};
+    if (valid.previous?.day) seed = addToHistory(seed, valid.previous.day, dayBytes(valid.previous.paths));
+    seed = addToHistory(seed, valid.today.day, dayBytes(valid.today.paths));
+  }
+  const history = addToHistory(seed, day, dayBytes(add));
+  if (valid && valid.today.day === day) return { today: { day, paths: addPaths({ ...valid.today.paths }, add) }, previous: valid.previous ?? null, history };
   const previous = valid ? (valid.today.day < day ? valid.today : valid.previous) : null;
-  return { today: { day, paths: addPaths({}, add) }, previous: previous ?? null };
+  return { today: { day, paths: addPaths({}, add) }, previous: previous ?? null, history };
 }
 
 /** A day as /api/health shows it: megabytes, answers and the [top] heaviest addresses. */

@@ -5,6 +5,7 @@
 // only when that changed. Each real download is counted per day ([blobDownloads], shown by /api/health).
 import { gunzipSync } from "node:zlib";
 import { get, head } from "@vercel/blob";
+import { addToHistory, type History } from "./history30";
 // The accounts database is loaded only when a download is counted (on the server): carddetails.ts imports this file
 // and the collection page runs part of carddetails.ts in the browser, where the database code can't load (2026-11-27).
 const accounts = () => import("./accounts").then((m) => m.accountStore());
@@ -68,12 +69,14 @@ export function blobCache<T>(path: string): BlobCache<T> {
   };
 }
 
-/** The day's Blob downloads by the pages and the phones: how many, how many bytes, and per file. */
+/** The day's Blob downloads by the pages and the phones: how many, how many bytes, and per file; and the bytes of each
+ * of the last 30 days (since 2026-12-05; Vercel's limit is per 30 days). */
 export interface BlobDownloads {
   day: string;
   count: number;
   bytes: number;
   files: Record<string, number>;
+  history?: History;
 }
 
 const JOB = "blobdownloads";
@@ -93,7 +96,10 @@ async function addDownload(path: string, bytes: number, now: number): Promise<vo
     if (!store) return;
     const day = new Date(now).toISOString().slice(0, 10);
     const old = (await store.job(JOB))?.info as unknown as BlobDownloads | undefined;
+    // Records from before the history: start it from the day they hold.
+    const seed = old?.history ?? (old?.day ? addToHistory({}, old.day, old.bytes ?? 0) : {});
     const d: BlobDownloads = old?.day === day ? old : { day, count: 0, bytes: 0, files: {} };
+    d.history = addToHistory(seed, day, bytes);
     d.count++;
     d.bytes += bytes;
     d.files[path] = (d.files[path] ?? 0) + 1;
@@ -109,5 +115,5 @@ export async function blobDownloads(now = Date.now()): Promise<BlobDownloads | n
   if (!store) return null;
   const day = new Date(now).toISOString().slice(0, 10);
   const d = (await store.job(JOB).catch(() => null))?.info as unknown as BlobDownloads | undefined;
-  return d?.day === day ? d : { day, count: 0, bytes: 0, files: {} };
+  return d?.day === day ? d : { day, count: 0, bytes: 0, files: {}, history: d?.history ?? (d?.day ? { [d.day]: d.bytes ?? 0 } : {}) };
 }
