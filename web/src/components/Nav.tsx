@@ -45,6 +45,18 @@ function TileIcon({ children }: { children: ReactNode }) {
 /** The shortcuts in the Explore panel, in the order the panel shows them. */
 const SHORTCUTS: Shortcut[] = [
   {
+    href: "/cards",
+    title: "Browse cards",
+    note: "Search every Magic card",
+    icon: (
+      <>
+        <rect x="4" y="3" width="11" height="15" rx="1.5" />
+        <circle cx="15.5" cy="15.5" r="3.5" />
+        <path d="M18 18l3 3" />
+      </>
+    ),
+  },
+  {
     href: "/precons",
     title: "Commander precons",
     note: "Browse every Commander precon",
@@ -131,7 +143,7 @@ export function TopBar({
   page,
   folder,
 }: {
-  page: "collection" | "stats" | "decks" | "games" | "orders" | "trades" | "settings" | "precons" | "rules";
+  page: "collection" | "stats" | "decks" | "games" | "orders" | "trades" | "settings" | "precons" | "rules" | "cards";
   folder?: string;
 }) {
   useEffect(() => {
@@ -172,7 +184,7 @@ export function TopBar({
           {link("/trades", "Trades", page === "trades")}
           <span className="nav-divider" aria-hidden="true" />
           <details className="menu explore">
-            <summary className={page === "precons" || page === "rules" ? "nav-link on" : "nav-link"}>Explore ▾</summary>
+            <summary className={page === "precons" || page === "rules" || page === "cards" ? "nav-link on" : "nav-link"}>Explore ▾</summary>
             <div className="menu-items explore-panel">
               {SHORTCUTS.map((s) => (
                 <Link key={s.href} href={s.href} className="explore-tile" onClick={closeMenu}>

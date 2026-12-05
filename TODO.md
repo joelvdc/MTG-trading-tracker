@@ -14,23 +14,24 @@ How to use this file:
 (Trimmed on 2026-11-02 and tidied on 2026-11-12: finished plans and design notes were removed; they are in the git
 history, the release notes and `web/README.md`.)
 
-## Right now (2026-12-04, app 1.130)
-- **Newest: app 1.130 (2026-12-04).** Life tracker: commander damage shows a +N/−N by its box for a moment; every
-  panel's life total is the same size (the lone panel of a 3- or 5-player table used to be bigger); the seat/deck
-  picker opens at full height and loads only the rows on screen, so it scrolls instead of resizing.
-- **Website (2026-12-04): Vercel transfer counter.** Fast Origin Transfer was at 9.2 of 10 GB (30 days), Blob transfer
-  at 8 of 10 GB (mostly from before the 2026-11-27 fix). `/api/health` now has `bytesOut` (today and yesterday,
-  heaviest addresses first; `lib/bytesout.ts`). **Next:** after a day or two of normal use, read
-  `bytesOut.yesterday.top`, plan a fix for the heaviest pages.
-- **Still from 1.129:** New chat in the rules chat (app top bar; on the website next to Kept chats).
-- **Website key (2026-12-04):** the owner swapped `MISTRAL_API_KEY` on Vercel from a Vibe key to a Studio key (pay per
-  use). Mistral Large 4 answered on the live website with it. Answers still cite wrong rule numbers at times (model,
-  not key).
-- **Waiting on the owner:** update phones to 1.130, try a 3-player table and the deck picker, and try Mistral Large 4 once on a phone. Still from before: open
-  Kept chats once on each phone; Neon's Network transfer; Vercel's Usage page; Zur's combo share; the playtester
-  checks; "Show cards I own" colours; email/"Forgot password?"; Compare with a real Archidekt link; email to
-  support@moxfield.com; EDHREC/Archidekt.
-- **Expected to look odd:** the bottom panel of a 3-player table now has empty room around its total (on purpose). AI answers vary; a slow thinking model sits on "Thinking…" for a minute or more.
+## Right now (2026-12-05, app 1.131)
+- **Newest: app 1.131 + website (2026-12-05).** Browse cards: search every Magic card with filters (colours /
+  identity, type, mana value, rarity, format, set, max price, owned), sort, pictures or list; a card opens the usual
+  window (text, rulings, prices, decks, add to deck / maybeboard / wishlist). App: Collection → ⋮ → Browse cards.
+  Website: Explore → Browse cards (`/cards`; Versions tab lists every printing).
+- **Claude connector (website, 2026-12-05):** Settings → Claude connector makes a secret address
+  (`/api/mcp/<key>`, read-only MCP: overview, list_decks, get_deck, search_collection, list_collection, check_cards,
+  wishlist). **Waiting on the owner:** make the address and add it in claude.ai → Settings → Connectors → Add custom
+  connector (once; works in the Claude apps, claude.ai and Claude Code). Then a new session can be asked for deck advice.
+- **Still to do from 2026-12-04:** after a day or two of normal use, read `bytesOut.yesterday.top` on `/api/health`
+  and plan a fix for the heaviest pages (Vercel transfer was near its limit).
+- **Waiting on the owner:** update phones to 1.131 and try Browse cards; from before: try a 3-player table and the deck
+  picker, Mistral Large 4 once on a phone, Kept chats once on each phone; Neon's Network transfer; Vercel's Usage page;
+  Zur's combo share; the playtester checks; "Show cards I own" colours; email/"Forgot password?"; Compare with a real
+  Archidekt link; email to support@moxfield.com; EDHREC/Archidekt.
+- **Expected to look odd:** "I own" / "I don't own" on Browse cards filter Scryfall's pages, so a page can show fewer
+  cards than the total says (the count then reads "N shown"). Typing plain words also finds cards that only mention them
+  in their rules text; cards whose name matches come first.
 
 ## Finished: deck builder parity (green light 2026-11-15, all five releases done 2026-11-16)
 Owner: "keep improving" local and imported decks against Archidekt/Moxfield. Green light for everything; DeepSeek
@@ -146,6 +147,7 @@ for later:
   full-screen pictures. The life tracker stays on the phone.
 
 ## Done
+- 1.131 (2026-12-05): Browse cards (app and website), Claude connector on the website (Settings → Claude connector)
 - 1.130 (2026-12-04): commander damage +N/−N by its box, same-size life totals on every panel, deck picker opens at
   full height and scrolls smoothly
 - 1.129 (2026-12-04): New chat in the rules chat (app and website)

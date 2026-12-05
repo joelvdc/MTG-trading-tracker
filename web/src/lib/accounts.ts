@@ -156,6 +156,14 @@ export interface AccountStore {
   backupTarget(accountId: number): Promise<BackupTarget | null>;
   setBackupTarget(accountId: number, target: BackupTarget | null): Promise<void>;
   /** The account's own AI key for the AI primers; null when it has none. */
+  /** The account's Claude connector key (lib/connector.ts): only its SHA-256 is kept; null when there is none. */
+  connector(accountId: number): Promise<ConnectorKey | null>;
+  /** Saves a new connector key's hash (replacing the old one), or deletes it with null. */
+  setConnector(accountId: number, key: ConnectorKey | null): Promise<void>;
+  /** The account a connector key's hash belongs to, or null. */
+  connectorAccount(keyHash: string): Promise<number | null>;
+  /** Counts one use of the connector. */
+  usedConnector(keyHash: string, now: number): Promise<void>;
   aiKey(accountId: number): Promise<AiKey | null>;
   /** Saves or replaces the account's key; null removes it. */
   setAiKey(accountId: number, key: AiKey | null): Promise<void>;
@@ -267,6 +275,14 @@ export interface AccountStore {
 
 /** What a shared link opens (the share pages, /s/<code>). */
 export type ShareKind = "deck" | "game" | "binder" | "collection" | "wishlist";
+
+/** A Claude connector key (Settings → Claude connector): its hash, when it was made, how often and when last used. */
+export interface ConnectorKey {
+  keyHash: string;
+  createdAt: number;
+  uses: number;
+  lastUsed: number | null;
+}
 
 /**
  * A shared link: a page anyone with the address can open without logging in. [target] is the deck id, the game uid,
@@ -385,6 +401,7 @@ export function memoryStore(): AccountStore {
   const backups = new Map<number, Map<string, Uint8Array>>();
   const targets = new Map<number, BackupTarget>();
   const aiKeys = new Map<number, AiKey>();
+  const connectors = new Map<number, ConnectorKey>();
   const limitRows = new Map<number, AiLimits>();
   const modelRows = new Map<number, Map<AiFeature, AiModelChoice>>();
   const chatRows = new Map<number, Map<string, RulesChatRow>>();
@@ -497,6 +514,18 @@ export function memoryStore(): AccountStore {
     setBackupTarget: async (id, t) => {
       if (t) targets.set(id, t);
       else targets.delete(id);
+    },
+    connector: async (id) => {
+      const k = connectors.get(id);
+      return k ? { ...k } : null;
+    },
+    setConnector: async (id, k) => {
+      if (k) connectors.set(id, { ...k });
+      else connectors.delete(id);
+    },
+    connectorAccount: async (hash) => [...connectors.entries()].find(([, k]) => k.keyHash === hash)?.[0] ?? null,
+    usedConnector: async (hash, now) => {
+      for (const k of connectors.values()) if (k.keyHash === hash) Object.assign(k, { uses: k.uses + 1, lastUsed: now });
     },
     aiKey: async (id) => aiKeys.get(id) ?? null,
     setAiKey: async (id, k) => {
@@ -783,6 +812,13 @@ const SCHEMA = [
      day TEXT NOT NULL,
      prices JSONB NOT NULL,
      PRIMARY KEY (account_id, day))`,
+  // 2026-12-05: each account's Claude connector key (lib/connector.ts), only its SHA-256.
+  `CREATE TABLE IF NOT EXISTS connector_keys (
+     account_id INTEGER PRIMARY KEY REFERENCES accounts(id) ON DELETE CASCADE,
+     key_hash TEXT NOT NULL UNIQUE,
+     created_at BIGINT NOT NULL,
+     uses INTEGER NOT NULL DEFAULT 0,
+     last_used BIGINT)`,
   // 2026-11-18: each account's own AI key (sealed with SESSION_SECRET), for the AI deck primers.
   `CREATE TABLE IF NOT EXISTS ai_keys (
      account_id INTEGER PRIMARY KEY REFERENCES accounts(id) ON DELETE CASCADE,
@@ -985,6 +1021,23 @@ export function sqlStore(run: (text: string, params: unknown[]) => Promise<Row[]
         ? await q("INSERT INTO backup_targets (account_id, target) VALUES ($1, $2) ON CONFLICT (account_id) DO UPDATE SET target = EXCLUDED.target", [id, JSON.stringify(t)])
         : await q("DELETE FROM backup_targets WHERE account_id = $1", [id])),
     withBackupTargets: async () => (await q("SELECT account_id, target FROM backup_targets")).map((r) => ({ accountId: num(r.account_id), target: r.target as BackupTarget })),
+    connector: async (id) => {
+      const r = (await q("SELECT * FROM connector_keys WHERE account_id = $1", [id]))[0];
+      return r ? { keyHash: String(r.key_hash), createdAt: num(r.created_at), uses: num(r.uses), lastUsed: r.last_used == null ? null : num(r.last_used) } : null;
+    },
+    setConnector: async (id, k) =>
+      void (k
+        ? await q(
+            `INSERT INTO connector_keys (account_id, key_hash, created_at, uses, last_used) VALUES ($1, $2, $3, $4, $5)
+             ON CONFLICT (account_id) DO UPDATE SET key_hash = EXCLUDED.key_hash, created_at = EXCLUDED.created_at, uses = EXCLUDED.uses, last_used = EXCLUDED.last_used`,
+            [id, k.keyHash, k.createdAt, k.uses, k.lastUsed],
+          )
+        : await q("DELETE FROM connector_keys WHERE account_id = $1", [id])),
+    connectorAccount: async (hash) => {
+      const r = (await q("SELECT account_id FROM connector_keys WHERE key_hash = $1", [hash]))[0];
+      return r ? num(r.account_id) : null;
+    },
+    usedConnector: async (hash, now) => void (await q("UPDATE connector_keys SET uses = uses + 1, last_used = $2 WHERE key_hash = $1", [hash, now])),
     aiKey: async (id) => {
       const r = (await q("SELECT * FROM ai_keys WHERE account_id = $1", [id]))[0];
       return r ? { provider: String(r.provider), sealedKey: String(r.sealed_key), savedAt: num(r.saved_at) } : null;

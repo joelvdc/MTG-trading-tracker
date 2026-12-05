@@ -112,6 +112,7 @@ import com.mtgtrader.data.WishlistRow
 import android.content.Intent
 import androidx.compose.material.icons.automirrored.filled.ShowChart
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.ImageSearch
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.TaskAlt
@@ -594,6 +595,11 @@ fun CollectionScreen(nav: NavController) {
                                 if (target == null) scope.launch { snackbar.showSnackbar("This binder isn't synced yet. Sync (Settings → Sync), then try again.") }
                                 else shareFromWebsite("binder", target, "MTG Trader: ${currentBinder?.name ?: Binder.UNSORTED_NAME}")
                             },
+                        )
+                        DropdownMenuItem(
+                            text = { Text("Browse cards") },
+                            leadingIcon = { Icon(Icons.Default.ImageSearch, null) },
+                            onClick = { menu = false; nav.navigate("browse") },
                         )
                         if (!wish) DropdownMenuItem(
                             text = { Text(if (tradeBinderId > 0) "Update trade binder…" else "Make a trade binder…") },

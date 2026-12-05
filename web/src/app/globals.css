@@ -5071,3 +5071,45 @@ div.primer-ai-body {
   font-size: 14px;
   white-space: pre-wrap;
 }
+
+/* Browse cards (/cards): a wide search box, small set and price boxes, the deck picker and printings in the card window. */
+.browse-search {
+  flex: 1 1 320px;
+}
+.controls .browse-short {
+  flex: 0 0 120px;
+  width: 120px;
+}
+.browse-add {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  margin: 6px 0;
+}
+.browse-prints li {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+.link-btn {
+  background: none;
+  border: none;
+  padding: 0;
+  color: var(--accent);
+  cursor: pointer;
+  font: inherit;
+  text-align: left;
+}
+.link-btn.on {
+  font-weight: 600;
+  color: var(--text);
+}
+.connector-url {
+  display: block;
+  padding: 8px;
+  border-radius: 6px;
+  background: var(--surface);
+  word-break: break-all;
+  user-select: all;
+}

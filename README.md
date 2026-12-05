@@ -99,6 +99,14 @@ turn on two-step login with an authenticator app.
   and its bracket range ("Spicy (bracket 3-4)") and link, mana stats and the chance to cast your commander on time.
 - A **Commander legality check**: banned cards, cards outside the commander's colours, extra copies, the card count,
   and whether the commander (or a pair of partners, a Background, a Doctor and companion) may lead.
+- **Browse cards** (Collection → ⋮ → Browse cards, and Explore → Browse cards on the website): search every Magic card
+  by name or rules text (Scryfall's own search words work too), filter by colours (including, exactly or fitting a
+  commander's identity), type, mana value, rarity, format, set, highest price and whether you own it, sort by name,
+  price, mana value, EDHREC popularity or newest, as pictures or a list; a card opens its window with the text,
+  rulings, prices, the decks that play it and buttons to add it to a deck, a maybeboard or the wishlist.
+- **Claude connector** (website, Settings → Claude connector): a secret address you add to Claude as a custom
+  connector, so Claude can read (never change) your collection, decks and wishlist when you ask it for card or deck
+  advice.
 - Recommendations with the cards you already own marked, filtered by new, owned and card type, sent straight to the
   deck, its maybeboard or the wishlist (a deck from a link keeps a maybeboard of its own in the app and on the
   website); on the website also for the decks you pick at once, to find cards that fit several of them (decks whose

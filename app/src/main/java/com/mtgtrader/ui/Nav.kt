@@ -245,6 +245,7 @@ fun AppNav() {
                 RecommendationsScreen(nav, it.arguments?.getLong("id") ?: 0L)
             }
             composable("tradebinder") { TradeBinderScreen(nav) }
+            composable("browse") { BrowseCardsScreen(nav) }
             // The collection's sort and "Find these cards" (since 1.104).
             composable("sort") { SortScreen(nav) }
             composable("findcards?deck={deck}", arguments = listOf(navArgument("deck") { type = NavType.LongType; defaultValue = 0L })) {

@@ -8,6 +8,7 @@ import { RecSettingsPanel } from "@/components/RecTiles";
 import { SharedLinksPanel } from "@/components/SharePanel";
 import { EmailPanel } from "@/components/EmailPanel";
 import { AiKeyPanel } from "@/components/AiKeyPanel";
+import { ConnectorPanel } from "@/components/ConnectorPanel";
 import { ThemePanel } from "@/components/ThemePanel";
 import { TwoFactorPanel } from "@/components/TwoFactorPanel";
 import { api, peek } from "@/components/api";
@@ -49,6 +50,7 @@ export default function SettingsPage() {
           <RecSettingsPanel />
           <EmailPanel />
           <AiKeyPanel />
+          <ConnectorPanel />
           <SharedLinksPanel />
           <BackupsPanel />
           <TwoFactorPanel />

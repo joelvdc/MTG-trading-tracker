@@ -164,12 +164,16 @@ object ScryfallLimits {
         retryAfter?.trim()?.toLongOrNull()?.takeIf { it in 1..300 }?.times(1000) ?: DEFAULT_WAIT_MS
 }
 
+/** One page of Browse cards. */
+data class BrowsePage(val cards: List<ScryCard>, val total: Int, val hasMore: Boolean)
+
 /** A name suggestion: a card name, or a flavor name ("Barrow-Downs") printed on some copies of [realName]. */
 data class NameSuggestion(val label: String, val realName: String? = null)
 
 @Serializable
 private data class ScryList(
     val data: List<ScryCard> = emptyList(),
+    @SerialName("total_cards") val totalCards: Int = 0,
     @SerialName("has_more") val hasMore: Boolean = false,
     @SerialName("next_page") val nextPage: String? = null,
 )
@@ -330,6 +334,18 @@ class ScryfallApi(private val http: OkHttpClient) {
     suspend fun random(query: String): ScryCard? {
         val body = call(url("cards/random", "q" to query)) ?: return null
         return json.decodeFromString<ScryCard>(body)
+    }
+
+    /**
+     * Browse cards (since 1.131): one page (175 cards, one printing each) of a search, sorted, paper cards only, with
+     * Scryfall's count of matching cards and whether there is a next page. An empty page for "no cards found"; a
+     * search Scryfall can't read fails with its own message.
+     */
+    suspend fun browse(query: String, order: BrowseOrder, page: Int): BrowsePage {
+        val u = url("cards/search", "q" to "($query) game:paper", "unique" to "cards", "order" to order.key, "dir" to order.dir, "page" to page.toString())
+        val body = call(u) ?: return BrowsePage(emptyList(), 0, false)
+        val list = json.decodeFromString<ScryList>(body)
+        return BrowsePage(seen(list.data.filter { !it.digital }), list.totalCards, list.hasMore)
     }
 
     /** Free-form Scryfall search (e.g. `set:mkm`), first page only. */

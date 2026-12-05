@@ -1,0 +1,140 @@
+// Browse cards (/cards): the filters turned into one Scryfall search, shared by the page and the server route.
+// The app's BrowseQuery.kt builds the same search; test/browse.test.ts and the app's BrowseQueryTest check both.
+import type { Currency } from "./money";
+import type { CardRef } from "./syncfile";
+
+export type ColorMode = "includes" | "exactly" | "identity";
+export type BrowseOrder = "name" | "eur" | "cmc" | "edhrec" | "released";
+export type OwnedFilter = "" | "yes" | "no";
+
+export interface BrowseFilters {
+  text: string;
+  /** Any of W U B R G C. */
+  colors: string[];
+  colorMode: ColorMode;
+  /** "", or a Scryfall type word (creature, instant, …, "legendary creature"). */
+  type: string;
+  /** "", "0"…"6", or "7" for 7 and more. */
+  mv: string;
+  rarity: string;
+  /** A set code ("mh3"), as typed. */
+  set: string;
+  /** "", or a Scryfall format (commander, modern, …). */
+  format: string;
+  /** Highest price in euros, as typed ("" for no limit). */
+  maxEur: string;
+  owned: OwnedFilter;
+  order: BrowseOrder;
+}
+
+export const NO_FILTERS: BrowseFilters = {
+  text: "",
+  colors: [],
+  colorMode: "includes",
+  type: "",
+  mv: "",
+  rarity: "",
+  set: "",
+  format: "",
+  maxEur: "",
+  owned: "",
+  order: "name",
+};
+
+export const TYPES = ["creature", "legendary creature", "instant", "sorcery", "artifact", "enchantment", "planeswalker", "land", "battle"];
+export const RARITIES = ["common", "uncommon", "rare", "mythic"];
+export const FORMATS = ["commander", "standard", "pioneer", "modern", "legacy", "vintage", "pauper", "brawl"];
+export const ORDERS: { key: BrowseOrder; label: string }[] = [
+  { key: "name", label: "Name" },
+  { key: "eur", label: "Price" },
+  { key: "cmc", label: "Mana value" },
+  { key: "edhrec", label: "Popularity (EDHREC)" },
+  { key: "released", label: "Newest" },
+];
+
+/** Typed text that already uses Scryfall's search words (t:, o:, mv<=3, !"Name", …) goes to Scryfall as it is. */
+const SYNTAX = /[:<>=!]/;
+
+/** One word or "a quoted phrase" of plain text: in the name or in the rules text. */
+function plainPart(w: string): string {
+  const v = w.replace(/^"|"$/g, "").replace(/["\\]/g, "");
+  if (!v) return "";
+  const q = /\s/.test(v) ? `"${v}"` : v;
+  return `(name:${q} or o:${q})`;
+}
+
+/** The Scryfall search for [f] (without the sort order); "" when nothing is asked for. */
+export function browseQuery(f: BrowseFilters): string {
+  const parts: string[] = [];
+  const text = f.text.trim().slice(0, 300);
+  if (text) {
+    if (SYNTAX.test(text)) parts.push(`(${text})`);
+    else for (const w of text.match(/"[^"]*"|\S+/g) ?? []) {
+      const p = plainPart(w);
+      if (p) parts.push(p);
+    }
+  }
+  // In WUBRG order, whatever order they were picked in.
+  const colors = [..."WUBRGC"].filter((c) => f.colors.includes(c));
+  if (colors.length) {
+    // Colourless only makes sense on its own.
+    const c = colors.join("").toLowerCase();
+    if (colors.includes("C")) parts.push(f.colorMode === "identity" ? "id:c" : "c:c");
+    else parts.push(f.colorMode === "identity" ? `id<=${c}` : f.colorMode === "exactly" ? `c=${c}` : `c>=${c}`);
+  }
+  if (f.type && TYPES.includes(f.type)) parts.push(f.type.split(" ").map((t) => `t:${t}`).join(" "));
+  if (/^[0-7]$/.test(f.mv)) parts.push(f.mv === "7" ? "mv>=7" : `mv=${f.mv}`);
+  if (RARITIES.includes(f.rarity)) parts.push(`r:${f.rarity}`);
+  const set = f.set.trim().toLowerCase();
+  if (/^[a-z0-9]{2,6}$/.test(set)) parts.push(`s:${set}`);
+  if (FORMATS.includes(f.format)) parts.push(`f:${f.format}`);
+  const eur = Number(f.maxEur.replace(",", "."));
+  if (f.maxEur.trim() && Number.isFinite(eur) && eur >= 0) parts.push(`eur<=${eur}`);
+  return parts.join(" ");
+}
+
+/**
+ * Plain search words: the cards whose name has every word come first (Scryfall can't rank, and "sol ring" also finds
+ * cards that only mention "sol" in their text), each group in the order given. Text with Scryfall's own words is left as it is.
+ */
+export function nameFirst<T>(cards: T[], text: string, nameOf: (c: T) => string): T[] {
+  const t = text.trim().toLowerCase();
+  if (!t || SYNTAX.test(t)) return cards;
+  const words = (t.match(/"[^"]*"|\S+/g) ?? []).map((w) => w.replace(/"/g, "")).filter(Boolean);
+  const hit = (c: T) => words.every((w) => nameOf(c).toLowerCase().includes(w));
+  return [...cards.filter(hit), ...cards.filter((c) => !hit(c))];
+}
+
+/** Scryfall's sort direction for each order: cheapest, lowest mana value, most popular and newest first. */
+export function orderDir(o: BrowseOrder): "asc" | "desc" {
+  return o === "released" ? "desc" : "asc";
+}
+
+/** One card in the results (one printing per card name: Scryfall's own pick). */
+export interface BrowseCard {
+  card: CardRef;
+  typeLine: string;
+  manaCost: string | null;
+  cmc: number;
+  /** Copies in your collection, any printing. */
+  owned: number;
+  wished: boolean;
+}
+
+export interface BrowseDeck {
+  id: number;
+  name: string;
+  local: boolean;
+}
+
+export interface BrowseResult {
+  cards: BrowseCard[];
+  /** Scryfall's count of matching cards (before the owned filter). */
+  total: number;
+  /** The Scryfall page to ask for next, or null at the end. */
+  next: number | null;
+  currency: Currency;
+  perEuro: number;
+  readOnly: boolean;
+  decks: BrowseDeck[];
+}

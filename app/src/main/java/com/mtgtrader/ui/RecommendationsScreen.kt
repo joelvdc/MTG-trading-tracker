@@ -3,6 +3,9 @@ package com.mtgtrader.ui
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -115,7 +118,7 @@ private data class RecFilter(val type: String? = null, val owned: Owned = Owned.
             }
 }
 
-private fun nameKey(name: String) = name.substringBefore(" // ").trim().lowercase()
+internal fun nameKey(name: String) = name.substringBefore(" // ").trim().lowercase()
 
 /**
  * Card recommendations for a deck from EDHREC (in its own sections, with a longer list of recent
@@ -589,7 +592,7 @@ private fun androidx.compose.foundation.lazy.LazyListScope.recSection(
     }
 }
 
-private fun RecCard.stats(): String = listOfNotNull(
+internal fun RecCard.stats(): String = listOfNotNull(
     inclusionPct?.let { pct -> "in $pct% of ${"%,d".format(potentialDecks ?: 0)} decks" },
     synergy?.let { "synergy %+d%%".format((it * 100).roundToInt()) },
     score?.let { "score %.2f".format(it) },
@@ -597,7 +600,7 @@ private fun RecCard.stats(): String = listOfNotNull(
 ).joinToString(" · ")
 
 @Composable
-private fun RecRow(card: RecCard, owned: Int, price: PriceEntity?, priceType: PriceType, extra: String?, onImage: () -> Unit, onClick: () -> Unit) {
+internal fun RecRow(card: RecCard, owned: Int, price: PriceEntity?, priceType: PriceType, extra: String?, onImage: () -> Unit, onClick: () -> Unit) {
     val unit = (price?.toSet(false)?.best(priceType) ?: card.card?.fallbackEur).let { cm -> card.card?.let { com.mtgtrader.data.Pricing.unit(it.scryfallId, com.mtgtrader.data.Finish.NONFOIL, "NM", cm) } ?: cm }
     Row(Modifier.fillMaxWidth().clickable(onClick = onClick).padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
         // The picture opens the swipeable gallery; the rest of the row the card's window.
@@ -619,9 +622,10 @@ private fun RecRow(card: RecCard, owned: Int, price: PriceEntity?, priceType: Pr
 }
 
 @Composable
-private fun RecCardDialog(
+internal fun RecCardDialog(
     card: RecCard,
-    source: RecSource,
+    /** Where the card came from; null on Browse cards (no source line). */
+    source: RecSource?,
     owned: Int,
     price: PriceEntity?,
     priceType: PriceType,
@@ -672,7 +676,10 @@ private fun RecCardDialog(
                 if (tab == CardTab.VERSIONS) {
                     // Decks from Archidekt are read only (since 1.85): only local decks take a card into the deck. Every
                     // deck takes it into its maybeboard; a deck from Archidekt into its local maybeboard (since 1.86).
-                    decks.filter { !it.retired }.forEach { d ->
+                    // More than three decks (Browse cards, since 1.131): one deck picker instead of a row per deck.
+                    val active = decks.filter { !it.retired }
+                    if (active.size > 3) DeckPickRow(active, card.card != null, onAddToDeck, onAddToMaybe)
+                    else active.forEach { d ->
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
                             if (d.local) {
                                 Button(onClick = { onAddToDeck(d) }, enabled = card.card != null, modifier = Modifier.weight(1f)) {
@@ -713,7 +720,7 @@ private fun RecCardDialog(
                             }
                         }
                     }
-                    Text(
+                    if (source != null) Text(
                         when (source) {
                             RecSource.EDHREC -> "Recommendation data: EDHREC."
                             RecSource.RECOMMANDER -> "Recommendations by recommander.cards."
@@ -729,9 +736,33 @@ private fun RecCardDialog(
     )
 }
 
+/** One deck picked from a list, then "Add to deck" (local decks only) or "Maybeboard" (Browse cards, since 1.131). */
+@Composable
+private fun DeckPickRow(decks: List<Deck>, enabled: Boolean, onAddToDeck: (Deck) -> Unit, onAddToMaybe: (Deck) -> Unit) {
+    var picked by remember(decks) { mutableStateOf(decks.firstOrNull { it.local } ?: decks.first()) }
+    var open by remember { mutableStateOf(false) }
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Box {
+            OutlinedButton(onClick = { open = true }, modifier = Modifier.fillMaxWidth()) {
+                Text(picked.name, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+                Icon(Icons.Default.ArrowDropDown, "Pick a deck")
+            }
+            DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+                decks.forEach { d ->
+                    DropdownMenuItem(text = { Text(d.name, maxLines = 1, overflow = TextOverflow.Ellipsis) }, onClick = { picked = d; open = false })
+                }
+            }
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+            if (picked.local) Button(onClick = { onAddToDeck(picked) }, enabled = enabled, modifier = Modifier.weight(1f)) { Text("Add to deck") }
+            OutlinedButton(onClick = { onAddToMaybe(picked) }, enabled = enabled, modifier = Modifier.weight(1f)) { Text("Maybeboard") }
+        }
+    }
+}
+
 /** A recommendation as a picture (the Images view): the card's image and name; a tap opens its window. */
 @Composable
-private fun RecImageTile(card: RecCard, owned: Int, onOpen: () -> Unit) {
+internal fun RecImageTile(card: RecCard, owned: Int, onOpen: () -> Unit) {
     Column(Modifier.clickable(onClick = onOpen), horizontalAlignment = Alignment.CenterHorizontally) {
         AsyncImage(
             model = card.card?.imageUrl?.let(::largeImageUrl),

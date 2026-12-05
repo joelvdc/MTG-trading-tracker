@@ -118,7 +118,7 @@ last commit counted, so a push whose last commit didn't touch `web/` skipped the
   response writes and `lib/bytesout.ts` saves the counts to the `jobs` table about once a minute per running copy
   (Vercel's free plan has 10 GB a month of this "Fast Origin Transfer" and no breakdown of its own).
 - **Top bar** (`components/Nav.tsx`, 2026-11-17): Collection (the wishlist stays a binder inside it), Decks, Games, Trades, then **Explore ▾** (a
-  panel of tiles: Commander precons, Recommendations, Collection stats, Cards in several decks, Bracket cards, Trade
+  panel of tiles: Browse cards, Commander precons, Recommendations, Collection stats, Cards in several decks, Bracket cards, Trade
   binder) and the account menu on the right (Orders, Settings, Log out).
 - **Commander precons** (2026-11-17): `/precons` shows every Commander precon as tiles (commander art, colours),
   grouped by set, with search, colour and year filters. MTGJSON's `DeckList.json` has no commanders or colours, so the
@@ -194,6 +194,20 @@ last commit counted, so a push whose last commit didn't touch `web/` skipped the
   `EMAIL_FROM`); without them nothing is sent, Settings says so, and `/api/health` has `emailReady: false`. Every email
   has a stop link (`/api/email/stop?t=`: a page with a button, plus `List-Unsubscribe` one-click). "Send a test email
   now" sends this week's email without moving "last week" on.
+- **Browse cards** (`/cards`, app 1.131, `lib/browse.ts`, `/api/cards/browse`, `components/BrowseCardDialog.tsx`): the
+  filters become one Scryfall search (`browseQuery`; the app's `BrowseQuery.kt` builds the same, both tested with the
+  same cases): plain words look in the name or the rules text, text with Scryfall's own words (`:`, `<`, `>`, `=`, `!`)
+  goes as it is. The route asks Scryfall for one page (175 cards, `unique=cards`, paper only) and marks what you own and
+  want; "I own" / "I don't own" read up to 4 pages for one answer (stopping at 60 cards). Tiles are the recommendations'
+  `RecTile`; the card window has the deck picker (remembered per browser), wishlist, shop links, and the text, rulings
+  and every printing (choosing one changes the picture and what is added). Pictures load from Scryfall's own servers.
+- **Claude connector** (Settings → Claude connector, `lib/connector.ts`, `/api/mcp/<key>`, `/api/account/connector`):
+  a read-only MCP server (Streamable HTTP, answered as plain JSON, no sessions, `GET` 405) for Claude's custom
+  connectors. The address holds a 32-byte key (base64url, 43 characters), shown once; the table `connector_keys` keeps
+  only its SHA-256, when it was made and how often it was used. Tools: `overview`, `list_decks`, `get_deck` (by id or
+  part of the name or commander; categories, owned and missing copies, maybeboard, card notes, primer),
+  `search_collection`, `list_collection` (pages of names with copies), `check_cards`, `wishlist`. A new address replaces
+  the old one; Remove deletes it.
 
 ## Settings (Vercel environment variables)
 | Name | What |
