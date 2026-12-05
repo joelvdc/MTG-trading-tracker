@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { browseQuery, nameFirst, NO_FILTERS, orderDir } from "../src/lib/browse";
+import { browseQuery, fromRow, imageOf, nameFirst, NO_FILTERS, orderDir, toRow, type BrowseCard } from "../src/lib/browse";
 
 const q = (change: Partial<typeof NO_FILTERS>) => browseQuery({ ...NO_FILTERS, ...change });
 
@@ -44,5 +44,37 @@ describe("nameFirst", () => {
   it("leaves Scryfall searches and empty text as they are", () => {
     expect(nameFirst(names, "t:artifact ring", (n) => n)).toEqual(names);
     expect(nameFirst(names, "", (n) => n)).toEqual(names);
+  });
+});
+
+describe("compact rows", () => {
+  const card: BrowseCard = {
+    card: {
+      scryfallId: "fea89ca0-8070-4f28-9851-994314f9d248",
+      name: "Front // Back",
+      setCode: "mh3",
+      setName: "Modern Horizons 3",
+      collectorNumber: "12",
+      rarity: "rare",
+      imageUrl: imageOf("fea89ca0-8070-4f28-9851-994314f9d248"),
+      cardmarketId: 7,
+      fallbackEur: 1.5,
+      fallbackEurFoil: null,
+      hasNonFoil: true,
+      hasFoil: false,
+      foilType: null,
+      hasEtched: true,
+      flavorName: null,
+      cardmarketFoilId: null,
+    },
+    typeLine: "Creature — Elf",
+    manaCost: "{G}",
+    cmc: 1,
+    owned: 2,
+    wished: true,
+  };
+  it("come back as the same card", () => {
+    expect(fromRow(toRow(card))).toEqual(card);
+    expect(card.card.imageUrl).toBe("https://cards.scryfall.io/normal/front/f/e/fea89ca0-8070-4f28-9851-994314f9d248.jpg");
   });
 });

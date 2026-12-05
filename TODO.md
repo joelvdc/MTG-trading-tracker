@@ -23,6 +23,10 @@ history, the release notes and `web/README.md`.)
   (`/api/mcp/<key>`, read-only MCP: overview, list_decks, get_deck, search_collection, list_collection, check_cards,
   wishlist). **Waiting on the owner:** make the address and add it in claude.ai → Settings → Connectors → Add custom
   connector (once; works in the Claude apps, claude.ai and Claude Code). Then a new session can be asked for deck advice.
+- **Website (2026-12-05, after 1.131): Browse cards made lighter.** Search answers are about a third of the size
+  (31 KB instead of 99 KB a page), and Browse cards no longer reads the 2 MB price file from Blob for the exchange rate
+  (a small copy in the database instead, saved by the daily price job). The connector was already light (a few KB per
+  answer, no Blob).
 - **Still to do from 2026-12-04:** after a day or two of normal use, read `bytesOut.yesterday.top` on `/api/health`
   and plan a fix for the heaviest pages (Vercel transfer was near its limit).
 - **Waiting on the owner:** update phones to 1.131 and try Browse cards; from before: try a 3-player table and the deck

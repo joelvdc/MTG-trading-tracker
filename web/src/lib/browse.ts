@@ -121,6 +121,51 @@ export interface BrowseCard {
   wished: boolean;
 }
 
+/**
+ * One card as the server sends it (2026-12-05, to keep Vercel's transfer low: about 40% of the named form):
+ * [id, name, set, set name, number, rarity, Cardmarket id, eur, eur foil, flags, type line, mana cost, mana value,
+ * owned, foil type]; flags: 1 non-foil, 2 foil, 4 etched, 8 on the wishlist. The picture's address is rebuilt from
+ * the id (Scryfall's front image, the same picture the search gives).
+ */
+export type BrowseRow = [string, string, string, string, string, string, number | null, number | null, number | null, number, string, string | null, number, number, string | null];
+
+export const imageOf = (id: string): string => `https://cards.scryfall.io/normal/front/${id[0]}/${id[1]}/${id}.jpg`;
+
+export function toRow(c: BrowseCard): BrowseRow {
+  const r = c.card;
+  const flags = (r.hasNonFoil ? 1 : 0) | (r.hasFoil ? 2 : 0) | (r.hasEtched ? 4 : 0) | (c.wished ? 8 : 0);
+  return [r.scryfallId, r.name, r.setCode, r.setName, r.collectorNumber, r.rarity, r.cardmarketId, r.fallbackEur, r.fallbackEurFoil, flags, c.typeLine, c.manaCost, c.cmc, c.owned, r.foilType];
+}
+
+export function fromRow(x: BrowseRow): BrowseCard {
+  const [id, name, setCode, setName, collectorNumber, rarity, cardmarketId, eur, eurFoil, flags, typeLine, manaCost, cmc, owned, foilType] = x;
+  return {
+    card: {
+      scryfallId: id,
+      name,
+      setCode,
+      setName,
+      collectorNumber,
+      rarity,
+      imageUrl: imageOf(id),
+      cardmarketId,
+      fallbackEur: eur,
+      fallbackEurFoil: eurFoil,
+      hasNonFoil: (flags & 1) !== 0,
+      hasFoil: (flags & 2) !== 0,
+      foilType,
+      hasEtched: (flags & 4) !== 0,
+      flavorName: null,
+      cardmarketFoilId: null,
+    },
+    typeLine,
+    manaCost,
+    cmc,
+    owned,
+    wished: (flags & 8) !== 0,
+  };
+}
+
 export interface BrowseDeck {
   id: number;
   name: string;
@@ -128,7 +173,8 @@ export interface BrowseDeck {
 }
 
 export interface BrowseResult {
-  cards: BrowseCard[];
+  /** The cards in the compact form (fromRow). */
+  rows: BrowseRow[];
   /** Scryfall's count of matching cards (before the owned filter). */
   total: number;
   /** The Scryfall page to ask for next, or null at the end. */

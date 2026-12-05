@@ -201,6 +201,9 @@ last commit counted, so a push whose last commit didn't touch `web/` skipped the
   want; "I own" / "I don't own" read up to 4 pages for one answer (stopping at 60 cards). Tiles are the recommendations'
   `RecTile`; the card window has the deck picker (remembered per browser), wishlist, shop links, and the text, rulings
   and every printing (choosing one changes the picture and what is added). Pictures load from Scryfall's own servers.
+  Kept light on Vercel's transfer (2026-12-05): the answer sends each card as a short row (`toRow`/`fromRow`, about
+  31 KB a page instead of 99 KB; the picture address is rebuilt from the Scryfall id), and the currency rate comes from
+  `loadRates` (the rates the daily price job saves in the `jobs` table as `rates`), not the 2 MB price file in Blob.
 - **Claude connector** (Settings → Claude connector, `lib/connector.ts`, `/api/mcp/<key>`, `/api/account/connector`):
   a read-only MCP server (Streamable HTTP, answered as plain JSON, no sessions, `GET` 405) for Claude's custom
   connectors. The address holds a 32-byte key (base64url, 43 characters), shown once; the table `connector_keys` keeps

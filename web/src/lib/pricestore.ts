@@ -4,6 +4,7 @@ import { get, head, put } from "@vercel/blob";
 import { blobCache, countDownload, quotedEtag, sameEtag } from "./blobcache";
 import { CARDMARKET_URL, compactGuide, ECB_URL, FALLBACK_RATES, parseEcb, PRICE_BLOB, type PriceFile } from "./prices";
 import { USER_AGENT } from "./config";
+import { accountStore } from "./accounts";
 
 // Kept in memory, downloaded again only when it changed (lib/blobcache.ts, 2026-11-27).
 const cache = blobCache<PriceFile>(PRICE_BLOB);
@@ -14,6 +15,39 @@ export async function loadPrices(): Promise<PriceFile | null> {
 }
 
 export { sameEtag };
+
+const RATES_JOB = "rates";
+const RATES_MS = 60 * 60 * 1000;
+let ratesKept: { rates: PriceFile["rates"]; at: number } | null = null;
+
+/**
+ * Only the exchange rates (Browse cards, 2026-12-05): from the price file when this server copy already holds it,
+ * else from a tiny copy in the database (table jobs, written by the daily price job), kept an hour in memory. Only
+ * when neither exists is the whole price file (about 2 MB from Blob) read, once, and its rates saved for next time.
+ */
+export async function loadRates(now = Date.now()): Promise<PriceFile["rates"] | null> {
+  const inMemory = cache.peek();
+  if (inMemory) return inMemory.rates;
+  if (ratesKept && now - ratesKept.at < RATES_MS) return ratesKept.rates;
+  const store = accountStore();
+  const saved = await store?.job(RATES_JOB).catch(() => null);
+  const info = saved?.info as { rates?: PriceFile["rates"] } | undefined;
+  if (info?.rates?.perEuro) {
+    ratesKept = { rates: info.rates, at: now };
+    return info.rates;
+  }
+  const rates = (await loadPrices())?.rates ?? null;
+  if (rates) {
+    ratesKept = { rates, at: now };
+    await store?.setJob(RATES_JOB, now, { rates }).catch(() => undefined);
+  }
+  return rates;
+}
+
+/** For tests: forget the rates kept in memory. */
+export function resetRates(): void {
+  ratesKept = null;
+}
 
 /**
  * The price file exactly as stored (gzipped JSON, about 2 MB), for the phones (app 1.81): null when there's none yet,
@@ -48,5 +82,7 @@ export async function buildPrices(): Promise<{ products: number; bytes: number; 
   const body = gzipSync(Buffer.from(JSON.stringify(file), "utf8"));
   const r = await put(PRICE_BLOB, body, { access: "private", allowOverwrite: true, addRandomSuffix: false, contentType: "application/gzip" });
   cache.keep(file, r.etag ?? null);
+  await accountStore()?.setJob(RATES_JOB, Date.now(), { rates }).catch(() => undefined);
+  ratesKept = null;
   return { products: Object.keys(products).length, bytes: body.length, createdAt, ratesDate: rates.date };
 }

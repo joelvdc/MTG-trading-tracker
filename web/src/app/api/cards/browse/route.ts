@@ -1,10 +1,10 @@
 import { currentAccount, errorResponse, json } from "@/lib/auth";
 import type { BrowseCard, BrowseOrder, BrowseResult } from "@/lib/browse";
-import { orderDir } from "@/lib/browse";
+import { orderDir, toRow } from "@/lib/browse";
 import { USER_AGENT } from "@/lib/config";
 import { ownedByName, syncDecks } from "@/lib/decks";
 import { currency, rate } from "@/lib/money";
-import { loadPrices } from "@/lib/pricestore";
+import { loadRates } from "@/lib/pricestore";
 import { toCardRef } from "@/lib/scryfall";
 import { scryFetch } from "@/lib/scrylimit";
 import { loadSync } from "@/lib/store";
@@ -59,7 +59,7 @@ export async function GET(req: Request) {
   if (!q) return json({ error: "Type a search or pick a filter." }, 400);
   if (q.length > 600) return json({ error: "That search is too long." }, 400);
   try {
-    const [{ file }, prices] = await Promise.all([loadSync(a), loadPrices()]);
+    const [{ file }, rates] = await Promise.all([loadSync(a), loadRates()]);
     const have = ownedByName(file);
     const wished = new Set(wishlist(file).filter((w) => w.receivedAt == null).map((w) => w.card.name.toLowerCase()));
     const cards: BrowseCard[] = [];
@@ -89,11 +89,11 @@ export async function GET(req: Request) {
     }
     const cur = currency(prefs(file).currency);
     const out: BrowseResult = {
-      cards,
+      rows: cards.map(toRow),
       total,
       next,
       currency: cur,
-      perEuro: rate(cur, prices?.rates ?? null) ?? 1,
+      perEuro: rate(cur, rates) ?? 1,
       readOnly: !canWrite(file),
       decks: syncDecks(file)
         .filter((d) => !d.deck.retired)

@@ -8,7 +8,7 @@ import { COLOUR_NAMES, ColourPips } from "@/components/Mana";
 import { TopBar } from "@/components/Nav";
 import { RecTile, useRecLayout } from "@/components/RecTiles";
 import { ViewSwitch } from "@/components/ViewSwitch";
-import { browseQuery, FORMATS, nameFirst, NO_FILTERS, ORDERS, RARITIES, TYPES, type BrowseCard, type BrowseFilters, type BrowseResult, type ColorMode, type OwnedFilter } from "@/lib/browse";
+import { browseQuery, FORMATS, fromRow, nameFirst, NO_FILTERS, ORDERS, RARITIES, TYPES, type BrowseCard, type BrowseFilters, type BrowseResult, type ColorMode, type OwnedFilter } from "@/lib/browse";
 import { format } from "@/lib/money";
 import type { RecCard } from "@/lib/recshared";
 
@@ -78,7 +78,8 @@ export default function BrowseCardsPage() {
     if (r.status === 401 || r.data.loggedOut) return window.location.replace("/login");
     if (!r.ok) return setError(r.data.error ?? "The search did not work.");
     setResult(r.data);
-    setCards((old) => (more ? [...old, ...r.data.cards] : r.data.cards));
+    const got = r.data.rows.map(fromRow);
+    setCards((old) => (more ? [...old, ...got] : got));
   }
 
   // A new search half a second after the last change; the filters are kept for this browser tab.

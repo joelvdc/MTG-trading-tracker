@@ -26,6 +26,8 @@ export interface BlobCache<T> {
   load(fresh?: boolean, now?: number): Promise<T | null>;
   /** Keeps [file] as version [etag], right after saving it. */
   keep(file: T, etag: string | null, now?: number): void;
+  /** The file kept in memory, without asking Blob anything (null when none is kept). */
+  peek(): T | null;
   /** Forgets the kept file (tests). */
   reset(): void;
 }
@@ -56,6 +58,9 @@ export function blobCache<T>(path: string): BlobCache<T> {
     },
     keep(file, etag, now = Date.now()) {
       kept = { file, etag, checked: now };
+    },
+    peek() {
+      return kept?.file ?? null;
     },
     reset() {
       kept = null;
