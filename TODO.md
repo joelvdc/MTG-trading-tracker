@@ -15,6 +15,8 @@ How to use this file:
 history, the release notes and `web/README.md`.)
 
 ## Right now (2026-12-06, app 1.131)
+- **Website (2026-12-06): deck list sort remembered.** The Decks page keeps the sort picked on the website in that
+  browser (`mtg.decksSort`); until one is picked there it still follows the phone app's synced deck sort.
 - **Website (2026-12-06): two-step rules lookup.** A rules question first asks the picked model for the rule numbers
   it needs (small request, never streamed); those rules' exact text is quoted first, then the usual picks. Live test
   (10 known-answer questions): Mistral Large 4 and DeepSeek both 10/10, DeepSeek ~17 s vs Mistral ~35 s. Step 1
