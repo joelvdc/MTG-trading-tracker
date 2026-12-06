@@ -8,7 +8,7 @@ import { REASONING_EFFORT } from "@/lib/aiprimershared";
 import { defaultRecsDeps, suggestRecs } from "@/lib/airecs";
 import { aiRunFor, deckIdOf } from "@/lib/airouteshared";
 import { currentAccount, errorResponse, fromOurPages, json } from "@/lib/auth";
-import { syncDecks } from "@/lib/decks";
+import { markRecs, syncDecks } from "@/lib/decks";
 import { isUser } from "@/lib/session";
 import { loadSync } from "@/lib/store";
 
@@ -41,7 +41,8 @@ export async function POST(req: Request, { params }: Params) {
       file,
     });
     const left = await finishAiUse(store, use.key, use.used);
-    return json({ result: answer.result, model, left, seconds: answer.seconds, outputTokens: answer.outputTokens, reasoningTokens: answer.reasoningTokens });
+    // What you own and want already, so the page can mark those cards (as the services' lists are marked).
+    return json({ result: markRecs(answer.result, file), model, left, seconds: answer.seconds, outputTokens: answer.outputTokens, reasoningTokens: answer.reasoningTokens });
   } catch (e) {
     return errorResponse(e);
   }

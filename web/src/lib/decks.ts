@@ -7,7 +7,7 @@ import { parseHistory } from "./deckhistory";
 import { parseSnapshots } from "./decksnapshots";
 import { nameKey, parseCardNotes } from "./decknotes";
 import { roleCounts, tagsOf, type RoleCard, type RoleCount } from "./deckroles";
-import { recListKey } from "./recshared";
+import { recListKey, type RecResult } from "./recshared";
 import {
   caseless,
   coverUrl,
@@ -32,7 +32,7 @@ import {
 import { currency, rate } from "./money";
 import { PRICE_TYPE_LABELS, priceType, type PriceFile } from "./prices";
 import { cardmarketPrice, finishOf, pricingSetup, unitPrice, type PricingSetup } from "./pricing";
-import { binders as bindersOf, canWrite, collection, prefs, type CardRef, type Json, type SyncFile } from "./syncfile";
+import { binders as bindersOf, canWrite, collection, prefs, wishlist, type CardRef, type Json, type SyncFile } from "./syncfile";
 import type { DetailsFile } from "./carddetails";
 import type { CkFile } from "./cardkingdom";
 import { deckStatsCards } from "./winturns";
@@ -52,6 +52,14 @@ export function ownedByName(file: SyncFile): Map<string, number> {
     m.set(k, (m.get(k) ?? 0) + s.item.quantity);
   }
   return m;
+}
+
+/** Marks each recommended card with the copies you own (any printing) and whether it's on the wishlist (not received). */
+export function markRecs(result: RecResult, file: SyncFile): RecResult {
+  const owned = ownedByName(file);
+  const wished = new Set(wishlist(file).filter((w) => w.receivedAt == null).map((w) => w.card.name.toLowerCase()));
+  for (const s of result.sections) for (const c of s.cards) Object.assign(c, { owned: owned.get(c.name.toLowerCase()) ?? 0, wished: wished.has(c.name.toLowerCase()) });
+  return result;
 }
 
 function setupOf(file: SyncFile, prices: PriceFile | null, details: DetailsFile | null, ck: CkFile | null): PricingSetup {

@@ -1,6 +1,5 @@
 import { currentAccount, errorResponse, json } from "@/lib/auth";
-import { ownedByName, syncDecks } from "@/lib/decks";
-import { wishlist } from "@/lib/syncfile";
+import { markRecs, syncDecks } from "@/lib/decks";
 import { RecError, recListKey, recommendations, type RecSource } from "@/lib/recommend";
 import { loadSync } from "@/lib/store";
 
@@ -22,9 +21,7 @@ export async function GET(req: Request, { params }: Params) {
     const lines = sd.cards.filter((c) => !c.maybeboard).map((c) => ({ name: c.card.name, commander: c.commander }));
     const result = await recommendations(source, lines, sd.deck.commanders, sd.deck.colorIdentity);
     // What you own and want already, so the page can mark those cards.
-    const owned = ownedByName(file);
-    const wished = new Set(wishlist(file).filter((w) => w.receivedAt == null).map((w) => w.card.name.toLowerCase()));
-    for (const s of result.sections) for (const c of s.cards) Object.assign(c, { owned: owned.get(c.name.toLowerCase()) ?? 0, wished: wished.has(c.name.toLowerCase()) });
+    markRecs(result, file);
     return json({ ...result, listKey: recListKey(lines) });
   } catch (e) {
     if (e instanceof RecError) return json({ error: e.message, busy: e.busy, retryAfter: e.retryAfter }, e.busy ? 503 : 502);
