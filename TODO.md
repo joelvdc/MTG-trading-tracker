@@ -14,7 +14,12 @@ How to use this file:
 (Trimmed on 2026-11-02 and tidied on 2026-11-12: finished plans and design notes were removed; they are in the git
 history, the release notes and `web/README.md`.)
 
-## Right now (2026-12-05, app 1.131)
+## Right now (2026-12-06, app 1.131)
+- **Website (2026-12-06): two-step rules lookup.** A rules question first asks the picked model for the rule numbers
+  it needs (small request, never streamed); those rules' exact text is quoted first, then the usual picks. Live test
+  (10 known-answer questions): Mistral Large 4 and DeepSeek both 10/10, DeepSeek ~17 s vs Mistral ~35 s. Step 1
+  came back empty 3 of 20 times (DeepSeek thought past its 4,000 tokens twice; Mistral passed the 20 s limit once);
+  those answers fell back to the old picks. Possible tuning: more room/time for step 1 (`PICK_*` in `airules.ts`).
 - **Newest: app 1.131 + website (2026-12-05).** Browse cards: search every Magic card with filters (colours /
   identity, type, mana value, rarity, format, set, max price, owned), sort, pictures or list; a card opens the usual
   window (text, rulings, prices, decks, add to deck / maybeboard / wishlist). App: Collection → ⋮ → Browse cards.
@@ -154,6 +159,7 @@ for later:
   full-screen pictures. The life tracker stays on the phone.
 
 ## Done
+- website (2026-12-06): two-step rules lookup (the AI names the rules first, their exact text is quoted)
 - 1.131 (2026-12-05): Browse cards (app and website), Claude connector on the website (Settings → Claude connector)
 - 1.130 (2026-12-04): commander damage +N/−N by its box, same-size life totals on every panel, deck picker opens at
   full height and scrolls smoothly
