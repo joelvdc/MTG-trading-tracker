@@ -23,6 +23,18 @@ const SORTS: [Sort, string][] = [
 const GROUPS: DeckGroup[] = ["OWN", "OTHERS", "LOCAL", "RETIRED"];
 /** In the folded-groups list: the Retired section is hidden altogether (app 1.83: "Hide retired decks"). */
 const HIDE_RETIRED = "hide:RETIRED";
+/** The sort last picked on this website, kept in this browser; until one is picked, the phone app's sort is used. */
+const SORT_KEY = "mtg.decksSort";
+
+function savedSort(): { sort: Sort; reverse: boolean } | null {
+  try {
+    const s = JSON.parse(localStorage.getItem(SORT_KEY) ?? "null") as { sort?: unknown; reverse?: unknown } | null;
+    const sort = SORTS.find(([k]) => k === s?.sort)?.[0];
+    return sort && typeof s?.reverse === "boolean" ? { sort, reverse: s.reverse } : null;
+  } catch {
+    return null;
+  }
+}
 
 /** Closes the drop-down menu a click came from (the <details> that holds the item). */
 function closeMenu(e: MouseEvent<HTMLElement>) {
@@ -102,8 +114,14 @@ export default function DecksPage() {
     const show = (d: DecksView) => {
       shown.current = true;
       setView(d);
-      const saved = SORTS.find(([k]) => k === d.sort)?.[0];
-      if (saved) setSort(saved);
+      const mine = savedSort();
+      if (mine) {
+        setSort(mine.sort);
+        setReverse(mine.reverse);
+        return;
+      }
+      const synced = SORTS.find(([k]) => k === d.sort)?.[0];
+      if (synced) setSort(synced);
       setReverse(d.sortReversed);
     };
     // Seen before while the website was open: show that at once; the fresh answer replaces it below.
@@ -127,6 +145,15 @@ export default function DecksPage() {
   useEffect(() => {
     if (view) remember("/api/decks", view);
   }, [view]);
+
+  /** Changes the sort and keeps it in this browser for the next visit. */
+  const pickSort = (next: Sort, nextReverse: boolean) => {
+    setSort(next);
+    setReverse(nextReverse);
+    try {
+      localStorage.setItem(SORT_KEY, JSON.stringify({ sort: next, reverse: nextReverse }));
+    } catch {}
+  };
 
   const groups = useMemo(() => {
     if (!view) return [];
@@ -187,7 +214,7 @@ export default function DecksPage() {
           <input type="search" placeholder="Search decks, commanders, owners" value={query} onChange={(e) => setQuery(e.target.value)} aria-label="Search decks" />
           <label className="inline small">
             <span className="muted">Sort</span>
-            <select value={sort} onChange={(e) => setSort(e.target.value as Sort)}>
+            <select value={sort} onChange={(e) => pickSort(e.target.value as Sort, reverse)}>
               {SORTS.map(([k, l]) => (
                 <option key={k} value={k}>
                   {l}
@@ -195,7 +222,7 @@ export default function DecksPage() {
               ))}
             </select>
           </label>
-          <button className="btn" onClick={() => setReverse((r) => !r)} title="Reverse the order">
+          <button className="btn" onClick={() => pickSort(sort, !reverse)} title="Reverse the order">
             {reverse ? "▲" : "▼"}
           </button>
           <details className="menu">
