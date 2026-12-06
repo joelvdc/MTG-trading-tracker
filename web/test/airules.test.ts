@@ -479,7 +479,7 @@ describe("the AI naming the rules first", () => {
     const answer = await answerRules(question({ history: [{ role: "user", content: "Earlier question." }] }), deps("614.12, 123.4"));
     expect(calls.map((c) => c.kind)).toEqual(["pick", "chat"]);
     const pick = calls[0];
-    expect(pick.options).toEqual({ maxTokens: 4_000, temperature: 0, reasoningEffort: "low" });
+    expect(pick.options).toEqual({ maxTokens: 8_000, temperature: 0, reasoningEffort: "low" });
     expect(pick.messages[0].content).toContain("only the numbers");
     expect(pick.messages[1].content).toBe("Earlier question.");
     expect(pick.messages[pick.messages.length - 1].content).toContain("Card: Sol Ring");

@@ -174,7 +174,7 @@ describe("the website's rules chat", () => {
 
   it("is answered from the cards, the kept rules, the rules the AI names and two chat requests, and counts against the day", async () => {
     // The first step (it names the rules) has the small room; it names 403.3 here.
-    const isPick = (init: RequestInit) => (JSON.parse(String(init.body)) as { max_tokens?: number }).max_tokens === 4000;
+    const isPick = (init: RequestInit) => (JSON.parse(String(init.body)) as { max_tokens?: number }).max_tokens === 8000;
     const { fn, calls } = fakeFetch((_url, init) => (isPick(init) ? chatAnswer("403.3") : chatAnswer("**Yes.** Two Sol Rings make four mana.\n\nRules: 110.4")));
     vi.stubGlobal("fetch", fn);
 

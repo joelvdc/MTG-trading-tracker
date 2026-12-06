@@ -378,7 +378,7 @@ describe("without a login", () => {
 
 
 /** Whether a request is the rules chat's first step (it names the rules; 2026-12-06), told apart by its small room. */
-const isPick = (init: RequestInit) => (JSON.parse(String(init.body)) as { max_tokens?: number }).max_tokens === 4000;
+const isPick = (init: RequestInit) => (JSON.parse(String(init.body)) as { max_tokens?: number }).max_tokens === 8000;
 
 describe("a rules question", () => {
   it("is answered from the cards, the kept rules, the rules the AI names and two chat requests, and counts against the day", async () => {
@@ -405,7 +405,7 @@ describe("a rules question", () => {
     // First the AI names the rules: a small room, no invention, a little thinking, the card but no excerpts.
     expect(calls).toHaveLength(2);
     const pick = sent(calls[0]);
-    expect(pick.max_tokens).toBe(4000);
+    expect(pick.max_tokens).toBe(8000);
     expect(pick.temperature).toBe(0);
     expect((pick as unknown as Record<string, unknown>).reasoning_effort).toBe("low");
     expect(headerOf(calls[0], "x-opencode-session")).toMatch(/^rules-/);

@@ -16,10 +16,11 @@ export const RULES_TEMPERATURE = 0.2;
 
 /** The first step (the AI names the rules the question needs, 2026-12-06): at most this many rule numbers… */
 export const PICK_MAX_RULES = 12;
-/** …in an answer of at most this many tokens (a thinking model's reasoning counts too)… */
-export const PICK_MAX_TOKENS = 4_000;
+/** …in an answer of at most this many tokens (a thinking model's reasoning counts too; DeepSeek thought past 4,000 at
+ * "low" on 2026-12-06, and 8,000 is about what it writes within the time below)… */
+export const PICK_MAX_TOKENS = 8_000;
 /** …within this time; after it the answer is written with the usual picks only. */
-export const PICK_TIMEOUT_MS = 20_000;
+export const PICK_TIMEOUT_MS = 30_000;
 /** How many of the newest earlier messages the first step sees, so a follow-up question finds its rules too. */
 export const PICK_HISTORY = 4;
 
