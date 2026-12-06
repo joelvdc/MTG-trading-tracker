@@ -19,8 +19,9 @@ history, the release notes and `web/README.md`.)
   it needs (small request, never streamed); those rules' exact text is quoted first, then the usual picks. Live test
   (10 known-answer questions): Mistral Large 4 and DeepSeek both 10/10, DeepSeek ~17 s vs Mistral ~35 s. Step 1
   came back empty 3 of 20 times (DeepSeek thought past 4,000 tokens twice; Mistral passed 20 s once), so step 1 got
-  8,000 tokens and 30 s (ef848ff). Rerun: Mistral Q2 and DeepSeek Q9 now work; DeepSeek still thinks 8,000 tokens
-  on Torpor Orb + Clone and writes nothing (log "rulespick empty"), so that answer uses the old picks (still right).
+  8,000 tokens and 30 s (ef848ff) and a firmer instruction not to work the question out (cc6cb66). Rerun: all first
+  steps found their rules (Torpor Orb + Clone 3/3 on DeepSeek, ~10 s; Blood Moon on Mistral). If an answer ever
+  lists 101.1 first, that question's first step came back empty (Vercel log "rulespick empty").
 - **Newest: app 1.131 + website (2026-12-05).** Browse cards: search every Magic card with filters (colours /
   identity, type, mana value, rarity, format, set, max price, owned), sort, pictures or list; a card opens the usual
   window (text, rulings, prices, decks, add to deck / maybeboard / wishlist). App: Collection → ⋮ → Browse cards.
