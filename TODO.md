@@ -30,6 +30,10 @@ history, the release notes and `web/README.md`.)
   (`/api/mcp/<key>`, read-only MCP: overview, list_decks, get_deck, search_collection, list_collection, check_cards,
   wishlist). **Waiting on the owner:** make the address and add it in claude.ai → Settings → Connectors → Add custom
   connector (once; works in the Claude apps, claude.ai and Claude Code). Then a new session can be asked for deck advice.
+  **2026-12-06 (ac70e51):** decks say whose they are (your Archidekt / your local / another player's / RETIRED, from
+  Settings' own Archidekt username); list_decks and check_cards cover only your active decks unless include_others or
+  include_retired is asked; the maybeboard heading says it is not part of the deck. Live: 19 yours, 2 other players', 3
+  retired. A claude.ai chat opened before the change may not offer include_others until reconnected.
 - **Website (2026-12-05, after 1.131): Browse cards made lighter.** Search answers are about a third of the size
   (31 KB instead of 99 KB a page), and Browse cards no longer reads the 2 MB price file from Blob for the exchange rate
   (a small copy in the database instead, saved by the daily price job). The connector was already light (a few KB per
