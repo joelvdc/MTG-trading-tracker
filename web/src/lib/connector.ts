@@ -2,7 +2,7 @@
 // the Claude apps, Claude Code) read an account's collection, decks and wishlist from its sync file. It never changes
 // anything. The key is 32 random bytes; only its SHA-256 is kept (table connector_keys).
 import { createHash, randomBytes } from "node:crypto";
-import { ownedByName, syncDecks } from "./decks";
+import { deckOwner, groupOf, ownedByName, syncDecks } from "./decks";
 import { bracketName, deckBracket, isBasicName, type SyncDeck } from "./deckshared";
 import { binders, collection, wishlist, type SyncFile } from "./syncfile";
 
@@ -28,11 +28,38 @@ const int = (v: unknown, dflt: number, lo: number, hi: number): number => {
 const day = (ms: number | null | undefined): string => (ms ? new Date(ms).toISOString().slice(0, 10) : "");
 const finishOf = (foil: boolean, etched: boolean) => (etched ? "etched" : foil ? "foil" : "nonfoil");
 
-/** Active decks first, by name; retired ones only when asked for. */
-function decksOf(file: SyncFile, retired: boolean): SyncDeck[] {
+/**
+ * Whose a deck is, as the website's Decks page groups them (decks.groupOf), leaving retired aside: the user's own
+ * Archidekt deck, a local one, another player's Archidekt deck, or ARCHIDEKT when no own Archidekt username is set (then
+ * every Archidekt deck counts as the user's, as before).
+ */
+type Whose = "OWN" | "LOCAL" | "OTHERS" | "ARCHIDEKT";
+function whoseOf(d: SyncDeck, owner: string | null): Whose {
+  const g = groupOf({ ...d.deck, retired: false }, owner);
+  return g === "OTHERS" && !owner ? "ARCHIDEKT" : (g as Whose);
+}
+const isMine = (w: Whose) => w !== "OTHERS";
+
+/** The user's active decks first, then other players', then retired ones, each by name; the last two only when asked for. */
+function decksOf(file: SyncFile, opts: { retired?: boolean; others?: boolean } = {}): SyncDeck[] {
+  const owner = deckOwner(file);
+  const rank = (d: SyncDeck) => (d.deck.retired ? 2 : isMine(whoseOf(d, owner)) ? 0 : 1);
   return syncDecks(file)
-    .filter((d) => retired || !d.deck.retired)
-    .sort((a, b) => Number(!!a.deck.retired) - Number(!!b.deck.retired) || a.deck.name.localeCompare(b.deck.name));
+    .filter((d) => (opts.retired || !d.deck.retired) && (opts.others || !!d.deck.retired || isMine(whoseOf(d, owner))))
+    .sort((a, b) => rank(a) - rank(b) || a.deck.name.localeCompare(b.deck.name));
+}
+
+function whoseLabel(d: SyncDeck, owner: string | null): string {
+  switch (whoseOf(d, owner)) {
+    case "OWN":
+      return "your deck (Archidekt)";
+    case "LOCAL":
+      return "your deck (local)";
+    case "OTHERS":
+      return `another player's deck (Archidekt user ${d.deck.owner || "unknown"})`;
+    default:
+      return "from Archidekt";
+  }
 }
 
 function findDeck(file: SyncFile, which: string): SyncDeck | string {
@@ -49,7 +76,7 @@ function findDeck(file: SyncFile, which: string): SyncDeck | string {
   return `Several decks match "${which}": ${part.map((d) => `${d.deck.name} (id ${d.deck.archidektId})`).join(", ")}. Ask again with the id.`;
 }
 
-function deckHeader(d: SyncDeck): string {
+function deckHeader(d: SyncDeck, owner: string | null): string {
   const main = d.cards.filter((c) => !c.maybeboard);
   const count = main.reduce((n, c) => n + c.quantity, 0);
   const b = deckBracket(d.deck);
@@ -60,12 +87,21 @@ function deckHeader(d: SyncDeck): string {
     `${count} cards`,
     b ? `bracket ${b} (${bracketName(b)}, website estimate)` : "",
     d.deck.archetype ? `archetype: ${d.deck.archetype}` : "",
-    d.deck.archidektId < 0 ? "local deck" : "from Archidekt",
+    whoseLabel(d, owner),
     d.deck.folderName ? `folder: ${d.deck.folderName}` : "",
     d.deck.retired ? "RETIRED" : "",
   ]
     .filter(Boolean)
     .join(" · ");
+}
+
+function deckCounts(decks: SyncDeck[], owner: string | null): string {
+  const live = decks.filter((d) => !d.deck.retired);
+  const n = (w: Whose) => live.filter((d) => whoseOf(d, owner) === w).length;
+  const retired = decks.length - live.length;
+  return owner
+    ? `Decks: ${n("OWN") + n("LOCAL")} active of the user's own (${n("OWN")} Archidekt, ${n("LOCAL")} local), ${n("OTHERS")} from other players, ${retired} retired.`
+    : `Decks: ${live.length} active (${n("ARCHIDEKT")} Archidekt, ${n("LOCAL")} local), ${retired} retired.`;
 }
 
 export const CONNECTOR_TOOLS: ConnectorTool[] = [
@@ -86,7 +122,7 @@ export const CONNECTOR_TOOLS: ConnectorTool[] = [
       return [
         `Collection: ${copies} copies of ${names} different cards in ${piles.length} piles.`,
         `Binders: ${[...perBinder.entries()].map(([k, n]) => `${byUid.get(k) ?? k} ${n}`).join(", ") || "none"}.`,
-        `Decks: ${decks.filter((d) => !d.deck.retired).length} active, ${decks.filter((d) => d.deck.retired).length} retired.`,
+        deckCounts(decks, deckOwner(file)),
         `Wishlist: ${wants.length} cards still wanted.`,
         `Sync file written ${new Date(file.writtenAt).toISOString().slice(0, 16).replace("T", " ")} UTC by ${file.writtenBy}.`,
       ].join("\n");
@@ -95,18 +131,26 @@ export const CONNECTOR_TOOLS: ConnectorTool[] = [
   {
     name: "list_decks",
     title: "List decks",
-    description: "The user's decks: id, name, commander, colour identity, card count, bracket estimate, archetype, local or from Archidekt.",
-    inputSchema: { type: "object", properties: { include_retired: { type: "boolean", description: "Also list retired decks (default false)." } } },
+    description:
+      "The user's active decks (their own Archidekt decks and their local decks, not retired): id, name, commander, colour identity, card count (maybeboard not counted), bracket estimate, archetype, whose deck it is. Other players' decks they imported and retired decks only when asked for.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        include_others: { type: "boolean", description: "Also list other players' Archidekt decks the user imported (default false)." },
+        include_retired: { type: "boolean", description: "Also list retired decks (default false)." },
+      },
+    },
     run: (file, a) => {
-      const decks = decksOf(file, a.include_retired === true);
-      return decks.length ? decks.map(deckHeader).join("\n") : "No decks.";
+      const owner = deckOwner(file);
+      const decks = decksOf(file, { retired: a.include_retired === true, others: a.include_others === true });
+      return decks.length ? decks.map((d) => deckHeader(d, owner)).join("\n") : "No decks.";
     },
   },
   {
     name: "get_deck",
     title: "Get a deck",
     description:
-      "One deck with every card by category, how many copies the user owns of each, the maybeboard, the cards not owned, the primer and card notes. Give the deck's id or (part of) its name or commander.",
+      "One deck with every card by category, how many copies the user owns of each, the maybeboard (cards being considered, not part of the deck), the cards not owned, the primer and card notes, and whose deck it is. Give the deck's id or (part of) its name or commander.",
     inputSchema: { type: "object", properties: { deck: { type: "string", description: "Deck id, or part of the deck's name or commander." } }, required: ["deck"] },
     run: (file, a) => {
       const which = str(a.deck);
@@ -116,7 +160,7 @@ export const CONNECTOR_TOOLS: ConnectorTool[] = [
       const owned = ownedByName(file);
       const line = (c: SyncDeck["cards"][number]) => {
         const have = owned.get(c.card.name.toLowerCase()) ?? 0;
-        const extra = c.categories ? ` {${c.categories}}` : "";
+        const extra = c.categories ? ` {${c.categories.split("\n").filter(Boolean).join(", ")}}` : "";
         return `${c.quantity} ${c.card.name}${extra}${isBasicName(c.card.name) ? "" : have >= c.quantity ? ` [own ${have}]` : ` [own ${have}, MISSING ${c.quantity - have}]`}${c.gameChanger ? " (game changer)" : ""}`;
       };
       const main = d.cards.filter((c) => !c.maybeboard);
@@ -130,13 +174,13 @@ export const CONNECTOR_TOOLS: ConnectorTool[] = [
         const rank = (k: string) => (k === "Commander" ? -1 : order.indexOf(k) < 0 ? order.length : order.indexOf(k));
         return rank(x) - rank(y) || x.localeCompare(y);
       });
-      const out = [deckHeader(d), ""];
+      const out = [deckHeader(d, deckOwner(file)), ""];
       for (const k of cats) {
         const cs = byCat.get(k)!;
         out.push(`## ${k} (${cs.reduce((n, c) => n + c.quantity, 0)})`, ...cs.sort((x, y) => x.card.name.localeCompare(y.card.name)).map(line), "");
       }
       const maybe = d.cards.filter((c) => c.maybeboard);
-      if (maybe.length) out.push(`## Maybeboard (${maybe.length})`, ...maybe.map(line), "");
+      if (maybe.length) out.push(`## Maybeboard (${maybe.reduce((n, c) => n + c.quantity, 0)}, not part of the deck)`, ...maybe.map(line), "");
       const notes = (() => {
         try {
           return Object.entries(JSON.parse(d.deck.cardNotes ?? "{}") as Record<string, string>);
@@ -209,14 +253,14 @@ export const CONNECTOR_TOOLS: ConnectorTool[] = [
   {
     name: "check_cards",
     title: "Check cards",
-    description: "For each card name: copies the user owns (any printing), the decks that play it, and whether it is on the wishlist.",
+    description: "For each card name: copies the user owns (any printing), which of the user's active decks play it (maybeboards not counted), and whether it is on the wishlist.",
     inputSchema: { type: "object", properties: { names: { type: "array", items: { type: "string" }, description: "Exact card names (up to 100)." } }, required: ["names"] },
     run: (file, a) => {
       const list = (Array.isArray(a.names) ? a.names : []).map((n) => str(n)).filter(Boolean).slice(0, 100);
       if (!list.length) return "Give one or more card names.";
       const owned = ownedByName(file);
       const wanted = new Set(wishlist(file).filter((w) => w.receivedAt == null).map((w) => w.card.name.toLowerCase()));
-      const decks = decksOf(file, false);
+      const decks = decksOf(file);
       return list
         .map((n) => {
           const k = n.toLowerCase();
@@ -252,7 +296,7 @@ export const CONNECTOR_TOOLS: ConnectorTool[] = [
 ];
 
 export const CONNECTOR_INSTRUCTIONS =
-  "Read-only access to one MTG Trader user's Magic: The Gathering collection, decks and wishlist, as last synced from their phones and the website. Use it for card and deck advice: check what they own before suggesting cards, and say when a suggestion is a card they would have to get. Nothing here can change their data.";
+  "Read-only access to one MTG Trader user's Magic: The Gathering collection, decks and wishlist, as last synced from their phones and the website. Use it for card and deck advice: check what they own before suggesting cards, and say when a suggestion is a card they would have to get. Their active decks are their own Archidekt decks and their local decks that are not retired; other players' decks they imported are only for reference. A deck's maybeboard is not part of the deck. Nothing here can change their data.";
 
 /** MCP versions this server speaks, newest first. */
 export const MCP_VERSIONS = ["2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"];

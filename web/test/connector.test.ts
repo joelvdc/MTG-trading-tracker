@@ -114,6 +114,58 @@ describe("/api/mcp/<key>", () => {
   });
 });
 
+describe("whose decks", () => {
+  // The fixture's Vohar Danse (joelvdc) plus another player's deck, a local one and a retired one.
+  const tool = (name: string) => CONNECTOR_TOOLS.find((t) => t.name === name)!;
+  function fileWith(ownUser: string | null) {
+    const f = parse(text());
+    const decks = f.data.decks as { deck: Record<string, unknown>; cards: Record<string, unknown>[] }[];
+    const vohar = decks[0];
+    const copy = (deck: Record<string, unknown>) => ({ deck: { ...vohar.deck, ...deck }, cards: vohar.cards.map((c) => ({ ...c })) });
+    decks.push(copy({ archidektId: 1634036, name: "Athreos - Da Tribus", owner: "someoneelse" }));
+    decks.push(copy({ archidektId: -3, name: "Kitchen Table", owner: "" }));
+    decks.push(copy({ archidektId: 555, name: "Old Brew", retired: true }));
+    const maybe = { ...vohar.cards[0], maybeboard: true, quantity: 2, categories: "Maybeboard\nRamp" };
+    vohar.cards.push(maybe);
+    const prefs = f.data.prefs as { values: Record<string, string> };
+    if (ownUser) prefs.values.ownArchidektUser = ownUser;
+    return f;
+  }
+
+  it("lists only the user's active decks by default and says whose each is", () => {
+    const f = fileWith("JoelVDC");
+    const list = tool("list_decks").run(f, {});
+    expect(list).toContain("Vohar Danse (id 10710772)");
+    expect(list).toContain("your deck (Archidekt)");
+    expect(list).toContain("Kitchen Table (id -3)");
+    expect(list).toContain("your deck (local)");
+    expect(list).not.toContain("Athreos");
+    expect(list).not.toContain("Old Brew");
+    const all = tool("list_decks").run(f, { include_others: true, include_retired: true }).split("\n");
+    expect(all.map((l) => l.split(" (id")[0])).toEqual(["Kitchen Table", "Vohar Danse", "Athreos - Da Tribus", "Old Brew"]);
+    expect(all[2]).toContain("another player's deck (Archidekt user someoneelse)");
+    expect(all[3]).toContain("RETIRED");
+    expect(tool("overview").run(f, {})).toContain("Decks: 2 active of the user's own (1 Archidekt, 1 local), 1 from other players, 1 retired.");
+    expect(tool("check_cards").run(f, { names: ["Sol Ring"] })).toBe("Sol Ring: own 1; in Kitchen Table ×1, Vohar Danse ×1; on the wishlist");
+    expect(tool("get_deck").run(f, { deck: "athreos" })).toContain("another player's deck");
+  });
+
+  it("marks the maybeboard as not part of the deck and joins categories with commas", () => {
+    const deck = tool("get_deck").run(fileWith("joelvdc"), { deck: "10710772" });
+    expect(deck).toContain("## Maybeboard (2, not part of the deck)");
+    expect(deck).toContain("{Maybeboard, Ramp}");
+    expect(deck).not.toMatch(/\{[^}]*\n/);
+  });
+
+  it("without an own Archidekt username every Archidekt deck counts as the user's", () => {
+    const f = fileWith(null);
+    const list = tool("list_decks").run(f, {});
+    expect(list).toContain("Athreos - Da Tribus");
+    expect(list).toContain("from Archidekt");
+    expect(tool("overview").run(f, {})).toContain("Decks: 3 active (2 Archidekt, 1 local), 1 retired.");
+  });
+});
+
 describe("handleRpc", () => {
   it("rejects what isn't JSON-RPC 2.0", async () => {
     const file = async () => parse(text());
