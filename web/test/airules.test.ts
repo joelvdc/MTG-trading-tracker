@@ -480,7 +480,8 @@ describe("the AI naming the rules first", () => {
     expect(calls.map((c) => c.kind)).toEqual(["pick", "chat"]);
     const pick = calls[0];
     expect(pick.options).toEqual({ maxTokens: 8_000, temperature: 0, reasoningEffort: "low" });
-    expect(pick.messages[0].content).toContain("only the numbers");
+    expect(pick.messages[0].content).toContain("only the rule numbers");
+    expect(pick.messages[0].content).toContain("Don't work out the answer");
     expect(pick.messages[1].content).toBe("Earlier question.");
     expect(pick.messages[pick.messages.length - 1].content).toContain("Card: Sol Ring");
     expect(pick.messages[pick.messages.length - 1].content).not.toContain("Comprehensive Rules excerpts");

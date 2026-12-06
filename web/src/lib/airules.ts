@@ -97,9 +97,13 @@ const SYSTEM_PROMPT = [
   "Write in English.",
 ].join(" ");
 
+// Firm about not working the question out: DeepSeek thought through Torpor Orb + Clone for all of its 8,000 tokens and
+// wrote nothing (2026-12-06). Another step answers the question; this one only points at the rules.
 const PICK_PROMPT = [
-  "You pick the rules of Magic: The Gathering's Comprehensive Rules that a rules question at the table needs.",
-  `Reply with only the numbers of the rules that settle it, most important first, at most ${PICK_MAX_RULES}, separated by commas, like: 614.12, 603.2, 702.19.`,
+  "You point at the rules of Magic: The Gathering's Comprehensive Rules that a rules question touches; you don't answer it.",
+  "Pick them from what the cards' words and the question are about (for example replacement effects, triggered abilities, copies, combat damage, layers).",
+  "Don't work out the answer or check the interaction first: reply at once.",
+  `Reply with only the rule numbers, most important first, at most ${PICK_MAX_RULES}, separated by commas, like: 614.12, 603.2, 702.19.`,
   "Name specific rules (like 614.12 or 702.19), not whole sections (like 614).",
   "No other text.",
 ].join(" ");
