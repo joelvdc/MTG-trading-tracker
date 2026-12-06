@@ -15,6 +15,8 @@ How to use this file:
 history, the release notes and `web/README.md`.)
 
 ## Right now (2026-12-06, app 1.131)
+- **Website (2026-12-06): AI recommendations mark owned cards at once.** A fresh AI answer had no owned ribbons or
+  wishlist stars (only reopened lists did); both recommendation routes now share `markRecs` (lib/decks.ts).
 - **Website (2026-12-06): deck list sort remembered.** The Decks page keeps the sort picked on the website in that
   browser (`mtg.decksSort`); until one is picked there it still follows the phone app's synced deck sort.
 - **Website (2026-12-06): two-step rules lookup.** A rules question first asks the picked model for the rule numbers
