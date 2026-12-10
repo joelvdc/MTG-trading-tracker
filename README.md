@@ -102,7 +102,7 @@ turn on two-step login with an authenticator app.
 - **Browse cards** (Collection → ⋮ → Browse cards, and Explore → Browse cards on the website): search every Magic card
   by name or rules text (Scryfall's own search words work too), filter by colours (including, exactly or fitting a
   commander's identity), type, mana value, rarity, format, set, highest price and whether you own it, sort by name,
-  price, mana value, EDHREC popularity or newest, as pictures or a list; a card opens its window with the text,
+  price, mana value, EDHREC popularity or newest (either way round with the ↑/↓ button), as pictures or a list; a card opens its window with the text,
   rulings, prices, the decks that play it and buttons to add it to a deck, a maybeboard or the wishlist.
 - **Claude connector** (website, Settings → Claude connector): a secret address you add to Claude as a custom
   connector, so Claude can read (never change) your collection, decks and wishlist when you ask it for card or deck
@@ -140,7 +140,8 @@ turn on two-step login with an authenticator app.
 - The collection, wishlist, scanned cards, orders, decks and trades on a computer, with the same prices and stats as the
   app. Changes reach the phones at their next sync.
 - **Share links** (from the app or the website) for a deck, a game, a binder, the whole collection or the wishlist: a
-  read-only page for anyone with the link, with your prices but never what you paid. Switch links off in the website's Settings.
+  read-only page for anyone with the link, with your prices but never what you paid; a shared binder or wishlist sorts
+  by value, name or set, either way round. Switch links off in the website's Settings.
 - **Columns:** choose and order the collection table's columns, among them how many decks use each card, the copies
   they use and the copies to spare, every price source, what you paid and the profit.
 - **Trades** made, edited, completed, undone and exported on the computer too, with the app's rules.

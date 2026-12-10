@@ -26,8 +26,8 @@ type Scry = Parameters<typeof toCardRef>[0] & {
 
 class BadQuery extends Error {}
 
-async function scryPage(q: string, order: BrowseOrder, page: number): Promise<{ data: Scry[]; total: number; more: boolean }> {
-  const params = new URLSearchParams({ q: `(${q}) game:paper`, unique: "cards", order, dir: orderDir(order), page: String(page) });
+async function scryPage(q: string, order: BrowseOrder, dir: "asc" | "desc", page: number): Promise<{ data: Scry[]; total: number; more: boolean }> {
+  const params = new URLSearchParams({ q: `(${q}) game:paper`, unique: "cards", order, dir, page: String(page) });
   const r = await scryFetch(`https://api.scryfall.com/cards/search?${params}`, {
     headers: { "User-Agent": USER_AGENT, Accept: "application/json" },
     signal: AbortSignal.timeout(15_000),
@@ -45,7 +45,7 @@ async function scryPage(q: string, order: BrowseOrder, page: number): Promise<{ 
 }
 
 /**
- * ?q=…&order=…&page=…&owned=yes|no: one page of Scryfall's search (one printing per card), with what you own and
+ * ?q=…&order=…&dir=asc|desc&page=…&owned=yes|no: one page of Scryfall's search (one printing per card), with what you own and
  * want, your decks to add to and your currency. The owned filter reads up to 4 Scryfall pages for one answer.
  */
 export async function GET(req: Request) {
@@ -54,6 +54,9 @@ export async function GET(req: Request) {
   const u = new URL(req.url).searchParams;
   const q = (u.get("q") ?? "").trim();
   const order = (ORDERS as string[]).includes(u.get("order") ?? "") ? (u.get("order") as BrowseOrder) : "name";
+  // The direction (since 1.132): asc or desc, else the order's usual one.
+  const d = u.get("dir");
+  const dir = d === "asc" || d === "desc" ? d : orderDir(order);
   const start = Math.max(1, Math.min(200, Math.floor(Number(u.get("page")) || 1)));
   const owned = u.get("owned") === "yes" ? "yes" : u.get("owned") === "no" ? "no" : "";
   if (!q) return json({ error: "Type a search or pick a filter." }, 400);
@@ -67,7 +70,7 @@ export async function GET(req: Request) {
     let page = start;
     let next: number | null = null;
     for (;;) {
-      const got = await scryPage(q, order, page);
+      const got = await scryPage(q, order, dir, page);
       total = got.total;
       for (const c of got.data) {
         if ((c as { digital?: boolean }).digital) continue;

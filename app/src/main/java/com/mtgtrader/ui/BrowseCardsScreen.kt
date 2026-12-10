@@ -27,6 +27,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.Sort
 import androidx.compose.material.icons.automirrored.filled.ViewList
+import androidx.compose.material.icons.filled.ArrowDownward
+import androidx.compose.material.icons.filled.ArrowUpward
 import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.FilterList
 import androidx.compose.material.icons.filled.GridView
@@ -78,6 +80,7 @@ import com.mtgtrader.data.OwnedFilter
 import com.mtgtrader.data.RecCard
 import com.mtgtrader.data.RecView
 import com.mtgtrader.data.ScryCard
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -122,7 +125,7 @@ fun BrowseCardsScreen(nav: NavController) {
     var asked by remember { mutableStateOf("") }
 
     val query = remember(filters) { BrowseQuery.build(filters) }
-    val key = "$query|${filters.order}|${filters.owned}"
+    val key = "$query|${filters.order}|${filters.dir}|${filters.owned}"
 
     /** Reads from Scryfall page [start] on (more pages with the owned filter); adds to the list when [more]. */
     suspend fun load(start: Int, more: Boolean) {
@@ -135,7 +138,7 @@ fun BrowseCardsScreen(nav: NavController) {
             var next: Int?
             var count: Int
             while (true) {
-                val got = c.scryfall.browse(query, filters.order, page)
+                val got = c.scryfall.browse(query, filters.order, page, filters.dir)
                 count = got.total
                 found += got.cards.map { it.asRec() }.filter {
                     val n = owned[nameKey(it.name)] ?: 0
@@ -153,6 +156,9 @@ fun BrowseCardsScreen(nav: NavController) {
             cards = if (more) (cards + found).distinctBy { it.card?.scryfallId } else found
             total = count
             nextPage = next
+        } catch (e: CancellationException) {
+            // Stopped on purpose (a newer search, or the screen closed): not an error to show (fixed in 1.132).
+            throw e
         } catch (e: Exception) {
             if (asked != mine) return
             error = if (e.message?.contains("400") == true) "Scryfall couldn't read that search." else e.message ?: "The search did not work."
@@ -164,6 +170,8 @@ fun BrowseCardsScreen(nav: NavController) {
     // A new search half a second after the last change.
     LaunchedEffect(key) {
         asked = key
+        // The old search's next page isn't read for this one.
+        nextPage = null
         if (query.isEmpty()) {
             cards = emptyList(); total = null; nextPage = null; error = null; loading = false
             return@LaunchedEffect
@@ -182,9 +190,14 @@ fun BrowseCardsScreen(nav: NavController) {
             count > 0 && last >= count - 6
         }
     }
+    // The page is read in the screen's own scope: this effect starts again when [loading] changes, which would
+    // otherwise stop the reading it just began (until 1.131 that showed "The coroutine scope left the composition").
     LaunchedEffect(nearEnd, nextPage, loading) {
         val n = nextPage
-        if (nearEnd && n != null && !loading && error == null) load(n, true)
+        if (nearEnd && n != null && !loading && error == null) {
+            loading = true
+            scope.launch { load(n, true) }
+        }
     }
 
     val shownCards = remember(cards, filters.text) { BrowseQuery.nameFirst(cards, filters.text) { it.name } }
@@ -232,9 +245,16 @@ fun BrowseCardsScreen(nav: NavController) {
                     }
                     DropdownMenu(expanded = sortOpen, onDismissRequest = { sortOpen = false }) {
                         BrowseOrder.entries.forEach { o ->
-                            DropdownMenuItem(text = { Text(o.label) }, onClick = { filters = filters.copy(order = o); sortOpen = false })
+                            DropdownMenuItem(text = { Text(o.label) }, onClick = { filters = filters.sortedBy(o); sortOpen = false })
                         }
                     }
+                }
+                // The sort direction (since 1.132): the arrow shows the order now, a tap turns it round.
+                IconButton(onClick = { filters = filters.copy(descending = !filters.descending) }) {
+                    Icon(
+                        if (filters.descending) Icons.Default.ArrowDownward else Icons.Default.ArrowUpward,
+                        if (filters.descending) "Descending order, tap for ascending" else "Ascending order, tap for descending",
+                    )
                 }
                 Spacer(Modifier.weight(1f))
                 total?.let {
@@ -352,7 +372,7 @@ internal fun BrowseFilterSheet(f: BrowseFilters, onChange: (BrowseFilters) -> Un
         Heading("Owned")
         Chips(OwnedFilter.entries, { it == f.owned }, { it.label }) { onChange(f.copy(owned = it)) }
         Row(Modifier.fillMaxWidth().padding(top = 12.dp), horizontalArrangement = Arrangement.End) {
-            TextButton(onClick = { onChange(BrowseFilters(text = f.text, order = f.order)) }, enabled = f.filterCount > 0) { Text("Clear filters") }
+            TextButton(onClick = { onChange(BrowseFilters(text = f.text, order = f.order, descending = f.descending)) }, enabled = f.filterCount > 0) { Text("Clear filters") }
             TextButton(onClick = onDone) { Text("Done") }
         }
     }

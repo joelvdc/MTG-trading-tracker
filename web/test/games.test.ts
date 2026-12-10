@@ -13,6 +13,7 @@ import {
   perMonth,
   playerResults,
   sortDecks,
+  highFirst,
   winsByType,
   type Game,
   type GameSeat,
@@ -96,6 +97,15 @@ describe("the app's game stats", () => {
     expect(d.find((x) => x.anonymous)).toMatchObject({ name: "Anonymous", games: 3, wins: 0 });
     expect(sortDecks(d, "WIN_RATE").map((x) => x.name)).toEqual(["Vohar Danse", "Atraxa", "Anonymous"]);
     expect(sortDecks(d, "PLACE")[0].name).toBe("Vohar Danse");
+    // Turned round (since 1.132): lowest win rate first; decks without an average place stay last.
+    expect(sortDecks(d, "WIN_RATE", true).map((x) => x.name)).toEqual(["Anonymous", "Atraxa", "Vohar Danse"]);
+    const placed = sortDecks(d, "PLACE", true);
+    expect(placed.filter((x) => x.avgPlace != null).map((x) => x.name)).toEqual(
+      sortDecks(d, "PLACE").filter((x) => x.avgPlace != null).map((x) => x.name).reverse(),
+    );
+    expect(placed.slice(placed.length - placed.filter((x) => x.avgPlace == null).length).every((x) => x.avgPlace == null)).toBe(true);
+    expect(highFirst("GAMES")).toBe(true);
+    expect(highFirst("PLACE")).toBe(false);
   });
 
   it("gives players, head to head and the owner's win rate", () => {

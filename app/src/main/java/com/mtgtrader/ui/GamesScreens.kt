@@ -30,7 +30,9 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.ArrowDownward
 import androidx.compose.material.icons.filled.ArrowDropDown
+import androidx.compose.material.icons.filled.ArrowUpward
 import androidx.compose.material.icons.filled.BarChart
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
@@ -536,6 +538,7 @@ fun GameStatsScreen(nav: NavController) {
     val games by c.games.games.collectAsStateWithLifecycle(emptyList())
     var tab by rememberSaveable { mutableStateOf(0) }
     var order by rememberSaveable { mutableStateOf(DeckOrder.WIN_RATE) }
+    var reversed by rememberSaveable { mutableStateOf(false) }
     var onlyMine by rememberSaveable { mutableStateOf(false) }
     var sortMenu by remember { mutableStateOf(false) }
     var period by rememberSaveable { mutableStateOf(StatsPeriod.ALL) }
@@ -579,15 +582,23 @@ fun GameStatsScreen(nav: NavController) {
                             Box {
                                 AssistChip(onClick = { sortMenu = true }, label = { Text(order.label) }, trailingIcon = { Icon(Icons.Default.ArrowDropDown, null) })
                                 ScreenMenu(expanded = sortMenu, onDismissRequest = { sortMenu = false }) {
-                                    DeckOrder.entries.forEach { o -> DropdownMenuItem(text = { Text(o.label) }, onClick = { sortMenu = false; order = o }) }
+                                    DeckOrder.entries.forEach { o -> DropdownMenuItem(text = { Text(o.label) }, onClick = { sortMenu = false; order = o; reversed = false }) }
                                 }
+                            }
+                            // The direction (since 1.132): the arrow shows it (down: highest or newest first), a tap turns it round.
+                            val down = order.highFirst != reversed
+                            IconButton(onClick = { reversed = !reversed }) {
+                                Icon(
+                                    if (down) Icons.Default.ArrowDownward else Icons.Default.ArrowUpward,
+                                    if (down) "Descending order, tap for ascending" else "Ascending order, tap for descending",
+                                )
                             }
                             Spacer(Modifier.weight(1f))
                             FilterChip(onlyMine, { onlyMine = !onlyMine }, label = { Text("My decks") })
                         }
                     }
                     item(key = "head") { DeckTableHead() }
-                    items(GameStats.sortDecks(decks.filter { !onlyMine || it.mine }, order), key = { it.key }) { d ->
+                    items(GameStats.sortDecks(decks.filter { !onlyMine || it.mine }, order, reversed), key = { it.key }) { d ->
                         DeckTableRow(d) { d.deckId?.let { nav.navigate("deck/$it") } }
                         HorizontalDivider()
                     }
