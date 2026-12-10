@@ -16,11 +16,16 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 
 /**
  * 1.132: Browse cards and the game stats' decks table can be sorted either way round (the website's browse.test.ts and
- * games.test.ts check the same).
+ * games.test.ts check the same). Robolectric: ScryfallApi spaces its requests with Android's clock.
  */
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [34])
 class Release1132Test {
     @Test
     fun pickingAnOrderGivesItsUsualDirection() {
