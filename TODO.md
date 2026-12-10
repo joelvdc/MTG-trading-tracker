@@ -14,46 +14,22 @@ How to use this file:
 (Trimmed on 2026-11-02 and tidied on 2026-11-12: finished plans and design notes were removed; they are in the git
 history, the release notes and `web/README.md`.)
 
-## Right now (2026-12-06, app 1.131)
-- **Website (2026-12-06): AI recommendations mark owned cards at once.** A fresh AI answer had no owned ribbons or
-  wishlist stars (only reopened lists did); both recommendation routes now share `markRecs` (lib/decks.ts).
-- **Website (2026-12-06): deck list sort remembered.** The Decks page keeps the sort picked on the website in that
-  browser (`mtg.decksSort`); until one is picked there it still follows the phone app's synced deck sort.
-- **Website (2026-12-06): two-step rules lookup.** A rules question first asks the picked model for the rule numbers
-  it needs (small request, never streamed); those rules' exact text is quoted first, then the usual picks. Live test
-  (10 known-answer questions): Mistral Large 4 and DeepSeek both 10/10, DeepSeek ~17 s vs Mistral ~35 s. Step 1
-  came back empty 3 of 20 times (DeepSeek thought past 4,000 tokens twice; Mistral passed 20 s once), so step 1 got
-  8,000 tokens and 30 s (ef848ff) and a firmer instruction not to work the question out (cc6cb66). Rerun: all first
-  steps found their rules (Torpor Orb + Clone 3/3 on DeepSeek, ~10 s; Blood Moon on Mistral). If an answer ever
-  lists 101.1 first, that question's first step came back empty (Vercel log "rulespick empty").
-- **Newest: app 1.131 + website (2026-12-05).** Browse cards: search every Magic card with filters (colours /
-  identity, type, mana value, rarity, format, set, max price, owned), sort, pictures or list; a card opens the usual
-  window (text, rulings, prices, decks, add to deck / maybeboard / wishlist). App: Collection → ⋮ → Browse cards.
-  Website: Explore → Browse cards (`/cards`; Versions tab lists every printing).
-- **Claude connector (website, 2026-12-05):** Settings → Claude connector makes a secret address
-  (`/api/mcp/<key>`, read-only MCP: overview, list_decks, get_deck, search_collection, list_collection, check_cards,
-  wishlist). **Waiting on the owner:** make the address and add it in claude.ai → Settings → Connectors → Add custom
-  connector (once; works in the Claude apps, claude.ai and Claude Code). Then a new session can be asked for deck advice.
-  **2026-12-06 (ac70e51):** decks say whose they are (your Archidekt / your local / another player's / RETIRED, from
-  Settings' own Archidekt username); list_decks and check_cards cover only your active decks unless include_others or
-  include_retired is asked; the maybeboard heading says it is not part of the deck. Live: 19 yours, 2 other players', 3
-  retired. A claude.ai chat opened before the change may not offer include_others until reconnected.
-- **Website (2026-12-05, after 1.131): Browse cards made lighter.** Search answers are about a third of the size
-  (31 KB instead of 99 KB a page), and Browse cards no longer reads the 2 MB price file from Blob for the exchange rate
-  (a small copy in the database instead, saved by the daily price job). The connector was already light (a few KB per
-  answer, no Blob).
-- **Website (2026-12-05): 30-day Vercel totals.** `/api/health` → `bytesOut.last30` and `blobDownloads.last30`
-  (GB, first day, days counted); the health check reports both and warns above 8 GB of 10. Counting started
-  2026-12-05, so the totals stay partial (days < 30) until early January; Vercel's own gauge still holds older heavy days.
-- **Still to do from 2026-12-04:** after a day or two of normal use, read `bytesOut.yesterday.top` on `/api/health`
-  and plan a fix for the heaviest pages (Vercel transfer was near its limit).
-- **Waiting on the owner:** update phones to 1.131 and try Browse cards; from before: try a 3-player table and the deck
-  picker, Mistral Large 4 once on a phone, Kept chats once on each phone; Neon's Network transfer; Vercel's Usage page;
-  Zur's combo share; the playtester checks; "Show cards I own" colours; email/"Forgot password?"; Compare with a real
-  Archidekt link; email to support@moxfield.com; EDHREC/Archidekt.
-- **Expected to look odd:** "I own" / "I don't own" on Browse cards filter Scryfall's pages, so a page can show fewer
-  cards than the total says (the count then reads "N shown"). Typing plain words also finds cards that only mention them
-  in their rules text; cards whose name matches come first.
+## Right now (2026-12-10, app 1.132)
+- **Newest: app 1.132 + website (2026-12-10).** Browse cards no longer stops loading pages with "The coroutine scope
+  left the composition" (the next-page effect was keyed on `loading` and cancelled its own load). A ↑/↓ button turns
+  the sort round in Browse cards (app + website, Scryfall `dir`), Game stats → Decks (app arrow; website: click the
+  sorted heading again) and shared binder/wishlist links (website; "Most valuable first" is now "By value").
+- **Health check (1.132):** Browse request now asks `order=eur&dir=desc` and checks the most expensive cards come first.
+- **Claude connector:** connected (cloud sessions of 2026-12-10 had its read-only MTG Trader tools).
+- **Still to do from 2026-12-04:** read `bytesOut.yesterday.top` on `/api/health` and plan a fix for the heaviest pages
+  (Vercel transfer was near its limit). 30-day totals stay partial until early January.
+- **Waiting on the owner:** update phones to 1.132 and try Browse cards sorted by price ↓ with "I own"; from before:
+  3-player table and deck picker, Mistral Large 4 on a phone, Kept chats on each phone; Neon's Network transfer;
+  Vercel's Usage page; Zur's combo share; the playtester checks; "Show cards I own" colours; email/"Forgot password?";
+  Compare with a real Archidekt link; email to support@moxfield.com; EDHREC/Archidekt.
+- **Expected to look odd:** "I own" / "I don't own" on Browse cards filter Scryfall's pages, so the count reads
+  "N shown". With price ↑, cards without a price (some Dune/Universes Beyond printings) come first: that is Scryfall's
+  order. The app's deck search counts `*` power as 0, unlike Scryfall.
 
 ## Finished: deck builder parity (green light 2026-11-15, all five releases done 2026-11-16)
 Owner: "keep improving" local and imported decks against Archidekt/Moxfield. Green light for everything; DeepSeek
