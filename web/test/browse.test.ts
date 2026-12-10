@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { browseQuery, fromRow, imageOf, nameFirst, NO_FILTERS, orderDir, toRow, type BrowseCard } from "../src/lib/browse";
+import { browseQuery, fromRow, imageOf, nameFirst, NO_FILTERS, orderDir, sortedBy, toRow, type BrowseCard } from "../src/lib/browse";
 
 const q = (change: Partial<typeof NO_FILTERS>) => browseQuery({ ...NO_FILTERS, ...change });
 
@@ -33,6 +33,11 @@ describe("browseQuery", () => {
   it("sorts newest first and everything else from the bottom", () => {
     expect(orderDir("released")).toBe("desc");
     expect(orderDir("eur")).toBe("asc");
+  });
+  it("picks an order's usual direction, which can be turned round", () => {
+    expect(sortedBy(NO_FILTERS, "released")).toMatchObject({ order: "released", desc: true });
+    expect(sortedBy({ ...NO_FILTERS, desc: true }, "eur")).toMatchObject({ order: "eur", desc: false });
+    expect(NO_FILTERS.desc).toBe(false);
   });
 });
 

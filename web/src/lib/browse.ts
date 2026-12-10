@@ -25,6 +25,8 @@ export interface BrowseFilters {
   maxEur: string;
   owned: OwnedFilter;
   order: BrowseOrder;
+  /** Highest, last or newest first (since 1.132); picking an order sets its usual direction (orderDir). */
+  desc: boolean;
 }
 
 export const NO_FILTERS: BrowseFilters = {
@@ -39,6 +41,7 @@ export const NO_FILTERS: BrowseFilters = {
   maxEur: "",
   owned: "",
   order: "name",
+  desc: false,
 };
 
 export const TYPES = ["creature", "legendary creature", "instant", "sorcery", "artifact", "enchantment", "planeswalker", "land", "battle"];
@@ -108,6 +111,11 @@ export function nameFirst<T>(cards: T[], text: string, nameOf: (c: T) => string)
 /** Scryfall's sort direction for each order: cheapest, lowest mana value, most popular and newest first. */
 export function orderDir(o: BrowseOrder): "asc" | "desc" {
   return o === "released" ? "desc" : "asc";
+}
+
+/** [f] sorted by [o] in its usual direction (the app's BrowseFilters.sortedBy). */
+export function sortedBy(f: BrowseFilters, o: BrowseOrder): BrowseFilters {
+  return { ...f, order: o, desc: orderDir(o) === "desc" };
 }
 
 /** One card in the results (one printing per card name: Scryfall's own pick). */

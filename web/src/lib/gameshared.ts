@@ -338,8 +338,23 @@ export function deckResults(games: Game[]): DeckResult[] {
 
 export type DeckOrder = "GAMES" | "WIN_RATE" | "WINS" | "LENGTH" | "PLACE" | "RECENT";
 
-/** The app's deck sort orders (GameStats.sortDecks); Kotlin's sorts are stable, like JavaScript's. */
-export function sortDecks(decks: DeckResult[], order: DeckOrder): DeckResult[] {
+/**
+ * The app's deck sort orders (GameStats.sortDecks); Kotlin's sorts are stable, like JavaScript's. [reversed] (since
+ * 1.132) turns the order round, with the decks that have no average place still last.
+ */
+export function sortDecks(decks: DeckResult[], order: DeckOrder, reversed = false): DeckResult[] {
+  const sorted = sortDecksUsual(decks, order);
+  if (!reversed) return sorted;
+  const none = order === "PLACE" ? sorted.filter((d) => d.avgPlace == null) : [];
+  return [...sorted.filter((d) => !none.includes(d)).reverse(), ...none];
+}
+
+/** Whether an order's usual direction puts the highest number (or the newest date) first: all but the place. */
+export function highFirst(order: DeckOrder): boolean {
+  return order !== "PLACE";
+}
+
+function sortDecksUsual(decks: DeckResult[], order: DeckOrder): DeckResult[] {
   const d = [...decks];
   switch (order) {
     case "GAMES":

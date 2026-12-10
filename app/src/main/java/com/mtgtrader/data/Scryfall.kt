@@ -341,8 +341,8 @@ class ScryfallApi(private val http: OkHttpClient) {
      * Scryfall's count of matching cards and whether there is a next page. An empty page for "no cards found"; a
      * search Scryfall can't read fails with its own message.
      */
-    suspend fun browse(query: String, order: BrowseOrder, page: Int): BrowsePage {
-        val u = url("cards/search", "q" to "($query) game:paper", "unique" to "cards", "order" to order.key, "dir" to order.dir, "page" to page.toString())
+    suspend fun browse(query: String, order: BrowseOrder, page: Int, dir: String = order.dir): BrowsePage {
+        val u = url("cards/search", "q" to "($query) game:paper", "unique" to "cards", "order" to order.key, "dir" to dir, "page" to page.toString())
         val body = call(u) ?: return BrowsePage(emptyList(), 0, false)
         val list = json.decodeFromString<ScryList>(body)
         return BrowsePage(seen(list.data.filter { !it.digital }), list.totalCards, list.hasMore)

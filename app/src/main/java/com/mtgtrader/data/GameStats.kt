@@ -53,12 +53,13 @@ data class PlayerResult(val key: String, val name: String, val me: Boolean, val 
 data class HeadToHead(val key: String, val name: String, val games: Int, val ahead: Int, val behind: Int)
 
 /** How the decks table can be sorted. */
-enum class DeckOrder(val label: String) {
+/** The decks table's sort orders; [highFirst]: its usual order puts the highest number first (all but the place). */
+enum class DeckOrder(val label: String, val highFirst: Boolean = true) {
     GAMES("Most played"),
     WIN_RATE("Win rate"),
     WINS("Wins"),
     LENGTH("Longest games"),
-    PLACE("Average place"),
+    PLACE("Average place", highFirst = false),
     RECENT("Last played"),
 }
 
@@ -116,7 +117,18 @@ object GameStats {
         }
     }
 
-    fun sortDecks(decks: List<DeckResult>, order: DeckOrder): List<DeckResult> = when (order) {
+    /**
+     * The decks table in [order]; [reversed] (since 1.132) turns it round, with the decks that have no average place
+     * still last. The website's gameshared.ts sortDecks does the same.
+     */
+    fun sortDecks(decks: List<DeckResult>, order: DeckOrder, reversed: Boolean = false): List<DeckResult> {
+        val sorted = sortDecksUsual(decks, order)
+        if (!reversed) return sorted
+        val (none, some) = sorted.partition { order == DeckOrder.PLACE && it.avgPlace == null }
+        return some.reversed() + none
+    }
+
+    private fun sortDecksUsual(decks: List<DeckResult>, order: DeckOrder): List<DeckResult> = when (order) {
         DeckOrder.GAMES -> decks.sortedWith(compareByDescending<DeckResult> { it.games }.thenByDescending { it.winRate })
         DeckOrder.WIN_RATE -> decks.sortedWith(compareByDescending<DeckResult> { it.winRate }.thenByDescending { it.games })
         DeckOrder.WINS -> decks.sortedWith(compareByDescending<DeckResult> { it.wins }.thenByDescending { it.winRate })

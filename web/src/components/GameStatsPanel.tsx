@@ -11,6 +11,7 @@ import {
   duration,
   firstPlayer,
   headToHead,
+  highFirst,
   inPeriod,
   overview,
   perMonth,
@@ -26,7 +27,7 @@ import {
 
 const KEY = "mtg.gameStats";
 
-function readSaved(): { period?: Period; order?: DeckOrder; onlyMine?: boolean } {
+function readSaved(): { period?: Period; order?: DeckOrder; reversed?: boolean; onlyMine?: boolean } {
   try {
     return JSON.parse(localStorage.getItem(KEY) ?? "{}") ?? {};
   } catch {
@@ -64,13 +65,15 @@ const DECK_COLUMNS: { label: string; order?: DeckOrder; title?: string }[] = [
 export function GameStatsPanel({ games, onGame }: { games: Game[]; onGame: (g: Game) => void }) {
   const [period, setPeriod] = useState<Period>(() => readSaved().period ?? "ALL");
   const [order, setOrder] = useState<DeckOrder>(() => readSaved().order ?? "GAMES");
+  // Clicking the sorted column again turns its order round (since 1.132).
+  const [reversed, setReversed] = useState<boolean>(() => readSaved().reversed === true);
   const [onlyMine, setOnlyMine] = useState<boolean>(() => readSaved().onlyMine ?? false);
   const [deck, setDeck] = useState<DeckResult | null>(null);
 
   const shown = useMemo(() => inPeriod(games, period, Date.now()), [games, period]);
   const sum = useMemo(() => overview(shown), [shown]);
   const months = useMemo(() => perMonth(shown, period === "QUARTER" ? 4 : period === "YEAR" ? 13 : 24), [shown, period]);
-  const decks = useMemo(() => sortDecks(deckResults(shown), order).filter((d) => !onlyMine || d.mine), [shown, order, onlyMine]);
+  const decks = useMemo(() => sortDecks(deckResults(shown), order, reversed).filter((d) => !onlyMine || d.mine), [shown, order, reversed, onlyMine]);
   const people = useMemo(() => playerResults(shown), [shown]);
   const h2h = useMemo(() => headToHead(shown), [shown]);
   const ways = useMemo(() => winsByType(shown), [shown]);
@@ -78,6 +81,7 @@ export function GameStatsPanel({ games, onGame }: { games: Game[]; onGame: (g: G
 
   if (games.length === 0) return <p className="muted center">No games yet. Games played with the app&apos;s life tracker, or added here, show up in the stats.</p>;
   const top = Math.max(...months.map((m) => m.games), 1);
+  const down = highFirst(order) !== reversed;
   const topWay = Math.max(...ways.map((w) => w.games), 1);
 
   return (
@@ -192,17 +196,20 @@ export function GameStatsPanel({ games, onGame }: { games: Game[]; onGame: (g: G
               <thead>
                 <tr>
                   {DECK_COLUMNS.map((c) => (
-                    <th key={c.label} className={c.label === "Deck" ? undefined : "num"} title={c.title} aria-sort={c.order && order === c.order ? "descending" : undefined}>
+                    <th key={c.label} className={c.label === "Deck" ? undefined : "num"} title={c.title} aria-sort={c.order && order === c.order ? (down ? "descending" : "ascending") : undefined}>
                       {c.order ? (
                         <button
                           className="th-sort"
+                          title={order === c.order ? "Click to turn the order round" : undefined}
                           onClick={() => {
+                            const r = order === c.order ? !reversed : false;
                             setOrder(c.order!);
-                            save({ order: c.order });
+                            setReversed(r);
+                            save({ order: c.order, reversed: r });
                           }}
                         >
                           {c.label}
-                          {order === c.order ? " ▾" : ""}
+                          {order === c.order ? (down ? " ▾" : " ▴") : ""}
                         </button>
                       ) : (
                         <span className="th-plain">{c.label}</span>

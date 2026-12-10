@@ -169,6 +169,8 @@ for later:
   full-screen pictures. The life tracker stays on the phone.
 
 ## Done
+- 1.132 (2026-12-10): Browse cards keeps loading pages (no more "The coroutine scope left the composition"); sort
+  either way round in Browse cards, the game stats' decks table (app and website) and shared binder/wishlist links
 - website (2026-12-06): two-step rules lookup (the AI names the rules first, their exact text is quoted)
 - 1.131 (2026-12-05): Browse cards (app and website), Claude connector on the website (Settings → Claude connector)
 - 1.130 (2026-12-04): commander damage +N/−N by its box, same-size life totals on every panel, deck picker opens at

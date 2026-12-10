@@ -21,7 +21,15 @@ data class BrowseFilters(
     val maxEur: String = "",
     val owned: OwnedFilter = OwnedFilter.ALL,
     val order: BrowseOrder = BrowseOrder.NAME,
+    /** Highest, last or newest first (since 1.132); picking an order sets its usual direction ([BrowseOrder.dir]). */
+    val descending: Boolean = false,
 ) {
+    /** Scryfall's sort direction: "asc" or "desc". */
+    val dir: String get() = if (descending) "desc" else "asc"
+
+    /** Sorted by [o] in its usual direction. */
+    fun sortedBy(o: BrowseOrder) = copy(order = o, descending = o.dir == "desc")
+
     /** How many filters besides the text and the sort order are set (the Filters button's badge). */
     val filterCount: Int
         get() = listOf(colors.isNotEmpty(), type.isNotEmpty(), mv.isNotEmpty(), rarity.isNotEmpty(), set.isNotBlank(), format.isNotEmpty(), maxEur.isNotBlank(), owned != OwnedFilter.ALL).count { it }
@@ -31,7 +39,7 @@ enum class ColorMode(val label: String) { INCLUDES("Including"), EXACTLY("Exactl
 
 enum class OwnedFilter(val label: String) { ALL("Owned or not"), YES("I own"), NO("I don't own") }
 
-/** Scryfall's sort orders: cheapest, lowest mana value, most popular and newest first. */
+/** Scryfall's sort orders, each with its usual direction ([dir]): cheapest, lowest mana value, most popular and newest first. */
 enum class BrowseOrder(val key: String, val label: String, val dir: String) {
     NAME("name", "Name", "asc"),
     PRICE("eur", "Price", "asc"),

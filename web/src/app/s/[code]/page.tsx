@@ -178,12 +178,29 @@ function SharedDeckView({ deck, prices }: { deck: SharedDeck; prices: SharedPric
 type Sort = "VALUE" | "NAME" | "SET";
 const PAGE = 100;
 
+/** By value (cards without a price always last), turned round when not [desc] (since 1.132). */
+function byValue<T extends { unitEur?: number | null }>(desc: boolean, then: (a: T, b: T) => number) {
+  return (a: T, b: T) =>
+    Number(a.unitEur == null) - Number(b.unitEur == null) || (desc ? 1 : -1) * ((b.unitEur ?? 0) - (a.unitEur ?? 0)) || then(a, b);
+}
+
+/** The ↑/↓ button next to a shared list's sort (since 1.132). */
+function SortDir({ desc, onChange }: { desc: boolean; onChange: (desc: boolean) => void }) {
+  const label = desc ? "Descending order, click for ascending" : "Ascending order, click for descending";
+  return (
+    <button type="button" className="btn icon-btn sort-dir" aria-label={label} title={label} onClick={() => onChange(!desc)}>
+      {desc ? "↓" : "↑"}
+    </button>
+  );
+}
+
 function SharedPiles({ title, piles, binders, prices }: { title: string; piles: SharedPile[]; binders: string[]; prices: SharedPrices }) {
   const money = moneyOf(prices);
   const hover = useHoverCard(true);
   const [search, setSearch] = useState("");
   const [binder, setBinder] = useState("");
   const [sort, setSort] = useState<Sort>("VALUE");
+  const [desc, setDesc] = useState(true);
   const [shown, setShown] = useState(PAGE);
   const rows = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -191,11 +208,13 @@ function SharedPiles({ title, piles, binders, prices }: { title: string; piles: 
       (p) => (!binder || p.binder === binder) && (!q || p.name.toLowerCase().includes(q) || p.set.toLowerCase() === q || p.setName.toLowerCase().includes(q)),
     );
     const byName = (a: SharedPile, b: SharedPile) => a.name.localeCompare(b.name);
-    if (sort === "NAME") list.sort(byName);
-    else if (sort === "SET") list.sort((a, b) => a.setName.localeCompare(b.setName) || a.number.localeCompare(b.number, undefined, { numeric: true }) || byName(a, b));
-    else list.sort((a, b) => (b.unitEur ?? -1) - (a.unitEur ?? -1) || byName(a, b));
+    const turn = desc ? -1 : 1;
+    if (sort === "NAME") list.sort((a, b) => turn * byName(a, b));
+    else if (sort === "SET")
+      list.sort((a, b) => turn * (a.setName.localeCompare(b.setName) || a.number.localeCompare(b.number, undefined, { numeric: true }) || byName(a, b)));
+    else list.sort(byValue(desc, byName));
     return list;
-  }, [piles, search, binder, sort]);
+  }, [piles, search, binder, sort, desc]);
   const copies = rows.reduce((n, p) => n + p.quantity, 0);
   const value = rows.reduce((n, p) => n + (p.unitEur ?? 0) * p.quantity, 0);
   return (
@@ -228,11 +247,20 @@ function SharedPiles({ title, piles, binders, prices }: { title: string; piles: 
             ))}
           </select>
         )}
-        <select aria-label="Sort" value={sort} onChange={(e) => setSort(e.target.value as Sort)}>
-          <option value="VALUE">Most valuable first</option>
+        <select
+          aria-label="Sort"
+          value={sort}
+          onChange={(e) => {
+            const s = e.target.value as Sort;
+            setSort(s);
+            setDesc(s === "VALUE");
+          }}
+        >
+          <option value="VALUE">By value</option>
           <option value="NAME">By name</option>
           <option value="SET">By set</option>
         </select>
+        <SortDir desc={desc} onChange={setDesc} />
       </div>
       <div className="table-wrap">
         <table className="wish-table">
@@ -288,13 +316,14 @@ function SharedWishlist({ owner, wants, prices }: { owner: string; wants: Shared
   const hover = useHoverCard(true);
   const [search, setSearch] = useState("");
   const [sort, setSort] = useState<"NAME" | "VALUE">("NAME");
+  const [desc, setDesc] = useState(false);
   const [copied, setCopied] = useState(false);
   const rows = useMemo(() => {
     const q = search.trim().toLowerCase();
     const list = wants.filter((w) => !q || w.name.toLowerCase().includes(q) || (w.setName ?? "").toLowerCase().includes(q) || w.set === q);
     const byName = (a: SharedWant, b: SharedWant) => a.name.localeCompare(b.name);
-    return sort === "NAME" ? list.sort(byName) : list.sort((a, b) => (b.unitEur ?? -1) - (a.unitEur ?? -1) || byName(a, b));
-  }, [wants, search, sort]);
+    return sort === "NAME" ? list.sort((a, b) => (desc ? -1 : 1) * byName(a, b)) : list.sort(byValue(desc, byName));
+  }, [wants, search, sort, desc]);
   const copies = wants.reduce((n, w) => n + w.quantity, 0);
   return (
     <div className="stack">
@@ -305,10 +334,19 @@ function SharedWishlist({ owner, wants, prices }: { owner: string; wants: Shared
       </div>
       <div className="controls">
         <input type="search" aria-label="Search the cards" placeholder="Search name or set" value={search} onChange={(e) => setSearch(e.target.value)} />
-        <select aria-label="Sort" value={sort} onChange={(e) => setSort(e.target.value as "NAME" | "VALUE")}>
+        <select
+          aria-label="Sort"
+          value={sort}
+          onChange={(e) => {
+            const s = e.target.value as "NAME" | "VALUE";
+            setSort(s);
+            setDesc(s === "VALUE");
+          }}
+        >
           <option value="NAME">By name</option>
-          <option value="VALUE">Most valuable first</option>
+          <option value="VALUE">By value</option>
         </select>
+        <SortDir desc={desc} onChange={setDesc} />
         <button
           className="btn"
           disabled={wants.length === 0}

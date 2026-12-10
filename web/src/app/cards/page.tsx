@@ -8,7 +8,7 @@ import { COLOUR_NAMES, ColourPips } from "@/components/Mana";
 import { TopBar } from "@/components/Nav";
 import { RecTile, useRecLayout } from "@/components/RecTiles";
 import { ViewSwitch } from "@/components/ViewSwitch";
-import { browseQuery, FORMATS, fromRow, nameFirst, NO_FILTERS, ORDERS, RARITIES, TYPES, type BrowseCard, type BrowseFilters, type BrowseResult, type ColorMode, type OwnedFilter } from "@/lib/browse";
+import { browseQuery, FORMATS, fromRow, nameFirst, NO_FILTERS, ORDERS, RARITIES, sortedBy, TYPES, type BrowseCard, type BrowseFilters, type BrowseResult, type ColorMode, type OwnedFilter } from "@/lib/browse";
 import { format } from "@/lib/money";
 import type { RecCard } from "@/lib/recshared";
 
@@ -58,7 +58,11 @@ export default function BrowseCardsPage() {
     })();
     try {
       const kept = window.sessionStorage.getItem(KEEP);
-      if (kept) setF({ ...NO_FILTERS, ...(JSON.parse(kept) as Partial<BrowseFilters>) });
+      if (kept) {
+        const k = JSON.parse(kept) as Partial<BrowseFilters>;
+        // Kept before 1.132 (no direction): the order's usual one.
+        setF({ ...sortedBy(NO_FILTERS, k.order ?? NO_FILTERS.order), ...k });
+      }
     } catch {
       /* start empty */
     }
@@ -66,13 +70,13 @@ export default function BrowseCardsPage() {
   }, []);
 
   const q = useMemo(() => browseQuery(f), [f]);
-  const key = `${q}|${f.order}|${f.owned}`;
+  const key = `${q}|${f.order}|${f.desc}|${f.owned}`;
 
   async function load(page: number, more: boolean) {
     const mine = key;
     setLoading(true);
     setError(null);
-    const r = await api<BrowseResult>(`/api/cards/browse?${new URLSearchParams({ q, order: f.order, owned: f.owned, page: String(page) })}`);
+    const r = await api<BrowseResult>(`/api/cards/browse?${new URLSearchParams({ q, order: f.order, dir: f.desc ? "desc" : "asc", owned: f.owned, page: String(page) })}`);
     if (asked.current !== mine) return;
     setLoading(false);
     if (r.status === 401 || r.data.loggedOut) return window.location.replace("/login");
@@ -103,7 +107,7 @@ export default function BrowseCardsPage() {
   const toggleColour = (c: string) => set({ colors: f.colors.includes(c) ? f.colors.filter((x) => x !== c) : [...f.colors, c] });
   const money = (eur: number | null) => (eur == null || !result ? "–" : format(eur * result.perEuro, result.currency));
   const isWished = (c: BrowseCard) => c.wished || wished.has(c.card.name);
-  const filtered = JSON.stringify({ ...f, text: "", order: "name" }) !== JSON.stringify({ ...NO_FILTERS, text: "" });
+  const filtered = JSON.stringify({ ...f, text: "", order: "name", desc: false }) !== JSON.stringify({ ...NO_FILTERS, text: "" });
 
   return (
     <>
@@ -122,7 +126,7 @@ export default function BrowseCardsPage() {
           />
           <label className="inline small">
             <span className="muted">Sort</span>
-            <select value={f.order} onChange={(e) => set({ order: e.target.value as BrowseFilters["order"] })}>
+            <select value={f.order} onChange={(e) => setF((old) => sortedBy(old, e.target.value as BrowseFilters["order"]))}>
               {ORDERS.map((o) => (
                 <option key={o.key} value={o.key}>
                   {o.label}
@@ -130,6 +134,15 @@ export default function BrowseCardsPage() {
               ))}
             </select>
           </label>
+          <button
+            type="button"
+            className="btn icon-btn sort-dir"
+            aria-label={f.desc ? "Descending order, click for ascending" : "Ascending order, click for descending"}
+            title={f.desc ? "Descending order, click for ascending" : "Ascending order, click for descending"}
+            onClick={() => set({ desc: !f.desc })}
+          >
+            {f.desc ? "↓" : "↑"}
+          </button>
           <ViewSwitch layout={mode} onLayout={setMode} hover={hoverOn} onHover={setHoverOn} />
         </div>
         <div className="controls browse-filters">
@@ -194,7 +207,7 @@ export default function BrowseCardsPage() {
             <option value="no">I don&apos;t own</option>
           </select>
           {filtered && (
-            <button type="button" className="btn small-btn" onClick={() => setF({ ...NO_FILTERS, text: f.text, order: f.order })}>
+            <button type="button" className="btn small-btn" onClick={() => setF({ ...NO_FILTERS, text: f.text, order: f.order, desc: f.desc })}>
               Clear filters
             </button>
           )}
