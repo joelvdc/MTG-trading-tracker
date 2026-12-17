@@ -516,6 +516,23 @@ describe("a rules question", () => {
     expect((sent(calls[2]) as unknown as Record<string, unknown>).reasoning_effort).toBe("low");
   });
 
+  it("asks once more without a temperature when the model refuses even without a level (mistral-5-flash, 1.136)", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    const { fn, calls } = fakeFetch((_url, init) =>
+      "temperature" in (JSON.parse(String(init.body)) as Record<string, unknown>) ? jsonBody({ message: "temperature is not supported" }, 400) : chatAnswer("**Yes.** Fine.\n\nRules: 110.4"),
+    );
+    vi.stubGlobal("fetch", fn);
+
+    const answer = await rulesCall(question(), ownerToken);
+    expect(answer.status).toBe(200);
+    expect(((await answer.json()) as RulesAnswer).text).toBe("**Yes.** Fine.\n\nRules: 110.4");
+    const last = sent(calls[calls.length - 1]) as unknown as Record<string, unknown>;
+    expect(last).not.toHaveProperty("temperature");
+    expect(last).not.toHaveProperty("reasoning_effort");
+    // The logs say why the service refused.
+    expect(warn.mock.calls.some((c) => String(c[0]).includes("temperature is not supported"))).toBe(true);
+  });
+
   it("asks without a thinking level when the service refuses every level", async () => {
     vi.spyOn(console, "warn").mockImplementation(() => undefined);
     const { fn, calls } = fakeFetch((_url, init) =>

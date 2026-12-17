@@ -78,11 +78,13 @@ The same agreement applies, with these differences:
 - Never run two assistants on the same copy of the code at the same time.
 
 ## Delegated work
-If you're working from a brief given by another session (a helper such as Haiku or Sonnet), follow the brief: work
+If you're working from a brief given by another session (a helper such as DeepSeek or Mistral), follow the brief: work
 only in your own copy of the code; don't commit, merge, release, change versions or touch signing. The session that
 delegated does that after reviewing your work.
-- After a green light, Opus may hand jobs to helpers on its own judgment (`/delegate`: DeepSeek on the owner's
-  OpenCode Go through opencode first, free opencode models as backup, Haiku or Sonnet, picked per job); the plan lists each job with its helper, so the green light covers that choice.
+- After a green light, Opus may hand jobs to helpers on its own judgment (`/delegate`: through Vibe on the owner's
+  Mistral subscription, Mistral 5 Flash first and DeepSeek second; DeepSeek on OpenCode Go and the free opencode
+  models only as backup; never Sonnet, Haiku or other Claude models, owner 2026-12-17); the plan lists each job with its helper, so the green
+  light covers that choice.
 - When the owner uses `/deepseek`, DeepSeek does all the execution work. Opus sends failed work back for at most three
   revision rounds; if it still fails, or OpenCode Go is down or over its limit, Opus fixes or does the work itself.
 

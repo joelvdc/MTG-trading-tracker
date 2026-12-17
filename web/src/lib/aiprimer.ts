@@ -387,7 +387,7 @@ export interface ChatMessage {
 /** What one chat request takes: the room the answer gets, how playful it may be, the model, and two words for the logs. */
 export interface ChatRequestOptions {
   maxTokens: number;
-  temperature: number;
+  temperature?: number;
   /** The model id; the service's default when empty. */
   model: string;
   /**
@@ -450,7 +450,7 @@ function chatBody(access: AiAccess, messages: ChatMessage[], options: ChatReques
   return JSON.stringify({
     model: options.model || AI_PROVIDERS[access.provider].defaultModel,
     messages: messages.map((m) => ({ role: m.role, content: m.content })),
-    temperature: options.temperature,
+    ...(options.temperature === undefined ? {} : { temperature: options.temperature }),
     max_tokens: options.maxTokens,
     ...(effort ? { reasoning_effort: effort } : {}),
     stream,
@@ -497,15 +497,30 @@ async function sendChat(
       throw new EditError("The AI didn't answer.");
     }
     if (res.ok) return res;
-    if (effort !== undefined && (res.status === 400 || res.status === 422)) {
-      const next = levels.shift();
-      console.warn(`${options.warnLabel ?? "aichat"}: ${res.status} with reasoning_effort ${effort} on ${options.model}; asking again with ${next ?? "none"}`);
-      await res.body?.cancel().catch(() => undefined);
-      effort = next;
-      continue;
+    if (res.status === 400 || res.status === 422) {
+      const why = await refusalText(res);
+      if (effort !== undefined) {
+        const next = levels.shift();
+        console.warn(`${options.warnLabel ?? "aichat"}: ${res.status} with reasoning_effort ${effort} on ${options.model}; asking again with ${next ?? "none"}: ${why}`);
+        effort = next;
+        continue;
+      }
+      // Some reasoning models take no temperature (mistral-5-flash refused every level, 2026-12-17): once more without.
+      if (options.temperature !== undefined) {
+        console.warn(`${options.warnLabel ?? "aichat"}: ${res.status} on ${options.model}; asking again without a temperature: ${why}`);
+        options = { ...options, temperature: undefined };
+        continue;
+      }
+      console.warn(`${options.warnLabel ?? "aichat"}: ${res.status} on ${options.model}: ${why}`);
     }
     throw statusError(res.status, access);
   }
+}
+
+/** The start of a refused request's body for the logs: the service's reason, on one line (never the request). */
+async function refusalText(res: Response): Promise<string> {
+  const text = await res.text().catch(() => "");
+  return text.replace(/\s+/g, " ").trim().slice(0, 300) || "(no reason given)";
 }
 
 /** The answer as a ChatReply, or the EditError an empty one is (with one warn line in the logs saying why). */

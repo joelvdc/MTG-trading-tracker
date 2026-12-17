@@ -14,20 +14,25 @@ How to use this file:
 (Trimmed on 2026-11-02 and tidied on 2026-11-12: finished plans and design notes were removed; they are in the git
 history, the release notes and `web/README.md`.)
 
-## Right now (2026-12-17, app 1.135)
-- **Newest: app 1.135 + website (2026-12-17):** the Commander brackets of 14 Dec 2026. Names Exhibition, Battlecruiser,
+## Right now (2026-12-17, app 1.136)
+- **Newest: app 1.136 + website (2026-12-17):** a Thinking drop-down (Low/Medium/High) next to every AI model picker,
+  saved per feature with the model (`ai_models.effort`); High doubles max tokens (cap 32k); rules step 1 stays low.
+  Rules chat: long-press to copy, gavel on the Games tab, + Card always visible. Mistral 5 Flash got 400 on every level:
+  the website now retries once without a temperature and logs the service's reason (check the logs if it still fails).
+- **Helpers:** never Claude models; Vibe first (Mistral 5 Flash, then DeepSeek on Mistral), OpenCode Go only backup.
+- **Before that: app 1.135 + website (2026-12-17):** the Commander brackets of 14 Dec 2026. Names Exhibition, Battlecruiser,
   Clash, High-Power, Unlimited; rating version 6 (`bracketOf`/`comboCounts` in `localratings.ts`): GC 1–3 → 3, 4–6 → 4,
   7+ → 5; fast mana GC (Scryfall's `game_changer_category`, kept as tag `gc-fastmana`) any → 4, 4+ → 5; two-card combo
   tagged R/S/P (untagged: when it wins) → 4, 3+ pieces never count; MLD → 5; 2 extra turns → 4; no tutor rule. AI
   keep-bracket: 6 GC in bracket 4, no fast mana GC in 3. `FACTS_SINCE` moved to 2026-12-17 12:00 UTC.
 - **Before that: app 1.134 (2026-12-17):** win turn v19 reads the Terra deck's graveyard cards. App 1.133 + website:
   the collection search box takes Scryfall's search words; the nightly job fills rules text (`nightly.cardText`).
-- **Health check (1.135):** User-Agent 1.135; new item (8): Scryfall's Game Changer categories, WotC's bracket rules,
+- **Health check (1.136):** User-Agent 1.136 (nothing new in 1.136); since 1.135 item (8): Scryfall's Game Changer categories, WotC's bracket rules,
   Spellbook's share of O/C/E two-card combos, no Banned tags left on Griselbrand combos.
 - **Claude connector:** connected (cloud sessions of 2026-12-10 had its read-only MTG Trader tools).
 - **Still to do from 2026-12-04:** read `bytesOut.yesterday.top` on `/api/health` and plan a fix for the heaviest pages
   (Vercel transfer was near its limit). 30-day totals stay partial until early January.
-- **Waiting on the owner:** update phones to 1.135 and look at the decks' new brackets; from before: Terra's win turn,
+- **Waiting on the owner:** update phones to 1.136, try a rules question on Mistral 5 Flash and each Thinking level; look at the decks' new brackets; from before: Terra's win turn,
   the collection search (`t:creature o:draw`, `otag:ramp`), Browse cards by price ↓ with "I own", 3-player table,
   Kept chats, Neon/Vercel usage, Zur's combo share, playtester checks, email/"Forgot password?", Archidekt Compare.
 - **Expected to look odd:** until the card facts rebuild (the 04:00 UTC job on 2026-12-18) no deck can be rated, so
@@ -151,6 +156,8 @@ for later:
   full-screen pictures. The life tracker stays on the phone.
 
 ## Done
+- 1.136 (2026-12-17): Thinking level per AI feature (app and website), copy text and Games-tab gavel in the rules chat,
+  + Card always visible, Mistral 5 Flash retry without temperature
 - website (2026-12-17): faster collection search (card text filled every night, quick Scryfall answers while loading)
 - 1.134 (2026-12-17): win turn reads graveyard limits and the Terra deck's cards (v19).
 - 1.133 (2026-12-17): Scryfall's search words in the collection search box (app and website), with is:foil,

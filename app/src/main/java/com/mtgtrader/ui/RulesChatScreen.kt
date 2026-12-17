@@ -400,11 +400,9 @@ internal fun RulesChatContent(
         },
     ) { pad ->
         Column(Modifier.fillMaxSize().padding(pad)) {
-            // The cards at the table, folded when there are many, so the messages keep the room they need.
-            Column(
-                Modifier.fillMaxWidth().heightIn(max = 260.dp).verticalScroll(rememberScrollState()).padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
+            // The cards at the table, then "+ Card" always in sight under them (since 1.136: it was scrolled away with
+            // three cards).
+            Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 RulesCardsBlock(state, onCard, onRemoveCard, onAddCard, search)
             }
             HorizontalDivider()
@@ -504,23 +502,29 @@ private fun RulesCardsBlock(
         delay(250)
         names = runCatching { search(query.trim()) }.getOrDefault(emptyList()).take(5)
     }
-    state.cards.forEachIndexed { i, card ->
-        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(card.name, Modifier.weight(1f), style = MaterialTheme.typography.titleSmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                IconButton(onClick = { onRemoveCard(i) }, enabled = !state.working) { Icon(Icons.Default.Close, "Remove the card") }
-            }
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                DropdownSelector(
-                    "Where", card.zone, RulesCard.ZONES.map { it.first },
-                    { id -> RulesCard.ZONES.firstOrNull { it.first == id }?.second ?: id },
-                    { onCard(i, card.copy(zone = it)) }, Modifier.weight(1f), enabled = !state.working,
-                )
-                DropdownSelector(
-                    "Whose", card.controller, RulesCard.CONTROLLERS.map { it.first },
-                    { id -> RulesCard.CONTROLLERS.firstOrNull { it.first == id }?.second ?: id },
-                    { onCard(i, card.copy(controller = it)) }, Modifier.weight(1f), enabled = !state.working,
-                )
+    // The cards scroll in their own room, so many of them leave space for the messages.
+    Column(
+        Modifier.fillMaxWidth().heightIn(max = 220.dp).verticalScroll(rememberScrollState()),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        state.cards.forEachIndexed { i, card ->
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(card.name, Modifier.weight(1f), style = MaterialTheme.typography.titleSmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                    IconButton(onClick = { onRemoveCard(i) }, enabled = !state.working) { Icon(Icons.Default.Close, "Remove the card") }
+                }
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    DropdownSelector(
+                        "Where", card.zone, RulesCard.ZONES.map { it.first },
+                        { id -> RulesCard.ZONES.firstOrNull { it.first == id }?.second ?: id },
+                        { onCard(i, card.copy(zone = it)) }, Modifier.weight(1f), enabled = !state.working,
+                    )
+                    DropdownSelector(
+                        "Whose", card.controller, RulesCard.CONTROLLERS.map { it.first },
+                        { id -> RulesCard.CONTROLLERS.firstOrNull { it.first == id }?.second ?: id },
+                        { onCard(i, card.copy(controller = it)) }, Modifier.weight(1f), enabled = !state.working,
+                    )
+                }
             }
         }
     }

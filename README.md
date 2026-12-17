@@ -122,14 +122,15 @@ turn on two-step login with an authenticator app.
   there): **Upgrades from my cards** (swaps for a deck made only from the cards you own, from the binders you pick,
   leaving out cards your other decks use, with the roles line after the swaps, applied with one Undo or as a copy),
   an **AI source** on a deck's Recommendations (wishes, max price per card, keep the bracket; every card checked on
-  Scryfall, with a reason), and a **rules chat** from any card window (app and website, and Explore → Rules chat on the
-  website): tag more cards, say where each one is (battlefield, hand, on the stack, entering or leaving, graveyard…) and
+  Scryfall, with a reason), and a **rules chat** from any card window (app and website, Explore → Rules chat on the
+  website, and the gavel on the app's Games tab): tag more cards, say where each one is (battlefield, hand, on the stack, entering or leaving, graveyard…) and
   whose it is, describe the situation and get an answer quoting the current Comprehensive Rules (the AI first names
   the rules the question needs, and those rules' exact text is quoted along with the usual ones), written out live with
   a status line while it comes (looking up the cards, reading the rules, thinking, writing); the last 50 chats are
   kept with your account, shared between your phones and the website, with a filter by card, and New chat starts
-  a fresh one. Every AI feature has a model picker that starts on the model you used last for it, on the website and
-  every phone alike.
+  a fresh one; press and hold a message to copy its text in the app. Every AI feature has a model picker and a
+  **Thinking** level (Low, Medium, High) that start on what you used last for it, on the website and every phone
+  alike.
 - On the website, **Compare** a deck with a public Archidekt deck, another of your decks or a pasted list: it lists the
   cards to add and to remove, matched by name so printings don't matter.
 - A **bracket card** per deck for rule zero (bracket, salt, win turn, criteria, the deck's lands, ramp, draw, removal,
