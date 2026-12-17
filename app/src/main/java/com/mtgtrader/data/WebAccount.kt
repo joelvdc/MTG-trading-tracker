@@ -2,8 +2,10 @@ package com.mtgtrader.data
 
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import kotlinx.serialization.KSerializer
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
@@ -224,14 +226,27 @@ class WebAccountClient(http: OkHttpClient, private val base: String = BASE) {
      * The models [provider] offers for [feature] (the account's own service when null; "primer", "rules", "upgrades"),
      * the model the account last wrote that feature with first, then the service's default. Since 1.125.
      */
-    suspend fun aiModels(login: WebLogin, feature: String, provider: String? = null): List<String> =
+    suspend fun aiModels(login: WebLogin, feature: String, provider: String? = null): AiModelList =
         aiJson(
             login,
             "api/app/ai/models?feature=" + java.net.URLEncoder.encode(feature, "UTF-8") +
                 (provider?.let { "&provider=" + java.net.URLEncoder.encode(it, "UTF-8") }.orEmpty()),
         ) { text ->
-            (json.parseToJsonElement(text).jsonObject["models"] as? JsonArray).orEmpty().mapNotNull { it.jsonPrimitive.contentOrNull }
+            val o = json.parseToJsonElement(text).jsonObject
+            AiModelList(
+                (o["models"] as? JsonArray).orEmpty().mapNotNull { it.jsonPrimitive.contentOrNull },
+                (o["effort"] as? JsonPrimitive)?.contentOrNull,
+            )
         }
+
+    /**
+     * Encodes an AI request with [bodies], leaving "effort" out when it is null (a website from before the thinking level
+     * has no such field), while the other null fields stay as they always were.
+     */
+    private fun <T> aiBody(serializer: KSerializer<T>, request: T): String {
+        val fields = bodies.encodeToJsonElement(serializer, request).jsonObject
+        return JsonObject(fields.filterNot { (key, value) -> key == "effort" && value is JsonNull }).toString()
+    }
 
     /** A primer for deck [deckId] from the website's AI, written with [options] (POST /api/app/aiprimer). Since 1.125. */
     suspend fun aiPrimer(login: WebLogin, deckId: Long, options: PrimerAiOptions): PrimerAiAnswer = aiPost(
@@ -245,12 +260,13 @@ class WebAccountClient(http: OkHttpClient, private val base: String = BASE) {
             put("startFrom", options.startFrom)
             put("provider", options.provider)
             put("model", options.model)
+            options.effort?.let { put("effort", it) }
         }.toString(),
     ) { text -> json.decodeFromString(PrimerAiAnswer.serializer(), text) }
 
     /** The AI's answer to a rules question (POST /api/app/airules). Since 1.125. */
     suspend fun aiRules(login: WebLogin, request: RulesRequest): RulesAnswer =
-        aiPost(login, "api/app/airules", bodies.encodeToString(RulesRequest.serializer(), request)) { text ->
+        aiPost(login, "api/app/airules", aiBody(RulesRequest.serializer(), request)) { text ->
             json.decodeFromString(RulesAnswer.serializer(), text)
         }
 
@@ -266,7 +282,7 @@ class WebAccountClient(http: OkHttpClient, private val base: String = BASE) {
         onStage: (String) -> Unit,
         onText: (String) -> Unit,
     ): RulesAnswer = call {
-        val fields = json.parseToJsonElement(bodies.encodeToString(RulesRequest.serializer(), request)).jsonObject
+        val fields = json.parseToJsonElement(aiBody(RulesRequest.serializer(), request)).jsonObject
         val body = buildJsonObject {
             fields.forEach { (key, value) -> put(key, value) }
             put("stream", true)
@@ -318,13 +334,13 @@ class WebAccountClient(http: OkHttpClient, private val base: String = BASE) {
 
     /** Swaps the AI suggests for a deck from the owner's spare cards (POST /api/app/aiupgrades). Since 1.125. */
     suspend fun aiUpgrades(login: WebLogin, request: UpgradesRequest): UpgradesAnswer =
-        aiPost(login, "api/app/aiupgrades", bodies.encodeToString(UpgradesRequest.serializer(), request)) { text ->
+        aiPost(login, "api/app/aiupgrades", aiBody(UpgradesRequest.serializer(), request)) { text ->
             json.decodeFromString(UpgradesAnswer.serializer(), text)
         }
 
     /** The AI's recommendations for a deck (POST /api/app/airecs). Since 1.125. */
     suspend fun aiRecs(login: WebLogin, request: RecsAiRequest): RecsAiAnswer =
-        aiPost(login, "api/app/airecs", bodies.encodeToString(RecsAiRequest.serializer(), request)) { text ->
+        aiPost(login, "api/app/airecs", aiBody(RecsAiRequest.serializer(), request)) { text ->
             json.decodeFromString(RecsAiAnswer.serializer(), text)
         }
 

@@ -51,7 +51,15 @@ data class PrimerAiOptions(
     val provider: String? = null,
     /** The model to write with, or the service's default when null. */
     val model: String? = null,
+    /** How hard the model thinks: "low", "medium" or "high"; left out of the request when null. */
+    val effort: String? = null,
 )
+
+/**
+ * The models a service offers for a feature (GET /api/app/ai/models), the one last written with first, and [effort]: the
+ * thinking level ("low", "medium" or "high") the feature last used, null from a website that doesn't say.
+ */
+data class AiModelList(val models: List<String>, val effort: String? = null)
 
 /** A primer the website's AI wrote, with what it cost. */
 @Serializable
@@ -117,6 +125,8 @@ data class RulesRequest(
     val history: List<RulesMessage> = emptyList(),
     val provider: String? = null,
     val model: String? = null,
+    /** The thinking level: "low", "medium" or "high"; left out of the request when null. */
+    val effort: String? = null,
 )
 
 /** The AI's answer to a rules question, with the rules it was given and what it cost. */
@@ -154,6 +164,8 @@ data class UpgradesRequest(
     val wishes: String = "",
     val provider: String? = null,
     val model: String? = null,
+    /** The thinking level: "low", "medium" or "high"; left out of the request when null. */
+    val effort: String? = null,
 )
 
 /** One swap the AI suggests: the deck card to cut and the card the owner has that goes in. */
@@ -203,6 +215,8 @@ data class RecsAiRequest(
     val keepBracket: Boolean = true,
     val provider: String? = null,
     val model: String? = null,
+    /** The thinking level: "low", "medium" or "high"; left out of the request when null. */
+    val effort: String? = null,
 )
 
 /** The AI's recommendations for a deck: the recommendations themselves (source "ai", each card with why), with what they cost. */
@@ -258,9 +272,9 @@ class WebAi(private val sync: SyncManager, private val web: WebAccountClient) {
 
     /**
      * The models [provider] offers for [feature] (the account's own service when null), the model the account last wrote
-     * that feature with first.
+     * that feature with first, and the thinking level it last used.
      */
-    suspend fun models(feature: String, provider: String? = null): List<String> = web.aiModels(login(), feature, provider)
+    suspend fun models(feature: String, provider: String? = null): AiModelList = web.aiModels(login(), feature, provider)
 
     /** Writes a primer for the deck as it is now: the deck is synced first, so the website has its latest list. */
     suspend fun primer(deckId: Long, options: PrimerAiOptions): PrimerAiAnswer {

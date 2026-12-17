@@ -241,6 +241,7 @@ fun RulesChatScreen(nav: NavController, name: String?, scryfallId: String?, chat
                         history = before.map { RulesMessage(it.role, it.text) },
                         provider = picker.provider(),
                         model = picker.modelOrNull(),
+                        effort = picker.effortOrNull(),
                     ),
                     onStage = { state.stage = it },
                     onText = {
