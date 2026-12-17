@@ -184,6 +184,7 @@ fun UpgradesScreen(nav: NavController, deckId: Long) {
                         wishes = state.wishes.trim(),
                         provider = picker.provider(),
                         model = picker.modelOrNull(),
+                        effort = picker.effortOrNull(),
                     ),
                 )
                 state.answer = answer

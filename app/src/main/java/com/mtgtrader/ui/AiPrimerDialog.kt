@@ -138,6 +138,7 @@ fun AiPrimerDialog(deckId: Long, primer: String?, onDismiss: () -> Unit, onWritt
                         // Only the owner's account has services to choose from; anyone else's key is the one saved.
                         provider = picker.provider(),
                         model = picker.modelOrNull(),
+                        effort = picker.effortOrNull(),
                     ),
                 )
                 state.working = false

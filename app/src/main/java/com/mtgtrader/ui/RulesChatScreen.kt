@@ -18,6 +18,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -241,6 +242,7 @@ fun RulesChatScreen(nav: NavController, name: String?, scryfallId: String?, chat
                         history = before.map { RulesMessage(it.role, it.text) },
                         provider = picker.provider(),
                         model = picker.modelOrNull(),
+                        effort = picker.effortOrNull(),
                     ),
                     onStage = { state.stage = it },
                     onText = {
@@ -423,25 +425,28 @@ internal fun RulesChatContent(
                 verticalArrangement = Arrangement.spacedBy(14.dp),
             ) {
                 items(state.messages) { entry ->
-                    if (entry.role == "assistant") {
-                        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                            PrimerBody(entry.text, cardLink = cardLink, onCard = onOpenCard)
-                            Text(rulesNote(entry), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        }
-                    } else {
-                        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                            if (entry.text.isNotBlank()) Text(entry.text, style = MaterialTheme.typography.bodySmall)
-                            Text(
-                                rulesCardsLine(entry.cards ?: state.cards),
-                                style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
+                    // Each message can be selected with a long press for Android's Copy; card links keep their tap.
+                    SelectionContainer {
+                        if (entry.role == "assistant") {
+                            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                PrimerBody(entry.text, cardLink = cardLink, onCard = onOpenCard)
+                                Text(rulesNote(entry), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            }
+                        } else {
+                            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                if (entry.text.isNotBlank()) Text(entry.text, style = MaterialTheme.typography.bodySmall)
+                                Text(
+                                    rulesCardsLine(entry.cards ?: state.cards),
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
                         }
                     }
                 }
                 if (state.streamed.isNotEmpty()) {
                     // The answer as it is written (since 1.127), the same way the finished one shows.
-                    item { PrimerBody(state.streamed, cardLink = cardLink, onCard = onOpenCard) }
+                    item { SelectionContainer { PrimerBody(state.streamed, cardLink = cardLink, onCard = onOpenCard) } }
                 }
                 if (state.working) {
                     item {

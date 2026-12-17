@@ -38,6 +38,7 @@ import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.EmojiEvents
 import androidx.compose.material.icons.filled.FileDownload
+import androidx.compose.material.icons.filled.Gavel
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.People
@@ -164,6 +165,11 @@ fun GamesScreen(nav: NavController) {
             TopAppBar(
                 title = { Text("Games") },
                 actions = {
+                    // A rules question during a game (since 1.136): an empty chat, the cards added there; only when the website's AI
+                    // can answer, like every other "Ask a rules question".
+                    if (rulesAiOffered()) {
+                        IconButton(onClick = { nav.navigate("ruleschat") }) { Icon(Icons.Default.Gavel, "Ask a rules question") }
+                    }
                     IconButton(onClick = { menu = true }) { Icon(Icons.Default.MoreVert, "More") }
                     ScreenMenu(expanded = menu, onDismissRequest = { menu = false }) {
                         DropdownMenuItem(text = { Text("Players and their decks") }, leadingIcon = { Icon(Icons.Default.People, null) }, onClick = { menu = false; nav.navigate("games/players") })

@@ -58,7 +58,11 @@ class WebAiTest {
                         """"provider":"opencode-go","defaultModel":"deepseek-v4.1-flash",""" +
                         """"limits":{"primer":20,"rules":100,"upgrades":20},"left":{"primer":7,"rules":99,"upgrades":4}}""",
                 )
-                "/api/app/ai/models" -> answer(200, """{"models":["deepseek-v4.1-flash","mistral-large"]}""")
+                "/api/app/ai/models" -> answer(
+                    200,
+                    if (req.url.queryParameter("feature") == "rules") """{"models":["deepseek-v4.1-flash"],"effort":"high"}"""
+                    else """{"models":["deepseek-v4.1-flash","mistral-large"]}""",
+                )
                 "/api/app/aiprimer" -> answer(
                     200,
                     """{"text":"# Game plan\n- Ramp early.","model":"deepseek-v4.1-flash","left":6,"seconds":41.2,""" +
@@ -119,13 +123,23 @@ class WebAiTest {
 
     @Test
     fun readsTheModelsOfAService() = runBlocking {
-        assertEquals(listOf("deepseek-v4.1-flash", "mistral-large"), client.aiModels(login, "primer", null))
+        val primer = client.aiModels(login, "primer", null)
+        assertEquals(listOf("deepseek-v4.1-flash", "mistral-large"), primer.models)
+        // A website from before the thinking level says none.
+        assertNull(primer.effort)
         // The feature asked for goes in the address, and with it the service; none means the account's own.
         assertEquals("primer", site.seen.last().url.queryParameter("feature"))
         assertNull(site.seen.last().url.queryParameter("provider"))
         client.aiModels(login, "upgrades", "mistral")
         assertEquals("upgrades", site.seen.last().url.queryParameter("feature"))
         assertEquals("mistral", site.seen.last().url.queryParameter("provider"))
+    }
+
+    @Test
+    fun readsTheThinkingLevelTheFeatureLastUsed() = runBlocking {
+        val rules = client.aiModels(login, "rules", null)
+        assertEquals(listOf("deepseek-v4.1-flash"), rules.models)
+        assertEquals("high", rules.effort)
     }
 
     @Test
@@ -140,6 +154,7 @@ class WebAiTest {
                 startFrom = "My own words.",
                 provider = "mistral",
                 model = "mistral-large",
+                effort = "high",
             ),
         )
         assertEquals("# Game plan\n- Ramp early.", answer.text)
@@ -157,6 +172,7 @@ class WebAiTest {
         assertEquals("My own words.", sent["startFrom"]!!.jsonPrimitive.content)
         assertEquals("mistral", sent["provider"]!!.jsonPrimitive.content)
         assertEquals("mistral-large", sent["model"]!!.jsonPrimitive.content)
+        assertEquals("high", sent["effort"]!!.jsonPrimitive.content)
     }
 
     @Test
@@ -166,6 +182,24 @@ class WebAiTest {
         assertTrue(sent["startFrom"] is JsonNull)
         assertTrue(sent["provider"] is JsonNull)
         assertTrue(sent["model"] is JsonNull)
+        // No thinking level is left out altogether, as a website from before it knows no such field.
+        assertFalse(sent.containsKey("effort"))
+    }
+
+    @Test
+    fun sendsTheThinkingLevelOnlyWhenSet() = runBlocking {
+        client.aiRules(login, RulesRequest(cards = listOf(RulesCard("Sol Ring")), effort = "medium"))
+        assertEquals("medium", sentJson()["effort"]!!.jsonPrimitive.content)
+        client.aiRules(login, RulesRequest(cards = listOf(RulesCard("Sol Ring"))))
+        assertFalse(sentJson().containsKey("effort"))
+        client.aiUpgrades(login, UpgradesRequest(deckId = 1, binders = null, effort = "low"))
+        assertEquals("low", sentJson()["effort"]!!.jsonPrimitive.content)
+        client.aiUpgrades(login, UpgradesRequest(deckId = 1, binders = null))
+        assertFalse(sentJson().containsKey("effort"))
+        client.aiRecs(login, RecsAiRequest(deckId = 1, effort = "high"))
+        assertEquals("high", sentJson()["effort"]!!.jsonPrimitive.content)
+        client.aiRecs(login, RecsAiRequest(deckId = 1))
+        assertFalse(sentJson().containsKey("effort"))
     }
 
     @Test

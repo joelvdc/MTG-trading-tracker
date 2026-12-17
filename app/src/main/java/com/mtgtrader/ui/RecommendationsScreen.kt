@@ -176,6 +176,7 @@ fun RecommendationsScreen(nav: NavController, deckId: Long) {
                         keepBracket = keepBracket,
                         provider = aiPicker.provider(),
                         model = aiPicker.modelOrNull(),
+                        effort = aiPicker.effortOrNull(),
                     ),
                 )
                 c.recommendations.save(deckId, RecSource.AI, answer.result)
