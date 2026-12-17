@@ -1,16 +1,28 @@
 package com.mtgtrader.ui
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ExpandLess
+import androidx.compose.material.icons.filled.ExpandMore
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.mtgtrader.container
 import com.mtgtrader.data.AiModelList
@@ -125,6 +137,57 @@ fun AiModelPicker(
                 Modifier.fillMaxWidth(),
                 enabled = enabled,
             )
+        }
+    }
+}
+
+/**
+ * The folded picker's one line (since 1.137): the service's label (only when there is a choice of services), the
+ * model and the thinking level's label, as "Mistral · mistral-5-flash · High".
+ */
+internal fun aiModelPickerLine(state: AiModelPickerState): String = buildList {
+    if (state.services.size > 1) state.service?.let { add(it.label) }
+    if (state.model.isNotBlank()) add(state.model)
+    add(AiModelPickerState.EFFORTS.firstOrNull { it.first == state.effort }?.second ?: AiModelPickerState.EFFORTS.first().second)
+}.joinToString(" · ")
+
+/**
+ * The rules chat's AI picker (since 1.137): folded to one line while the owner writes, so the messages keep the room
+ * above the keyboard; a tap unfolds the drop-downs, and "Hide" folds them again. The other screens keep the plain
+ * [AiModelPicker]. While the models are still loading there is no line to fold, so the plain picker shows.
+ */
+@Composable
+fun FoldingAiModelPicker(
+    state: AiModelPickerState,
+    enabled: Boolean,
+    onService: (AiService) -> Unit,
+    open: Boolean,
+    onOpen: (Boolean) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    if (state.models.isEmpty()) {
+        AiModelPicker(state, enabled, onService, modifier)
+        return
+    }
+    if (open) {
+        // The drop-downs with the arrow that folds them beside them, so unfolding costs no extra row.
+        Row(modifier, verticalAlignment = Alignment.CenterVertically) {
+            AiModelPicker(state, enabled, onService, Modifier.weight(1f))
+            IconButton(onClick = { onOpen(false) }) { Icon(Icons.Default.ExpandLess, "Hide") }
+        }
+    } else {
+        Row(
+            modifier.fillMaxWidth().clickable { onOpen(true) }.padding(vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                aiModelPickerLine(state),
+                Modifier.weight(1f),
+                style = MaterialTheme.typography.bodyMedium,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            Icon(Icons.Default.ExpandMore, "Change the AI")
         }
     }
 }

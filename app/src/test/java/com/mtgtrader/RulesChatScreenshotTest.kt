@@ -30,7 +30,9 @@ import org.robolectric.annotation.GraphicsMode
  * The rules chat (since 1.125) drawn on the computer, compared with its pictures in app/src/test/screenshots: two cards
  * (one on the battlefield, mine; one an ability on the stack, an opponent's), a question and its answer, with the
  * answer's bold first line, a bullet and a card link; the model above the field; and, since 1.127, the chat while an
- * answer is being written. A changed word, order or footer shows here.
+ * answer is being written. Since 1.137 the cards and the AI choices fold to one line each once the chat has messages
+ * (rules_chat.png, rules_chat_streaming.png), and rules_chat_cards_open.png keeps the same chat unfolded on record.
+ * A changed word, order or footer shows here.
  *   gradlew recordRoborazziDebug   – (re)draws the reference pictures after an intended change
  *   gradlew verifyRoborazziDebug   – fails when the screens look different from their pictures
  */
@@ -99,6 +101,40 @@ class RulesChatScreenshotTest {
         }
         // A whole screen, so the field and Ask under the messages are in the picture too.
         captureScreenRoboImage("src/test/screenshots/rules_chat.png", roborazziOptions = screenshotOptions)
+    }
+
+    /**
+     * The same chat as [rulesChat] with the cards and the AI choices unfolded (since 1.137 they fold to one line each
+     * once the chat has messages; this picture keeps the unfolded look on record).
+     */
+    @OptIn(ExperimentalRoborazziApi::class)
+    @Test
+    fun rulesChatCardsOpen() {
+        val state = state()
+        val picker = picker()
+        compose.setContent {
+            MtgColors(dark = false) {
+                Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+                    RulesChatContent(
+                        state = state,
+                        askEnabled = true,
+                        onBack = {},
+                        onHistory = {},
+                        onAsk = {},
+                        onSituation = {},
+                        onCard = { _, _ -> },
+                        onRemoveCard = {},
+                        onAddCard = {},
+                        onOpenCard = {},
+                        search = { emptyList() },
+                        picker = picker,
+                        cardsOpenStart = true,
+                        pickerOpenStart = true,
+                    )
+                }
+            }
+        }
+        captureScreenRoboImage("src/test/screenshots/rules_chat_cards_open.png", roborazziOptions = screenshotOptions)
     }
 
     /**

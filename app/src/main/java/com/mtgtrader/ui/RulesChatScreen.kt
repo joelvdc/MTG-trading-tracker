@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -24,6 +25,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.ExpandLess
+import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -44,8 +47,10 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -167,6 +172,15 @@ internal fun rulesCardsLine(cards: List<RulesCard>): String = cards.joinToString
     val zone = RulesCard.ZONES.firstOrNull { it.first == c.zone }?.second?.takeIf { c.zone != "none" }
     val whose = RulesCard.CONTROLLERS.firstOrNull { it.first == c.controller }?.second?.takeIf { c.controller != "none" }
     listOfNotNull(c.name, zone, whose).joinToString(" · ")
+}
+
+/**
+ * The folded cards area's one line (since 1.137): "1 card: Sol Ring", "3 cards: Sol Ring, Arcane Signet, …" — the
+ * count and the names, so a folded chat still says what it is about.
+ */
+internal fun rulesCardsSummary(cards: List<RulesCard>): String {
+    val names = cards.joinToString(", ") { it.name }
+    return if (cards.size == 1) "1 card: $names" else "${cards.size} cards: $names"
 }
 
 /**
@@ -352,7 +366,10 @@ fun RulesChatScreen(nav: NavController, name: String?, scryfallId: String?, chat
  * The rules chat without the website behind it (a screenshot test draws this): New chat and the kept chats in the top
  * bar, the cards with where they are and whose they are, the field, Ask, and what was said. [search] looks card names
  * up while typing. [picker] is the service and the model the answer comes from; null draws no picker. [now] says the
- * time of day, for the seconds the answer has been coming (a screenshot passes a fixed one).
+ * time of day, for the seconds the answer has been coming (a screenshot passes a fixed one). Since 1.137 the cards and
+ * the AI choices fold to one line each: [cardsOpenStart] and [pickerOpenStart] fix how they start (a screenshot passes
+ * true to draw them unfolded); null lets the screen fold them by itself — the cards once the chat has messages, the
+ * choices folded from the start, both folded while the question field has focus.
  */
 @Composable
 internal fun RulesChatContent(
@@ -370,8 +387,18 @@ internal fun RulesChatContent(
     search: suspend (String) -> List<String>,
     picker: AiModelPickerState? = null,
     onService: (AiService) -> Unit = {},
+    cardsOpenStart: Boolean? = null,
+    pickerOpenStart: Boolean? = null,
     now: () -> Long = System::currentTimeMillis,
 ) {
+    // Since 1.137: the cards and the AI choices fold to one line each, so the messages keep the room on a phone.
+    var cardsOpen by remember { mutableStateOf(cardsOpenStart ?: true) }
+    var pickerOpen by remember { mutableStateOf(pickerOpenStart ?: false) }
+    // The cards fold once the chat has messages (the first answer needs the room) and unfold again when it has none
+    // (a new chat); a passed [cardsOpenStart] wins, so a screenshot can draw them open with messages already there.
+    LaunchedEffect(state.messages.isNotEmpty()) {
+        if (cardsOpenStart == null) cardsOpen = !state.messages.isNotEmpty()
+    }
     // The seconds the answer has been coming, counted while the website works so the line under the spinner moves on.
     var waited by remember { mutableStateOf(rulesWaited(state.startedAt, now())) }
     LaunchedEffect(state.working, state.startedAt) {
@@ -401,9 +428,27 @@ internal fun RulesChatContent(
     ) { pad ->
         Column(Modifier.fillMaxSize().padding(pad)) {
             // The cards at the table, then "+ Card" always in sight under them (since 1.136: it was scrolled away with
-            // three cards).
+            // three cards). Since 1.137 they fold to one line once the chat has messages, so the answer has room.
             Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                RulesCardsBlock(state, onCard, onRemoveCard, onAddCard, search)
+                if (!cardsOpen && state.cards.isNotEmpty()) {
+                    // Folded (since 1.137): one line with the count and the names; a tap unfolds the cards again.
+                    Row(
+                        Modifier.fillMaxWidth().clickable { cardsOpen = true }.padding(vertical = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(
+                            rulesCardsSummary(state.cards),
+                            Modifier.weight(1f),
+                            style = MaterialTheme.typography.bodyMedium,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                        Icon(Icons.Default.ExpandMore, "Show the cards")
+                    }
+                } else {
+                    // Since 1.137 the cards fold away again with the arrow at the end of the "+ Card" row.
+                    RulesCardsBlock(state, onCard, onRemoveCard, onAddCard, search, onFold = { cardsOpen = false }.takeIf { state.cards.isNotEmpty() })
+                }
             }
             HorizontalDivider()
             val listState = rememberLazyListState()
@@ -460,8 +505,16 @@ internal fun RulesChatContent(
             // The question, always in sight under the messages, above the keyboard and the navigation bar.
             Column(Modifier.fillMaxWidth().imePadding().navigationBarsPadding().padding(horizontal = 16.dp, vertical = 8.dp)) {
                 // Which service and model the website answers with, above the field so the row keeps its room.
+                // Since 1.137: folded to one line while typing, unfolded on a tap.
                 picker?.let {
-                    AiModelPicker(it, enabled = !state.working, onService = onService, modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp))
+                    FoldingAiModelPicker(
+                        it,
+                        enabled = !state.working,
+                        onService = onService,
+                        open = pickerOpen,
+                        onOpen = { pickerOpen = it },
+                        modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp),
+                    )
                 }
                 Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedTextField(
@@ -471,7 +524,14 @@ internal fun RulesChatContent(
                         enabled = !state.working,
                         minLines = 1,
                         maxLines = 4,
-                        modifier = Modifier.weight(1f),
+                        modifier = Modifier.weight(1f).onFocusChanged {
+                            // Since 1.137: typing folds the cards and the AI choices to one line each, so the
+                            // messages keep the room above the keyboard.
+                            if (it.isFocused) {
+                                cardsOpen = false
+                                pickerOpen = false
+                            }
+                        },
                     )
                     Button(onClick = onAsk, enabled = askEnabled) { Text("Ask") }
                 }
@@ -489,6 +549,7 @@ private fun RulesCardsBlock(
     onRemoveCard: (Int) -> Unit,
     onAddCard: (String) -> Unit,
     search: suspend (String) -> List<String>,
+    onFold: (() -> Unit)? = null,
 ) {
     var adding by remember { mutableStateOf(false) }
     var query by remember { mutableStateOf("") }
@@ -503,8 +564,18 @@ private fun RulesCardsBlock(
         names = runCatching { search(query.trim()) }.getOrDefault(emptyList()).take(5)
     }
     // The cards scroll in their own room, so many of them leave space for the messages.
+    val scroll = rememberScrollState()
+    // Since 1.137: a newly added card rolls into sight at the bottom once it is laid out.
+    var previousCount by remember { mutableStateOf(state.cards.size) }
+    LaunchedEffect(state.cards.size) {
+        if (state.cards.size > previousCount) {
+            withFrameNanos { } // one frame, so the new card is laid out and the scrollable room has grown
+            scroll.animateScrollTo(scroll.maxValue)
+        }
+        previousCount = state.cards.size
+    }
     Column(
-        Modifier.fillMaxWidth().heightIn(max = 220.dp).verticalScroll(rememberScrollState()),
+        Modifier.fillMaxWidth().heightIn(max = 220.dp).verticalScroll(scroll),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         state.cards.forEachIndexed { i, card ->
@@ -552,7 +623,11 @@ private fun RulesCardsBlock(
             )
         }
     }
-    TextButton(onClick = { adding = !adding; query = ""; names = emptyList() }, enabled = !state.working) { Text("+ Card") }
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        TextButton(onClick = { adding = !adding; query = ""; names = emptyList() }, enabled = !state.working) { Text("+ Card") }
+        Spacer(Modifier.weight(1f))
+        onFold?.let { IconButton(onClick = it) { Icon(Icons.Default.ExpandLess, "Hide the cards") } }
+    }
 }
 
 /**
