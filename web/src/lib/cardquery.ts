@@ -20,16 +20,27 @@ export interface QueryCard {
   priceEur: number | null;
   category: string; // the deck line's category
   tags?: string[];
+  /** The copy's finish, in the collection's search (since 1.133): is:foil, is:nonfoil and is:etched ask about it. */
+  finish?: "nonfoil" | "foil" | "etched" | null;
 }
 
 /** null = this term can't be answered locally. */
 type Test = (c: QueryCard) => boolean | null;
-type Node = { k: "and" | "or"; items: Node[] } | { k: "not"; item: Node } | { k: "term"; test: Test };
+/** A term only Scryfall can answer keeps its text in [lookup], to be looked up there (see lookupTerms). */
+type Node = { k: "and" | "or"; items: Node[] } | { k: "not"; item: Node } | { k: "term"; test: Test; lookup?: string };
 
 export interface ParsedQuery {
   root: Node;
   unsupported: string[];
+  /** The terms only Scryfall can answer, as typed ("otag:ramp", 'art:"a b"'), each once. */
+  lookups: string[];
 }
+
+/**
+ * What Scryfall answered for terms in [ParsedQuery.lookups]: a term's lower-case card names (whole names and front
+ * faces). A term without an answer counts as "unknown".
+ */
+export type LookupAnswers = Record<string, Set<string>>;
 
 export interface QueryError {
   error: string;
@@ -254,7 +265,14 @@ const UNSUPPORTED: Test = () => null;
 
 const KEY_TERM = /^([a-zA-Z_]+)(>=|<=|!=|:|=|<|>)([\s\S]*)$/;
 
-function compileTerm(text: string, unsupported: Set<string>): Test {
+/** The copy-only words of the collection's search ([parseQuery] with copies). */
+const COPY_FINISH: Record<string, (f: QueryCard["finish"]) => boolean> = {
+  foil: (f) => f === "foil" || f === "etched",
+  nonfoil: (f) => f === "nonfoil",
+  etched: (f) => f === "etched",
+};
+
+function compileTerm(text: string, unsupported: Set<string>, copies: boolean): Test {
   if (text.startsWith("!")) {
     const exact = unquote(text.slice(1)).toLowerCase();
     if (!exact) fail("Nothing after !.");
@@ -328,6 +346,8 @@ function compileTerm(text: string, unsupported: Set<string>): Test {
       if (v === "commander") return (c) => c.commander;
       if (v === "gamechanger") return (c) => c.gameChanger;
       if (v === "split" || v === "dfc") return (c) => c.name.includes("//");
+      const finish = copies ? COPY_FINISH[v] : undefined;
+      if (finish) return (c) => (c.finish ? finish(c.finish) : null);
       unsupported.add(`is:${v}`);
       return UNSUPPORTED;
     }
@@ -340,10 +360,11 @@ function compileTerm(text: string, unsupported: Set<string>): Test {
 // ---- Parser -------------------------------------------------------------------------------------------------
 
 /** Parses a filter. Errors are short plain-English messages ready to show next to the field. */
-export function parseQuery(text: string): ParsedQuery | QueryError {
+export function parseQuery(text: string, opts: { copies?: boolean } = {}): ParsedQuery | QueryError {
   try {
     const tokens = tokenize(text);
     const unsupported = new Set<string>();
+    const lookups = new Set<string>();
     let pos = 0;
     let last = "";
 
@@ -371,7 +392,9 @@ export function parseQuery(text: string): ParsedQuery | QueryError {
           pos++;
         } else {
           last = t.text;
-          node = { k: "term", test: compileTerm(last, unsupported) };
+          const test = compileTerm(last, unsupported, opts.copies === true);
+          node = test === UNSUPPORTED ? { k: "term", test, lookup: last } : { k: "term", test };
+          if (test === UNSUPPORTED) lookups.add(last);
         }
         items.push(t.neg ? { k: "not", item: node } : node);
       }
@@ -379,28 +402,38 @@ export function parseQuery(text: string): ParsedQuery | QueryError {
       return items.length === 1 ? items[0] : { k: "and", items };
     };
 
-    if (tokens.length === 0) return { root: { k: "and", items: [] }, unsupported: [] };
+    if (tokens.length === 0) return { root: { k: "and", items: [] }, unsupported: [], lookups: [] };
     const root = parseOr();
     if (pos < tokens.length) fail(`Unexpected ) after ${last ? `"${last}"` : "the start"} (no matching "(").`);
-    return { root, unsupported: [...unsupported].sort() };
+    return { root, unsupported: [...unsupported].sort(), lookups: [...lookups] };
   } catch (e) {
     if (e instanceof SyntaxProblem) return { error: e.message };
     throw e;
   }
 }
 
-function evaluate(n: Node, c: QueryCard): boolean | null {
+/** The lower-case names a card is known by in Scryfall's answers: the whole name and, for "A // B", the front face. */
+function answerNames(name: string): string[] {
+  const n = name.toLowerCase();
+  const front = n.split(" // ")[0];
+  return front === n ? [n] : [n, front];
+}
+
+function evaluate(n: Node, c: QueryCard, answers?: LookupAnswers): boolean | null {
   switch (n.k) {
-    case "term":
+    case "term": {
+      const got = n.lookup !== undefined ? answers?.[n.lookup] : undefined;
+      if (got) return answerNames(c.name).some((x) => got.has(x));
       return n.test(c);
+    }
     case "not": {
-      const r = evaluate(n.item, c);
+      const r = evaluate(n.item, c, answers);
       return r === null ? null : !r;
     }
     case "and": {
       let unknown = false;
       for (const i of n.items) {
-        const r = evaluate(i, c);
+        const r = evaluate(i, c, answers);
         if (r === false) return false;
         if (r === null) unknown = true;
       }
@@ -409,7 +442,7 @@ function evaluate(n: Node, c: QueryCard): boolean | null {
     default: {
       let unknown = false;
       for (const i of n.items) {
-        const r = evaluate(i, c);
+        const r = evaluate(i, c, answers);
         if (r === true) return true;
         if (r === null) unknown = true;
       }
@@ -419,8 +452,33 @@ function evaluate(n: Node, c: QueryCard): boolean | null {
 }
 
 /** Whether the card fits the filter. Terms this library can't answer (see unsupportedKeys) count as "unknown", which doesn't exclude a card. */
-export function matches(q: ParsedQuery, c: QueryCard): boolean {
-  return evaluate(q.root, c) !== false;
+export function matches(q: ParsedQuery, c: QueryCard, answers?: LookupAnswers): boolean {
+  return evaluate(q.root, c, answers) !== false;
+}
+
+/** Whether the card fits (true), doesn't (false) or depends on terms not answered yet (null). */
+export function matchState(q: ParsedQuery, c: QueryCard, answers?: LookupAnswers): boolean | null {
+  return evaluate(q.root, c, answers);
+}
+
+/** The terms in the filter that only Scryfall can answer, as typed, each once. */
+export function lookupTerms(q: ParsedQuery): string[] {
+  return q.lookups;
+}
+
+/** The lower-case names to keep from Scryfall's answer for a term ([LookupAnswers]). */
+export function answerSet(names: string[]): Set<string> {
+  return new Set(names.flatMap(answerNames));
+}
+
+/** Text with Scryfall's search words (t:, o:, mv<=3, !"Name", …), not plain words: the collection's search box. */
+export function looksLikeQuery(text: string): boolean {
+  return /[:<>=!]/.test(text);
+}
+
+/** Whether a search uses rules text, mana cost, power, toughness or loyalty, which the collection has to fetch. */
+export function usesCardText(text: string): boolean {
+  return /(^|[\s(\-])(o|oracle|m|mana|pow|power|tou|toughness|loy|loyalty)(:|=|!=|<|>)/i.test(text);
 }
 
 /** The keys (and unknown `is:` values) in the filter that only Scryfall can answer. */

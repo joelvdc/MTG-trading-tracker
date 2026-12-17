@@ -118,6 +118,10 @@ import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.TaskAlt
 import kotlinx.coroutines.CoroutineScope
 import com.mtgtrader.data.CollectionFilter
+import com.mtgtrader.data.CardQuery
+import com.mtgtrader.data.CardText
+import com.mtgtrader.data.CollectionSearch
+import com.mtgtrader.data.LookupProblem
 import androidx.compose.material.icons.filled.FilterList
 import androidx.compose.material.icons.filled.SwapHoriz
 import androidx.compose.material3.Badge
@@ -167,6 +171,17 @@ fun CollectionScreen(nav: NavController) {
     val deckUse = remember(deckCardList) { com.mtgtrader.data.DeckUses.of(deckCardList) }
     val activeDeckNames = remember(deckCardList) { deckCardList.map { it.deck }.distinct().sortedWith(String.CASE_INSENSITIVE_ORDER) }
     val details by c.cardDetails.progress.collectAsStateWithLifecycle()
+    // Scryfall's search words in the search box (since 1.133): see CollectionSearch.
+    val searchText = filter.trim()
+    val parsedSearch = remember(searchText) { if (CardQuery.looksLikeQuery(searchText)) CardQuery.parse(searchText, copies = true) else null }
+    val searchQuery = parsedSearch as? CardQuery.Query
+    val needsText = searchQuery != null && CardQuery.usesCardText(searchText)
+    var cardTexts by remember { mutableStateOf<Map<String, CardText>>(emptyMap()) }
+    val gameChangerNames by c.gameChangers.names.collectAsStateWithLifecycle()
+    // Scryfall's answers, for the cards they were asked about.
+    var lookupAnswers by remember { mutableStateOf<Pair<List<String>, Map<String, Set<String>>>>(emptyList<String>() to emptyMap()) }
+    var lookupError by remember { mutableStateOf<String?>(null) }
+    var lookingUp by remember { mutableStateOf(false) }
     var tradeBinderId by remember { mutableStateOf(c.settings.tradeBinderId) }
     LaunchedEffect(binders) { tradeBinderId = c.tradeBinder.binder()?.id ?: 0L }
     val wishRows by remember { c.db.wishlistDao().observeAll() }.collectAsStateWithLifecycle(emptyList())
@@ -679,20 +694,56 @@ fun CollectionScreen(nav: NavController) {
         val counts = remember(all) { all.groupBy { it.item.binderId }.mapValues { (_, r) -> r.sumOf { it.item.quantity } } }
         val barKeys = remember(binders, binderOrder, tradeBinderId) { com.mtgtrader.data.BinderOrder.arrange(binders, binderOrder, tradeBinderId) }
         val wishById = remember(wishRows) { wishRows.associateBy { it.item.id } }
-        val inView = remember(all, wishRows, filter, selected) {
-            val f = filter.trim()
+        LaunchedEffect(needsText, all.size, wishRows.size) {
+            if (!needsText) return@LaunchedEffect
+            runCatching { c.cardDetails.fillText() }
+            cardTexts = c.db.cardInfoDao().collectionText().associateBy { it.scryfallId }
+        }
+        val pricing = listOf(com.mtgtrader.data.Pricing.source, com.mtgtrader.data.Pricing.others, com.mtgtrader.data.Pricing.usdPerEuro)
+        val inBinder = remember(all, wishRows, selected) {
             val source = if (wish) wishRows.map { it.asCollectionRow() } else all
-            source.filter { r ->
-                (wish || selected == null || r.item.binderId == selected) && (
+            source.filter { r -> wish || selected == null || r.item.binderId == selected }
+        }
+        // With Scryfall's words: each row's card as the search sees it, and the cards still waiting for Scryfall.
+        val searchCards = remember(inBinder, searchQuery, cardTexts, priceType, pricing, gameChangerNames) {
+            if (searchQuery == null) null
+            else inBinder.map { CollectionSearch.queryCard(it, cardTexts[it.item.card.scryfallId], priceType, gameChangerNames) }
+        }
+        val lookupNames = remember(searchCards, searchQuery) {
+            if (searchQuery == null || searchCards == null || searchQuery.lookups.isEmpty()) emptyList()
+            else searchCards.filter { CardQuery.matchState(searchQuery, it) == null }.map { it.name }.distinct().sorted()
+        }
+        LaunchedEffect(searchQuery?.lookups, lookupNames) {
+            lookupError = null
+            val q = searchQuery ?: return@LaunchedEffect
+            if (q.lookups.isEmpty()) return@LaunchedEffect
+            kotlinx.coroutines.delay(600)
+            lookingUp = true
+            try {
+                lookupAnswers = lookupNames to CollectionSearch.lookUp(c.scryfall, q, lookupNames)
+            } catch (e: LookupProblem) {
+                lookupError = e.message
+            } finally {
+                lookingUp = false
+            }
+        }
+        val inView = remember(inBinder, filter, searchQuery, searchCards, lookupAnswers, lookupNames) {
+            val f = filter.trim()
+            when {
+                searchQuery != null && searchCards != null -> {
+                    val answers = if (lookupAnswers.first == lookupNames) lookupAnswers.second.filterKeys { it in searchQuery.lookups } else emptyMap()
+                    inBinder.filterIndexed { n, _ -> CardQuery.matches(searchQuery, searchCards[n], answers) }
+                }
+                parsedSearch != null -> inBinder // a search that doesn't parse: its message shows under the box
+                else -> inBinder.filter { r ->
                     f.isEmpty() || r.item.card.name.contains(f, true) || r.item.card.flavorName?.contains(f, true) == true ||
                         r.item.card.setCode.equals(f, true) || r.item.card.setName.contains(f, true) ||
                         (r.item.foil && r.item.card.finishName(r.item.finish).contains(f, true)) ||
                         (r.item.signed && f.equals("signed", true)) || (r.item.altered && f.equals("altered", true))
-                    )
+                }
             }
         }
         // Sorting and filtering by value follow the price source and its prices (since 1.29).
-        val pricing = listOf(com.mtgtrader.data.Pricing.source, com.mtgtrader.data.Pricing.others, com.mtgtrader.data.Pricing.usdPerEuro)
         val shown = remember(inView, cardFilter, sortSpec, priceType, deckNames, deckUse, pricing) {
             val filtered = if (cardFilter.isEmpty) inView else inView.filter { cardFilter.matches(it, priceType, deckNames, deckUse) }
             filtered.sortedWith(sortSpec.comparator(priceType, deckUse))
@@ -803,9 +854,20 @@ fun CollectionScreen(nav: NavController) {
                 }
             }
             SearchField(
-                filter, { filter = it }, "Filter by name, set or foil type",
+                filter, { filter = it }, "Search name, set or t:creature o:draw",
                 Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp),
+                isError = parsedSearch is CardQuery.Error || lookupError != null,
             )
+            val searchNote = (parsedSearch as? CardQuery.Error)?.error ?: lookupError
+                ?: if (lookingUp) "Looking up ${searchQuery?.lookups.orEmpty().joinToString(", ")} on Scryfall…" else null
+            if (searchNote != null) {
+                Text(
+                    searchNote,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = if (parsedSearch is CardQuery.Error || lookupError != null) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(start = 24.dp, end = 16.dp, bottom = 2.dp),
+                )
+            }
             ActiveFilterChips(cardFilter, ownedSets, activeDeckNames, onChange = { filterText = if (it.isEmpty) "" else it.encode() }, onEdit = { filtering = true })
             when {
                 wish && wishRows.isEmpty() -> EmptyState(

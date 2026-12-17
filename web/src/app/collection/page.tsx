@@ -42,6 +42,8 @@ import {
   type SortLevel,
 } from "@/lib/colquery";
 import { format } from "@/lib/money";
+import { answerSet, isQueryError, looksLikeQuery, matches, matchState, parseQuery, usesCardText, type LookupAnswers } from "@/lib/cardquery";
+import { collQueryCard, keepCardTexts, MAX_NAMES, readCardTexts, type CardText } from "@/lib/colsearch";
 
 /** "" = everything, "~" = Unsorted, "wishlist" = the wishlist, otherwise a binder's uid. */
 type BinderPick = string;
@@ -327,11 +329,105 @@ export default function CollectionPage() {
     return view.rows.filter((r) => r.binder === want);
   }, [view, pick]);
 
+  // Scryfall's search words in the search box (app 1.133): see lib/colsearch.ts.
+  const searchWords = search.trim();
+  const parsed = useMemo(() => (looksLikeQuery(searchWords) ? parseQuery(searchWords, { copies: true }) : null), [searchWords]);
+  const query = parsed && !isQueryError(parsed) ? parsed : null;
+  const needsText = query !== null && usesCardText(searchWords);
+  const [texts, setTexts] = useState<Record<string, CardText>>(() => readCardTexts());
+  const [textProgress, setTextProgress] = useState<string | null>(null);
+  const [answers, setAnswers] = useState<{ names: string; got: LookupAnswers }>({ names: "", got: {} });
+  const [lookupNote, setLookupNote] = useState<{ text: string; bad: boolean } | null>(null);
+
+  // Rules text and the rest for the printings that don't have it yet, 400 at a time.
+  const asked = useRef<Set<string> | null>(null);
+  useEffect(() => {
+    if (!needsText || !view) return;
+    asked.current ??= new Set(Object.keys(texts));
+    const done = asked.current;
+    const ids = [...new Set(view.rows.map((r) => r.card.scryfallId))].filter((id) => !done.has(id));
+    if (ids.length === 0) return;
+    let stop = false;
+    (async () => {
+      // Printings still missing when the server's time ran out are asked for again, as long as some come back.
+      let left = ids;
+      while (left.length > 0 && !stop) {
+        setTextProgress(`Getting card text: ${ids.length - left.length} of ${ids.length}`);
+        const r = await api<{ cards?: Record<string, CardText>; loggedOut?: boolean }>("/api/cards/text", { ids: left.slice(0, 400) });
+        if (r.status === 401 || r.data.loggedOut) return goLogin();
+        const got = r.ok ? r.data.cards : undefined;
+        if (!got || Object.keys(got).length === 0) break;
+        for (const id of Object.keys(got)) done.add(id);
+        if (!stop)
+          setTexts((t) => {
+            const all = { ...t, ...got };
+            keepCardTexts(all);
+            return all;
+          });
+        left = left.filter((id) => !got[id]);
+      }
+      setTextProgress(null);
+    })();
+    return () => {
+      stop = true;
+      setTextProgress(null);
+    };
+    // texts only seeds the printings already asked for; a change to it must not start another round.
+  }, [needsText, view, goLogin]);
+
+  /** With Scryfall's words: each row's card as the search sees it. */
+  const searchCards = useMemo(
+    () => (query ? new Map(inBinder.map((r) => [r.uid, collQueryCard(r, texts[r.card.scryfallId])])) : null),
+    [query, inBinder, texts],
+  );
+  /** The cards still waiting for Scryfall's answer on otag:, art:… */
+  const lookupNames = useMemo(() => {
+    if (!query || !searchCards || query.lookups.length === 0) return [];
+    return [...new Set([...searchCards.values()].filter((c) => matchState(query, c) === null).map((c) => c.name))].sort();
+  }, [query, searchCards]);
+  const namesKey = lookupNames.join("\n");
+  const lookupsKey = query ? query.lookups.join("\n") : "";
+
+  useEffect(() => {
+    setLookupNote(null);
+    if (!lookupsKey) return;
+    const terms = lookupsKey.split("\n");
+    const names = namesKey ? namesKey.split("\n") : [];
+    let stop = false;
+    const timer = setTimeout(async () => {
+      setLookupNote({ text: `Looking up ${terms.join(", ")} on Scryfall…`, bad: false });
+      const got: LookupAnswers = {};
+      for (const term of terms) {
+        const body = names.length <= MAX_NAMES ? { query: term, names } : { query: term, all: true };
+        const r = names.length === 0 ? null : await api<{ names?: string[]; complete?: boolean; error?: string; loggedOut?: boolean }>("/api/cards/query", body);
+        if (stop) return;
+        if (r && (r.status === 401 || r.data.loggedOut)) return goLogin();
+        if (r && (!r.ok || !r.data.names)) return setLookupNote({ text: r.data.error ?? `Scryfall couldn't look up ${term}.`, bad: true });
+        if (r && r.data.complete === false) return setLookupNote({ text: `${term} matches too many cards to look up. Add more words.`, bad: true });
+        got[term] = answerSet(r?.data.names ?? []);
+      }
+      if (stop) return;
+      setAnswers({ names: namesKey, got });
+      setLookupNote(null);
+    }, 600);
+    return () => {
+      stop = true;
+      clearTimeout(timer);
+    };
+  }, [lookupsKey, namesKey, goLogin]);
+
   const rows = useMemo(() => {
-    const words = search.trim();
-    const out = inBinder.filter((r) => (!words || matchesText(r, words)) && matchesFilter(filter, r, deckNames, use));
+    const got = answers.names === namesKey ? answers.got : undefined;
+    const searchFits = (r: CollRow): boolean => {
+      if (query && searchCards) return matches(query, searchCards.get(r.uid)!, got);
+      if (parsed) return true; // a search that doesn't parse: its message shows under the box
+      return !searchWords || matchesText(r, searchWords);
+    };
+    const out = inBinder.filter((r) => searchFits(r) && matchesFilter(filter, r, deckNames, use));
     return out.sort(comparator(sorts, use));
-  }, [inBinder, search, filter, deckNames, sorts, use]);
+  }, [inBinder, searchWords, parsed, query, searchCards, answers, namesKey, filter, deckNames, sorts, use]);
+  const searchNote: { text: string; bad: boolean } | null =
+    parsed && isQueryError(parsed) ? { text: parsed.error, bad: true } : (lookupNote ?? (textProgress ? { text: textProgress, bad: false } : null));
 
   /** Group printings (the table only; the picture view keeps one tile per pile). */
   const groups = useMemo(() => (grouped && layout === "list" ? groupRows(rows, comparator(sorts, use)) : null), [grouped, layout, rows, sorts, use]);
@@ -573,7 +669,8 @@ export default function CollectionPage() {
           <input
             type="search"
             aria-label="Search the collection"
-            placeholder="Search name, set or number"
+            placeholder="Search name, set or number, or t:creature o:draw"
+            title="Scryfall's search words work too: t:creature, o:draw, c:rg, mv<=2, eur>5, is:foil, otag:ramp, …"
             value={search}
             onChange={(e) => {
               setSearch(e.target.value);
@@ -688,6 +785,11 @@ export default function CollectionPage() {
           </button>
         </div>
 
+        {searchNote && (
+          <p className={"small" + (searchNote.bad ? " warn-text" : " muted")} role="status">
+            {searchNote.text}
+          </p>
+        )}
         <p className="muted small showing">
           Showing {groups ? `${groups.length} card names (` : ""}
           {nFilter > 0 || search.trim() ? `${rows.length} of ${inBinder.length}` : rows.length} piles{groups ? ")" : ""}{" "}

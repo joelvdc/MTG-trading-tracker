@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { isQueryError, matches, parseQuery, type QueryCard, scryfallBatches, unsupportedKeys } from "@/lib/cardquery";
+import { answerSet, isQueryError, lookupTerms, looksLikeQuery, matches, matchState, parseQuery, type QueryCard, scryfallBatches, unsupportedKeys, usesCardText } from "@/lib/cardquery";
 
 const base: QueryCard = {
   name: "", typeLine: "", oracleText: "", manaCost: "", mv: 0, colors: [], colorIdentity: [], power: null, toughness: null, loyalty: null,
@@ -152,12 +152,12 @@ describe("parseQuery and matches", () => {
 describe("shared cases", () => {
   const shared = JSON.parse(readFileSync(path.join(__dirname, "fixtures", "cardquery-cases.json"), "utf8")) as {
     cards: QueryCard[];
-    cases: { query: string; matches?: string[]; error?: string; unsupported?: string[] }[];
+    cases: { query: string; copies?: boolean; matches?: string[]; error?: string; unsupported?: string[]; lookups?: string[]; answers?: Record<string, string[]> }[];
   };
 
   for (const c of shared.cases)
-    it(`filters with ${JSON.stringify(c.query)}`, () => {
-      const p = parseQuery(c.query);
+    it(`filters with ${JSON.stringify(c.query)}${c.copies ? " (collection)" : ""}`, () => {
+      const p = parseQuery(c.query, { copies: c.copies });
       if (c.error !== undefined) {
         expect(isQueryError(p)).toBe(true);
         if (isQueryError(p)) expect(p.error).toBe(c.error);
@@ -165,9 +165,37 @@ describe("shared cases", () => {
       }
       if (isQueryError(p)) throw new Error(`${JSON.stringify(c.query)} failed: ${p.error}`);
       if (c.unsupported !== undefined) expect(unsupportedKeys(p)).toEqual(c.unsupported);
-      const got = shared.cards.filter((card) => matches(p, card)).map((card) => card.name);
+      if (c.lookups !== undefined) expect(lookupTerms(p)).toEqual(c.lookups);
+      const answers = c.answers ? Object.fromEntries(Object.entries(c.answers).map(([k, v]) => [k, answerSet(v)])) : undefined;
+      const got = shared.cards.filter((card) => matches(p, card, answers)).map((card) => card.name);
       if (c.matches !== undefined) expect(got).toEqual(c.matches);
     });
+});
+
+describe("the collection's search", () => {
+  it("tells Scryfall's words from plain text", () => {
+    expect(looksLikeQuery("t:creature")).toBe(true);
+    expect(looksLikeQuery("mv<=2")).toBe(true);
+    expect(looksLikeQuery('!"Sol Ring"')).toBe(true);
+    expect(looksLikeQuery("sol ring")).toBe(false);
+    expect(looksLikeQuery("mh3")).toBe(false);
+  });
+  it("knows when rules text is needed", () => {
+    expect(usesCardText("o:draw")).toBe(true);
+    expect(usesCardText("t:creature pow>=4")).toBe(true);
+    expect(usesCardText("-m:{G}")).toBe(true);
+    expect(usesCardText("(oracle:flying)")).toBe(true);
+    expect(usesCardText("t:creature c:g")).toBe(false);
+    expect(usesCardText("otag:ramp")).toBe(false);
+  });
+  it("leaves a card unknown until Scryfall answered", () => {
+    const p = parseQuery("t:artifact otag:ramp", { copies: true });
+    if (isQueryError(p)) throw new Error(p.error);
+    expect(matchState(p, solRing)).toBe(null);
+    expect(matchState(p, goblin)).toBe(false);
+    expect(matchState(p, solRing, { "otag:ramp": answerSet(["Sol Ring"]) })).toBe(true);
+    expect(matchState(p, golem, { "otag:ramp": answerSet(["Sol Ring"]) })).toBe(false);
+  });
 });
 
 describe("scryfallBatches", () => {

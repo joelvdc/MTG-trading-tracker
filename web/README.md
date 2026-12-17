@@ -164,6 +164,12 @@ last commit counted, so a push whose last commit didn't touch `web/` skipped the
 - **Saved views** (`lib/savedviews.ts`, `/api/collection/views`, `components/ViewsMenu.tsx`): up to 30 per account in
   the table `saved_views`; **Group printings** (`lib/collgroup.ts`) folds the list view by card name; the Decks
   filter has SPARE (owned more than the decks use, `lib/colquery.ts`).
+- **Collection search with Scryfall's words** (app 1.133): text with `:`, `<`, `>`, `=` or `!` is read by
+  `lib/cardquery.ts` with `{ copies: true }` (is:foil/nonfoil/etched about the copy), each row made a card by
+  `lib/colsearch.ts`. Rules text, mana cost, power/toughness and loyalty come from `/api/cards/text` (the deck details
+  store, 400 printings a request); terms only Scryfall knows are looked up one at a time by `/api/cards/query`
+  (against the names still in question when there are at most 250, else the term alone, `all: true`, up to 20 pages).
+  The app's `CollectionSearch.kt` does the same; both run the shared cases in `test/fixtures/cardquery-cases.json`.
 - **Collection toolbar** (since 2026-11-15): search, Filter, Sort, Views ▾, **Display ▾** (list/images, hover preview,
   Columns, Group printings), **More ▾** (Stats, Trade binder, Import, Export, Print, Share) and Add card on the
   right; the binder actions (new, rename, merge, delete, move all, arrange) are in one **Binders ▾** menu. The Filter

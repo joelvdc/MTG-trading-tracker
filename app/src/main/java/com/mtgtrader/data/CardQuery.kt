@@ -34,6 +34,8 @@ data class QueryCard(
     /** The deck line's category. */
     val category: String,
     val tags: List<String> = emptyList(),
+    /** The copy's finish ("nonfoil", "foil", "etched") in the collection's search (since 1.133): is:foil, is:nonfoil, is:etched. */
+    val finish: String? = null,
 )
 
 /** The deck filter, in Scryfall's search syntax. */
@@ -41,8 +43,11 @@ object CardQuery {
     /** The result of [parse]: a [Query], or an [Error] with a message ready to show next to the field. */
     sealed interface Parsed
 
-    /** A filter that parsed: [root] is the tree of terms, [unsupported] the keys only Scryfall can answer. */
-    data class Query(val root: Node, val unsupported: List<String>) : Parsed
+    /**
+     * A filter that parsed: [root] is the tree of terms, [unsupported] the keys only Scryfall can answer, [lookups]
+     * those terms as typed ("otag:ramp"), each once, to look up there.
+     */
+    data class Query(val root: Node, val unsupported: List<String>, val lookups: List<String> = emptyList()) : Parsed
 
     /** A filter that didn't parse. */
     data class Error(val error: String) : Parsed
@@ -53,14 +58,14 @@ object CardQuery {
         data class Or(val items: List<Node>) : Node
         data class Not(val item: Node) : Node
 
-        /** A single term; [test] answers null when this term can't be answered locally. */
-        data class Term(val test: (QueryCard) -> Boolean?) : Node
+        /** A single term; [test] answers null when this term can't be answered locally, and then [lookup] is its text. */
+        data class Term(val test: (QueryCard) -> Boolean?, val lookup: String? = null) : Node
     }
 
     /** Parses a filter. Errors are short plain-English messages ready to show next to the field. */
-    fun parse(text: String): Parsed = try {
+    fun parse(text: String, copies: Boolean = false): Parsed = try {
         val tokens = tokenize(text)
-        if (tokens.isEmpty()) Query(Node.And(emptyList()), emptyList()) else Parser(tokens).parse()
+        if (tokens.isEmpty()) Query(Node.And(emptyList()), emptyList()) else Parser(tokens, copies).parse()
     } catch (e: SyntaxProblem) {
         Error(e.message.orEmpty())
     }
@@ -69,7 +74,21 @@ object CardQuery {
      * Whether the card fits the filter. Terms this can't answer (see [unsupportedKeys]) count as "unknown", which
      * doesn't exclude a card.
      */
-    fun matches(q: Query, card: QueryCard): Boolean = evaluate(q.root, card) != false
+    fun matches(q: Query, card: QueryCard, answers: Map<String, Set<String>>? = null): Boolean = evaluate(q.root, card, answers) != false
+
+    /** Whether the card fits (true), doesn't (false) or depends on terms not answered yet (null). */
+    fun matchState(q: Query, card: QueryCard, answers: Map<String, Set<String>>? = null): Boolean? = evaluate(q.root, card, answers)
+
+    /** The lower-case names to keep from Scryfall's answer for a term (whole names and front faces). */
+    fun answerSet(names: Collection<String>): Set<String> = names.flatMap(::answerNames).toSet()
+
+    /** Text with Scryfall's search words (t:, o:, mv<=3, !"Name", …), not plain words: the collection's search box. */
+    fun looksLikeQuery(text: String): Boolean = text.any { it in ":<>=!" }
+
+    private val CARD_TEXT = Regex("""(^|[\s(\-])(o|oracle|m|mana|pow|power|tou|toughness|loy|loyalty)(:|=|!=|<|>)""", RegexOption.IGNORE_CASE)
+
+    /** Whether a search uses rules text, mana cost, power, toughness or loyalty, which the collection has to fetch. */
+    fun usesCardText(text: String): Boolean = CARD_TEXT.containsMatchIn(text)
 
     /** The keys (and unknown `is:` values) in the filter that only Scryfall can answer. */
     fun unsupportedKeys(q: Query): List<String> = q.unsupported
@@ -386,7 +405,14 @@ private val SPLIT_OR_DFC: (QueryCard) -> Boolean? = { it.name.contains("//") }
 
 private val KEY_TERM = Regex("""^([a-zA-Z_]+)(>=|<=|!=|:|=|<|>)([\s\S]*)$""")
 
-private fun compileTerm(text: String, unsupported: MutableSet<String>): (QueryCard) -> Boolean? {
+/** The copy-only words of the collection's search ([CardQuery.parse] with copies). */
+private val COPY_FINISH: Map<String, (String) -> Boolean> = mapOf(
+    "foil" to { f -> f == "foil" || f == "etched" },
+    "nonfoil" to { f -> f == "nonfoil" },
+    "etched" to { f -> f == "etched" },
+)
+
+private fun compileTerm(text: String, unsupported: MutableSet<String>, copies: Boolean): (QueryCard) -> Boolean? {
     if (text.startsWith("!")) {
         val exact = unquote(text.substring(1)).lowercase()
         if (exact.isEmpty()) fail("Nothing after !.")
@@ -434,6 +460,8 @@ private fun compileTerm(text: String, unsupported: MutableSet<String>): (QueryCa
                 "gamechanger" -> GAME_CHANGER
                 "split", "dfc" -> SPLIT_OR_DFC
                 else -> {
+                    val finish = if (copies) COPY_FINISH[v] else null
+                    if (finish != null) return { c -> c.finish?.let(finish) }
                     unsupported.add("is:$v")
                     UNSUPPORTED
                 }
@@ -448,15 +476,16 @@ private fun compileTerm(text: String, unsupported: MutableSet<String>): (QueryCa
 
 // ---- Parser -------------------------------------------------------------------------------------
 
-private class Parser(private val tokens: List<Token>) {
+private class Parser(private val tokens: List<Token>, private val copies: Boolean) {
     private val unsupported = sortedSetOf<String>()
+    private val lookups = linkedSetOf<String>()
     private var pos = 0
     private var last = ""
 
     fun parse(): CardQuery.Query {
         val root = parseOr()
         if (pos < tokens.size) fail("Unexpected ) after ${quotedLast("the start")} (no matching \"(\").")
-        return CardQuery.Query(root, unsupported.toList())
+        return CardQuery.Query(root, unsupported.toList(), lookups.toList())
     }
 
     /** [last] in quotes for an error message, or [whenNone] when no term came before. */
@@ -488,7 +517,13 @@ private class Parser(private val tokens: List<Token>) {
                 inner
             } else {
                 last = t.text
-                CardQuery.Node.Term(compileTerm(last, unsupported))
+                val test = compileTerm(last, unsupported, copies)
+                if (test === UNSUPPORTED) {
+                    lookups.add(last)
+                    CardQuery.Node.Term(test, last)
+                } else {
+                    CardQuery.Node.Term(test)
+                }
             }
             items.add(if (t.neg) CardQuery.Node.Not(node) else node)
         }
@@ -499,27 +534,39 @@ private class Parser(private val tokens: List<Token>) {
     }
 }
 
-private fun evaluate(n: CardQuery.Node, c: QueryCard): Boolean? = when (n) {
-    is CardQuery.Node.Term -> n.test(c)
-    is CardQuery.Node.Not -> evaluate(n.item, c)?.let { !it }
-    is CardQuery.Node.And -> evaluateAnd(n.items, c)
-    is CardQuery.Node.Or -> evaluateOr(n.items, c)
+/** The lower-case names a card is known by in Scryfall's answers: the whole name and, for "A // B", the front face. */
+private fun answerNames(name: String): List<String> {
+    val n = name.lowercase()
+    val front = n.substringBefore(" // ")
+    return if (front == n) listOf(n) else listOf(n, front)
 }
 
-private fun evaluateAnd(items: List<CardQuery.Node>, c: QueryCard): Boolean? {
+private typealias Answers = Map<String, Set<String>>?
+
+private fun evaluate(n: CardQuery.Node, c: QueryCard, answers: Answers): Boolean? = when (n) {
+    is CardQuery.Node.Term -> {
+        val got = n.lookup?.let { answers?.get(it) }
+        if (got != null) answerNames(c.name).any { it in got } else n.test(c)
+    }
+    is CardQuery.Node.Not -> evaluate(n.item, c, answers)?.let { !it }
+    is CardQuery.Node.And -> evaluateAnd(n.items, c, answers)
+    is CardQuery.Node.Or -> evaluateOr(n.items, c, answers)
+}
+
+private fun evaluateAnd(items: List<CardQuery.Node>, c: QueryCard, answers: Answers): Boolean? {
     var unknown = false
     for (i in items) {
-        val r = evaluate(i, c)
+        val r = evaluate(i, c, answers)
         if (r == false) return false
         if (r == null) unknown = true
     }
     return if (unknown) null else true
 }
 
-private fun evaluateOr(items: List<CardQuery.Node>, c: QueryCard): Boolean? {
+private fun evaluateOr(items: List<CardQuery.Node>, c: QueryCard, answers: Answers): Boolean? {
     var unknown = false
     for (i in items) {
-        val r = evaluate(i, c)
+        val r = evaluate(i, c, answers)
         if (r == true) return true
         if (r == null) unknown = true
     }

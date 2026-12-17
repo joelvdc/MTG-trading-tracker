@@ -14,22 +14,23 @@ How to use this file:
 (Trimmed on 2026-11-02 and tidied on 2026-11-12: finished plans and design notes were removed; they are in the git
 history, the release notes and `web/README.md`.)
 
-## Right now (2026-12-10, app 1.132)
-- **Newest: app 1.132 + website (2026-12-10).** Browse cards no longer stops loading pages with "The coroutine scope
-  left the composition" (the next-page effect was keyed on `loading` and cancelled its own load). A ↑/↓ button turns
-  the sort round in Browse cards (app + website, Scryfall `dir`), Game stats → Decks (app arrow; website: click the
-  sorted heading again) and shared binder/wishlist links (website; "Most valuable first" is now "By value").
-- **Health check (1.132):** Browse request now asks `order=eur&dir=desc` and checks the most expensive cards come first.
+## Right now (2026-12-17, app 1.133)
+- **Newest: app 1.133 + website (2026-12-17).** The collection search box takes Scryfall's search words (app and
+  website): `CardQuery`/`cardquery.ts` with copies (is:foil/nonfoil/etched about the copy, eur = the copy's price),
+  `CollectionSearch.kt`/`lib/colsearch.ts`. Rules text comes from card_info (app; `fillText` re-fetches pre-1.44
+  entries) and `/api/cards/text` (website, deck details store). Scryfall-only terms are looked up one at a time
+  (names when ≤ 250 cards in question, else the term alone up to 20 pages, else "too many cards").
+- **Health check (1.133):** User-Agent 1.133; unauthenticated POST to `/api/cards/text` must answer 401/403.
 - **Claude connector:** connected (cloud sessions of 2026-12-10 had its read-only MTG Trader tools).
 - **Still to do from 2026-12-04:** read `bytesOut.yesterday.top` on `/api/health` and plan a fix for the heaviest pages
   (Vercel transfer was near its limit). 30-day totals stay partial until early January.
-- **Waiting on the owner:** update phones to 1.132 and try Browse cards sorted by price ↓ with "I own"; from before:
+- **Waiting on the owner:** update phones to 1.133 and try the collection search with `t:creature o:draw` and `otag:ramp`; try Browse cards sorted by price ↓ with "I own"; from before:
   3-player table and deck picker, Mistral Large 4 on a phone, Kept chats on each phone; Neon's Network transfer;
   Vercel's Usage page; Zur's combo share; the playtester checks; "Show cards I own" colours; email/"Forgot password?";
   Compare with a real Archidekt link; email to support@moxfield.com; EDHREC/Archidekt.
 - **Expected to look odd:** "I own" / "I don't own" on Browse cards filter Scryfall's pages, so the count reads
   "N shown". With price ↑, cards without a price (some Dune/Universes Beyond printings) come first: that is Scryfall's
-  order. The app's deck search counts `*` power as 0, unlike Scryfall.
+  order. The app's deck search counts `*` power as 0, unlike Scryfall. The collection search reads cards without fetched details (new scans) as having no type or text until their details arrive; the first `o:` search on the website fetches text for every printing (a few seconds per 400).
 
 ## Finished: deck builder parity (green light 2026-11-15, all five releases done 2026-11-16)
 Owner: "keep improving" local and imported decks against Archidekt/Moxfield. Green light for everything; DeepSeek
@@ -145,6 +146,8 @@ for later:
   full-screen pictures. The life tracker stays on the phone.
 
 ## Done
+- 1.133 (2026-12-17): Scryfall's search words in the collection search box (app and website), with is:foil,
+  is:nonfoil, is:etched and eur about your own copies
 - 1.132 (2026-12-10): Browse cards keeps loading pages (no more "The coroutine scope left the composition"); sort
   either way round in Browse cards, the game stats' decks table (app and website) and shared binder/wishlist links
 - website (2026-12-06): two-step rules lookup (the AI names the rules first, their exact text is quoted)

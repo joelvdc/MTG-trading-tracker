@@ -35,6 +35,10 @@ turn on two-step login with an authenticator app.
   without one, or when the website can't help, straight from Scryfall, Card Kingdom and Cardmarket.
 - List, compact or picture views; sort in up to three layers; filter by almost anything (MDFCs, transforming and
   split cards included). Home-screen widgets.
+- **Search the collection with Scryfall's search words** (`t:creature o:draw mv<=2`, `c:rg r:mythic`, `otag:ramp`),
+  in the app and on the website; plain words still search name, set and number. `is:foil`, `is:nonfoil`,
+  `is:etched` and `eur>5` ask about your own copies. Words only Scryfall knows (`otag:`, `art:`, `f:`) are looked up
+  there.
 - Stats: colours, identities, rarity, types, mana curve, sets, finish, condition, language and more.
 - CSV import and export.
 - **Sort the collection** into your own levels (1 to 6 binders, best first, each with a limit and an optional minimum

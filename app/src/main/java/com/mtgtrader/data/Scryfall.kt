@@ -178,6 +178,20 @@ private data class ScryList(
     @SerialName("next_page") val nextPage: String? = null,
 )
 
+/** A search page with only the card names, for [ScryfallApi.namesMatching]. */
+@Serializable
+private data class ScryNameList(
+    val data: List<ScryName> = emptyList(),
+    @SerialName("has_more") val hasMore: Boolean = false,
+    @SerialName("next_page") val nextPage: String? = null,
+)
+
+@Serializable
+private data class ScryName(val name: String)
+
+/** The names of the cards matching a search: [complete] is false when there were more pages than were read. */
+data class NameMatches(val names: List<String>, val complete: Boolean)
+
 /** One of Scryfall's rulings on a card: [publishedAt] is "2024-01-01". Since 1.81. */
 @Serializable
 data class ScryRuling(
@@ -367,6 +381,24 @@ class ScryfallApi(private val http: OkHttpClient) {
             pages++
         }
         return seen(out)
+    }
+
+    /**
+     * The names of the cards (one each) matching a search, over up to [maxPages] pages of 175, for the collection's
+     * search (since 1.133); no paper-only limit, as the search is about cards owned. Empty for "no cards found".
+     */
+    suspend fun namesMatching(query: String, maxPages: Int): NameMatches {
+        val out = mutableListOf<String>()
+        var next: HttpUrl? = url("cards/search", "q" to query, "unique" to "cards")
+        var pages = 0
+        while (next != null && pages < maxPages) {
+            val body = call(next) ?: break
+            val list = json.decodeFromString<ScryNameList>(body)
+            out += list.data.map { it.name }
+            next = if (list.hasMore) list.nextPage?.toHttpUrl() else null
+            pages++
+        }
+        return NameMatches(out, next == null)
     }
 
     /** Every set Scryfall knows, including promo and token sets. */

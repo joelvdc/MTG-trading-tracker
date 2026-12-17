@@ -99,6 +99,23 @@ interface CardInfoDao {
     @Query("SELECT * FROM card_info WHERE scryfallId IN (:ids)")
     suspend fun getMany(ids: List<String>): List<CardInfo>
 
+    /** The rules text and the rest the collection's search needs, of every printing in the collection and wishlist. Since 1.133. */
+    @Query(
+        """SELECT scryfallId, oracleText, manaCost, powerToughness, loyalty FROM card_info
+           WHERE scryfallId IN (SELECT scryfallId FROM collection UNION SELECT scryfallId FROM wishlist)"""
+    )
+    suspend fun collectionText(): List<CardText>
+
+    /**
+     * Printings in the collection or wishlist whose details were saved before their rules text was (1.43/1.44), for
+     * the collection's search; not printings Scryfall doesn't know (empty type). Since 1.133.
+     */
+    @Query(
+        """SELECT scryfallId FROM card_info WHERE (manaCost IS NULL OR oracleText IS NULL) AND typeLine != ''
+             AND scryfallId IN (SELECT scryfallId FROM collection UNION SELECT scryfallId FROM wishlist)"""
+    )
+    suspend fun missingText(): List<String>
+
     /**
      * Printings in the collection, wishlist or decks without details yet (not wishlist cards still waiting for
      * theirs), and decks' printings whose details were saved before mana costs (1.43) or the mana they make (1.44) were,
@@ -176,8 +193,13 @@ class CardDetails(private val db: AppDatabase, private val scryfall: ScryfallApi
     private val _progress = MutableStateFlow<Pair<Int, Int>?>(null)
     val progress: StateFlow<Pair<Int, Int>?> = _progress
 
-    suspend fun fillMissing() = lock.withLock {
-        val ids = dao.missing()
+    suspend fun fillMissing() = fill { dao.missing() }
+
+    /** Also looks up again the collection's printings saved before their rules text was (for its search). Since 1.133. */
+    suspend fun fillText() = fill { dao.missing() + dao.missingText() }
+
+    private suspend fun fill(which: suspend () -> List<String>) = lock.withLock {
+        val ids = which().distinct()
         if (ids.isEmpty()) return@withLock
         try {
             _progress.value = 0 to ids.size
