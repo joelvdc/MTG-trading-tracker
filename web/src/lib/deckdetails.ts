@@ -156,7 +156,11 @@ export function mergeDeckDetails(file: DeckDetailsFile, ids: string[], found: Sc
  * had for long, until [deadline]; then the tokens those cards make, for their names and power/toughness. Returns
  * the details known (some may still be missing when time ran out).
  */
-export async function ensureDeckDetails(ids: string[], deadline = Date.now() + 20_000): Promise<Record<string, DeckInfo>> {
+export async function ensureDeckDetails(
+  ids: string[],
+  deadline = Date.now() + 20_000,
+  opts: { tokens?: boolean } = {},
+): Promise<Record<string, DeckInfo>> {
   const wanted = validIds(ids);
   let file = await loadDeckDetails();
   const now = Date.now();
@@ -176,8 +180,10 @@ export async function ensureDeckDetails(ids: string[], deadline = Date.now() + 2
       }
     };
     await lookUp(wanted.filter(stale));
-    const tokenIds = [...new Set(wanted.flatMap((id) => (file.cards[id]?.k ?? []).map((t) => t.id)))].filter((id) => !file.cards[id]);
-    await lookUp(validIds(tokenIds));
+    if (opts.tokens !== false) {
+      const tokenIds = [...new Set(wanted.flatMap((id) => (file.cards[id]?.k ?? []).map((t) => t.id)))].filter((id) => !file.cards[id]);
+      await lookUp(validIds(tokenIds));
+    }
     if (changed) await saveDeckDetails(file);
   }
   const out: Record<string, DeckInfo> = {};
@@ -210,4 +216,18 @@ export function statsCard(
     loyalty: known ? d.l : null,
     defense: known ? (d.d ?? null) : null,
   };
+}
+
+/**
+ * The nightly job's step for the collection search (2026-12-17): rules text for every printing in the accounts'
+ * collections the store doesn't have yet, looked up until [deadline] (no tokens). Counts the printings known after.
+ */
+export async function fillCardText(ids: string[], deadline: number): Promise<{ printings: number; lookedUp: number; missing: number }> {
+  const wanted = validIds(ids);
+  const before = await loadDeckDetails();
+  const unknown = wanted.filter((id) => !before.cards[id]);
+  if (unknown.length > 0) await ensureDeckDetails(unknown, deadline, { tokens: false });
+  const after = await loadDeckDetails();
+  const missing = wanted.filter((id) => !after.cards[id]).length;
+  return { printings: wanted.length, lookedUp: unknown.length - missing, missing };
 }

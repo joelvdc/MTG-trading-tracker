@@ -42,7 +42,7 @@ import {
   type SortLevel,
 } from "@/lib/colquery";
 import { format } from "@/lib/money";
-import { answerSet, isQueryError, looksLikeQuery, matches, matchState, parseQuery, usesCardText, type LookupAnswers } from "@/lib/cardquery";
+import { answerSet, isQueryError, looksLikeQuery, matchState, parseQuery, usesCardText, type LookupAnswers } from "@/lib/cardquery";
 import { collQueryCard, keepCardTexts, MAX_NAMES, readCardTexts, type CardText } from "@/lib/colsearch";
 
 /** "" = everything, "~" = Unsorted, "wishlist" = the wishlist, otherwise a binder's uid. */
@@ -339,7 +339,8 @@ export default function CollectionPage() {
   const [answers, setAnswers] = useState<{ names: string; got: LookupAnswers }>({ names: "", got: {} });
   const [lookupNote, setLookupNote] = useState<{ text: string; bad: boolean } | null>(null);
 
-  // Rules text and the rest for the printings that don't have it yet, 400 at a time.
+  // Rules text and the rest for the printings that don't have it yet: the nightly job keeps the website's store
+  // filled, so this is usually one request; printings new since last night are looked up 400 a request.
   const asked = useRef<Set<string> | null>(null);
   useEffect(() => {
     if (!needsText || !view) return;
@@ -351,9 +352,14 @@ export default function CollectionPage() {
     (async () => {
       // Printings still missing when the server's time ran out are asked for again, as long as some come back.
       let left = ids;
+      const known = view.rows.length > 0 ? new Set(view.rows.map((r) => r.card.scryfallId)).size - ids.length : 0;
+      const total = known + ids.length;
       while (left.length > 0 && !stop) {
-        setTextProgress(`Getting card text: ${ids.length - left.length} of ${ids.length}`);
-        const r = await api<{ cards?: Record<string, CardText>; loggedOut?: boolean }>("/api/cards/text", { ids: left.slice(0, 400) });
+        if (left.length < ids.length || ids.length > 400)
+          setTextProgress(
+            `Still getting card text (${(total - left.length).toLocaleString("en")} of ${total.toLocaleString("en")}). The list may be incomplete.`,
+          );
+        const r = await api<{ cards?: Record<string, CardText>; loggedOut?: boolean }>("/api/cards/text", { ids: left });
         if (r.status === 401 || r.data.loggedOut) return goLogin();
         const got = r.ok ? r.data.cards : undefined;
         if (!got || Object.keys(got).length === 0) break;
@@ -377,49 +383,66 @@ export default function CollectionPage() {
 
   /** With Scryfall's words: each row's card as the search sees it. */
   const searchCards = useMemo(
-    () => (query ? new Map(inBinder.map((r) => [r.uid, collQueryCard(r, texts[r.card.scryfallId])])) : null),
-    [query, inBinder, texts],
+    () => (query ? new Map(inBinder.map((r) => [r.uid, collQueryCard(r, texts[r.card.scryfallId], needsText)])) : null),
+    [query, inBinder, texts, needsText],
   );
-  /** The cards still waiting for Scryfall's answer on otag:, art:… */
-  const lookupNames = useMemo(() => {
-    if (!query || !searchCards || query.lookups.length === 0) return [];
-    return [...new Set([...searchCards.values()].filter((c) => matchState(query, c) === null).map((c) => c.name))].sort();
+  /** The terms to ask Scryfall: otag:, art:…, and o:, m:, pow:… while some cards' text is still missing. */
+  const lookupsKey = useMemo(() => {
+    if (!query || !searchCards) return "";
+    const textMissing = [...searchCards.values()].some((c) => c.textKnown === false);
+    return [...query.lookups, ...(textMissing ? (query.textLookups ?? []) : [])].join("\n");
   }, [query, searchCards]);
+  /** The cards still waiting for Scryfall's answer. */
+  const lookupNames = useMemo(() => {
+    if (!query || !searchCards || !lookupsKey) return [];
+    return [...new Set([...searchCards.values()].filter((c) => matchState(query, c) === null).map((c) => c.name))].sort();
+  }, [query, searchCards, lookupsKey]);
   const namesKey = lookupNames.join("\n");
-  const lookupsKey = query ? query.lookups.join("\n") : "";
 
   useEffect(() => {
     setLookupNote(null);
     if (!lookupsKey) return;
     const terms = lookupsKey.split("\n");
+    const textTerms = new Set(query?.textLookups ?? []);
     const names = namesKey ? namesKey.split("\n") : [];
     let stop = false;
     const timer = setTimeout(async () => {
-      setLookupNote({ text: `Looking up ${terms.join(", ")} on Scryfall…`, bad: false });
+      const asking = terms.filter((t) => !textTerms.has(t));
+      if (asking.length > 0) setLookupNote({ text: `Looking up ${asking.join(", ")} on Scryfall…`, bad: false });
       const got: LookupAnswers = {};
       for (const term of terms) {
         const body = names.length <= MAX_NAMES ? { query: term, names } : { query: term, all: true };
         const r = names.length === 0 ? null : await api<{ names?: string[]; complete?: boolean; error?: string; loggedOut?: boolean }>("/api/cards/query", body);
         if (stop) return;
         if (r && (r.status === 401 || r.data.loggedOut)) return goLogin();
-        if (r && (!r.ok || !r.data.names)) return setLookupNote({ text: r.data.error ?? `Scryfall couldn't look up ${term}.`, bad: true });
-        if (r && r.data.complete === false) return setLookupNote({ text: `${term} matches too many cards to look up. Add more words.`, bad: true });
+        // A text word Scryfall can't answer quickly (o:draw matches too many cards) waits for the card text instead.
+        const isText = textTerms.has(term);
+        if (r && (!r.ok || !r.data.names)) {
+          if (isText) continue;
+          return setLookupNote({ text: r.data.error ?? `Scryfall couldn't look up ${term}.`, bad: true });
+        }
+        if (r && r.data.complete === false) {
+          if (isText) continue;
+          return setLookupNote({ text: `${term} matches too many cards to look up. Add more words.`, bad: true });
+        }
         got[term] = answerSet(r?.data.names ?? []);
       }
       if (stop) return;
       setAnswers({ names: namesKey, got });
       setLookupNote(null);
-    }, 600);
+    }, 400);
     return () => {
       stop = true;
       clearTimeout(timer);
     };
+    // query only adds which terms are text words, already part of lookupsKey.
   }, [lookupsKey, namesKey, goLogin]);
 
   const rows = useMemo(() => {
     const got = answers.names === namesKey ? answers.got : undefined;
     const searchFits = (r: CollRow): boolean => {
-      if (query && searchCards) return matches(query, searchCards.get(r.uid)!, got);
+      // Only the cards that surely fit: one still waiting for Scryfall or its text shows once that answer is in.
+      if (query && searchCards) return matchState(query, searchCards.get(r.uid)!, got) === true;
       if (parsed) return true; // a search that doesn't parse: its message shows under the box
       return !searchWords || matchesText(r, searchWords);
     };

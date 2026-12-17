@@ -54,6 +54,11 @@ describe("collection search with Scryfall's words", () => {
     expect(run("is:commander")).toEqual(["Atraxa, Praetors' Voice"]);
     expect(run("is:gamechanger")).toEqual(["Sol Ring"]);
   });
+  it("marks a card without its text only while text is wanted", () => {
+    expect(collQueryCard(goblin, undefined, true).textKnown).toBe(false);
+    expect(collQueryCard(goblin, texts.g, true).textKnown).toBe(true);
+    expect(collQueryCard(goblin, undefined).textKnown).toBeUndefined();
+  });
   it("matches o: once the rules text is there", () => {
     const p = parseQuery("o:haste", { copies: true });
     if (isQueryError(p)) throw new Error(p.error);

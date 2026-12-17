@@ -25,8 +25,8 @@ const FACE_BREAK = "\n//\n";
 
 const letters = (s: string | undefined): string[] => [...(s ?? "")];
 
-/** A collection row as the search sees it. */
-export function collQueryCard(r: CollRow, text: CardText | undefined): QueryCard {
+/** A collection row as the search sees it; with [textWanted], a card without its [text] yet has textKnown false. */
+export function collQueryCard(r: CollRow, text: CardText | undefined, textWanted = false): QueryCard {
   const info = r.info;
   const typeLine = info?.t ?? "";
   const oracle = (text?.o ?? "").split(FACE_BREAK).join("\n");
@@ -51,6 +51,8 @@ export function collQueryCard(r: CollRow, text: CardText | undefined): QueryCard
     priceEur: r.unitEur,
     category: "",
     finish: r.finish === "NONFOIL" ? "nonfoil" : r.finish === "ETCHED" ? "etched" : "foil",
+    // While the text is on its way, o:, m:, pow:… ask Scryfall for this card instead.
+    textKnown: textWanted ? text !== undefined : undefined,
   };
 }
 

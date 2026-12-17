@@ -20,6 +20,10 @@ history, the release notes and `web/README.md`.)
   `CollectionSearch.kt`/`lib/colsearch.ts`. Rules text comes from card_info (app; `fillText` re-fetches pre-1.44
   entries) and `/api/cards/text` (website, deck details store). Scryfall-only terms are looked up one at a time
   (names when ≤ 250 cards in question, else the term alone up to 20 pages, else "too many cards").
+- **Website (2026-12-17, after 1.133):** collection search fast: the nightly job fills rules text for every collection
+  printing (`fillCardText`, reported as `nightly.cardText` on /api/health); `/api/cards/text` sends a whole collection
+  at once; o:/m:/pow: ask Scryfall for cards whose text is still missing; only sure matches are listed, with "Still
+  getting card text (n of N). The list may be incomplete." while it loads. App unchanged (its text is on the phone).
 - **Health check (1.133):** User-Agent 1.133; unauthenticated POST to `/api/cards/text` must answer 401/403.
 - **Claude connector:** connected (cloud sessions of 2026-12-10 had its read-only MTG Trader tools).
 - **Still to do from 2026-12-04:** read `bytesOut.yesterday.top` on `/api/health` and plan a fix for the heaviest pages
@@ -146,6 +150,7 @@ for later:
   full-screen pictures. The life tracker stays on the phone.
 
 ## Done
+- website (2026-12-17): faster collection search (card text filled every night, quick Scryfall answers while loading)
 - 1.133 (2026-12-17): Scryfall's search words in the collection search box (app and website), with is:foil,
   is:nonfoil, is:etched and eur about your own copies
 - 1.132 (2026-12-10): Browse cards keeps loading pages (no more "The coroutine scope left the composition"); sort

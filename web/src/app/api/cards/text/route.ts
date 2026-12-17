@@ -1,18 +1,21 @@
 import { currentAccount, errorResponse, fromOurPages, json } from "@/lib/auth";
 import { validIds } from "@/lib/carddetails";
-import { ensureDeckDetails } from "@/lib/deckdetails";
+import { ensureDeckDetails, loadDeckDetails } from "@/lib/deckdetails";
 import type { CardText } from "@/lib/colsearch";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
 
-/** Printings asked for in one request (about 6 Scryfall lookups when none are known yet). */
-const MAX_IDS = 400;
+/** Printings asked for in one request: a whole collection. */
+const MAX_IDS = 8000;
+/** Printings the store doesn't have yet that one request looks up on Scryfall (about 6 lookups, 2 a second). */
+const LOOK_UP = 400;
 
 /**
- * Rules text, mana cost, power/toughness and loyalty of up to 400 printings ({ ids }), for the collection's search
- * with Scryfall's words (app 1.133). Kept in the deck details store, so each printing is looked up on Scryfall once;
- * printings still missing when time ran out are left out, and the page asks for them again.
+ * Rules text, mana cost, power/toughness and loyalty of the printings asked for ({ ids }), for the collection's search
+ * with Scryfall's words (app 1.133). The nightly job keeps the deck details store filled for every collection, so this
+ * is usually one read of the store; printings it doesn't have yet are looked up on Scryfall, 400 a request, and the
+ * ones still missing are left out for the page to ask again.
  */
 export async function POST(req: Request) {
   if (!fromOurPages(req)) return json({ error: "Not allowed." }, 403);
@@ -20,13 +23,16 @@ export async function POST(req: Request) {
   try {
     const body = (await req.json()) as { ids?: unknown };
     const ids = validIds(body?.ids).slice(0, MAX_IDS);
-    const found = await ensureDeckDetails(ids, Date.now() + 40_000);
+    const before = await loadDeckDetails();
+    const unknown = ids.filter((id) => !before.cards[id]);
+    if (unknown.length > 0) await ensureDeckDetails(unknown.slice(0, LOOK_UP), Date.now() + 40_000, { tokens: false });
+    const file = unknown.length > 0 ? await loadDeckDetails() : before;
     const cards: Record<string, CardText> = {};
     for (const id of ids) {
-      const d = found[id];
+      const d = file.cards[id];
       if (d) cards[id] = { o: d.o, m: d.m, pt: d.pt, l: d.l };
     }
-    return json({ cards });
+    return json({ cards, missing: ids.length - Object.keys(cards).length });
   } catch (e) {
     return errorResponse(e);
   }

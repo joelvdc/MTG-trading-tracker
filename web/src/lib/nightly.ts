@@ -10,6 +10,7 @@ import { addDetails, loadDetails, type DetailsFile } from "./carddetails";
 import { loadCardKingdom, type CkFile } from "./cardkingdom";
 import { displayName } from "./colquery";
 import { loadCompRules, type CompRules } from "./comprules";
+import { fillCardText } from "./deckdetails";
 import { USER_AGENT } from "./config";
 import { scryFetch } from "./scrylimit";
 import { toEur } from "./money";
@@ -187,6 +188,8 @@ export interface NightlyResult {
   alertsChecked: number;
   alertsReached: number;
   failed: number;
+  /** Rules text for the collection search (fillCardText): printings in the collections, looked up tonight, still missing. */
+  cardText?: { printings: number; lookedUp: number; missing: number } | { error: string };
 }
 
 export interface NightlyDeps {
@@ -198,9 +201,11 @@ export interface NightlyDeps {
   printingsOf: PrintingsOf;
   /** The rules chat's copy of the Comprehensive Rules, replaced when older than a week (lib/comprules.ts). */
   compRules?: () => Promise<CompRules | null>;
+  /** Rules text for the collection search (lib/deckdetails.ts fillCardText), until the deadline. */
+  cardText?: (ids: string[], deadline: number) => Promise<{ printings: number; lookedUp: number; missing: number }>;
 }
 
-const defaultDeps = (): NightlyDeps => ({ prices: loadPrices, details: () => loadDetails(true), ck: loadCardKingdom, addDetails, printingsOf: scryfallPrintings(), compRules: () => loadCompRules() });
+const defaultDeps = (): NightlyDeps => ({ prices: loadPrices, details: () => loadDetails(true), ck: loadCardKingdom, addDetails, printingsOf: scryfallPrintings(), compRules: () => loadCompRules(), cardText: fillCardText });
 
 /** Runs the job for every account; one account failing doesn't stop the others. The counts go to the jobs table. */
 export async function runNightly(now = Date.now(), deps: NightlyDeps = defaultDeps(), deadline = now + 240_000): Promise<NightlyResult> {
@@ -255,6 +260,17 @@ export async function runNightly(now = Date.now(), deps: NightlyDeps = defaultDe
     } catch (e) {
       console.error(`Nightly: account ${id} failed:`, e);
       result.failed++;
+    }
+  }
+  // Rules text for the collection search, so a search with o:, m: or pow: needn't wait for Scryfall (2026-12-17). A
+  // failure never fails the night's work for the accounts.
+  if (deps.cardText) {
+    try {
+      const ids = [...new Set(files.flatMap(({ file }) => collection(file).map((s) => s.item.card.scryfallId)))].filter((id) => !id.startsWith(PENDING));
+      result.cardText = await deps.cardText(ids, Math.min(deadline, Date.now() + 120_000));
+    } catch (e) {
+      console.warn("Nightly: card text lookup failed:", e);
+      result.cardText = { error: e instanceof Error ? e.message : String(e) };
     }
   }
   await store.setJob("nightly", now, { ...result, pricesCreatedAt: prices?.createdAt ?? null });

@@ -198,6 +198,30 @@ describe("the collection's search", () => {
   });
 });
 
+describe("text words while the card text is on its way (website, 2026-12-17)", () => {
+  const parse = (q: string) => {
+    const p = parseQuery(q, { copies: true });
+    if (isQueryError(p)) throw new Error(p.error);
+    return p;
+  };
+  it("lists the text words to ask Scryfall", () => {
+    expect(parse("t:creature o:haste pow>=2 -m:{G} otag:x").textLookups).toEqual(["o:haste", "pow>=2", "m:{G}"]);
+    expect(parse("t:creature o:haste").lookups).toEqual([]);
+  });
+  it("leaves a card without its text unknown until Scryfall answers, and only then uses the answer", () => {
+    const p = parse("t:creature o:haste");
+    const noText = { ...goblin, oracleText: "", textKnown: false };
+    expect(matchState(p, noText)).toBe(null);
+    expect(matchState(p, noText, { "o:haste": answerSet(["Goblin Guide"]) })).toBe(true);
+    expect(matchState(p, { ...noText, name: "Grizzly Bears" }, { "o:haste": answerSet(["Goblin Guide"]) })).toBe(false);
+  });
+  it("answers from the card's own text once it's there, whatever Scryfall said", () => {
+    const p = parse("o:haste");
+    expect(matchState(p, { ...goblin, textKnown: true }, { "o:haste": answerSet([]) })).toBe(true);
+    expect(matchState(p, goblin, { "o:haste": answerSet([]) })).toBe(true);
+  });
+});
+
 describe("scryfallBatches", () => {
   it("makes one search for a few names", () => {
     expect(scryfallBatches("otag:ramp", ["Sol Ring", "Arcane Signet"])).toEqual(['(otag:ramp) (!"Sol Ring" or !"Arcane Signet")']);

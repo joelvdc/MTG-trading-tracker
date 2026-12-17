@@ -171,6 +171,21 @@ describe("the nightly job", () => {
     expect((await store.alertEvents(a.id)).map((e) => e.price)).toEqual([8]);
     expect((await store.job("nightly"))?.info).toMatchObject({ accounts: 1, alertsReached: 1 });
   });
+
+  it("fills the card text for the collections' printings, and a failure there fails nothing else", async () => {
+    const store = accountStore()!;
+    const a = (await store.create("joel", "h", true, NOW))!;
+    const f = file({ collection: [stack(card("1", 1), 2, null), stack(card("2", 1), 1, null), stack(card("1", 1), 1, null)] });
+    await store.putSync(a.id, new Uint8Array(encode(f)), null, NOW);
+    const asked: string[][] = [];
+    const base: NightlyDeps = { prices: async () => prices, details: async () => noDetails, ck: async () => null, addDetails: async () => undefined, printingsOf: async () => null };
+    const r = await runNightly(NOW, { ...base, cardText: async (ids) => (asked.push(ids), { printings: ids.length, lookedUp: 2, missing: 0 }) }, Date.now() + 240_000);
+    expect(asked).toEqual([["1", "2"]]);
+    expect(r.cardText).toEqual({ printings: 2, lookedUp: 2, missing: 0 });
+    expect((await store.job("nightly"))?.info).toMatchObject({ cardText: { printings: 2, missing: 0 } });
+    const broken = await runNightly(NOW, { ...base, cardText: async () => Promise.reject(new Error("Scryfall down")) }, Date.now() + 240_000);
+    expect(broken).toMatchObject({ values: 1, failed: 0, cardText: { error: "Scryfall down" } });
+  });
 });
 
 describe("the phone's value history", () => {

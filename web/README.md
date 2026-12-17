@@ -167,7 +167,10 @@ last commit counted, so a push whose last commit didn't touch `web/` skipped the
 - **Collection search with Scryfall's words** (app 1.133): text with `:`, `<`, `>`, `=` or `!` is read by
   `lib/cardquery.ts` with `{ copies: true }` (is:foil/nonfoil/etched about the copy), each row made a card by
   `lib/colsearch.ts`. Rules text, mana cost, power/toughness and loyalty come from `/api/cards/text` (the deck details
-  store, 400 printings a request); terms only Scryfall knows are looked up one at a time by `/api/cards/query`
+  store, which the nightly job fills for every collection printing, `fillCardText`; a whole collection in one request,
+  printings it lacks looked up 400 a request). While a card's text is missing its o:/m:/pow: terms are unknown
+  (`textKnown: false`) and asked of Scryfall like the other lookups; broad ones that match too many cards wait for the
+  text. The list shows only cards that surely match. Terms only Scryfall knows are looked up one at a time by `/api/cards/query`
   (against the names still in question when there are at most 250, else the term alone, `all: true`, up to 20 pages).
   The app's `CollectionSearch.kt` does the same; both run the shared cases in `test/fixtures/cardquery-cases.json`.
 - **Collection toolbar** (since 2026-11-15): search, Filter, Sort, Views ▾, **Display ▾** (list/images, hover preview,

@@ -22,18 +22,28 @@ export interface QueryCard {
   tags?: string[];
   /** The copy's finish, in the collection's search (since 1.133): is:foil, is:nonfoil and is:etched ask about it. */
   finish?: "nonfoil" | "foil" | "etched" | null;
+  /**
+   * false while the website's collection search hasn't got the card's rules text yet (2026-12-17): o:, m:, pow:, tou:
+   * and loy: are then unknown, to be answered by Scryfall (ParsedQuery.textLookups). Missing means known.
+   */
+  textKnown?: boolean;
 }
 
 /** null = this term can't be answered locally. */
 type Test = (c: QueryCard) => boolean | null;
 /** A term only Scryfall can answer keeps its text in [lookup], to be looked up there (see lookupTerms). */
-type Node = { k: "and" | "or"; items: Node[] } | { k: "not"; item: Node } | { k: "term"; test: Test; lookup?: string };
+type Node =
+  | { k: "and" | "or"; items: Node[] }
+  | { k: "not"; item: Node }
+  | { k: "term"; test: Test; lookup?: string; /** A text term: Scryfall's answer counts only for cards without their text. */ text?: boolean };
 
 export interface ParsedQuery {
   root: Node;
   unsupported: string[];
   /** The terms only Scryfall can answer, as typed ("otag:ramp", 'art:"a b"'), each once. */
   lookups: string[];
+  /** The rules text, mana cost, power, toughness and loyalty terms, as typed, each once (see QueryCard.textKnown). */
+  textLookups?: string[];
 }
 
 /**
@@ -365,6 +375,7 @@ export function parseQuery(text: string, opts: { copies?: boolean } = {}): Parse
     const tokens = tokenize(text);
     const unsupported = new Set<string>();
     const lookups = new Set<string>();
+    const textLookups = new Set<string>();
     let pos = 0;
     let last = "";
 
@@ -393,8 +404,13 @@ export function parseQuery(text: string, opts: { copies?: boolean } = {}): Parse
         } else {
           last = t.text;
           const test = compileTerm(last, unsupported, opts.copies === true);
-          node = test === UNSUPPORTED ? { k: "term", test, lookup: last } : { k: "term", test };
-          if (test === UNSUPPORTED) lookups.add(last);
+          if (test === UNSUPPORTED) {
+            node = { k: "term", test, lookup: last };
+            lookups.add(last);
+          } else if (isTextTerm(last)) {
+            node = { k: "term", test: (c) => (c.textKnown === false ? null : test(c)), lookup: last, text: true };
+            textLookups.add(last);
+          } else node = { k: "term", test };
         }
         items.push(t.neg ? { k: "not", item: node } : node);
       }
@@ -402,10 +418,10 @@ export function parseQuery(text: string, opts: { copies?: boolean } = {}): Parse
       return items.length === 1 ? items[0] : { k: "and", items };
     };
 
-    if (tokens.length === 0) return { root: { k: "and", items: [] }, unsupported: [], lookups: [] };
+    if (tokens.length === 0) return { root: { k: "and", items: [] }, unsupported: [], lookups: [], textLookups: [] };
     const root = parseOr();
     if (pos < tokens.length) fail(`Unexpected ) after ${last ? `"${last}"` : "the start"} (no matching "(").`);
-    return { root, unsupported: [...unsupported].sort(), lookups: [...lookups] };
+    return { root, unsupported: [...unsupported].sort(), lookups: [...lookups], textLookups: [...textLookups] };
   } catch (e) {
     if (e instanceof SyntaxProblem) return { error: e.message };
     throw e;
@@ -422,7 +438,7 @@ function answerNames(name: string): string[] {
 function evaluate(n: Node, c: QueryCard, answers?: LookupAnswers): boolean | null {
   switch (n.k) {
     case "term": {
-      const got = n.lookup !== undefined ? answers?.[n.lookup] : undefined;
+      const got = n.lookup !== undefined && (!n.text || c.textKnown === false) ? answers?.[n.lookup] : undefined;
       if (got) return answerNames(c.name).some((x) => got.has(x));
       return n.test(c);
     }
@@ -479,6 +495,11 @@ export function looksLikeQuery(text: string): boolean {
 /** Whether a search uses rules text, mana cost, power, toughness or loyalty, which the collection has to fetch. */
 export function usesCardText(text: string): boolean {
   return /(^|[\s(\-])(o|oracle|m|mana|pow|power|tou|toughness|loy|loyalty)(:|=|!=|<|>)/i.test(text);
+}
+
+/** One term (as tokenized, without its -) that asks about rules text, mana cost, power, toughness or loyalty. */
+function isTextTerm(term: string): boolean {
+  return /^(o|oracle|m|mana|pow|power|tou|toughness|loy|loyalty)(>=|<=|!=|:|=|<|>)/i.test(term);
 }
 
 /** The keys (and unknown `is:` values) in the filter that only Scryfall can answer. */
