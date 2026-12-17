@@ -14,8 +14,12 @@ How to use this file:
 (Trimmed on 2026-11-02 and tidied on 2026-11-12: finished plans and design notes were removed; they are in the git
 history, the release notes and `web/README.md`.)
 
-## Right now (2026-12-17, app 1.133)
-- **Newest: app 1.133 + website (2026-12-17).** The collection search box takes Scryfall's search words (app and
+## Right now (2026-12-17, app 1.134)
+- **Newest: app 1.134 (2026-12-17):** win turn v19 reads the Terra deck's graveyard cards (return limits, Terra's {2},
+  Priest/unearth, exhaust, Serra Paragon, Banon, Celes, Gau, Siegfried, Braids, Shadow, Warring Triad, Gogo). Website
+  got the same build (`copyToWeb`, golden tallies re-recorded at v19; the fixture deck plays identically). Terra stays T9
+  but wins less often early (8/38/73% → 2/19/53% by turns 7/8/9); Quintorius, Cult of Athreos, Zur moved ≤ 4 points.
+- **Before that: app 1.133 + website (2026-12-17).** The collection search box takes Scryfall's search words (app and
   website): `CardQuery`/`cardquery.ts` with copies (is:foil/nonfoil/etched about the copy, eur = the copy's price),
   `CollectionSearch.kt`/`lib/colsearch.ts`. Rules text comes from card_info (app; `fillText` re-fetches pre-1.44
   entries) and `/api/cards/text` (website, deck details store). Scryfall-only terms are looked up one at a time
@@ -28,11 +32,11 @@ history, the release notes and `web/README.md`.)
 - **Claude connector:** connected (cloud sessions of 2026-12-10 had its read-only MTG Trader tools).
 - **Still to do from 2026-12-04:** read `bytesOut.yesterday.top` on `/api/health` and plan a fix for the heaviest pages
   (Vercel transfer was near its limit). 30-day totals stay partial until early January.
-- **Waiting on the owner:** update phones to 1.133 and try the collection search with `t:creature o:draw` and `otag:ramp`; try Browse cards sorted by price ↓ with "I own"; from before:
+- **Waiting on the owner:** update phones to 1.134 and check Terra's win turn (↻ on its page); try the collection search with `t:creature o:draw` and `otag:ramp`; try Browse cards sorted by price ↓ with "I own"; from before:
   3-player table and deck picker, Mistral Large 4 on a phone, Kept chats on each phone; Neon's Network transfer;
   Vercel's Usage page; Zur's combo share; the playtester checks; "Show cards I own" colours; email/"Forgot password?";
   Compare with a real Archidekt link; email to support@moxfield.com; EDHREC/Archidekt.
-- **Expected to look odd:** "I own" / "I don't own" on Browse cards filter Scryfall's pages, so the count reads
+- **Expected to look odd:** win turns are recalculated for every deck after 1.134 (model v19), so some show ↻/old numbers until done. "I own" / "I don't own" on Browse cards filter Scryfall's pages, so the count reads
   "N shown". With price ↑, cards without a price (some Dune/Universes Beyond printings) come first: that is Scryfall's
   order. The app's deck search counts `*` power as 0, unlike Scryfall. The collection search reads cards without fetched details (new scans) as having no type or text until their details arrive; the first `o:` search on the website fetches text for every printing (a few seconds per 400).
 
@@ -151,6 +155,7 @@ for later:
 
 ## Done
 - website (2026-12-17): faster collection search (card text filled every night, quick Scryfall answers while loading)
+- 1.134 (2026-12-17): win turn reads graveyard limits and the Terra deck's cards (v19).
 - 1.133 (2026-12-17): Scryfall's search words in the collection search box (app and website), with is:foil,
   is:nonfoil, is:etched and eur about your own copies
 - 1.132 (2026-12-10): Browse cards keeps loading pages (no more "The coroutine scope left the composition"); sort

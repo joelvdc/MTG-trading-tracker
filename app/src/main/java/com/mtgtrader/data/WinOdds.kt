@@ -193,6 +193,16 @@ data class WinCounted(
  * - Niko, Light of Hope: its Shard tokens (enchantments, so constellation counts them) and its ability making them copies
  *   of a creature until the end step (attacking as copies; Nesting Dovehawk copies populating, which can copy a Shard
  *   copy for good); a Dovehawk token sees itself enter; Panharmonicon's second trigger; Flickerwisp's blink.
+ * Since 1.134 also (the Terra deck):
+ * - limits on what comes back from the graveyard ("with power 3 or less", "with mana value 3 or less", "less than or equal
+ *   to Alesha's power"), and Terra's "you may pay {2}. When you do" paid from the mana left after combat;
+ * - Priest of Fell Rites sacrificing itself to bring a creature back, unearth (one turn with haste, then exiled), exhaust
+ *   abilities once a game (Liliana the Repentant), "whenever another creature or planeswalker enters, mill two";
+ * - Serra Paragon casting permanents with mana value 3 or less from the graveyard, Banon casting creatures put there this
+ *   turn; Celes's counters (and Twilight Diviner's copy) also for creatures cast from the graveyard;
+ * - "put a +1/+1 counter on it" on attacking (Gau, Alesha), Gau's end step damage, Siegfried's counters for each creature
+ *   card in the graveyard, Braids sacrificing a spare token (or land) to drain, Shadow's sacrifice for its mana value,
+ *   The Warring Triad a creature only with eight cards in the graveyard, Gogo copying the best attacker.
  * Nothing else is counted: no opponents, removal or abilities the text patterns don't recognise, so it's a best case
  * to compare decks by, not a promise. Since 1.52.
  */
@@ -214,9 +224,10 @@ object WinOddsCalc {
      * piece, graveyard prerequisites; "exile target creature you control, then return it" and "up to one other target"
      * read as flicker (1.121). 17: landfall choose-one, Landers, station, creature lands and the other 1.124 reading
      * fixes (1.124). 18: melee, lieutenant, battle cry, myriad after another keyword, Niko's Shards, Panharmonicon,
-     * Flickerwisp (1.128).
+     * Flickerwisp (1.128). 19: graveyard limits, Terra's {2}, Priest, unearth, exhaust, Serra Paragon, Banon, Celes, Gau,
+     * Siegfried, Braids, Shadow, The Warring Triad, Gogo (1.134).
      */
-    const val VERSION = 18
+    const val VERSION = 19
 
     private const val OPPONENTS = 3
     private const val LIFE = 40
@@ -502,7 +513,7 @@ object WinOddsCalc {
     private val millText = Regex("(?:^|[.,:—] |then |and |you )(?:each player )?mills? (\\w+) cards?", I)
     private val surveilText = Regex("surveil (\\d+)", I)
     private val reanimateText = Regex(
-        "(?:return|put) (?:up to (\\w+) )?target ((?:non-)?[a-z]+ )?((?:creature|permanent) )?cards? (?:with [^,.]+? )?from (?:your|a) graveyard (?:to|onto) the battlefield",
+        "(?:return|put) (?:up to (\\w+) )?target ((?:non-)?[a-z]+ )?((?:creature|permanent)(?: or planeswalker)? )?cards? (?:(with [^,.]+?) )?from (?:your|a) graveyard (?:to|onto) the battlefield",
         I,
     )
     private val reanimateSome = Regex("return (a|two) creature cards? from your graveyard to the battlefield", I)
@@ -553,7 +564,7 @@ object WinOddsCalc {
     private val eachUpkeepDraw = Regex("^at the beginning of each player's upkeep, that player draws a card for each \\+1/\\+1 counter", I)
     private val secondSpell = Regex("^whenever (?:a player|you) casts? (?:their|your) second spell (?:during their turn|each turn), (.*)$", I)
     private val castMakes = Regex("^whenever you cast an? (?:([a-z]+) )?spell, (.*)$", I)
-    private val creatureEnterDoes = Regex("^whenever (another )?(nontoken )?creature you control enters, (.*)$", I)
+    private val creatureEnterDoes = Regex("^whenever (another )?(nontoken )?creature (?:or planeswalker )?you control enters, (.*)$", I)
     private val anyHit = Regex("^whenever one or more (?:([a-z, /]+?) )?(?:creatures )?you control deal combat damage to a player, (.*)$", I)
     private val clueSac = Regex("^whenever you sacrifice a clue, (.*)$", I)
     private val entersWith = Regex("enters with (a|an|one|two|three|four|five) \\+1/\\+1 counters? on it", I)
@@ -701,6 +712,20 @@ object WinOddsCalc {
         var reanimateEverything = false
         /** Storm of Souls: each comes back as a 1/1 (since 1.69). */
         var reanimateAsOne = false
+        /** Since 1.134: "with power 3 or less" (Terra), "with mana value 3 or less" (General Leo, Squall); -1 for no limit. */
+        var reanimateMaxPower = -1
+        var reanimateMaxValue = -1
+        /** "With mana value less than or equal to Alesha's power" (since 1.134). */
+        var reanimateUpToPower = false
+        /** "You may pay {2}. When you do, …" (Terra; since 1.134): generic mana paid from what's left, or nothing happens. */
+        var payFirst = 0
+        /** Since 1.134: "sacrifice this creature" as part of the cost (Priest of Fell Rites); exhaust: once a game (Liliana). */
+        var sacrificeSelf = false
+        var exhaust = false
+        /** Siegfried (since 1.134): +1/+1 counters on itself for each creature card in the graveyard, this many each. */
+        var countersPerGraveyardCreature = 0
+        /** Shadow (since 1.134): sacrifices another nonland permanent; each opponent loses its mana value, and the draws follow. */
+        var sacrificeForMv = false
         var toHand = 0
         var toHandKind: String? = null
         var flicker = 0
@@ -993,14 +1018,27 @@ object WinOddsCalc {
         var leaveToken: TokenKind? = null
         var leaveDraw = false
         var tokensNeed: String? = null
+        /**
+         * What it lets the deck cast from the graveyard once a turn: a creature type or "creature", "permanent:3" (Serra Paragon's
+         * permanents with mana value 3 or less) or "fresh" (Banon: creatures put there this turn, not from the battlefield).
+         */
         var castFromGraveyard: String? = null
         var selfFromGraveyard: String? = null
+        /** Unearth (Priest of Fell Rites; since 1.134). */
+        var unearthCost: ManaOddsCalc.Cost? = null
         var flashbackCost: ManaOddsCalc.Cost? = null
         var crucible = false
         var monument = false
         var discardToken = 0
         var entersAsCopy = false
         var copyReanimated = false
+        /** Since 1.134: Celes's counters on each creature when another comes in from the graveyard; Gau's end step damage; */
+        var graveyardEnterCounters = 0
+        var endPowerDamage = false
+        /** Braids, Arisen Nightmare's end step sacrifice; The Warring Triad's graveyard size to be a creature; Gogo's copy. */
+        var braids = false
+        var creatureFromGraveyard = 0
+        var gogo = false
         var demonstrate = false
         /** Artifact tokens by kind ("clue", "treasure", "mutagen"…) it makes once, each turn, for each land entering. */
         val madeOnce = HashMap<String, Int>()
@@ -1632,6 +1670,10 @@ object WinOddsCalc {
         w.crucible = "you may play lands from your graveyard" in t
         w.monument = "whenever you discard a card, choose one that hasn't been chosen this turn" in t
         castFromGraveyard.find(t)?.let { w.castFromGraveyard = it.groupValues[1].trim().ifEmpty { "creature" } }
+        // Since 1.134: Serra Paragon, Banon.
+        if (w.castFromGraveyard == null) Regex("cast a permanent spell with mana value (\\d+) or less from your graveyard", I).find(t)?.let { w.castFromGraveyard = "permanent:" + it.groupValues[1] }
+        if (w.castFromGraveyard == null && Regex("cast a creature spell from among cards in your graveyard that were put there from anywhere other than the battlefield this turn", I).containsMatchIn(t)) w.castFromGraveyard = "fresh"
+        Regex("^unearth ((?:\\{[^}]+\\})+)", setOf(I, RegexOption.MULTILINE)).find(t)?.let { w.unearthCost = ManaOddsCalc.cost(it.groupValues[1]) }
         selfFromGraveyard.find(t)?.let { w.selfFromGraveyard = it.groupValues[1] }
         flashback.find(text)?.let { m ->
             w.flashbackCost = if ("jump-start" in m.value.lowercase()) w.cost else ManaOddsCalc.cost(m.groupValues[1])
@@ -1761,8 +1803,14 @@ object WinOddsCalc {
                 a.reanimate += m.groupValues[1].let { if (it.isEmpty()) 1 else if (it == "x") OPPONENTS else number(it) }
                 val kind = m.groupValues[2].trim()
                 a.reanimateKind = kind.takeIf { it.isNotEmpty() && it !in setOf("creature", "permanent") }
+                // Since 1.134: power and mana value limits.
+                val with = m.groupValues[4]
+                Regex("with power (\\d+) or less").find(with)?.let { a.reanimateMaxPower = it.groupValues[1].toInt() }
+                Regex("with mana value (\\d+) or less").find(with)?.let { a.reanimateMaxValue = it.groupValues[1].toInt() }
+                if (Regex("with mana value less than or equal to (?:its|[a-z' ,-]+'s) power").containsMatchIn(with)) a.reanimateUpToPower = true
             }
         }
+        Regex("^\\s*you may pay \\{(\\d+)\\}\\. (?:when|if) you do").find(low)?.let { a.payFirst = it.groupValues[1].toInt() }
         if (a.reanimate == 0) reanimateSome.find(low)?.let { a.reanimate += number(it.groupValues[1]) }
         reanimateChosen.find(low)?.let { a.reanimate = number(it.groupValues[1]); a.reanimateSacrifice = true }
         if (a.reanimate == 0 && reanimateEach.containsMatchIn(low)) a.reanimate = 1
@@ -1799,7 +1847,13 @@ object WinOddsCalc {
         // The Scarab God: a creature card from a graveyard comes back as a token copy (not "put there this turn").
         if (Regex("exile target creature card from a graveyard\\. create a token that's a copy of it").containsMatchIn(low) && "this turn" !in low) a.copyFromGraveyard = true
         if (landBack.containsMatchIn(low)) a.landBack = true
-        Regex("put (a|two|three|x) \\+1/\\+1 counters? on (this creature|${Regex.escape(w.name.lowercase())}|${Regex.escape(w.name.substringBefore(',').lowercase())})\\b").find(low)?.let { a.selfCounters += number(it.groupValues[1]).coerceAtLeast(1) }
+        Regex("put x \\+1/\\+1 counters on [^,.]+, where x is (twice )?the number of creature cards in your graveyard").find(low)?.let {
+            a.countersPerGraveyardCreature = if (it.groupValues[1].isNotEmpty()) 2 else 1
+        }
+        // "Whenever Gau attacks, put a +1/+1 counter on it" (since 1.134).
+        if (Regex("^\\s*put a \\+1/\\+1 counter on it\\.?$").matches(low)) a.selfCounters += 1
+        if (Regex("^\\s*you may sacrifice another nonland permanent\\. if you do, draw \\w+ cards? and each opponent loses life equal to the mana value of the sacrificed permanent").containsMatchIn(low)) a.sacrificeForMv = true
+        if (a.countersPerGraveyardCreature == 0) Regex("put (a|two|three|x) \\+1/\\+1 counters? on (this creature|${Regex.escape(w.name.lowercase())}|${Regex.escape(w.name.substringBefore(',').lowercase())})\\b").find(low)?.let { a.selfCounters += number(it.groupValues[1]).coerceAtLeast(1) }
         Regex("put (a|two|three) \\+1/\\+1 counters? on each (?:other )?creature you control").find(low)?.let { a.countersAll += number(it.groupValues[1]) }
         Regex("put (a|two|three) \\+1/\\+1 counters? on (?:another )?target (?:attacking )?creature").find(low)?.let { a.countersTarget += number(it.groupValues[1]) }
         if ("put a +1/+1 counter on each of those creatures" in low) { if (full) a.countersHit = 1 else a.countersAll += 1 }
@@ -1876,6 +1930,7 @@ object WinOddsCalc {
         Regex("blight (\\w+)").find(low)?.let { a.blightCost = number(it.groupValues[1]); rest = rest.replace(it.value, "") }
         Regex("remove an? (?:\\+1/\\+1 )?counter from a creature you control").find(low)?.let { a.counterCost = 1; rest = rest.replace(it.value, "") }
         Regex("pay (\\w+) life").find(low)?.let { rest = rest.replace(it.value, "") }
+        if ("sacrifice this creature" in rest) { a.sacrificeSelf = true; rest = rest.replace("sacrifice this creature", "") }
         if (rest.replace(Regex("\\s+"), "").isNotEmpty()) return null
         a.cost = ManaOddsCalc.cost(head)
         return "{t}" in low
@@ -1885,6 +1940,7 @@ object WinOddsCalc {
         // Since 1.55: reminder text left out (a Treasure's "{T}, Sacrifice this token: Add one mana" isn't the card's own),
         // ability words too ("Bad Breath — When…", not "Landfall —"), and investigating read as making a Clue.
         var line = raw.replace(reminder, "").trim()
+        val exhaust = line.startsWith("exhaust — ", ignoreCase = true)
         if (!line.lowercase().startsWith("landfall")) line = line.replace(Regex("^[^—:{]{1,40} — (?=(?:when|whenever|at|if|as|each|creatures|other|this|you|tap|\\{))", I), "")
         if (Regex("^whenever you investigate for the first time each turn, investigate an additional time", I).containsMatchIn(line)) { w.investigateExtra = true; return }
         line = line.replace(Regex("\\binvestigate x times, where x is the number of opponents you have", I), "create three Clue tokens")
@@ -1916,6 +1972,7 @@ object WinOddsCalc {
             return
         }
         if (read70(w, line, low)) return
+        if (read134(w, low)) return
         if (readSpecial(w, line, low)) return
         // Since 1.62: combat and end step triggers also go the turn the card comes in, and "each end step" counts (once a
         // turn: ours) unless it has a condition ("if …", "for each opponent who drew two or more cards this turn").
@@ -1930,7 +1987,7 @@ object WinOddsCalc {
         if (readKindTrigger(w, plain, plain.lowercase())) return
         // Since 1.55: abilities with {T} or a mana cost are used when it pays, not every turn for free.
         if (w.permanent && Regex("^(?:\\{[^}]+\\}(?:, )?)+[^:]*:").containsMatchIn(low)) {
-            if (readActivated(w, line, low)) return
+            if (readActivated(w, line, low, exhaust)) return
         }
         countOf.find(low)?.let { m ->
             // "Create a 0/0 Construct token with "This token gets +1/+1 for each artifact you control"": one token that grows.
@@ -2044,6 +2101,31 @@ object WinOddsCalc {
     }
 
     /** Lords: "(Other) Zombies/Zombie creatures/artifact creatures you control get +1/+1"; true when the line is one. Since 1.55. */
+    /** Since 1.134: Celes, Gau, Braids, The Warring Triad, Gogo. */
+    private fun read134(w: WinCard, low: String): Boolean {
+        if (Regex("^whenever one or more other creatures you control enter, if one or more of them entered from a graveyard or was cast from a graveyard, put a \\+1/\\+1 counter on each creature you control").containsMatchIn(low)) {
+            w.graveyardEnterCounters = 1
+            return true
+        }
+        if (Regex("^at the beginning of each end step, if a card left your graveyard this turn, [^,.]+ deals damage equal to its power to each opponent").containsMatchIn(low)) {
+            w.endPowerDamage = true
+            return true
+        }
+        if (Regex("^at the beginning of your end step, you may sacrifice an artifact, creature, enchantment, land, or planeswalker\\. if you do, each opponent may sacrifice a permanent of their choice that shares a card type with it\\. for each opponent who doesn't, that player loses (\\d+) life and you draw a card").containsMatchIn(low)) {
+            w.braids = true
+            return true
+        }
+        Regex("^as long as there are fewer than (\\w+) cards in your graveyard, [^,.]+ isn't a creature").find(low)?.let {
+            w.creatureFromGraveyard = number(it.groupValues[1])
+            return true
+        }
+        if (Regex("^at the beginning of combat on your turn, you may have [^,.]+ become a copy of another target creature you control until end of turn, except its name is [^.]+\\. if you do, [^.]+ and that creature each get \\+2/\\+0 and gain haste").containsMatchIn(low)) {
+            w.gogo = true
+            return true
+        }
+        return false
+    }
+
     private fun readLords(w: WinCard, low: String): Boolean {
         if (!w.permanent || low.startsWith("when") || low.startsWith("at the beginning") || "until end of turn" in low) return false
         twoLords.find(low)?.let { m ->
@@ -2143,7 +2225,7 @@ object WinOddsCalc {
         }
         creatureEnterDoes.find(low)?.let { m ->
             val rest = m.groupValues[3]
-            if (eachOpponent.find(rest) == null && oneOpponent.find(rest) == null && !powerDamage.containsMatchIn(rest) && ("create" in rest || "counter" in rest)) {
+            if (eachOpponent.find(rest) == null && oneOpponent.find(rest) == null && !powerDamage.containsMatchIn(rest) && ("create" in rest || "counter" in rest || Regex("^mills? \\w+ cards?\\.?$").matches(rest))) {
                 readAbility(w.onCreatureEnter, after(m, 3), w, full = true)
                 w.creatureEnterAnother = m.groupValues[1].isNotEmpty()
                 w.creatureEnterNontoken = m.groupValues[2].isNotEmpty()
@@ -2330,7 +2412,7 @@ object WinOddsCalc {
     }
 
     /** An activated ability: a sacrifice-free {T} or mana ability the win turn uses when it pays (since 1.55). */
-    private fun readActivated(w: WinCard, line: String, low: String): Boolean {
+    private fun readActivated(w: WinCard, line: String, low: String, exhaust: Boolean = false): Boolean {
         val head = line.substringBefore(':')
         if ("add {" in low.substringAfter(':').take(8) || " add " in low.substringAfter(':').take(6)) return false
         val a = Ability()
@@ -2345,6 +2427,9 @@ object WinOddsCalc {
         }
         if (copyExiled.containsMatchIn(effect.lowercase()) && "sacrifice two artifact tokens" in head.lowercase()) a.copyExiled = true
         if (!a.any) return false
+        // Since 1.134: sacrificing itself only for bringing a creature back (Priest of Fell Rites).
+        if (a.sacrificeSelf && a.reanimate == 0) return false
+        a.exhaust = exhaust
         if (taps) w.taps += a else w.activated += a
         return true
     }
@@ -2612,6 +2697,8 @@ object WinOddsCalc {
         var hasteNow = false
         /** Sacrificed at the end of the turn (Sneak Attack). */
         var sacrificeAtEnd = false
+        /** Exiled instead of going to the graveyard (unearth; since 1.134). */
+        var exileOnLeave = false
         /** Put on the bottom of the library at the end of the turn, for a card (U.S.S. Farragut; since 1.124). */
         var bottomAtEnd = false
         /** Charge counters on it, for Station (since 1.124). */
@@ -2662,14 +2749,14 @@ object WinOddsCalc {
         val pumps = cards.any { it.pumps.isNotEmpty() }
         val attack55 = cards.any { it.onAttack.any || it.onYouAttack.any || it.onKindAttack.any || it.attackOverrun > 0 }
         /** Since 1.124 also U.S.S. Farragut's creature, which goes at the end of the turn. */
-        val afterCombat = cards.any { it.onAnyHit.any || it.counteredHitDraw || it.onHit.any || it.postCombat.any || it.endDrawIfToken || it.monarch || it.sneakCost != null || it.landfallSneak }
+        val afterCombat = cards.any { it.onAnyHit.any || it.counteredHitDraw || it.onHit.any || it.postCombat.any || it.endDrawIfToken || it.monarch || it.sneakCost != null || it.landfallSneak || it.unearthCost != null }
         val clues = cards.any { it.onClueSac.any } || cards.any { c -> (c.madeOnce + c.madeTurn + c.madeLandfall).containsKey("clue") || c.abilities().any { it.made.containsKey("clue") } || c.kindTriggers.any { it.made.containsKey("clue") } }
         val mutagens = cards.any { c -> c.extraMutagen || (c.madeOnce + c.madeTurn + c.madeLandfall).containsKey("mutagen") || c.abilities().any { it.made.containsKey("mutagen") } || c.kindTriggers.any { it.made.containsKey("mutagen") } }
         /** Landers, used for {2} and a basic land (since 1.124). */
         val landers = cards.any { c -> (c.madeOnce + c.madeTurn + c.madeLandfall).containsKey("lander") || c.abilities().any { it.made.containsKey("lander") } || c.kindTriggers.any { it.made.containsKey("lander") } }
         val drawnBonus = cards.any { it.drawnAnthem || it.combatCountersDrawn || it.tapTwoDraw }
         val doubles = cards.any { it.attackersDouble || it.doubleCountered || it.background > 0 || it.attackDouble || it.targetedBonus > 0 }
-        val graveyardCasts = cards.any { it.castFromGraveyard != null || it.selfFromGraveyard != null || it.flashbackCost != null }
+        val graveyardCasts = cards.any { it.castFromGraveyard != null || it.selfFromGraveyard != null || it.flashbackCost != null || it.unearthCost != null }
         val planeswalkers = cards.any { it.planeswalker && it.loyalties.isNotEmpty() }
         val abilities = cards.any { it.taps.isNotEmpty() || it.activated.isNotEmpty() || it.landTaps.isNotEmpty() }
         val sneak = cards.any { it.sneakCost != null }
@@ -3250,9 +3337,14 @@ object WinOddsCalc {
         /** For mass reanimation of a chosen type (Patriarch's Bidding): the type most creatures in the graveyard share. */
         fun chosenType(): String? = graveyard.filter { it.creature }.flatMap { it.subtypes }.groupingBy { it }.eachCount().maxByOrNull { it.value }?.key
 
-        fun reanimationWorth(a: Ability): Int {
+        /** Whether a card fits an ability's power and mana value limits (since 1.134); [user] for Alesha's own power. */
+        fun reanimateFits(c: WinCard, a: Ability, user: Entry?) =
+            (a.reanimateMaxPower < 0 || c.power <= a.reanimateMaxPower) && (a.reanimateMaxValue < 0 || c.manaValue <= a.reanimateMaxValue) &&
+                (!a.reanimateUpToPower || user == null || c.manaValue <= gearPower(user).first)
+
+        fun reanimationWorth(a: Ability, user: Entry? = null): Int {
             val chosen = chosenType()
-            val ok = graveyard.filter { reanimateKindOk(it, a.reanimateKind, chosen) }.map { worth(it) }.sortedDescending()
+            val ok = graveyard.filter { reanimateKindOk(it, a.reanimateKind, chosen) && reanimateFits(it, a, user) }.map { worth(it) }.sortedDescending()
             return if (a.reanimate == ALL) ok.sum() - (if (a.reanimateEverything) board.filter { it.creature }.sumOf { it.power + it.counters } else 0)
             else ok.take(a.reanimate).sum()
         }
@@ -3260,6 +3352,7 @@ object WinOddsCalc {
         /** Cards leaving the graveyard: Teval's and Quintorius's tokens, Kishla Skimmer (since 1.55). */
         fun leftGraveyard(cards: Collection<WinCard>) {
             if (cards.isEmpty()) return
+            leftThisTurn = true
             cards.forEach { graveyard.remove(it) }
             for (b in board.toList()) b.card?.let { c ->
                 c.leaveToken?.let { token(it.power, it) }
@@ -3268,7 +3361,14 @@ object WinOddsCalc {
         }
 
         /** Mills [n] cards. */
-        fun mill(n: Int) = repeat(n) { if (drawn < rest.size) graveyard += rest[drawn++] }
+        fun mill(n: Int) = repeat(n) { if (drawn < rest.size) rest[drawn++].let { graveyard += it; fresh += it } }
+
+        /** Cards put into the graveyard this turn from the library or hand (Banon; since 1.134). */
+        val fresh = HashSet<WinCard>()
+        /** A card left the graveyard this turn (Gau; since 1.134). */
+        var leftThisTurn = false
+        /** Exhaust abilities used, by permanent (since 1.134). */
+        val exhausted = HashSet<Pair<Entry, Ability>>()
 
         /** Surveil: a creature worth bringing back (in a deck that reanimates) or a spare land goes to the graveyard. */
         fun surveil(n: Int) {
@@ -3277,7 +3377,7 @@ object WinOddsCalc {
                 if (i >= rest.size) break
                 val c = rest[i]
                 if (reanimator && c.creature && worth(c) >= 5 || c.land && hand.count { it.land } >= 2) {
-                    graveyard += rest.removeAt(i)
+                    graveyard += rest.removeAt(i).also { fresh += it }
                 }
             }
         }
@@ -3301,6 +3401,7 @@ object WinOddsCalc {
                     ?: lands.first()
                 hand.remove(c)
                 graveyard += c
+                fresh += c
                 if (!c.permanent) spellsOut++
                 discarded(c)
             }
@@ -3333,7 +3434,7 @@ object WinOddsCalc {
         }
 
         /** Brings creatures back from the graveyard (the ones worth most), with their enter effects. Since 1.55. */
-        fun reanimate(a: Ability) {
+        fun reanimate(a: Ability, user: Entry? = null) {
             // Lands back from the graveyard (Titania, Lord Windgrace).
             if (a.reanimateKind == "land") {
                 val lands = graveyard.filter { it.land }.take(if (a.reanimate == ALL) 99 else a.reanimate)
@@ -3342,7 +3443,7 @@ object WinOddsCalc {
                 return
             }
             val chosen = chosenType()
-            var ok = graveyard.filter { reanimateKindOk(it, a.reanimateKind, chosen) }.sortedByDescending { worth(it) }
+            var ok = graveyard.filter { reanimateKindOk(it, a.reanimateKind, chosen) && reanimateFits(it, a, user) }.sortedByDescending { worth(it) }
             if (a.reanimate != ALL) ok = ok.take(a.reanimate)
             if (ok.isEmpty()) return
             if (a.reanimateSacrifice) sacrificeWorst() ?: return
@@ -3352,7 +3453,21 @@ object WinOddsCalc {
             if (a.reanimateAsOne) back.forEach { it.power = 1; it.toughness = 1 }
             // Coiling Rebirth (since 1.124): a 1/1 copy of what came back (the power is left as it was), unless legendary.
             if (a.reanimateCopy) back.firstOrNull { it.card?.legendary != true }?.card?.let { enter(it, cheated = true, token = true) }
-            if (back.isNotEmpty() && board.any { it.card?.copyReanimated == true }) back.maxByOrNull { e -> e.card?.let { worth(it) } ?: 0 }?.card?.let { enter(it, cheated = true, token = true) }
+            graveyardEntered(back)
+        }
+
+        /**
+         * Creatures that came in from the graveyard, or were cast from it: Twilight Diviner's token copy of the best one, Celes's
+         * +1/+1 counter on each creature (since 1.134, also for creatures cast from the graveyard and unearthed).
+         */
+        fun graveyardEntered(back: List<Entry>) {
+            val creatures = back.filter { it.creature }
+            if (creatures.isEmpty()) return
+            if (board.any { it.card?.copyReanimated == true }) creatures.maxByOrNull { e -> e.card?.let { worth(it) } ?: 0 }?.card?.let { enter(it, cheated = true, token = true) }
+            for (b in board.toList()) {
+                val n = b.card?.graveyardEnterCounters ?: 0
+                if (n > 0 && creatures.any { it !== b }) board.filter { it.creature }.forEach { addCounters(it, n) }
+            }
         }
 
         /** An attacker's toxic, its own and its gear's (since 1.69). */
@@ -3494,6 +3609,14 @@ object WinOddsCalc {
                 if (c.land) treasures(1) else token(a.token?.power ?: 2, a.token)
                 return
             }
+            // Shadow (since 1.134): another nonland permanent sacrificed (the one worth most to lose), else nothing.
+            if (a.sacrificeForMv) {
+                val victim = board.filter { it !== user && it.card !in leaders && !it.isA("land") }
+                    .maxByOrNull { 3 * (it.card?.manaValue ?: 0) - sacrificeLoss(it) }
+                    ?.takeIf { 2 * a.draw + 3 * (it.card?.manaValue ?: 0) - sacrificeLoss(it) > 0 } ?: return
+                died(victim)
+                each(victim.card?.manaValue ?: 0, 3)
+            }
             draw(a.draw)
             // "For each Shrine you control" (since 1.64).
             val per = a.drainPer?.let { count(it) } ?: 1
@@ -3520,6 +3643,7 @@ object WinOddsCalc {
             repeat(a.landRamp) { rampLand(own, tapped = true) }
             mill(a.mill)
             surveil(a.surveil)
+            if (a.countersPerGraveyardCreature > 0 && user != null) addCounters(user, a.countersPerGraveyardCreature * graveyard.count { it.creature })
             val many = if (a.thatMany) attackers.count { e -> a.perKind?.let { e.isA(it) } ?: true } else 0
             if (a.lootDraw + many > 0) {
                 draw(a.lootDraw + many)
@@ -3527,7 +3651,7 @@ object WinOddsCalc {
                 if (spells > 0) each(a.lootDrain, 3)
             }
             repeat(a.toBottom) { hand.filter { it.land }.takeIf { it.size > 2 }?.first()?.let { hand.remove(it) } ?: hand.minByOrNull { it.manaValue }?.let { hand.remove(it) } }
-            if (a.reanimate > 0) reanimate(a)
+            if (a.reanimate > 0) reanimate(a, user)
             if (a.toHand > 0) {
                 val back = graveyard.filter { toHandOk(it, a.toHandKind) }.sortedByDescending { if (it.land) 1 else worth(it) + it.manaValue }.take(a.toHand)
                 leftGraveyard(back)
@@ -4257,6 +4381,8 @@ object WinOddsCalc {
                 discardsThisTurn = 0
                 leaveDrawn = false
                 graveyardCasts = 0
+                fresh.clear()
+                leftThisTurn = false
                 equipFreeUsed = false
                 extraCombat = false
                 animateNow = 0
@@ -4266,6 +4392,7 @@ object WinOddsCalc {
                 manlands.forEach { it.creature = false; it.power = 0 }
                 manlands.clear()
                 newTurn()
+                board.forEach { e -> e.card?.creatureFromGraveyard?.takeIf { it > 0 }?.let { e.creature = graveyard.size >= it } }
                 // Depletion lands without counters left, and the lands sacrificed to Lotus Field, go (since 1.69).
                 board.filter { e -> e.source?.let { it.until < t } == true }.forEach { died(it) }
                 // A stun counter comes off instead of untapping (Baloth Prime).
@@ -4477,6 +4604,8 @@ object WinOddsCalc {
                 }
                 station(t)
                 val crewed = crew(t)
+                // Since 1.134: The Warring Triad is a creature only with eight cards in the graveyard.
+                board.forEach { e -> e.card?.creatureFromGraveyard?.takeIf { it > 0 }?.let { e.creature = graveyard.size >= it } }
                 val attackers = board.filter { b ->
                     b.creature && b.tapped != t && b.stun == 0 && b.stunTurn != t && (b.turn < t || hasHaste(b))
                 }
@@ -4487,6 +4616,12 @@ object WinOddsCalc {
                 }
                 val extra = HashMap<Entry, Int>()
                 val doubled = HashSet<Entry>()
+                // Gogo (since 1.134): a copy of the best other attacker, both +2/+0.
+                for (g in attackers.filter { it.card?.gogo == true }) {
+                    val best = attackers.filter { it !== g && it.card?.gogo != true }.maxByOrNull { gearPower(it).first } ?: continue
+                    extra[g] = (extra[g] ?: 0) + gearPower(best).first - gearPower(g).first + 2
+                    extra[best] = (extra[best] ?: 0) + 2
+                }
                 if (attackers.isNotEmpty()) {
                     val carrier = carrier()
                     val hit = carrier?.takeIf { it in attackers } ?: attackers.maxBy { it.power + it.gear.size }
@@ -4634,7 +4769,15 @@ object WinOddsCalc {
                 // After combat: what attackers do on dealing combat damage (Archpriest of Shadows), the second main phase
                 // (Michelangelo), then Sneak Attack's creatures go and end-step draws (since 1.55).
                 if (f.afterCombat) {
-                    for (b in attackers) b.card?.let { c -> if (c.onHit.any) use(c.onHit, b, attackers) }
+                    for (b in attackers) b.card?.let { c ->
+                        if (!c.onHit.any) return@let
+                        // "You may pay {2}. When you do" (Terra; since 1.134): from the mana left, and only when it brings something.
+                        if (c.onHit.payFirst > 0) {
+                            if (c.onHit.reanimate > 0 && reanimationWorth(c.onHit, b) <= 0) return@let
+                            pool = ManaOddsCalc.pay(pool, ManaOddsCalc.Cost(c.onHit.payFirst, emptyList())) ?: return@let
+                        }
+                        use(c.onHit, b, attackers)
+                    }
                     for (b in live) b.card?.let { c -> if (c.postCombat.any && (!c.postCombatNeedsAttack || fighters.isNotEmpty())) use(c.postCombat, b) }
                     board.filter { it.sacrificeAtEnd }.forEach { e -> board.remove(e); e.source?.let { sources.remove(it) }; left(e, artifact = "Artifact" in e.types) }
                     // U.S.S. Farragut's creature goes to the bottom of the library, which draws a card (since 1.124).
@@ -4647,6 +4790,18 @@ object WinOddsCalc {
                     if (tokensThisTurn) draw(live.count { it.card?.endDrawIfToken == true })
                     if (live.any { it.card?.monarch == true }) draw(1)
                 }
+                // The end step (since 1.134): Gau's damage when a card left the graveyard; Braids sacrificing a spare permanent.
+                if (leftThisTurn) board.filter { it.card?.endPowerDamage == true }.forEach { each(gearPower(it).first, 3) }
+                for (b in board.filter { it.card?.braids == true }) {
+                    val spare = board.filter { it.token && it.card !in leaders }.minByOrNull { sacrificeLoss(it) }
+                        ?: board.filter { it.isA("land") }.takeIf { it.size >= 7 }?.firstOrNull { it.source?.colours?.size == 1 }
+                        ?: break
+                    died(spare)
+                    val open = life.count { it > 0 }
+                    each(2, 3)
+                    draw(open)
+                }
+                if (life.all { it <= 0 }) return t
                 // Niko's Shards turn back into Shards (keeping their counters) and the creature it exiled returns (since 1.128).
                 if (shardReturns.isNotEmpty() || board.any { it.shard && it.card != null }) endShardCopies()
                 // The end step (since 1.70): Renewed Solidarity's copies; with Wilderness Reclamation the lands untap for Clues
@@ -4759,8 +4914,21 @@ object WinOddsCalc {
         fun fromGraveyard(start: List<Pair<Set<Char>, Int>>): List<Pair<Set<Char>, Int>> {
             var pool = start
             val allowed = board.mapNotNull { it.card?.castFromGraveyard }
+            fun permits(k: String, c: WinCard) = when {
+                k == "fresh" -> c.creature && c in fresh
+                k.startsWith("permanent:") -> c.permanent && !c.land && c.manaValue <= k.substringAfter(':').toInt()
+                else -> c.creature && (k == "creature" || c.isKind(k))
+            }
+            // Unearth (since 1.134): for one turn, with haste, when its own ability brings back something worth it or it hits hard.
+            for (c in graveyard.filter { it.unearthCost != null }.toList()) {
+                val worthIt = c.taps.any { it.reanimate > 0 && reanimationWorth(it) >= 5 } || c.power >= 4
+                if (!worthIt) continue
+                pool = spend(pool, c.unearthCost!!) ?: continue
+                leftGraveyard(listOf(c))
+                graveyardEntered(listOf(enter(c, cheated = true, haste = true).also { it.sacrificeAtEnd = true; it.exileOnLeave = true }))
+            }
             for (c in graveyard.sortedByDescending { worth(it) + it.manaValue }.toList()) {
-                val viaPermission = c.creature && graveyardCasts < allowed.size && allowed.any { k -> k == "creature" || c.isKind(k) }
+                val viaPermission = graveyardCasts < allowed.size && allowed.any { k -> permits(k, c) }
                 val self = c.selfFromGraveyard?.let { k -> board.any { it.isA(k) } } == true
                 val flash = c.flashbackCost
                 val cost = when {
@@ -4773,8 +4941,9 @@ object WinOddsCalc {
                 pool = left
                 if (viaPermission) graveyardCasts++
                 if (flash != null && !viaPermission && !self && c.flashbackCost === c.cost) discard(1)
+                val before = board.toSet()
                 cast(c, fromGraveyard = true)
-                if (c.permanent || viaPermission || self) Unit
+                if (c.creature) graveyardEntered(board.filter { it !in before && it.card === c })
             }
             return pool
         }
@@ -4797,7 +4966,7 @@ object WinOddsCalc {
         /** Whether an ability can do something now. */
         fun abilityReady(a: Ability, user: Entry): Boolean = when {
             a.polymorph > 0 -> board.any { it.creature && it.token } || a.polymorph != ALL && board.any { it.creature && it !== user && it.card !in leaders && it.power <= 2 }
-            a.reanimate > 0 -> if (a.reanimateKind == "land") graveyard.any { it.land } else reanimationWorth(a) >= 4
+            a.reanimate > 0 -> if (a.reanimateKind == "land") graveyard.any { it.land } else reanimationWorth(a, user) >= 4
             a.copyExiled -> board.count { it.token && "Artifact" in it.types } >= 2 && graveyard.any { it.creature || "Artifact" in it.types }
             a.copyArtifactToken -> board.any { it.token && "Artifact" in it.types }
             a.doubleStrikeFor != null -> board.filter { it.creature && it.isA(a.doubleStrikeFor!!) && (it.turn < turn || hasHaste(it)) }.sumOf { gearPower(it).first } >= 6
@@ -4849,6 +5018,7 @@ object WinOddsCalc {
                 if (b.creature && b.turn >= turn && !hasHaste(b) && !hasteAbilities) continue
                 val attack = if (b.creature) gearPower(b).first else 0
                 val pick = c.taps.filter { abilityReady(it, b) && (it.discardCost == 0 || spareCard() != null) && canSpend(pool, it.cost) && costPaid(it, b, pay = false) &&
+                    (!it.exhaust || (b to it) !in exhausted) &&
                     (!it.drawX || pool.sumOf { m -> m.second } - it.cost.manaValue >= 2) }
                     .maxByOrNull { value(it) } ?: continue
                 if (b.creature && attack > 2 && value(pick) < attack) continue
@@ -4857,17 +5027,22 @@ object WinOddsCalc {
                 costPaid(pick, b, pay = true)
                 b.tapped = turn
                 pool = drawX(pick, pool)
+                if (pick.exhaust) exhausted += b to pick
                 use(pick, b)
+                // Since 1.134: it sacrificed itself to pay (Priest of Fell Rites), after choosing what comes back.
+                if (pick.sacrificeSelf && b in board) died(b)
             }
             for (b in board.toList()) {
                 val c = b.card ?: continue
                 for (a in c.activated) repeat(3) {
                     if (b !in board || !abilityReady(a, b) || a.discardCost > 0 && spareCard() == null) return@repeat
+                    if (a.exhaust && (b to a) in exhausted) return@repeat
                     if (a.exileGraveyard > 0 && graveyard.size < a.exileGraveyard) return@repeat
                     if (!canSpend(pool, a.cost) || !costPaid(a, b, pay = false)) return@repeat
                     pool = spend(pool, a.cost) ?: return@repeat
                     if (a.discardCost > 0) discard(a.discardCost)
                     costPaid(a, b, pay = true)
+                    if (a.exhaust) exhausted += b to a
                     if (a.exileGraveyard > 0) leftGraveyard(graveyard.sortedBy { if (it.creature) worth(it) + 10 else 0 }.take(a.exileGraveyard))
                     val copy = Ability().also { x -> x.tokens = a.tokens; x.token = a.token; x.draw = a.draw; x.drainEach = a.drainEach; x.drainOne = a.drainOne; x.treasures = a.treasures; x.artifacts = a.artifacts }
                     use(if (a.exileGraveyard > 0) copy else a, b)
@@ -4883,6 +5058,8 @@ object WinOddsCalc {
          */
         fun costPaid(a: Ability, user: Entry, pay: Boolean): Boolean {
             val gain = value(a)
+            // Since 1.134: sacrificing itself (paid by the caller after the ability) only when what comes back is worth more.
+            if (a.sacrificeSelf && sacrificeLoss(user) >= gain) return false
             a.sacrificeCost?.let { kind ->
                 val victim = board.filter { e -> e !== user && e.card !in leaders && sacrificeKind(e, kind) }.minByOrNull { sacrificeLoss(it) } ?: return false
                 if (sacrificeLoss(victim) >= gain) return false
@@ -5071,7 +5248,7 @@ object WinOddsCalc {
                     if (c.minusDeathSpread) minusTarget(1)
                 }
             }
-            if (!e.token) e.self?.let { if (it in leaders) command += it else graveyard += it }
+            if (!e.token && !e.exileOnLeave) e.self?.let { if (it in leaders) command += it else graveyard += it }
         }
 
         /** The lands still to play this turn: one, and more with Azusa, Exploration or Explore (since 1.62). */
