@@ -67,7 +67,7 @@ export async function runPrimer(
   fetchFn: typeof fetch = fetch,
 ): Promise<PrimerRunAnswer | null> {
   // Whose key the request runs on and the model it writes with, decided before anything of the deck is read.
-  const { access, model } = await aiRunFor(account, store, body, "primer");
+  const { access, model, effort } = await aiRunFor(account, store, body, "primer");
   const options: AiOptions = {
     focus: focusOf(body.focus),
     length: lengthOf(body.length),
@@ -93,7 +93,7 @@ export async function runPrimer(
   const input = deckPrimerInput(file, id, { cardTags, auto: autoByName });
   if (!input) return null;
 
-  const answer = await writePrimer(access, input, options, model, fetchFn);
+  const answer = await writePrimer(access, input, options, model, fetchFn, effort);
   const left = await finishAiUse(store, use.key, use.used);
   return { text: answer.text, model, left, seconds: answer.seconds, outputTokens: answer.outputTokens, reasoningTokens: answer.reasoningTokens };
 }

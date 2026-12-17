@@ -4,7 +4,7 @@
 import { accountStore } from "@/lib/accounts";
 import { finishAiUse, startAiUse } from "@/lib/ailimits";
 import { chatRequest } from "@/lib/aiprimer";
-import { REASONING_EFFORT } from "@/lib/aiprimershared";
+import { withEffort } from "@/lib/aimodels";
 import { aiRunFor, deckIdOf } from "@/lib/airouteshared";
 import { defaultUpgradeDeps, suggestUpgrades } from "@/lib/aiupgrades";
 import { currentAccount, errorResponse, fromOurPages, json } from "@/lib/auth";
@@ -21,7 +21,7 @@ type Params = { params: Promise<{ id: string }> };
 /** The answer when this account's sync file has no such deck. */
 const NO_DECK = "That deck isn't in the sync file (any more).";
 
-/** {binders, skipOtherDecks, swaps, keepBracket, wishes, provider?, model?} → the swaps for the deck the address names. */
+/** {binders, skipOtherDecks, swaps, keepBracket, wishes, provider?, model?, effort?} → the swaps for the deck the address names. */
 export async function POST(req: Request, { params }: Params) {
   if (!fromOurPages(req)) return json({ error: "Not allowed." }, 403);
   const a = await currentAccount();
@@ -29,14 +29,14 @@ export async function POST(req: Request, { params }: Params) {
   try {
     const store = accountStore();
     const body = ((await req.json().catch(() => ({}))) ?? {}) as Record<string, unknown>;
-    const { access, model } = await aiRunFor(a, store, body, "upgrades");
+    const { access, model, effort } = await aiRunFor(a, store, body, "upgrades");
     const { file } = await loadSync(a);
     const id = deckIdOf((await params).id);
     if (id === null || !syncDecks(file).some((d) => d.deck.archidektId === id)) return json({ error: NO_DECK }, 404);
     const use = await startAiUse(store, a.accountId, "upgrades");
     const answer = await suggestUpgrades(file, id, body, {
       ...defaultUpgradeDeps(),
-      chat: (messages, o) => chatRequest(access, messages, { maxTokens: o.maxTokens, temperature: o.temperature, model, reasoningEffort: REASONING_EFFORT.upgrades, warnLabel: "upgrades", sessionLabel: "upgrades" }),
+      chat: (messages, o) => chatRequest(access, messages, { ...withEffort({ maxTokens: o.maxTokens, temperature: o.temperature }, effort), model, warnLabel: "upgrades", sessionLabel: "upgrades" }),
     });
     const left = await finishAiUse(store, use.key, use.used);
     return json({ swaps: answer.swaps, model, left, seconds: answer.seconds, outputTokens: answer.outputTokens, reasoningTokens: answer.reasoningTokens });

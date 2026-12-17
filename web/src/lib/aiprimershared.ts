@@ -160,8 +160,20 @@ export function cleanPrimer(text: string): string | null {
  */
 export type ReasoningEffort = "low" | "medium" | "high";
 
+/** Every thinking level, lowest first, as the pickers offer them. */
+export const REASONING_EFFORT_LEVELS: ReasoningEffort[] = ["low", "medium", "high"];
+
+/** What the pickers call each thinking level. */
+export const REASONING_EFFORT_LABELS: Record<ReasoningEffort, string> = { low: "Low", medium: "Medium", high: "High" };
+
+/** Whether [value] is one of the three thinking levels a request may name. */
+export function isReasoningEffort(value: unknown): value is ReasoningEffort {
+  return typeof value === "string" && (REASONING_EFFORT_LEVELS as string[]).includes(value);
+}
+
 /**
- * The thinking level each feature asks for: a rules answer is worth some thought; a primer and a list of upgrades are
- * mostly writing. Checked on the live services 2026-12-03 (answers within the routes' time).
+ * The thinking level each feature starts on when the account hasn't picked one: a rules answer is worth some thought;
+ * a primer and a list of upgrades are mostly writing. Checked on the live services 2026-12-03 (answers within the
+ * routes' time).
  */
 export const REASONING_EFFORT: Record<"primer" | "rules" | "upgrades", ReasoningEffort> = { primer: "low", rules: "medium", upgrades: "low" };

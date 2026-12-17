@@ -3,15 +3,16 @@
 // no key for is refused rather than sending one service's model id to the other. Server only.
 import type { AccountStore } from "./accounts";
 import type { AiFeature } from "./ailimits";
-import { cleanAiModelChoice, savedChoice, type AiModelChoice } from "./aimodels";
+import { cleanAiModelChoice, effortOf, savedChoice, startingEffort, type AiModelChoice } from "./aimodels";
 import { accessFor, listModels, type AiAccess } from "./aiprimer";
-import { AI_PROVIDERS, modelOf } from "./aiprimershared";
+import { AI_PROVIDERS, modelOf, type ReasoningEffort } from "./aiprimershared";
 import { EditError } from "./wishlist";
 
-/** Whose key one AI request runs on, and the model it asks for. */
+/** Whose key one AI request runs on, the model it asks for and how hard that model may think. */
 export interface AiRun {
   access: AiAccess;
   model: string;
+  effort: ReasoningEffort;
 }
 
 /** Whether a body named [value] at all: a missing, empty or blank name is no name. */
@@ -37,7 +38,9 @@ async function savedModelOn(access: AiAccess, saved: AiModelChoice): Promise<str
  * body's own model, else the model the account last picked for that feature, else the service's own default. The body's
  * provider only names which of the website's keys the owner's account writes with; another account's saved key is the
  * one it writes with, whatever the body says. A model the body names is remembered as the feature's choice (since app
- * 1.127 the pickers start on the last one picked, on the website and every phone alike). Throws the EditError every AI
+ * 1.127 the pickers start on the last one picked, on the website and every phone alike). The thinking level is the body's
+ * `effort` (since app 1.136), else the one the feature last asked for, else the feature's default; a level the body
+ * names is remembered with the model. Throws the EditError every AI
  * feature shows when there is no key, or when the service asked for isn't set up.
  */
 export async function aiRunFor(
@@ -61,13 +64,18 @@ export async function aiRunFor(
   // key for it, any other account when it is the service its own key belongs to.
   const usable = saved !== null && saved.provider === access.provider ? saved : null;
   const model = own ? modelOf(body.model, fallback) : usable !== null ? await savedModelOn(access, usable) : fallback;
-  if (own) await remember(store, account.accountId, feature, remembered, cleanAiModelChoice({ provider: access.provider, model }));
-  return { access, model };
+  const askedEffort = effortOf(body.effort);
+  // An older phone names a model but no level: the level kept from the website stays as it is.
+  if (own || askedEffort) {
+    const effort = askedEffort ?? remembered?.effort;
+    await remember(store, account.accountId, feature, remembered, cleanAiModelChoice({ provider: access.provider, model, effort }));
+  }
+  return { access, model, effort: askedEffort ?? startingEffort(remembered, feature) };
 }
 
 /** Keeps [picked] as [feature]'s last choice unless it is the one already kept; a save that fails never stops the request. */
 async function remember(store: AccountStore | null, accountId: number, feature: AiFeature, kept: AiModelChoice | null, picked: AiModelChoice | null): Promise<void> {
-  if (!store || picked === null || (kept !== null && kept.provider === picked.provider && kept.model === picked.model)) return;
+  if (!store || picked === null || (kept !== null && kept.provider === picked.provider && kept.model === picked.model && kept.effort === picked.effort)) return;
   await store.setAiModel(accountId, feature, picked, Date.now()).catch(() => undefined);
 }
 

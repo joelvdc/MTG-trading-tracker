@@ -2,6 +2,7 @@
 // leave this file (the website's own, or an account's sealed one), and a failure becomes an EditError the route shows
 // as its message.
 import type { AccountStore } from "./accounts";
+import { withEffort } from "./aimodels";
 import { AI_PROVIDERS, buildPrompt, cleanPrimer, isAiProvider, REASONING_EFFORT, type AiOptions, type AiProvider, type PrimerInput, type ReasoningEffort } from "./aiprimershared";
 import { USER_AGENT } from "./config";
 import { deckView, syncDecks, type DeckViewExtras } from "./decks";
@@ -662,7 +663,15 @@ export interface PrimerAnswer {
 }
 
 /** One chat request for a primer, cleaned for the editor; its answer, or an EditError saying what went wrong. */
-export async function writePrimer(access: AiAccess, input: PrimerInput, options: AiOptions, model: string, fetchFn: typeof fetch = fetch): Promise<PrimerAnswer> {
+/** [effort] is how hard the model may think (the primer's own default unless the picker named one). */
+export async function writePrimer(
+  access: AiAccess,
+  input: PrimerInput,
+  options: AiOptions,
+  model: string,
+  fetchFn: typeof fetch = fetch,
+  effort: ReasoningEffort = REASONING_EFFORT.primer,
+): Promise<PrimerAnswer> {
   const prompt = buildPrompt(input, options);
   const reply = await chatRequest(
     access,
@@ -671,7 +680,7 @@ export async function writePrimer(access: AiAccess, input: PrimerInput, options:
       { role: "user", content: prompt.user },
     ],
     // A primer may be playful, gets the room its length needs, and is logged and named as the primer's own request.
-    { maxTokens: MAX_TOKENS[options.length], temperature: 0.7, model, reasoningEffort: REASONING_EFFORT.primer, warnLabel: "aiprimer", sessionLabel: "primer" },
+    { ...withEffort({ maxTokens: MAX_TOKENS[options.length], temperature: 0.7 }, effort), model, warnLabel: "aiprimer", sessionLabel: "primer" },
     fetchFn,
   );
   const text = cleanPrimer(reply.text);

@@ -204,7 +204,7 @@ describe("an account with no key", () => {
     vi.stubGlobal("fetch", never.fn);
     await store.putSync(USER_ID, encode(appFile()), null, NOW);
 
-    expect(await models()).toEqual({ configured: false, needsKey: true, models: [], defaultModel: DEFAULT_MODEL });
+    expect(await models()).toEqual({ configured: false, needsKey: true, models: [], defaultModel: DEFAULT_MODEL, effort: "low" });
 
     const answer = await primerRequest();
     expect(answer.status).toBe(400);

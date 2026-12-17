@@ -483,6 +483,25 @@ describe("a rules question", () => {
     expect(((await answer.json()) as { error: string }).error).toBe("Add the card you're asking about.");
   });
 
+  it("thinks at the level the picker named, with twice the room on high, while the first step stays low (1.136)", async () => {
+    const { fn, calls } = fakeFetch((_url, init) => (isPick(init) ? chatAnswer("110.4") : chatAnswer("**Yes.** Fine.\n\nRules: 110.4")));
+    vi.stubGlobal("fetch", fn);
+
+    expect((await rulesCall(question({ effort: "high" }), ownerToken)).status).toBe(200);
+    expect(calls).toHaveLength(2);
+    const [pick, answer] = calls.map((c) => sent(c) as unknown as Record<string, unknown>);
+    expect(pick).toMatchObject({ max_tokens: 8000, reasoning_effort: "low" });
+    expect(answer).toMatchObject({ max_tokens: 32_000, reasoning_effort: "high" });
+    // The level is remembered with the model, so the next question starts on it.
+    expect((await store.aiModels(OWNER_ID)).rules).toMatchObject({ effort: "high" });
+    calls.length = 0;
+    expect((await rulesCall(question(), ownerToken)).status).toBe(200);
+    // (It reads the service's model list first, to check the remembered model is still offered.)
+    const second = calls.filter((c) => c.url.endsWith("/chat/completions") && !isPick(c.init));
+    expect(second).toHaveLength(1);
+    expect(sent(second[0]) as unknown as Record<string, unknown>).toMatchObject({ max_tokens: 32_000, reasoning_effort: "high" });
+  });
+
   it("steps down to a low thinking level when the model refuses medium (glm-5.3-flash)", async () => {
     vi.spyOn(console, "warn").mockImplementation(() => undefined);
     const { fn, calls } = fakeFetch((_url, init) =>

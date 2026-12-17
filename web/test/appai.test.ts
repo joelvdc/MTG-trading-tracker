@@ -184,7 +184,8 @@ describe("the model list", () => {
 
     const answer = await modelsCall(kidToken);
     expect(answer.status).toBe(200);
-    expect(await answer.json()).toEqual({ models: [AI_PROVIDERS.openrouter.defaultModel, "other/model"] });
+    // The primer's picker (no ?feature=) starts on the primer's own thinking level.
+    expect(await answer.json()).toEqual({ models: [AI_PROVIDERS.openrouter.defaultModel, "other/model"], effort: "low" });
     expect(calls[0].url).toBe("https://openrouter.ai/api/v1/models");
     expect(headerOf(calls[0], "Authorization")).toBe(`Bearer ${OR_KEY}`);
   });

@@ -3,14 +3,17 @@
 // default model first. With no ?provider= the list is of the service the ?feature= last wrote with, that model first
 // when the service still offers it (since app 1.127 every use remembers its model: lib/airouteshared.ts).
 import { loggedOut, needStore, phoneAccount } from "@/lib/accountweb";
-import { isAiFeature, savedChoice } from "@/lib/aimodels";
+import { isAiFeature, savedChoice, startingEffort } from "@/lib/aimodels";
 import { accessFor, listModels } from "@/lib/aiprimer";
 import { errorResponse, json } from "@/lib/auth";
 import { EditError } from "@/lib/wishlist";
 
 export const dynamic = "force-dynamic";
 
-/** {models: string[]} for the account's service, or the one ?provider= names (the owner's account only). */
+/**
+ * {models: string[], effort} for the account's service, or the one ?provider= names (the owner's account only); effort
+ * is the thinking level the feature last asked for, else its default (since app 1.136).
+ */
 export async function GET(req: Request) {
   const p = await phoneAccount(req);
   if (!p) return loggedOut();
@@ -21,14 +24,15 @@ export async function GET(req: Request) {
     // The feature whose picker asks (?feature=primer|rules|upgrades, the primer when it says none): it starts on the
     // service and model that feature last wrote with.
     const asked = new URL(req.url).searchParams.get("feature");
-    const saved = await savedChoice(store, a.id, isAiFeature(asked) ? asked : "primer");
+    const feature = isAiFeature(asked) ? asked : "primer";
+    const saved = await savedChoice(store, a.id, feature);
     // The saved service is the one the dialog starts on; for another account its own key decides, whatever this says.
     const access = await accessFor({ accountId: a.id, admin: a.admin }, store, Date.now(), wanted ?? saved?.provider ?? null);
     if (!access) throw new EditError(a.admin ? "The AI isn't set up on this website." : "Add your own AI key under Settings → AI key first.");
     const models = await listModels(access);
     // The feature's last model comes first when this is its service's list, so the app starts the picker on it.
     const savedModel = saved !== null && saved.provider === access.provider && models.includes(saved.model) ? saved.model : null;
-    return json({ models: savedModel === null ? models : [savedModel, ...models.filter((m) => m !== savedModel)] });
+    return json({ models: savedModel === null ? models : [savedModel, ...models.filter((m) => m !== savedModel)], effort: startingEffort(saved, feature) });
   } catch (e) {
     return errorResponse(e);
   }

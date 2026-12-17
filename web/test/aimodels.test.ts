@@ -14,7 +14,7 @@ vi.mock("@/lib/auth", async (importOriginal) => {
 });
 
 import { accountStore, resetMemoryStore, type AccountStore } from "@/lib/accounts";
-import { cleanAiModelChoice, savedChoice, type AiModelChoice } from "@/lib/aimodels";
+import { cleanAiModelChoice, effortOf, savedChoice, startingEffort, withEffort, type AiModelChoice } from "@/lib/aimodels";
 import { forgetModelLists, sealAiKey } from "@/lib/aiprimer";
 import { AI_PROVIDERS, DEFAULT_MODEL } from "@/lib/aiprimershared";
 import { aiRunFor } from "@/lib/airouteshared";
@@ -375,5 +375,75 @@ describe("the phone's AI status", () => {
     expect(kid.services.map((s) => s.id)).toEqual(["openrouter"]);
     expect(kid.provider).toBe("openrouter");
     expect(kid.defaultModel).toBe(AI_PROVIDERS.openrouter.defaultModel);
+  });
+});
+
+// ---- The thinking level (app 1.136) -----------------------------------------------------------------------------------
+
+describe("the thinking level", () => {
+  const owner = { accountId: OWNER_ID, admin: true };
+  const never = () =>
+    fakeFetch(() => {
+      throw new Error("must not be asked");
+    });
+
+  it("knows low, medium and high only", () => {
+    expect(["low", "medium", "high"].map(effortOf)).toEqual(["low", "medium", "high"]);
+    for (const other of ["max", "none", "HIGH", "", null, undefined, 2]) expect(effortOf(other)).toBeNull();
+  });
+
+  it("starts on the feature's last level, else its default", () => {
+    expect(startingEffort(null, "rules")).toBe("medium");
+    expect(startingEffort(null, "primer")).toBe("low");
+    expect(startingEffort(null, "upgrades")).toBe("low");
+    expect(startingEffort({ provider: "mistral", model: "m" }, "rules")).toBe("medium");
+    expect(startingEffort({ provider: "mistral", model: "m", effort: "high" }, "rules")).toBe("high");
+  });
+
+  it("gives an answer on high twice the room, at most 32,000 tokens", () => {
+    expect(withEffort({ maxTokens: 8000, temperature: 0 }, "low")).toEqual({ maxTokens: 8000, temperature: 0, reasoningEffort: "low" });
+    expect(withEffort({ maxTokens: 8000 }, "medium")).toEqual({ maxTokens: 8000, reasoningEffort: "medium" });
+    expect(withEffort({ maxTokens: 8000 }, "high")).toEqual({ maxTokens: 16_000, reasoningEffort: "high" });
+    expect(withEffort({ maxTokens: 16_000 }, "high").maxTokens).toBe(32_000);
+    expect(withEffort({ maxTokens: 20_000 }, "high").maxTokens).toBe(32_000);
+  });
+
+  it("is kept with a cleaned choice only when it is one of the three", () => {
+    expect(cleanAiModelChoice({ provider: "mistral", model: "m", effort: "high" })).toEqual({ provider: "mistral", model: "m", effort: "high" });
+    expect(cleanAiModelChoice({ provider: "mistral", model: "m", effort: "max" })).toEqual({ provider: "mistral", model: "m" });
+  });
+
+  it("is the request's own, and is remembered with the model", async () => {
+    vi.stubGlobal("fetch", never().fn);
+    expect((await aiRunFor(owner, store, { model: "my-model", effort: "high" }, "rules")).effort).toBe("high");
+    expect((await store.aiModels(OWNER_ID)).rules).toEqual({ provider: "opencode-go", model: "my-model", effort: "high" });
+    // A request that names neither starts on the remembered level; another feature keeps its own default.
+    expect((await aiRunFor(owner, store, { model: "my-model" }, "rules")).effort).toBe("high");
+    expect((await aiRunFor(owner, store, { model: "my-model" }, "primer")).effort).toBe("low");
+  });
+
+  it("stays as it was when an older phone names a model but no level", async () => {
+    await store.setAiModel(OWNER_ID, "upgrades", { provider: "opencode-go", model: "old-model", effort: "high" }, NOW);
+    vi.stubGlobal("fetch", never().fn);
+    const run = await aiRunFor(owner, store, { model: "new-model" }, "upgrades");
+    expect(run).toMatchObject({ model: "new-model", effort: "high" });
+    expect((await store.aiModels(OWNER_ID)).upgrades).toEqual({ provider: "opencode-go", model: "new-model", effort: "high" });
+  });
+
+  it("falls back to the feature's default for a level it doesn't know", async () => {
+    vi.stubGlobal("fetch", never().fn);
+    expect((await aiRunFor(owner, store, { model: "m", effort: "max" }, "rules")).effort).toBe("medium");
+    // Nothing about the level was saved, so the remembered choice has none.
+    expect((await store.aiModels(OWNER_ID)).rules).toEqual({ provider: "opencode-go", model: "m" });
+  });
+
+  it("is what the website's picker starts on", async () => {
+    asOwner();
+    await store.setAiModel(OWNER_ID, "rules", { provider: "opencode-go", model: "saved-model", effort: "high" }, NOW);
+    vi.stubGlobal("fetch", modelList(["saved-model"]).fn);
+    const rules = (await (await modelsGet(new Request("http://localhost/api/ai/models?feature=rules"))).json()) as { effort: string };
+    expect(rules.effort).toBe("high");
+    const primer = (await (await modelsGet(new Request("http://localhost/api/ai/models?feature=primer"))).json()) as { effort: string };
+    expect(primer.effort).toBe("low");
   });
 });

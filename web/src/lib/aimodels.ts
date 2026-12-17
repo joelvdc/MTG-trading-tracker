@@ -3,12 +3,41 @@
 // row per account and feature, like the daily limits in ai_limits (lib/ailimits.ts). Server only.
 import type { AccountStore } from "./accounts";
 import type { AiFeature } from "./ailimits";
-import { isAiProvider, type AiProvider } from "./aiprimershared";
+import { isAiProvider, isReasoningEffort, REASONING_EFFORT, type AiProvider, type ReasoningEffort } from "./aiprimershared";
 
-/** One feature's saved default model: the service and the model id it writes with. */
+/**
+ * One feature's saved default model: the service, the model id it writes with and, since app 1.136, the thinking level
+ * last asked for (missing in older rows: the feature's own default then).
+ */
 export interface AiModelChoice {
   provider: AiProvider;
   model: string;
+  effort?: ReasoningEffort;
+}
+
+/**
+ * [value] when it names one of the thinking levels a picker offers (REASONING_EFFORT_LEVELS), else null. "max" is not
+ * one: it can think past the routes' time limits (Mistral 5 Flash took 5 minutes on one rules question, 2026-12-17).
+ */
+export function effortOf(value: unknown): ReasoningEffort | null {
+  return isReasoningEffort(value) ? value : null;
+}
+
+/** The level [feature]'s picker starts on: the one it last asked for, else the feature's own default. */
+export function startingEffort(saved: AiModelChoice | null, feature: AiFeature): ReasoningEffort {
+  return saved?.effort ?? REASONING_EFFORT[feature];
+}
+
+/** The most room any answer gets, also on "high". */
+const MOST_TOKENS = 32_000;
+
+/**
+ * A chat's options at thinking level [effort]: on "high" the answer gets twice the room (at most [MOST_TOKENS]), because
+ * the thinking counts against max_tokens and could otherwise use it all before a word of the answer is written.
+ */
+export function withEffort<T extends { maxTokens: number }>(options: T, effort: ReasoningEffort): T & { reasoningEffort: ReasoningEffort } {
+  const maxTokens = effort === "high" ? Math.min(options.maxTokens * 2, MOST_TOKENS) : options.maxTokens;
+  return { ...options, maxTokens, reasoningEffort: effort };
 }
 
 /** The AI features that keep a default model, in the order Settings → AI key shows them. */
@@ -27,7 +56,9 @@ export function cleanAiModelChoice(raw: unknown): AiModelChoice | null {
   const o = raw !== null && typeof raw === "object" ? (raw as Record<string, unknown>) : {};
   if (!isAiProvider(o.provider)) return null;
   const model = typeof o.model === "string" ? o.model.trim() : "";
-  return model !== "" && model.length <= MAX_MODEL_LENGTH && !/\s/.test(model) ? { provider: o.provider, model } : null;
+  if (model === "" || model.length > MAX_MODEL_LENGTH || /\s/.test(model)) return null;
+  const effort = effortOf(o.effort);
+  return effort ? { provider: o.provider, model, effort } : { provider: o.provider, model };
 }
 
 /** The account's saved choice for [feature]; null when it saved none, when the table can't be read, or with no store. */

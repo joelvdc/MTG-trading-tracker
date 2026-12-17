@@ -4,7 +4,7 @@
 import { loggedOut, needStore, phoneAccount } from "@/lib/accountweb";
 import { finishAiUse, startAiUse } from "@/lib/ailimits";
 import { chatRequest } from "@/lib/aiprimer";
-import { REASONING_EFFORT } from "@/lib/aiprimershared";
+import { withEffort } from "@/lib/aimodels";
 import { defaultRecsDeps, suggestRecs } from "@/lib/airecs";
 import { aiRunFor, deckIdOf } from "@/lib/airouteshared";
 import { errorResponse, json } from "@/lib/auth";
@@ -18,14 +18,14 @@ export const maxDuration = 180;
 /** The answer when the deck isn't in the website's copy of the sync file. */
 const NO_DECK = "That deck isn't on the website yet. Sync first.";
 
-/** {deckId, wishes, maxPrice, keepBracket, provider?, model?} → the recommendations and the numbers beside them. */
+/** {deckId, wishes, maxPrice, keepBracket, provider?, model?, effort?} → the recommendations and the numbers beside them. */
 export async function POST(req: Request) {
   const p = await phoneAccount(req);
   if (!p) return loggedOut();
   try {
     const store = needStore();
     const body = ((await req.json().catch(() => ({}))) ?? {}) as Record<string, unknown>;
-    const { access, model } = await aiRunFor({ accountId: p.account.id, admin: p.account.admin }, store, body, "upgrades");
+    const { access, model, effort } = await aiRunFor({ accountId: p.account.id, admin: p.account.admin }, store, body, "upgrades");
     const got = await store.getSync(p.account.id);
     if (!got) return json({ error: NO_DECK }, 404);
     const file = decode(got.bytes);
@@ -34,7 +34,7 @@ export async function POST(req: Request) {
     const use = await startAiUse(store, p.account.id, "upgrades");
     const answer = await suggestRecs(file, id, body, {
       ...defaultRecsDeps(),
-      chat: (messages, o) => chatRequest(access, messages, { maxTokens: o.maxTokens, temperature: o.temperature, model, reasoningEffort: REASONING_EFFORT.upgrades, warnLabel: "upgrades", sessionLabel: "upgrades" }),
+      chat: (messages, o) => chatRequest(access, messages, { ...withEffort({ maxTokens: o.maxTokens, temperature: o.temperature }, effort), model, warnLabel: "upgrades", sessionLabel: "upgrades" }),
       // The sync file the prices are read from: the account's currency and price source.
       file,
     });

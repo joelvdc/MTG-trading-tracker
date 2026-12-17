@@ -4,7 +4,7 @@
 import { accountStore } from "@/lib/accounts";
 import { finishAiUse, startAiUse } from "@/lib/ailimits";
 import { chatRequest } from "@/lib/aiprimer";
-import { REASONING_EFFORT } from "@/lib/aiprimershared";
+import { withEffort } from "@/lib/aimodels";
 import { defaultRecsDeps, suggestRecs } from "@/lib/airecs";
 import { aiRunFor, deckIdOf } from "@/lib/airouteshared";
 import { currentAccount, errorResponse, fromOurPages, json } from "@/lib/auth";
@@ -21,7 +21,7 @@ type Params = { params: Promise<{ id: string }> };
 /** The answer when this account's sync file has no such deck. */
 const NO_DECK = "That deck isn't in the sync file (any more).";
 
-/** {wishes, maxPrice, keepBracket, provider?, model?} → the recommendations for the deck the address names. */
+/** {wishes, maxPrice, keepBracket, provider?, model?, effort?} → the recommendations for the deck the address names. */
 export async function POST(req: Request, { params }: Params) {
   if (!fromOurPages(req)) return json({ error: "Not allowed." }, 403);
   const a = await currentAccount();
@@ -29,14 +29,14 @@ export async function POST(req: Request, { params }: Params) {
   try {
     const store = accountStore();
     const body = ((await req.json().catch(() => ({}))) ?? {}) as Record<string, unknown>;
-    const { access, model } = await aiRunFor(a, store, body, "upgrades");
+    const { access, model, effort } = await aiRunFor(a, store, body, "upgrades");
     const { file } = await loadSync(a);
     const id = deckIdOf((await params).id);
     if (id === null || !syncDecks(file).some((d) => d.deck.archidektId === id)) return json({ error: NO_DECK }, 404);
     const use = await startAiUse(store, a.accountId, "upgrades");
     const answer = await suggestRecs(file, id, body, {
       ...defaultRecsDeps(),
-      chat: (messages, o) => chatRequest(access, messages, { maxTokens: o.maxTokens, temperature: o.temperature, model, reasoningEffort: REASONING_EFFORT.upgrades, warnLabel: "upgrades", sessionLabel: "upgrades" }),
+      chat: (messages, o) => chatRequest(access, messages, { ...withEffort({ maxTokens: o.maxTokens, temperature: o.temperature }, effort), model, warnLabel: "upgrades", sessionLabel: "upgrades" }),
       // The sync file the prices are read from: the account's currency and price source.
       file,
     });

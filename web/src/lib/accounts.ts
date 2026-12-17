@@ -4,7 +4,7 @@ import { createHash, randomBytes, randomInt, scrypt as scryptCb, timingSafeEqual
 import { promisify } from "node:util";
 import { neon } from "@neondatabase/serverless";
 import type { AiFeature, AiLimits } from "./ailimits";
-import { isAiFeature, type AiModelChoice } from "./aimodels";
+import { effortOf, isAiFeature, type AiModelChoice } from "./aimodels";
 import { isAiProvider } from "./aiprimershared";
 import { daysToDrop, type PricePoint } from "./pricehistory";
 
@@ -860,6 +860,9 @@ const SCHEMA = [
      account_id INTEGER NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,
      created_at BIGINT NOT NULL,
      used_at BIGINT)`,
+  // 2026-12-17 (app 1.136): the thinking level each feature last asked for beside its model (lib/aimodels.ts); empty
+  // in older rows, which then think at the feature's own default.
+  `ALTER TABLE ai_models ADD COLUMN IF NOT EXISTS effort TEXT`,
 ];
 
 export type Row = Record<string, unknown>;
@@ -1063,18 +1066,19 @@ export function sqlStore(run: (text: string, params: unknown[]) => Promise<Row[]
     aiModels: async (id) => {
       const out: Partial<Record<AiFeature, AiModelChoice>> = {};
       // A row of a service or a feature this website no longer knows is left out: nothing can write with it.
-      for (const r of await q("SELECT feature, provider, model FROM ai_models WHERE account_id = $1", [id])) {
+      for (const r of await q("SELECT feature, provider, model, effort FROM ai_models WHERE account_id = $1", [id])) {
         if (!isAiFeature(r.feature) || !isAiProvider(r.provider)) continue;
-        out[r.feature] = { provider: r.provider, model: String(r.model) };
+        const effort = effortOf(r.effort);
+        out[r.feature] = { provider: r.provider, model: String(r.model), ...(effort ? { effort } : {}) };
       }
       return out;
     },
     setAiModel: async (id, feature, choice, now) =>
       void (choice
         ? await q(
-            `INSERT INTO ai_models (account_id, feature, provider, model, saved_at) VALUES ($1, $2, $3, $4, $5)
-             ON CONFLICT (account_id, feature) DO UPDATE SET provider = EXCLUDED.provider, model = EXCLUDED.model, saved_at = EXCLUDED.saved_at`,
-            [id, feature, choice.provider, choice.model, now],
+            `INSERT INTO ai_models (account_id, feature, provider, model, effort, saved_at) VALUES ($1, $2, $3, $4, $5, $6)
+             ON CONFLICT (account_id, feature) DO UPDATE SET provider = EXCLUDED.provider, model = EXCLUDED.model, effort = EXCLUDED.effort, saved_at = EXCLUDED.saved_at`,
+            [id, feature, choice.provider, choice.model, choice.effort ?? null, now],
           )
         : await q("DELETE FROM ai_models WHERE account_id = $1 AND feature = $2", [id, feature])),
     rulesChatList: async (id) =>
