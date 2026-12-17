@@ -7,8 +7,11 @@ package com.mtgtrader.data
  * rating is asked for again. Since 1.116 every deck is rated this way.
  */
 object LocalRating {
-    /** The rating's version: must equal the website's (web/src/lib/localratings.ts), which is kept in each rating's text. */
-    const val RATING_VERSION = 5
+    /**
+     * The rating's version: must equal the website's (web/src/lib/localratings.ts), which is kept in each rating's text.
+     * 6 (1.135): the Commander brackets of 14 Dec 2026, so every deck is rated again once.
+     */
+    const val RATING_VERSION = 6
 
     /**
      * A short fingerprint of a deck's list, worked out exactly like the website's rating keeps it: one line per card in

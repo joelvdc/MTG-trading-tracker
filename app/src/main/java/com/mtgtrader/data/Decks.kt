@@ -238,13 +238,13 @@ data class DeckCardRow(
 }
 
 object Brackets {
-    /** WotC's names for the five Commander brackets. */
+    /** WotC's names for the five Commander brackets (since 14 Dec 2026, as the website's bracketName). */
     fun name(bracket: Int?): String? = when (bracket) {
         1 -> "Exhibition"
-        2 -> "Core"
-        3 -> "Upgraded"
-        4 -> "Optimized"
-        5 -> "cEDH"
+        2 -> "Battlecruiser"
+        3 -> "Clash"
+        4 -> "High-Power"
+        5 -> "Unlimited"
         else -> null
     }
 }

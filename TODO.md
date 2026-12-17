@@ -14,29 +14,26 @@ How to use this file:
 (Trimmed on 2026-11-02 and tidied on 2026-11-12: finished plans and design notes were removed; they are in the git
 history, the release notes and `web/README.md`.)
 
-## Right now (2026-12-17, app 1.134)
-- **Newest: app 1.134 (2026-12-17):** win turn v19 reads the Terra deck's graveyard cards (return limits, Terra's {2},
-  Priest/unearth, exhaust, Serra Paragon, Banon, Celes, Gau, Siegfried, Braids, Shadow, Warring Triad, Gogo). Website
-  got the same build (`copyToWeb`, golden tallies re-recorded at v19; the fixture deck plays identically). Terra stays T9
-  but wins less often early (8/38/73% → 2/19/53% by turns 7/8/9); Quintorius, Cult of Athreos, Zur moved ≤ 4 points.
-- **Before that: app 1.133 + website (2026-12-17).** The collection search box takes Scryfall's search words (app and
-  website): `CardQuery`/`cardquery.ts` with copies (is:foil/nonfoil/etched about the copy, eur = the copy's price),
-  `CollectionSearch.kt`/`lib/colsearch.ts`. Rules text comes from card_info (app; `fillText` re-fetches pre-1.44
-  entries) and `/api/cards/text` (website, deck details store). Scryfall-only terms are looked up one at a time
-  (names when ≤ 250 cards in question, else the term alone up to 20 pages, else "too many cards").
-- **Website (2026-12-17, after 1.133):** collection search fast: the nightly job fills rules text for every collection
-  printing (`fillCardText`, reported as `nightly.cardText` on /api/health); `/api/cards/text` sends a whole collection
-  at once; o:/m:/pow: ask Scryfall for cards whose text is still missing; only sure matches are listed, with "Still
-  getting card text (n of N). The list may be incomplete." while it loads. App unchanged (its text is on the phone).
-- **Health check (1.133):** User-Agent 1.133; unauthenticated POST to `/api/cards/text` must answer 401/403.
+## Right now (2026-12-17, app 1.135)
+- **Newest: app 1.135 + website (2026-12-17):** the Commander brackets of 14 Dec 2026. Names Exhibition, Battlecruiser,
+  Clash, High-Power, Unlimited; rating version 6 (`bracketOf`/`comboCounts` in `localratings.ts`): GC 1–3 → 3, 4–6 → 4,
+  7+ → 5; fast mana GC (Scryfall's `game_changer_category`, kept as tag `gc-fastmana`) any → 4, 4+ → 5; two-card combo
+  tagged R/S/P (untagged: when it wins) → 4, 3+ pieces never count; MLD → 5; 2 extra turns → 4; no tutor rule. AI
+  keep-bracket: 6 GC in bracket 4, no fast mana GC in 3. `FACTS_SINCE` moved to 2026-12-17 12:00 UTC.
+- **Before that: app 1.134 (2026-12-17):** win turn v19 reads the Terra deck's graveyard cards. App 1.133 + website:
+  the collection search box takes Scryfall's search words; the nightly job fills rules text (`nightly.cardText`).
+- **Health check (1.135):** User-Agent 1.135; new item (8): Scryfall's Game Changer categories, WotC's bracket rules,
+  Spellbook's share of O/C/E two-card combos, no Banned tags left on Griselbrand combos.
 - **Claude connector:** connected (cloud sessions of 2026-12-10 had its read-only MTG Trader tools).
 - **Still to do from 2026-12-04:** read `bytesOut.yesterday.top` on `/api/health` and plan a fix for the heaviest pages
   (Vercel transfer was near its limit). 30-day totals stay partial until early January.
-- **Waiting on the owner:** update phones to 1.134 and check Terra's win turn (↻ on its page); try the collection search with `t:creature o:draw` and `otag:ramp`; try Browse cards sorted by price ↓ with "I own"; from before:
-  3-player table and deck picker, Mistral Large 4 on a phone, Kept chats on each phone; Neon's Network transfer;
-  Vercel's Usage page; Zur's combo share; the playtester checks; "Show cards I own" colours; email/"Forgot password?";
-  Compare with a real Archidekt link; email to support@moxfield.com; EDHREC/Archidekt.
-- **Expected to look odd:** win turns are recalculated for every deck after 1.134 (model v19), so some show ↻/old numbers until done. "I own" / "I don't own" on Browse cards filter Scryfall's pages, so the count reads
+- **Waiting on the owner:** update phones to 1.135 and look at the decks' new brackets; from before: Terra's win turn,
+  the collection search (`t:creature o:draw`, `otag:ramp`), Browse cards by price ↓ with "I own", 3-player table,
+  Kept chats, Neon/Vercel usage, Zur's combo share, playtester checks, email/"Forgot password?", Archidekt Compare.
+- **Expected to look odd:** until the card facts rebuild (the 04:00 UTC job on 2026-12-18) no deck can be rated, so
+  decks keep their old bracket (old rules) and the phones retry; then every deck is rated again once, and some
+  brackets move (3+-card combos and tutors no longer count, fast mana GCs and 2-card combos raise to 4, MLD to 5).
+- **Also odd:** win turns are recalculated for every deck after 1.134 (model v19), so some show ↻/old numbers until done. "I own" / "I don't own" on Browse cards filter Scryfall's pages, so the count reads
   "N shown". With price ↑, cards without a price (some Dune/Universes Beyond printings) come first: that is Scryfall's
   order. The app's deck search counts `*` power as 0, unlike Scryfall. The collection search reads cards without fetched details (new scans) as having no type or text until their details arrive; the first `o:` search on the website fetches text for every printing (a few seconds per 400).
 

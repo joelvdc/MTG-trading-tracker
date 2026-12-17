@@ -192,7 +192,7 @@ const input: PrimerInput = {
     { title: "Ramp", cards: [{ name: "Sol Ring", quantity: 1 }] },
   ],
   roles: "Lands 37 · Ramp 11 · Draw 9",
-  bracket: "Bracket 3 (Upgraded)",
+  bracket: "Bracket 3 (Clash)",
   power: null,
   combos: ["Sol Ring + Basalt Monolith: infinite mana"],
   notes: [{ name: "Sol Ring", note: "Tutor target" }],
@@ -232,7 +232,7 @@ describe("buildPrompt", () => {
 
     expect(p.user).toContain("Deck: Vohar Danse");
     expect(p.user).toContain("Commanders: Vohar, Vodalian Desecrator");
-    expect(p.user).toContain("Bracket 3 (Upgraded)");
+    expect(p.user).toContain("Bracket 3 (Clash)");
     expect(p.user).not.toContain("Power:");
     expect(p.user).toContain("Roles: Lands 37 · Ramp 11 · Draw 9");
     expect(p.user).toContain("Sol Ring + Basalt Monolith: infinite mana");
@@ -570,7 +570,7 @@ describe("deckPrimerInput", () => {
     expect(got.sections.find((s) => s.title === "Ramp")!.cards).toEqual([{ name: "Sol Ring", quantity: 1 }]);
     expect(got.roles).toContain("Lands 37");
     expect(got.roles).toContain("Ramp 1");
-    expect(got.bracket).toBe("Bracket 3 (Upgraded)");
+    expect(got.bracket).toBe("Bracket 3 (Clash)");
     expect(got.power).toBeNull();
     expect(got.combos).toContain("Sol Ring + Basalt Monolith: infinite mana");
     expect(got.combos).toContain("Exquisite Blood + Sanguine Bond");

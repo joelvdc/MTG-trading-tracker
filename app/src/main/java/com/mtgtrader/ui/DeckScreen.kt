@@ -2164,7 +2164,7 @@ internal fun ComboLine(cardName: String?, combo: SaltCombo, onOpen: ((String) ->
             Text(
                 listOfNotNull(
                     if (combo.counts) "Counts for the bracket" else "Doesn't count for the bracket",
-                    combo.tagText,
+                    combo.tagText ?: if (combo.spellbookUri != null) "no Spellbook rating" else null,
                     combo.resultText.takeIf { it.isNotEmpty() },
                 ).joinToString(" · "),
                 style = MaterialTheme.typography.labelSmall,

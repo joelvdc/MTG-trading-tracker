@@ -7,6 +7,7 @@ import {
   suggestUpgrades,
   upgradeCandidates,
   upgradeDeck,
+  gameChangerLimit,
   validateSwaps,
   type AiChat,
   type AiMessage,
@@ -348,6 +349,17 @@ describe("upgradeCandidates", () => {
       collection: [stack("GC Rock", 1, null)],
     });
     expect(await upgradeCandidates(third, -1, opts(), gc)).toHaveLength(1);
+    // Bracket 3 takes no Game Changer from the fast mana category; bracket 4 does.
+    const fast = depsOf({
+      addDetails: found({ "GC Rock": { i: "", t: "Artifact", v: 2, r: 30, g: true } }),
+      facts: async (names) => new Map(names.filter((n) => n === "GC Rock").map((n) => [n, { tags: ["ramp", "gc-fastmana"], gameChanger: true, salt: null }])),
+    });
+    expect(await upgradeCandidates(third, -1, opts(), fast)).toHaveLength(0);
+    const fourth = fileOf({
+      decks: [{ deck: deckOf(-1, { saltCard: rated(4) }), cards: [line("Cmdr", { commander: true })] }],
+      collection: [stack("GC Rock", 1, null)],
+    });
+    expect(await upgradeCandidates(fourth, -1, opts(), fast)).toHaveLength(1);
   });
 
   it("ranks the services' picks first, then the cards that fill a role, then by EDHREC rank", async () => {
@@ -474,7 +486,7 @@ describe("buildUpgradesMessages", () => {
     expect(system.role).toBe("system");
     expect(user.content).toContain("Deck: My deck");
     expect(user.content).toContain("Commanders: Cmdr");
-    expect(user.content).toContain("Bracket: Bracket 3 (Upgraded)");
+    expect(user.content).toContain("Bracket: Bracket 3 (Clash)");
     expect(user.content).toContain("Roles: Lands 1 · Ramp 1");
     expect(user.content).toContain("1 Cmdr");
     expect(user.content).toContain("Mana Rock | Artifact | 2 | Ramp | EDHREC: 40% of decks");
@@ -592,6 +604,9 @@ describe("validateSwaps", () => {
     expect(() => validateSwaps([{ cut: "Bear", add: "GC Four", reason: "x" }], deck(file(3)), [gc], opts())).toThrow(EditError);
     const trade = validateSwaps([{ cut: "GC One", add: "GC Four", reason: "x" }], deck(file(3)), [gc], opts());
     expect(trade).toHaveLength(1);
+    // Bracket 4 allows six.
+    expect(validateSwaps([{ cut: "Bear", add: "GC Four", reason: "x" }], deck(file(4)), [gc], opts())).toHaveLength(1);
+    expect([1, 2, 3, 4, 5, null].map((b) => gameChangerLimit(b))).toEqual([0, 0, 3, 6, null, null]);
     // A deck without a bracket estimate is left alone.
     expect(validateSwaps([{ cut: "Bear", add: "GC Four", reason: "x" }], deck(file(null)), [gc], opts())).toHaveLength(1);
   });

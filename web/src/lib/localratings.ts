@@ -9,15 +9,22 @@ import { isBasic, type StatsCard } from "./deckstats";
 import { comboPieces, comboPiecesText, saltKey, tagFloor, tagText, type SaltCard, type SaltCombo } from "./deckshared";
 import { reentering, type SpellbookCombo } from "./spellbook";
 
-export const RATING_VERSION = 5;
+// Version 6 (2026-12-17): the Commander brackets of 14 Dec 2026 (Game Changers 0-3 for bracket 3, 4-6 for 4; fast mana
+// Game Changers; two-card combos only; no tutor rule; bracket 5 reachable).
+export const RATING_VERSION = 6;
 
 /** The app's SaltCard.CURRENT: a salt card without it is treated as old data. */
 export const SALT_CARD_VERSION = 4;
 
 export const RATING = {
-  bracket: { tutorsFor3: 5, extraTurnsFor4: 3, gcFor4: 4 },
+  // The brackets of 14 Dec 2026: bracket 3 allows 0-3 Game Changers and none from the fast mana category, bracket 4
+  // 0-6 with at most three fast mana, and no mass land denial; brackets 1-3 allow 0-1 extra turns.
+  bracket: { gcFor4: 4, gcFor5: 7, fastManaGcFor5: 4, extraTurnsFor4: 2 },
   salt: { mild: 30, high: 45 }, // deck total below → "Mild", below "High" → "Moderate", else "High" (the app's labels)
 };
+
+/** The card fact tag of a Game Changer in Scryfall's fast mana category (cardfacts.ts keeps the category as "gc-<category>"). */
+export const GC_FAST_MANA_TAG = "gc-fastmana";
 
 /** What the deck's cards are known to be (Scryfall's tags, Game Changer, salt; accounts.ts keeps the same shape). */
 export interface CardFact {
@@ -92,14 +99,24 @@ const lines = (text: string) =>
     .map((l) => l.trim())
     .filter((l) => l);
 
+/**
+ * Whether a combo counts for the bracket (rating version 6, the brackets of 14 Dec 2026, which bar two-card combos that
+ * loop, lock or win below bracket 4): exactly two pieces (two cards; two cards plus "any card of a type" is three), and
+ * Commander Spellbook tags it Ruthless, Spicy or Powerful. One without a tag counts when it wins the game. Combos of
+ * three or more pieces never count: they're allowed in every bracket.
+ */
+export function comboCounts(combo: SpellbookCombo): boolean {
+  if (combo.cards.length + combo.templates.length !== 2) return false;
+  if (!combo.bracketTag) return comboWins(combo);
+  return tagFloor(combo.bracketTag) >= 3;
+}
+
 function saltCombo(combo: SpellbookCombo, cmc: Map<string, number>): SaltCombo {
   const reenters = reentering(combo.cards, combo.zones, combo.steps);
   return {
     cards: combo.cards,
     ...(combo.templates.length > 0 ? { extras: combo.templates } : {}),
-    // A combo counts for the bracket when its Commander Spellbook tag puts the deck in bracket 3 or higher (rating
-    // version 4).
-    counts: tagFloor(combo.bracketTag) >= 3,
+    counts: comboCounts(combo),
     results: comboResults(combo),
     needsBoard: false,
     spellbookUri: `https://commanderspellbook.com/combo/${combo.id}/`,
@@ -118,7 +135,7 @@ function saltCombo(combo: SpellbookCombo, cmc: Map<string, number>): SaltCombo {
 // ---- Bracket ------------------------------------------------------------------------------------------------------
 
 const comboName = (c: SaltCombo) => comboPiecesText(c);
-const tagLine = (c: SaltCombo) => `${comboName(c)}: ${tagText(c.bracketTag)}`;
+const tagLine = (c: SaltCombo) => `${comboName(c)}: ${tagText(c.bracketTag) ?? "no Spellbook rating"}`;
 
 /** The first three lines, then "and <k> more …" (only when the third isn't the last). */
 function atMostThree(combos: SaltCombo[], line: (c: SaltCombo) => string, more: string): string[] {
@@ -133,42 +150,31 @@ interface BracketPlan {
   why: string[];
 }
 
-function bracketOf(
-  all: SaltCombo[],
-  gameChangers: string[],
-  mld: string[],
-  extraTurns: string[],
-  tutors: number,
-): BracketPlan {
-  const b = RATING.bracket;
-  const ruthless = all.filter((c) => tagFloor(c.bracketTag) >= 4);
-  const strong = all.filter((c) => tagFloor(c.bracketTag) === 3);
-  let bracket = 2;
-  if (gameChangers.length >= b.gcFor4) bracket = Math.max(bracket, 4);
-  else if (gameChangers.length >= 1) bracket = Math.max(bracket, 3);
-  if (ruthless.length > 0) bracket = Math.max(bracket, 4);
-  else if (strong.length > 0) bracket = Math.max(bracket, 3);
-  if (mld.length > 0) bracket = Math.max(bracket, 4);
-  if (extraTurns.length >= b.extraTurnsFor4) bracket = Math.max(bracket, 4);
-  if (tutors >= b.tutorsFor3) bracket = Math.max(bracket, 3);
-  bracket = Math.min(4, Math.max(2, bracket));
+const listed = (n: number, one: string, many: string, names: string[]) => `${n} ${n === 1 ? one : many}: ${names.join(", ")}`;
 
-  const why: string[] = [];
-  if (bracket < 3) return { bracket, why: ["No Game Changers or combos above bracket 2"] };
-  if (bracket === 4) {
-    if (ruthless.length > 0) why.push(...atMostThree(ruthless, tagLine, "Ruthless combos"));
-    if (gameChangers.length > 0) {
-      why.push(
-        gameChangers.length === 1 ? `1 Game Changer: ${gameChangers[0]}` : `${gameChangers.length} Game Changers: ${gameChangers.join(", ")}`,
-      );
-    }
-    if (mld.length > 0) why.push(`Mass land denial: ${mld.join(", ")}`);
-    if (extraTurns.length >= b.extraTurnsFor4) why.push(`${extraTurns.length} extra-turn cards: ${extraTurns.join(", ")}`);
-  } else {
-    if (strong.length > 0) why.push(...atMostThree(strong, tagLine, "combos"));
-    if (gameChangers.length > 0) why.push(`${gameChangers.length} Game Changer${gameChangers.length === 1 ? "" : "s"}: ${gameChangers.join(", ")}`);
-    if (tutors >= b.tutorsFor3) why.push(`${tutors} tutors`);
+/**
+ * The deck's bracket by the brackets of 14 Dec 2026 (rating version 6), between 2 and 5: 1-3 Game Changers make 3, 4-6
+ * make 4, 7 or more 5; a Game Changer from the fast mana category makes 4, four of them 5; a two-card combo that counts
+ * ([comboCounts]) makes 4; mass land denial 5; two or more extra-turn cards 4. Bracket 1 is a deck's theme, not its
+ * cards, so it is never estimated.
+ */
+function bracketOf(all: SaltCombo[], gameChangers: string[], fastManaGc: string[], mld: string[], extraTurns: string[]): BracketPlan {
+  const b = RATING.bracket;
+  const reasons: { level: number; lines: string[] }[] = [];
+  const reason = (level: number, ...lines: string[]) => reasons.push({ level, lines });
+  const gc = gameChangers.length;
+  if (gc > 0) reason(gc >= b.gcFor5 ? 5 : gc >= b.gcFor4 ? 4 : 3, listed(gc, "Game Changer", "Game Changers", gameChangers));
+  if (fastManaGc.length > 0) {
+    reason(fastManaGc.length >= b.fastManaGcFor5 ? 5 : 4, listed(fastManaGc.length, "fast mana Game Changer", "fast mana Game Changers", fastManaGc));
   }
+  const counted = all.filter((c) => c.counts);
+  if (counted.length > 0) reason(4, ...atMostThree(counted, tagLine, "two-card combos"));
+  if (mld.length > 0) reason(5, `Mass land denial: ${mld.join(", ")}`);
+  if (extraTurns.length >= b.extraTurnsFor4) reason(4, listed(extraTurns.length, "extra-turn card", "extra-turn cards", extraTurns));
+  const bracket = Math.min(5, Math.max(2, ...reasons.map((r) => r.level)));
+  if (bracket < 3) return { bracket, why: ["No Game Changers or two-card combos"] };
+  // Strongest first; equal ones in the order above (a stable sort).
+  const why = [...reasons].sort((x, y) => y.level - x.level).flatMap((r) => r.lines);
   return { bracket, why };
 }
 
@@ -258,16 +264,20 @@ export function rateDeck(cards: StatsCard[], facts: Map<string, CardFact>, combo
     const k = saltKey(c.name);
     if (!cmc.has(k)) cmc.set(k, c.cmc);
   }
-  // The strongest tag first, then the fewest pieces, then as Commander Spellbook listed them.
+  // Those that count first, then the strongest tag, then the fewest pieces, then as Commander Spellbook listed them.
   const all = combos
     .map((c, i) => ({ c: saltCombo(c, cmc), i }))
-    .sort((x, y) => tagFloor(y.c.bracketTag) - tagFloor(x.c.bracketTag) || comboPieces(x.c) - comboPieces(y.c) || x.i - y.i)
+    .sort(
+      (x, y) =>
+        Number(y.c.counts) - Number(x.c.counts) || tagFloor(y.c.bracketTag) - tagFloor(x.c.bracketTag) || comboPieces(x.c) - comboPieces(y.c) || x.i - y.i,
+    )
     .map((x) => x.c);
   const twoCardCombos = all.filter((c) => c.counts).map((c) => c.cards);
   const earlyCombos = all.filter((c) => tagFloor(c.bracketTag) >= 4).map((c) => c.cards);
   const winningTwo = all.filter((c) => c.counts && c.wins === true);
 
-  const { bracket, why } = bracketOf(all, gameChangers, massLandDenial, extraTurns, tutorCopies);
+  const fastManaGc = cards.filter((c) => factOf(c, facts).gameChanger && has(c, GC_FAST_MANA_TAG, facts)).map(nameOf).sort();
+  const { bracket, why } = bracketOf(all, gameChangers, fastManaGc, massLandDenial, extraTurns);
 
   const effects: Record<string, number> = {};
   const put = (key: string, n: number) => {

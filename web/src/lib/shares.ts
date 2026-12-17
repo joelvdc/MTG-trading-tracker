@@ -105,7 +105,7 @@ export interface SharedDeck {
   legality: Legality | null;
 }
 
-/** "Bracket 2 (Core)" for a bracket, or null (the app's bracketName). */
+/** "Bracket 2 (Battlecruiser)" for a bracket, or null (the app's bracketName). */
 const bracketText = (b: number | null) => (b != null ? `Bracket ${b}${bracketName(b) ? ` (${bracketName(b)})` : ""}` : null);
 
 export function pricesOf(v: Pick<CollectionView, "currency" | "perEuro" | "sourceLabel" | "priceTypeLabel" | "pricesNote">): SharedPrices {

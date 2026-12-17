@@ -13,7 +13,7 @@ export function ComboLine({ combo, cardName }: { combo: SaltCombo; cardName?: st
         {combo.needsBoard ? " (needs more on the battlefield)" : ""}
         <br />
         <span className="muted">
-          {[combo.counts ? "Counts for the bracket" : "Doesn't count for the bracket", tagText(combo.bracketTag), what].filter(Boolean).join(" · ")}
+          {[combo.counts ? "Counts for the bracket" : "Doesn't count for the bracket", tagText(combo.bracketTag) ?? (combo.spellbookUri ? "no Spellbook rating" : null), what].filter(Boolean).join(" · ")}
           {combo.prerequisites.length > 0 && ` · first: ${combo.prerequisites.join("; ")}`}
         </span>
       </span>

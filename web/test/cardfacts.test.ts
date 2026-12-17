@@ -36,7 +36,7 @@ function fakeScryfall(opts: { fail?: string; saltFails?: boolean } = {}) {
     }
     if (q === "otag:counterspell") return Response.json({ data: [{ name: "Fire // Ice" }], has_more: false });
     if (q === "otag:draw") return Response.json({ data: [{ name: "Rhystic Study" }], has_more: false });
-    if (q === "is:gamechanger") return Response.json({ data: [{ name: "Rhystic Study" }], has_more: false });
+    if (q === "is:gamechanger") return Response.json({ data: [{ name: "Rhystic Study", game_changer_category: "advantage" }], has_more: false });
     return Response.json({ object: "error" }, { status: 404 });
   };
   return { f: f as typeof fetch, asked };
@@ -58,7 +58,7 @@ describe("card facts (the website's own table, for rating decks)", () => {
       "Demonic Tutor": { tags: ["tutor"], gameChanger: false, salt: null },
       // A modal card with a land on the back is kept, and so is a land tagged tutor (unlike the auto categories).
       "Sink into Stupor // Soporific Springs": { tags: ["removal"], gameChanger: false, salt: null },
-      "Rhystic Study": { tags: ["removal", "draw"], gameChanger: true, salt: 2.25 },
+      "Rhystic Study": { tags: ["removal", "draw", "gc-advantage"], gameChanger: true, salt: 2.25 },
       "Fire // Ice": { tags: ["removal", "counterspell"], gameChanger: false, salt: 0.75 },
       // A land tutor, tagged as one.
       "Evolving Wilds": { tags: ["tutor-land"], gameChanger: false, salt: null },

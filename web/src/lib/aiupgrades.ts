@@ -5,6 +5,7 @@
 import { categoriesByName } from "./autocategories";
 import { addDetails, loadDetails, type CardInfo, type DetailsFile } from "./carddetails";
 import { cardFactsByName, type CardFact } from "./cardfacts";
+import { GC_FAST_MANA_TAG } from "./localratings";
 import { activeDecksOf, frontName } from "./collview";
 import { deckView, syncDecks } from "./decks";
 import { bracketName, deckBracket, isBasicName, sections } from "./deckshared";
@@ -196,7 +197,7 @@ export interface UpgradeDeck {
   sections: { title: string; cards: UpgradeCard[] }[];
 }
 
-/** "Bracket 3 (Upgraded)", "Bracket not known" for a deck without an estimate. */
+/** "Bracket 3 (Clash)", "Bracket not known" for a deck without an estimate. */
 export function bracketText(b: number | null): string {
   return b == null ? "not known" : `Bracket ${b}${bracketName(b) ? ` (${bracketName(b)})` : ""}`;
 }
@@ -380,8 +381,10 @@ async function upgradeContext(file: SyncFile, deckId: number, options: UpgradeOp
   for (const o of legal) {
     const fact = facts.get(o.stack.card.name);
     const gameChanger = fact?.gameChanger === true || o.info.g === true;
-    // Bracket 1 and 2 decks never gain a Game Changer; bracket 3 allows three, which validateSwaps keeps to.
+    // Bracket 1 and 2 decks never gain a Game Changer, a bracket 3 deck none from the fast mana category; bracket 3
+    // allows three and bracket 4 six, which validateSwaps keeps to.
     if (options.keepBracket && bracket !== null && bracket <= 2 && gameChanger) continue;
+    if (options.keepBracket && gameChanger && noFastManaGameChangers(bracket) && fact?.tags.includes(GC_FAST_MANA_TAG)) continue;
     out.push({
       name: o.stack.card.name,
       card: o.stack.card,
@@ -585,13 +588,23 @@ export interface UpgradeSwap {
 
 /** The lowest bracket whose deck may hold Game Changers. */
 export const FIRST_GAME_CHANGER_BRACKET = 3;
-/** Game Changers one deck may hold at that bracket. */
-export const BRACKET3_GAME_CHANGERS = 3;
+
+/**
+ * The Game Changers a deck of [bracket] may hold by the brackets of 14 Dec 2026: none in 1 and 2, three in 3, six in 4;
+ * null for no limit (bracket 5, or not known).
+ */
+export function gameChangerLimit(bracket: number | null): number | null {
+  if (bracket === null) return null;
+  return bracket < FIRST_GAME_CHANGER_BRACKET ? 0 : bracket === 3 ? 3 : bracket === 4 ? 6 : null;
+}
+
+/** Whether a Game Changer from the fast mana category is barred from a deck of [bracket] (bracket 3, 14 Dec 2026). */
+export const noFastManaGameChangers = (bracket: number | null) => bracket === 3;
 
 /**
  * The swaps that fit the deck: a cut must be a main-deck card of it (not a commander) and an add one of the candidates,
  * matched by its front-face name, neither used twice, and, with [options.keepBracket], no Game Changer in a bracket 1 or
- * 2 deck and no more than three in a bracket 3 deck. Unfit ones are dropped, and at most [options.swaps] are kept; none
+ * 2 deck, no more than three in a bracket 3 deck and six in a bracket 4 deck. Unfit ones are dropped, and at most [options.swaps] are kept; none
  * left is an EditError.
  */
 export function validateSwaps(swaps: ParsedSwap[], deck: UpgradeDeck, candidates: UpgradeCandidate[], options: UpgradeOptions): UpgradeSwap[] {
@@ -606,8 +619,8 @@ export function validateSwaps(swaps: ParsedSwap[], deck: UpgradeDeck, candidates
     const k = frontName(c.name);
     if (!adds.has(k)) adds.set(k, c);
   }
-  const noGameChangers = options.keepBracket && deck.bracket !== null && deck.bracket < FIRST_GAME_CHANGER_BRACKET;
-  const limit = options.keepBracket && deck.bracket === FIRST_GAME_CHANGER_BRACKET ? BRACKET3_GAME_CHANGERS : null;
+  const limit = options.keepBracket ? gameChangerLimit(deck.bracket) : null;
+  const noGameChangers = limit === 0;
   let gameChangers = main.reduce((n, c) => n + (c.gameChanger ? Math.max(1, c.quantity) : 0), 0);
   const usedCut = new Set<string>();
   const usedAdd = new Set<string>();

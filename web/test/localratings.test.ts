@@ -62,10 +62,10 @@ describe("the bracket", () => {
   it("2 with nothing", () => {
     const r = rateDeck(deck([{ name: "Bear", cmc: 2, typeLine: "Creature" }], facts({})), facts({}), [], null);
     expect(r.bracket).toBe(2);
-    expect(r.bracketWhy).toEqual(["No Game Changers or combos above bracket 2"]);
+    expect(r.bracketWhy).toEqual(["No Game Changers or two-card combos"]);
   });
 
-  it("3 with 1 to 3 Game Changers, 4 with 4", () => {
+  it("3 with 1 to 3 Game Changers, 4 with 4 to 6, 5 with 7", () => {
     const gc = (n: number) => facts(Object.fromEntries(Array.from({ length: n }, (_, i) => [`GC${i}`, { gameChanger: true }])));
     const cards = deck(Array.from({ length: 4 }, (_, i) => ({ name: `GC${i}`, cmc: 2, typeLine: "Creature" })), facts({}));
     const r3 = rateDeck(cards, gc(1), [], null);
@@ -75,6 +75,24 @@ describe("the bracket", () => {
     const r4 = rateDeck(cards, gc(4), [], null);
     expect(r4.bracket).toBe(4);
     expect(r4.bracketWhy).toEqual(["4 Game Changers: GC0, GC1, GC2, GC3"]);
+    const seven = deck(Array.from({ length: 7 }, (_, i) => ({ name: `GC${i}`, cmc: 2, typeLine: "Creature" })), facts({}));
+    expect(rateDeck(seven, gc(6), [], null).bracket).toBe(4);
+    expect(rateDeck(seven, gc(7), [], null).bracket).toBe(5);
+  });
+
+  it("a fast mana Game Changer is bracket 4, four of them 5 (Scryfall's category, kept as a gc- tag)", () => {
+    const names = ["Mana Vault", "Chrome Mox", "Mox Diamond", "Grim Monolith"];
+    const cards = deck(names.map((n) => ({ name: n, cmc: 1, typeLine: "Artifact" })), facts({}));
+    const fast = (n: number) => facts(Object.fromEntries(names.map((name, i) => [name, { gameChanger: true, tags: i < n ? ["gc-fastmana"] : ["gc-tutor"] }])));
+    const one = rateDeck(cards.filter((c) => c.name === "Mana Vault" || c.name === "Plains"), fast(1), [], null);
+    expect(one.bracket).toBe(4);
+    expect(one.bracketWhy).toEqual(["1 fast mana Game Changer: Mana Vault", "1 Game Changer: Mana Vault"]);
+    expect(rateDeck(cards, fast(3), [], null).bracket).toBe(4);
+    const four = rateDeck(cards, fast(4), [], null);
+    expect(four.bracket).toBe(5);
+    expect(four.bracketWhy?.[0]).toBe("4 fast mana Game Changers: Chrome Mox, Grim Monolith, Mana Vault, Mox Diamond");
+    // A Game Changer of another category is only a Game Changer.
+    expect(rateDeck(cards.slice(1, 2), fast(0), [], null).bracket).toBe(3);
   });
 
   it("counts a combo only when its tag is bracket 3 or higher", () => {
@@ -94,30 +112,44 @@ describe("the bracket", () => {
     expect(r.effects.combos).toBe(1);
   });
 
-  it("a Spicy (S) combo is bracket 3, three cards or not; a Powerful (P) one too", () => {
+  it("a Spicy (S) or Powerful (P) two-card combo is bracket 4; a combo of three cards never counts, whatever its tag", () => {
     const cards = deck(
       [{ name: "A", cmc: 1, typeLine: "Creature" }, { name: "B", cmc: 1, typeLine: "Creature" }, { name: "C", cmc: 1, typeLine: "Creature" }],
       facts({}),
     );
-    const s = rateDeck(cards, facts({}), [combo("s", ["A", "B", "C"], ["Infinite untap"], { bracketTag: "S" })], null);
-    expect(s.bracket).toBe(3);
-    expect(s.bracketWhy).toEqual(["A + B + C: Spicy (bracket 3-4)"]);
-    expect(s.earlyCombos).toEqual([]);
+    for (const tag of ["S", "R"]) {
+      const three = rateDeck(cards, facts({}), [combo("s", ["A", "B", "C"], ["Win the game"], { bracketTag: tag })], null);
+      expect(three.bracket, tag).toBe(2);
+      expect(three.combos[0].counts, tag).toBe(false);
+    }
+    const s = rateDeck(cards, facts({}), [combo("s", ["A", "B"], ["Infinite untap"], { bracketTag: "S" })], null);
+    expect(s.bracket).toBe(4);
+    expect(s.bracketWhy).toEqual(["A + B: Spicy (bracket 3-4)"]);
     const p = rateDeck(cards, facts({}), [combo("p", ["A", "B"], ["Infinite untap"], { bracketTag: "P" })], null);
-    expect(p.bracket).toBe(3);
+    expect(p.bracket).toBe(4);
     expect(p.bracketWhy).toEqual(["A + B: Powerful (bracket 3+)"]);
   });
 
-  it("Oddball, Core, Exhibition and untagged combos stay at bracket 2", () => {
+  it("Oddball, Core, Exhibition and Banned combos stay at bracket 2, even when they win", () => {
     const cards = deck([{ name: "A", cmc: 1, typeLine: "Creature" }, { name: "B", cmc: 1, typeLine: "Creature" }], facts({}));
-    for (const tag of ["O", "C", "E", null]) {
+    for (const tag of ["O", "C", "E", "B"]) {
       const r = rateDeck(cards, facts({}), [combo("t", ["A", "B"], ["Win the game"], { bracketTag: tag })], null);
       expect(r.bracket, String(tag)).toBe(2);
-      expect(r.bracketWhy, String(tag)).toEqual(["No Game Changers or combos above bracket 2"]);
+      expect(r.bracketWhy, String(tag)).toEqual(["No Game Changers or two-card combos"]);
       expect(r.twoCardCombos, String(tag)).toEqual([]);
       expect(r.earlyCombos, String(tag)).toEqual([]);
       expect(r.effects.combos, String(tag)).toBeUndefined();
     }
+  });
+
+  it("a two-card combo without a Spellbook tag counts only when it wins", () => {
+    const cards = deck([{ name: "A", cmc: 1, typeLine: "Creature" }, { name: "B", cmc: 1, typeLine: "Creature" }], facts({}));
+    const wins = rateDeck(cards, facts({}), [combo("w", ["A", "B"], ["Win the game"])], null);
+    expect(wins.bracket).toBe(4);
+    expect(wins.bracketWhy).toEqual(["A + B: no Spellbook rating"]);
+    const loops = rateDeck(cards, facts({}), [combo("l", ["A", "B"], ["Infinite untap"])], null);
+    expect(loops.bracket).toBe(2);
+    expect(loops.combos[0].counts).toBe(false);
   });
 
   it("two cards plus \"any card of this kind\" is a three-piece combo: not counted, the piece named (Springheart Nantuko)", () => {
@@ -139,7 +171,7 @@ describe("the bracket", () => {
   it("knows what a combo wins and what it results in, whatever its bracket", () => {
     const cards = deck([{ name: "A", cmc: 2, typeLine: "Artifact" }, { name: "B", cmc: 2, typeLine: "Creature" }], facts({}));
     const r = rateDeck(cards, facts({}), [combo("u", ["A", "B"], ["Infinite untap"], { bracketTag: "P" })], null);
-    expect(r.bracket).toBe(3);
+    expect(r.bracket).toBe(4);
     expect(r.bracketWhy).toEqual(["A + B: Powerful (bracket 3+)"]);
     expect(r.combos[0].wins).toBe(false);
     expect(r.combos[0].manaValue).toBe(4);
@@ -181,26 +213,27 @@ describe("the bracket", () => {
       combo("5", ["B", "E"], ["Infinite untap"], tag),
     ];
     const r = rateDeck(cards, facts({}), combos, null);
-    expect(r.bracket).toBe(3);
+    expect(r.bracket).toBe(4);
     expect(r.bracketWhy).toEqual([
       "A + B: Powerful (bracket 3+)",
       "A + C: Powerful (bracket 3+)",
       "D + E: Powerful (bracket 3+)",
-      "and 2 more combos",
+      "and 2 more two-card combos",
     ]);
   });
 
-  it("mass land denial and 3 extra turns are bracket 4", () => {
+  it("mass land denial is bracket 5; 2 extra-turn cards are bracket 4, 1 is not", () => {
     const cards = deck([{ name: "Armageddon", cmc: 4, typeLine: "Sorcery" }], facts({}));
     const r = rateDeck(cards, facts({ Armageddon: { tags: ["mass-land-denial"] } }), [], null);
-    expect(r.bracket).toBe(4);
+    expect(r.bracket).toBe(5);
     expect(r.bracketWhy).toEqual(["Mass land denial: Armageddon"]);
 
-    const turns = deck([{ name: "T1", cmc: 5, typeLine: "Sorcery" }, { name: "T2", cmc: 5, typeLine: "Sorcery" }, { name: "T3", cmc: 5, typeLine: "Sorcery" }], facts({}));
-    const t = rateDeck(turns, facts({ T1: { tags: ["extra-turn"] }, T2: { tags: ["extra-turn"] }, T3: { tags: ["extra-turn"] } }), [], null);
+    const turns = deck([{ name: "T1", cmc: 5, typeLine: "Sorcery" }, { name: "T2", cmc: 5, typeLine: "Sorcery" }], facts({}));
+    const t = rateDeck(turns, facts({ T1: { tags: ["extra-turn"] }, T2: { tags: ["extra-turn"] } }), [], null);
     expect(t.bracket).toBe(4);
-    expect(t.bracketWhy).toEqual(["3 extra-turn cards: T1, T2, T3"]);
-    expect(t.extraTurns).toEqual(["T1", "T2", "T3"]);
+    expect(t.bracketWhy).toEqual(["2 extra-turn cards: T1, T2"]);
+    expect(t.extraTurns).toEqual(["T1", "T2"]);
+    expect(rateDeck(turns, facts({ T1: { tags: ["extra-turn"] } }), [], null).bracket).toBe(2);
   });
 
   it("a planeswalker tagged for mass land denial doesn't count for it", () => {
@@ -220,7 +253,7 @@ describe("the bracket", () => {
     expect(alone.bracket).toBe(2);
   });
 
-  it("5 tutors are bracket 3, 4 are not", () => {
+  it("tutors no longer raise the bracket (they're a Game Changer category now), but are still counted", () => {
     const names = ["T1", "T2", "T3", "T4", "T5"];
     const cards = deck(
       names.map((n) => ({ name: n, cmc: 2, typeLine: "Sorcery" })),
@@ -228,23 +261,20 @@ describe("the bracket", () => {
     );
     const five = facts(Object.fromEntries(names.map((n) => [n, { tags: ["tutor"] }])));
     const r = rateDeck(cards, five, [], null);
-    expect(r.bracket).toBe(3);
-    expect(r.bracketWhy).toEqual(["5 tutors"]);
+    expect(r.bracket).toBe(2);
     expect(r.effects.tutors).toBe(5);
     expect(r.tutors).toEqual(names);
-    const four = rateDeck(cards, facts(Object.fromEntries(names.slice(1).map((n) => [n, { tags: ["tutor"] }]))), [], null);
-    expect(four.bracket).toBe(2);
   });
 
-  it("one Ruthless combo is listed once even when other rules also reach 4", () => {
+  it("lists every reason once, the strongest first", () => {
     const cards = deck([{ name: "A", cmc: 2, typeLine: "Creature" }, { name: "B", cmc: 2, typeLine: "Creature" }], facts({}));
     const f = facts({ A: { gameChanger: true }, B: { tags: ["mass-land-denial"] } });
     const r = rateDeck(cards, f, [combo("e", ["A", "B"], ["Win the game"], { bracketTag: "R" })], null);
-    expect(r.bracket).toBe(4);
-    expect(r.bracketWhy).toEqual(["A + B: Ruthless (bracket 4+)", "1 Game Changer: A", "Mass land denial: B"]);
+    expect(r.bracket).toBe(5);
+    expect(r.bracketWhy).toEqual(["Mass land denial: B", "A + B: Ruthless (bracket 4+)", "1 Game Changer: A"]);
   });
 
-  it("never below 2 or above 4", () => {
+  it("never below 2 or above 5", () => {
     expect(rateDeck([], facts({}), [], null).bracket).toBe(2);
   });
 });
@@ -358,13 +388,14 @@ describe("effects, lists and combos", () => {
     expect(plain.combos[0].wins).toBe(false);
   });
 
-  it("puts the strongest tag first, then the fewest pieces, then Commander Spellbook's order", () => {
+  it("puts those that count first, then the strongest tag, then the fewest pieces, then Commander Spellbook's order", () => {
     const cards = [card("A"), card("B"), card("C")];
     const r = rateDeck(cards, facts({}), [
-      combo("1", ["A", "B"], ["Infinite untap"], { bracketTag: "P" }),
       combo("2", ["A", "B", "C"], ["Infinite untap"], { bracketTag: "R" }),
+      combo("1", ["A", "B"], ["Infinite untap"], { bracketTag: "P" }),
+      combo("0", ["B", "C", "A"], ["Infinite untap"], { bracketTag: "S" }),
     ], null);
-    expect(r.combos.map((c) => c.cards.length)).toEqual([3, 2]);
+    expect(r.combos.map((c) => c.bracketTag)).toEqual(["P", "R", "S"]);
     // The same floor: the fewest pieces first.
     const same = rateDeck(cards, facts({}), [
       combo("3", ["A", "B", "C"], ["Infinite untap"], { bracketTag: "S" }),
@@ -462,19 +493,19 @@ describe("tutors", () => {
     expect(r.effects.tutors).toBe(1);
   });
 
-  it("five real tutors are bracket 3", () => {
+  it("five real tutors don't raise the bracket", () => {
     const names = ["T1", "T2", "T3", "T4", "T5"];
     const cards = [...names.map((n) => spell(n, 2, "Sorcery")), card("Evolving Wilds", { typeLine: "Land" })];
     const f = facts({ ...Object.fromEntries(names.map((n) => [n, { tags: ["tutor"] }])), "Evolving Wilds": { tags: ["tutor", "tutor-land"] } });
     const r = rateDeck(cards, f, [], null);
-    expect(r.bracket).toBe(3);
+    expect(r.bracket).toBe(2);
     expect(r.effects.tutors).toBe(5);
   });
 });
 
 describe("the rating", () => {
-  it("says it's the app's, with rating version 5", () => {
-    expect(RATING_VERSION).toBe(5);
+  it("says it's the app's, with rating version 6", () => {
+    expect(RATING_VERSION).toBe(6);
     const r = rateDeck([card("Bear"), plains(1)], facts({}), [], null);
     expect(r.source).toBe("app");
     expect(r.version).toBe(4);

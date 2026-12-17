@@ -92,9 +92,11 @@ turn on two-step login with an authenticator app.
   printing, finish), a **right-click menu** on a card like Archidekt's (copy the name, its pages, and on your own
   decks copies, printing, commander, maybeboard, category, remove), and a **playtester** to draw hands and goldfish
   the deck, with tokens, counters, power and toughness changes, and odds.
-- Every deck gets an **estimated bracket** from its list (game changers, combos from Commander Spellbook with the
-  lowest bracket of each combo's Spellbook tag as a floor, extra turns, land denial), with the reasons ("Why bracket
-  4"), a **salt sum** like Archidekt's (lands included) with its saltiest cards, and a simulated **win turn** (combos
+- Every deck gets an **estimated bracket** by the brackets of 14 December 2026 (Exhibition, Battlecruiser, Clash,
+  High-Power, Unlimited) from its list: game changers (1–3 → Clash, 4–6 → High-Power, 7+ → Unlimited) and the fast
+  mana ones among them (any → High-Power, 4+ → Unlimited), two-card combos Commander Spellbook tags Ruthless, Spicy or
+  Powerful (→ High-Power; combos of three or more cards never raise the bracket), two or more extra turns, land denial
+  (→ Unlimited), with the reasons ("Why bracket 4"), a **salt sum** like Archidekt's (lands included) with its saltiest cards, and a simulated **win turn** (combos
   played in Commander Spellbook's order, each piece starting where Spellbook says: hand, battlefield, graveyard, library
   or exile, and a piece that has to enter can be blinked to enter again; attack pumps such as melee, lieutenants, battle
   cry and myriad count, and Niko's Shards turn into copies of your best attacker; reanimation respects power and mana

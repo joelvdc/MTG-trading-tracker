@@ -679,7 +679,7 @@ export async function writePrimer(access: AiAccess, input: PrimerInput, options:
   return { text, seconds: reply.seconds, outputTokens: reply.outputTokens, reasoningTokens: reply.reasoningTokens };
 }
 
-/** "Bracket 2 (Core)" for a bracket, or null (the app's bracketName). */
+/** "Bracket 2 (Battlecruiser)" for a bracket, or null (the app's bracketName). */
 function bracketText(b: number | null): string | null {
   return b != null ? `Bracket ${b}${bracketName(b) ? ` (${bracketName(b)})` : ""}` : null;
 }

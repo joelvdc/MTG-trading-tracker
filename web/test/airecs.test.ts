@@ -254,7 +254,7 @@ describe("buildRecsMessages", () => {
     expect(user.role).toBe("user");
     expect(user.content).toContain("Deck: My deck");
     expect(user.content).toContain("Commanders: Cmdr");
-    expect(user.content).toContain("Bracket: Bracket 3 (Upgraded)");
+    expect(user.content).toContain("Bracket: Bracket 3 (Clash)");
     expect(user.content).toContain("Roles: Lands 1 · Ramp 1");
     expect(user.content).toContain("1 Ramp Spell (Ramp)");
     expect(user.content).toContain("Mana Rock | in 42% of decks");

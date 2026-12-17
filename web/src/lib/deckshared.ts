@@ -89,9 +89,9 @@ export interface SyncDeck {
 
 // ---- Scores ------------------------------------------------------------------------------------------------------
 
-/** WotC's names for the five Commander brackets. */
+/** WotC's names for the five Commander brackets (since 14 Dec 2026; the app's bracketName). */
 export function bracketName(b: number | null | undefined): string | null {
-  return b === 1 ? "Exhibition" : b === 2 ? "Core" : b === 3 ? "Upgraded" : b === 4 ? "Optimized" : b === 5 ? "cEDH" : null;
+  return b === 1 ? "Exhibition" : b === 2 ? "Battlecruiser" : b === 3 ? "Clash" : b === 4 ? "High-Power" : b === 5 ? "Unlimited" : null;
 }
 
 /**

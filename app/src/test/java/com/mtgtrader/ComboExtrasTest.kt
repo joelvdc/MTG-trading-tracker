@@ -39,6 +39,6 @@ class ComboExtrasTest {
 
     @Test
     fun ratingsFromBeforeAreAskedForAgain() {
-        assertEquals(5, LocalRating.RATING_VERSION)
+        assertEquals(6, LocalRating.RATING_VERSION)
     }
 }

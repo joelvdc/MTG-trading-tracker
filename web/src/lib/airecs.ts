@@ -3,10 +3,10 @@
 // card facts and the legality) comes in through [RecsDeps], so the routes wire the website's own functions and the tests
 // fake them.
 import {
-  BRACKET3_GAME_CHANGERS,
   BRACKET_RULE,
   bracketText,
-  FIRST_GAME_CHANGER_BRACKET,
+  gameChangerLimit,
+  noFastManaGameChangers,
   MAX_WISHES,
   upgradeDeck,
   type AiAnswer,
@@ -18,6 +18,7 @@ import { categoriesByName } from "./autocategories";
 import { loadCardKingdom } from "./cardkingdom";
 import { loadDetails } from "./carddetails";
 import { cardFactsByName, type CardFact } from "./cardfacts";
+import { GC_FAST_MANA_TAG } from "./localratings";
 import { frontName, setupFor } from "./collview";
 import { syncDecks } from "./decks";
 import { ruleKey, type LegalRule } from "./legality";
@@ -310,7 +311,8 @@ export async function validateRecs(sections: ParsedRecSection[], deck: UpgradeDe
   if (needRules.length > 0) for (const [k, r] of await deps.legality(needRules, true, Date.now())) rules.set(k, r);
   const facts = await deps.facts([...found.values()].map((c) => c.card.name));
   const allowed = new Set(deck.colorIdentity.split(""));
-  const limit = options.keepBracket && deck.bracket !== null && deck.bracket < FIRST_GAME_CHANGER_BRACKET ? 0 : options.keepBracket && deck.bracket === FIRST_GAME_CHANGER_BRACKET ? BRACKET3_GAME_CHANGERS : null;
+  const limit = options.keepBracket ? gameChangerLimit(deck.bracket) : null;
+  const noFastMana = options.keepBracket && noFastManaGameChangers(deck.bracket);
   let gameChangers = deck.sections.flatMap((s) => s.cards).reduce((n, c) => n + (c.gameChanger ? Math.max(1, c.quantity) : 0), 0);
   const usedNames = new Set<string>();
   const usedKeys = new Set<string>();
@@ -325,6 +327,7 @@ export async function validateRecs(sections: ParsedRecSection[], deck: UpgradeDe
       const legal = card.legalities?.commander ?? rules.get(ruleKey(card.card.name))?.legal;
       if (legal !== undefined && legal !== "legal") continue;
       const gameChanger = facts.get(card.card.name)?.gameChanger === true;
+      if (gameChanger && noFastMana && facts.get(card.card.name)?.tags.includes(GC_FAST_MANA_TAG)) continue;
       if (limit !== null) {
         if (gameChanger && limit - gameChangers < 1) continue;
         if (gameChanger) gameChangers++;

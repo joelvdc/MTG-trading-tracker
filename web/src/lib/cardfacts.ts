@@ -15,10 +15,18 @@ export type { CardFact };
 export const FACT_TAGS = ["removal", "sweeper", "counterspell", "draw", "tutor", "tutor-land", "ramp", "mana-rock", "mana-dork", "extra-turn", "mass-land-denial"] as const;
 
 /**
- * Facts built before this lack the salt-only rows (every card with a salt score gets one) and the land tutors: the
- * builder rebuilds then, whatever the week says.
+ * Facts built before this lack the Game Changers' categories (and, before 23 Nov 2026, the salt-only rows and the land
+ * tutors), or hold the Game Changer list from before the 14 Dec 2026 update: the builder rebuilds then, whatever the
+ * week says, and no deck is rated with them meanwhile (deckrating.ts).
  */
-export const FACTS_SINCE = Date.parse("2026-11-23T15:00:00Z");
+export const FACTS_SINCE = Date.parse("2026-12-17T12:00:00Z");
+
+/**
+ * A Game Changer's category (Scryfall's game_changer_category: "fastmana", "tutor", "disruption", "advantage",
+ * "combo") is kept as one more tag, "gc-<category>", so the table needs no new column. Bracket 3 allows no Game
+ * Changer from the fast mana category and bracket 4 at most three (the brackets of 14 Dec 2026).
+ */
+export const GC_TAG_PREFIX = "gc-"; // localratings.ts GC_FAST_MANA_TAG is "gc-fastmana"
 
 /** Where the weekly GitHub job (.github/workflows/card-salt.yml) keeps the salt scores, gzipped JSON by card name. */
 export const SALT_URL = "https://raw.githubusercontent.com/joelvdc/MTG-trading-tracker/card-salt/card-salt.json.gz";
@@ -31,8 +39,8 @@ type Fetch = typeof fetch;
 const pause = () => new Promise((r) => setTimeout(r, 100)); // Scryfall asks for 50–100 ms between requests.
 
 /** A page of a card search, one at a time until has_more is false (404: no card matches). */
-async function searchCards(f: Fetch, query: string, what: string, deadline: number): Promise<{ name: string }[]> {
-  const out: { name: string }[] = [];
+async function searchCards(f: Fetch, query: string, what: string, deadline: number): Promise<{ name: string; gcCategory: string | null }[]> {
+  const out: { name: string; gcCategory: string | null }[] = [];
   let next: string | null = `${SCRYFALL}/cards/search?${new URLSearchParams({ q: query, unique: "cards", order: "name" })}`;
   while (next) {
     if (Date.now() > deadline) throw new Error("Scryfall's card searches took too long; the old table is kept.");
@@ -40,8 +48,8 @@ async function searchCards(f: Fetch, query: string, what: string, deadline: numb
     const r = await f(next, { headers: { "User-Agent": USER_AGENT, Accept: "application/json" }, signal: AbortSignal.timeout(20_000), cache: "no-store" });
     if (r.status === 404) return out; // no card has this tag (any more)
     if (!r.ok) throw new Error(`Scryfall's search for ${what} failed (HTTP ${r.status}).`);
-    const j = (await r.json()) as { data?: { name?: string }[]; has_more?: boolean; next_page?: string };
-    for (const c of j.data ?? []) if (c.name) out.push({ name: c.name });
+    const j = (await r.json()) as { data?: { name?: string; game_changer_category?: string | null }[]; has_more?: boolean; next_page?: string };
+    for (const c of j.data ?? []) if (c.name) out.push({ name: c.name, gcCategory: typeof c.game_changer_category === "string" && c.game_changer_category ? c.game_changer_category : null });
     next = j.has_more && j.next_page ? j.next_page : null;
   }
   return out;
@@ -81,6 +89,7 @@ export async function fetchCardFacts(f: Fetch = scryFetch, deadline = Date.now()
   for (const c of await searchCards(f, "is:gamechanger", "the Game Changers", deadline)) {
     const r = row(c.name);
     r.gameChanger = true;
+    if (c.gcCategory && !r.tags.includes(GC_TAG_PREFIX + c.gcCategory)) r.tags.push(GC_TAG_PREFIX + c.gcCategory);
     byName.set(nameKey(c.name), r);
   }
   const salt = await fetchSalt(f, deadline);
