@@ -4,8 +4,9 @@
 import type { AccountStore } from "./accounts";
 import type { AiFeature } from "./ailimits";
 import { cleanAiModelChoice, effortOf, savedChoice, startingEffort, type AiModelChoice } from "./aimodels";
-import { accessFor, listModels, type AiAccess } from "./aiprimer";
-import { AI_PROVIDERS, modelOf, type ReasoningEffort } from "./aiprimershared";
+import { accessFor, chatRequest, listModels, type AiAccess } from "./aiprimer";
+import { AI_PROVIDERS, effortLevels, fitEffort, modelOf, modelSettings, type ReasoningEffort } from "./aiprimershared";
+import type { RulesDeps } from "./airules";
 import { EditError } from "./wishlist";
 
 /** Whose key one AI request runs on, the model it asks for and how hard that model may think. */
@@ -40,8 +41,8 @@ async function savedModelOn(access: AiAccess, saved: AiModelChoice): Promise<str
  * one it writes with, whatever the body says. A model the body names is remembered as the feature's choice (since app
  * 1.127 the pickers start on the last one picked, on the website and every phone alike). The thinking level is the body's
  * `effort` (since app 1.136), else the one the feature last asked for, else the feature's default; a level the body
- * names is remembered with the model. Throws the EditError every AI
- * feature shows when there is no key, or when the service asked for isn't set up.
+ * names is remembered with the model. A level the model doesn't have is fitted to the ones it has (an older phone's
+ * Medium is Low on Mistral 5 Flash). Throws the EditError every AI feature shows when there is no key, or when the service asked for isn't set up.
  */
 export async function aiRunFor(
   account: { accountId: number; admin: boolean },
@@ -64,13 +65,24 @@ export async function aiRunFor(
   // key for it, any other account when it is the service its own key belongs to.
   const usable = saved !== null && saved.provider === access.provider ? saved : null;
   const model = own ? modelOf(body.model, fallback) : usable !== null ? await savedModelOn(access, usable) : fallback;
-  const askedEffort = effortOf(body.effort);
+  const levelNamed = effortOf(body.effort);
+  const askedEffort = levelNamed === null ? null : fitEffort(levelNamed, effortLevels(model, feature));
   // An older phone names a model but no level: the level kept from the website stays as it is.
   if (own || askedEffort) {
-    const effort = askedEffort ?? remembered?.effort;
+    const effort = askedEffort ?? (remembered?.effort === undefined ? undefined : startingEffort(remembered, feature, model));
     await remember(store, account.accountId, feature, remembered, cleanAiModelChoice({ provider: access.provider, model, effort }));
   }
-  return { access, model, effort: askedEffort ?? startingEffort(remembered, feature) };
+  return { access, model, effort: askedEffort ?? startingEffort(remembered, feature, model) };
+}
+
+/**
+ * The rules chat's first step for both routes (the AI names the rules the question needs): never streamed to the
+ * screen and always on "low" (more thought there only made it slow and empty, 2026-12-06). Undefined for a model that
+ * answers as well without it.
+ */
+export function rulesPickFor(access: AiAccess, model: string): RulesDeps["pick"] {
+  if (modelSettings(model).skipRulePick) return undefined;
+  return (messages, options) => chatRequest(access, messages, { ...options, model, warnLabel: "rulespick", sessionLabel: "rules" });
 }
 
 /** Keeps [picked] as [feature]'s last choice unless it is the one already kept; a save that fails never stops the request. */

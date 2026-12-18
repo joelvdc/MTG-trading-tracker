@@ -158,15 +158,15 @@ export function cleanPrimer(text: string): string | null {
  * nothing, and then spent all the room on thinking (2026-12-03: mistral-large-4 and glm-5.3-flash wrote nothing in
  * the rules chat), so every feature names a lower level.
  */
-export type ReasoningEffort = "low" | "medium" | "high";
+export type ReasoningEffort = "low" | "medium" | "high" | "max";
 
-/** Every thinking level, lowest first, as the pickers offer them. */
-export const REASONING_EFFORT_LEVELS: ReasoningEffort[] = ["low", "medium", "high"];
+/** Every thinking level, lowest first; which of them a picker offers depends on the model and the feature (effortLevels). */
+export const REASONING_EFFORT_LEVELS: ReasoningEffort[] = ["low", "medium", "high", "max"];
 
 /** What the pickers call each thinking level. */
-export const REASONING_EFFORT_LABELS: Record<ReasoningEffort, string> = { low: "Low", medium: "Medium", high: "High" };
+export const REASONING_EFFORT_LABELS: Record<ReasoningEffort, string> = { low: "Low", medium: "Medium", high: "High", max: "Max" };
 
-/** Whether [value] is one of the three thinking levels a request may name. */
+/** Whether [value] is one of the thinking levels a request may name. */
 export function isReasoningEffort(value: unknown): value is ReasoningEffort {
   return typeof value === "string" && (REASONING_EFFORT_LEVELS as string[]).includes(value);
 }
@@ -177,3 +177,50 @@ export function isReasoningEffort(value: unknown): value is ReasoningEffort {
  * routes' time).
  */
 export const REASONING_EFFORT: Record<"primer" | "rules" | "upgrades", ReasoningEffort> = { primer: "low", rules: "medium", upgrades: "low" };
+
+/** What the website knows about a model's settings; a model it doesn't know gets [UNKNOWN_MODEL]'s. */
+export interface ModelSettings {
+  /** The thinking levels it takes, lowest first. */
+  levels: ReasoningEffort[];
+  /** The only temperature to ask it for; undefined leaves each feature's own. */
+  temperature?: number;
+  /** It thinks on "high" when a request names no level, so a retry must never leave the level out. */
+  highByDefault?: boolean;
+  /** Its rules answers skip the first step that names the rules (lib/airules.ts). */
+  skipRulePick?: boolean;
+}
+
+const UNKNOWN_MODEL: ModelSettings = { levels: ["low", "medium", "high"] };
+
+/**
+ * The models whose settings differ, by what their id holds at any service ("mistral-5-flash", "mistral-5-0-flash",
+ * "deepseek/deepseek-v4.1-flash"). Mistral's and DeepSeek's own model pages say low, high (the default) and max, and
+ * temperature 1.0 (2026-12-18). Mistral 5 Flash spent 24 s on average naming the rules, and its answers were as good
+ * without that step. GLM-5.3 Flash takes low, high and max (2026-12-03).
+ */
+const MODEL_SETTINGS: { id: RegExp; settings: ModelSettings }[] = [
+  { id: /mistral-(5(-0)?-flash|flash-5)/, settings: { levels: ["low", "high", "max"], temperature: 1, highByDefault: true, skipRulePick: true } },
+  { id: /mistral-(5(-0)?-nano|nano-5)/, settings: { levels: ["low", "high", "max"], temperature: 1, highByDefault: true } },
+  { id: /deepseek-v4[.-]1-flash/, settings: { levels: ["low", "high", "max"], temperature: 1, highByDefault: true } },
+  { id: /glm-5[.-]3-flash/, settings: { levels: ["low", "high", "max"], highByDefault: true } },
+];
+
+/** The settings of [model], whichever service's id it is. */
+export function modelSettings(model: string): ModelSettings {
+  return MODEL_SETTINGS.find((m) => m.id.test(model.toLowerCase()))?.settings ?? UNKNOWN_MODEL;
+}
+
+/**
+ * The thinking levels a picker offers for [model] in [feature]. Max is for rules questions only: their answers stream
+ * for up to 270 s, while a primer or a list of upgrades must be whole within 100 s.
+ */
+export function effortLevels(model: string, feature: keyof typeof REASONING_EFFORT): ReasoningEffort[] {
+  const levels = modelSettings(model).levels;
+  return feature === "rules" ? levels : levels.filter((level) => level !== "max");
+}
+
+/** [effort] when it is one of [levels], else the nearest lower one they have: Max becomes High, Medium becomes Low. */
+export function fitEffort(effort: ReasoningEffort, levels: ReasoningEffort[]): ReasoningEffort {
+  const upTo = REASONING_EFFORT_LEVELS.slice(0, REASONING_EFFORT_LEVELS.indexOf(effort) + 1);
+  return upTo.reverse().find((level) => levels.includes(level)) ?? levels[0] ?? "low";
+}

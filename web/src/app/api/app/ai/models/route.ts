@@ -3,16 +3,19 @@
 // default model first. With no ?provider= the list is of the service the ?feature= last wrote with, that model first
 // when the service still offers it (since app 1.127 every use remembers its model: lib/airouteshared.ts).
 import { loggedOut, needStore, phoneAccount } from "@/lib/accountweb";
-import { isAiFeature, savedChoice, startingEffort } from "@/lib/aimodels";
+import { isAiFeature, levelsByModel, savedChoice, startingEffort } from "@/lib/aimodels";
 import { accessFor, listModels } from "@/lib/aiprimer";
+import { AI_PROVIDERS } from "@/lib/aiprimershared";
 import { errorResponse, json } from "@/lib/auth";
 import { EditError } from "@/lib/wishlist";
 
 export const dynamic = "force-dynamic";
 
 /**
- * {models: string[], effort} for the account's service, or the one ?provider= names (the owner's account only); effort
- * is the thinking level the feature last asked for, else its default (since app 1.136).
+ * {models: string[], effort, levels} for the account's service, or the one ?provider= names (the owner's account only).
+ * effort is the thinking level the feature last asked for, else its default (since app 1.136), fitted to the first
+ * model; levels says which ones each model has. A phone that knows Max says ?max=1 (since app 1.138): an older one would
+ * read "max" as no level and fall back to Medium, so it is told "high".
  */
 export async function GET(req: Request) {
   const p = await phoneAccount(req);
@@ -32,7 +35,13 @@ export async function GET(req: Request) {
     const models = await listModels(access);
     // The feature's last model comes first when this is its service's list, so the app starts the picker on it.
     const savedModel = saved !== null && saved.provider === access.provider && models.includes(saved.model) ? saved.model : null;
-    return json({ models: savedModel === null ? models : [savedModel, ...models.filter((m) => m !== savedModel)], effort: startingEffort(saved, feature) });
+    const effort = startingEffort(saved, feature, savedModel ?? models[0] ?? AI_PROVIDERS[access.provider].defaultModel);
+    const knowsMax = new URL(req.url).searchParams.get("max") === "1";
+    return json({
+      models: savedModel === null ? models : [savedModel, ...models.filter((m) => m !== savedModel)],
+      effort: effort === "max" && !knowsMax ? "high" : effort,
+      levels: levelsByModel(models, feature),
+    });
   } catch (e) {
     return errorResponse(e);
   }

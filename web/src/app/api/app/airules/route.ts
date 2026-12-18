@@ -6,8 +6,8 @@ import { loggedOut, needStore, phoneAccount } from "@/lib/accountweb";
 import { finishAiUse, startAiUse } from "@/lib/ailimits";
 import { chatRequest, chatStream } from "@/lib/aiprimer";
 import { withEffort } from "@/lib/aimodels";
-import { aiRunFor } from "@/lib/airouteshared";
-import { answerRules, cleanRulesRequest, type RulesDeps } from "@/lib/airules";
+import { aiRunFor, rulesPickFor } from "@/lib/airouteshared";
+import { answerRules, cleanRulesRequest, logRulesSteps, type RulesDeps } from "@/lib/airules";
 import { rulesReply, streamRulesAnswer } from "@/lib/airulesstream";
 import { errorResponse, json } from "@/lib/auth";
 import { loadCompRules } from "@/lib/comprules";
@@ -29,21 +29,21 @@ export async function POST(req: Request) {
     const request = cleanRulesRequest(body);
     const use = await startAiUse(store, p.account.id, "rules");
     const chatOptions = { model, warnLabel: "rules", sessionLabel: "rules" };
-    // The first step (the AI names the rules the question needs) is never streamed to the screen, and always thinks
-    // "low" whatever level the answer has: more thought there only made it slow and empty (2026-12-06).
     const deps: Omit<RulesDeps, "chat"> = {
       rulesOf,
       fuzzyNamed,
       compRules: () => loadCompRules(),
-      pick: (messages, o) => chatRequest(access, messages, { ...o, model, warnLabel: "rulespick", sessionLabel: "rules" }),
+      pick: rulesPickFor(access, model),
     };
     if (body.stream === true) {
       return streamRulesAnswer(async ({ onStage, onEvent, signal }) => {
         const answer = await answerRules(request, { ...deps, onStage, chat: (messages, o) => chatStream(access, messages, { ...withEffort(o, effort), ...chatOptions }, onEvent, signal) });
+        logRulesSteps(answer, model, effort);
         return rulesReply(answer, model, await finishAiUse(store, use.key, use.used));
       }, req.signal);
     }
     const answer = await answerRules(request, { ...deps, chat: (messages, o) => chatRequest(access, messages, { ...withEffort(o, effort), ...chatOptions }) });
+    logRulesSteps(answer, model, effort);
     return json(rulesReply(answer, model, await finishAiUse(store, use.key, use.used)));
   } catch (e) {
     return errorResponse(e);

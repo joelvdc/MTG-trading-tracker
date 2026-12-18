@@ -3,7 +3,7 @@
 // as its message.
 import type { AccountStore } from "./accounts";
 import { withEffort } from "./aimodels";
-import { AI_PROVIDERS, buildPrompt, cleanPrimer, isAiProvider, REASONING_EFFORT, type AiOptions, type AiProvider, type PrimerInput, type ReasoningEffort } from "./aiprimershared";
+import { AI_PROVIDERS, buildPrompt, cleanPrimer, isAiProvider, modelSettings, REASONING_EFFORT, type AiOptions, type AiProvider, type PrimerInput, type ReasoningEffort } from "./aiprimershared";
 import { USER_AGENT } from "./config";
 import { deckView, syncDecks, type DeckViewExtras } from "./decks";
 import { allCombos, bracketName, comboPiecesText, comboResultText, deckBracket, sections } from "./deckshared";
@@ -390,15 +390,14 @@ export interface ChatRequestOptions {
   temperature?: number;
   /** The model id; the service's default when empty. */
   model: string;
-  /**
-   * How hard a thinking model may think; left out of the request when undefined. A service or model that refuses it
-   * (400 or 422) is asked again with "low", then without it.
-   */
+  /** How hard a thinking model may think; left out of the request when undefined. sendChat says what a refusal does. */
   reasoningEffort?: ReasoningEffort;
   /** What an empty answer's warn line starts with ("aiprimer" for the deck page's primer). */
   warnLabel?: string;
   /** What this request's conversation id starts with ("primer" for the deck page's primer). */
   sessionLabel?: string;
+  /** Stops a chatRequest when the caller no longer waits for it. */
+  signal?: AbortSignal;
 }
 
 /** One chat answer as the service sent it, with the numbers the pages show beside it; nothing is cleaned here. */
@@ -413,6 +412,8 @@ export interface ChatReply {
   reasoningTokens: number | null;
   /** Why the answer ended ("stop", "length"…); null when the service didn't say. */
   finishReason: string | null;
+  /** Seconds until the first word of a streamed answer; left out when it wasn't streamed. */
+  firstTextSeconds?: number;
 }
 
 /**
@@ -427,7 +428,10 @@ export async function chatRequest(
   fetchFn: typeof fetch = fetch,
 ): Promise<ChatReply> {
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), ANSWER_TIMEOUT_MS);
+  const stop = () => controller.abort();
+  if (options.signal?.aborted) stop();
+  options.signal?.addEventListener("abort", stop);
+  const timer = setTimeout(stop, ANSWER_TIMEOUT_MS);
   const startedAt = Date.now();
   try {
     const res = await sendChat(access, messages, options, false, controller.signal, fetchFn);
@@ -442,6 +446,7 @@ export async function chatRequest(
     return finishReply(access, readAnswer(raw), res.status, contentType, raw.length, options, startedAt);
   } finally {
     clearTimeout(timer);
+    options.signal?.removeEventListener("abort", stop);
   }
 }
 
@@ -459,8 +464,10 @@ function chatBody(access: AiAccess, messages: ChatMessage[], options: ChatReques
 
 /**
  * Sends one chat and answers the service's ok response (its body not read yet), or throws the EditError a page shows. A
- * 400 or 422 to a request that named a thinking level is asked again with "low", then without a level: a model that
- * takes only some levels, or a service that doesn't know `reasoning_effort`, still answers.
+ * refused request (400 or 422) is asked again: without its temperature but on the same thinking level when the service
+ * says the temperature is the reason; else on "low", then without a level, for a model that takes only some levels or a
+ * service that doesn't know `reasoning_effort`; and when all that fails, the same levels once more without a
+ * temperature. A model that thinks on "high" when no level is named is never asked without one (modelSettings).
  */
 async function sendChat(
   access: AiAccess,
@@ -471,10 +478,13 @@ async function sendChat(
   fetchFn: typeof fetch,
 ): Promise<Response> {
   const service = SERVICES[access.provider];
-  // The levels to try in turn: the one asked for, then "low" (glm-5.3-flash takes only low, high and max: 2026-12-03),
-  // then none at all (a model that knows no thinking level).
+  const settings = modelSettings(options.model || AI_PROVIDERS[access.provider].defaultModel);
+  if (settings.temperature !== undefined) options = { ...options, temperature: settings.temperature };
+  // The levels to try in turn: the one asked for, "low", then none at all (a model that knows no thinking level).
   const asked = options.reasoningEffort;
-  const levels: (ReasoningEffort | undefined)[] = asked === undefined ? [undefined] : asked === "low" ? ["low", undefined] : [asked, "low", undefined];
+  const all: (ReasoningEffort | undefined)[] = asked === undefined ? [undefined] : asked === "low" ? ["low", undefined] : [asked, "low", undefined];
+  const usable = settings.highByDefault && asked !== undefined ? all.filter((level) => level !== undefined) : all;
+  let levels = [...usable];
   let effort = levels.shift();
   for (;;) {
     let res: Response;
@@ -499,19 +509,26 @@ async function sendChat(
     if (res.ok) return res;
     if (res.status === 400 || res.status === 422) {
       const why = await refusalText(res);
-      if (effort !== undefined) {
+      const label = options.warnLabel ?? "aichat";
+      const temperatureRefused = options.temperature !== undefined && /temperature/i.test(why);
+      if (levels.length > 0 && !temperatureRefused) {
         const next = levels.shift();
-        console.warn(`${options.warnLabel ?? "aichat"}: ${res.status} with reasoning_effort ${effort} on ${options.model}; asking again with ${next ?? "none"}: ${why}`);
+        console.warn(`${label}: ${res.status} with reasoning_effort ${effort} on ${options.model}; asking again with ${next ?? "none"}: ${why}`);
         effort = next;
         continue;
       }
-      // Some reasoning models take no temperature (mistral-5-flash refused every level, 2026-12-17): once more without.
       if (options.temperature !== undefined) {
-        console.warn(`${options.warnLabel ?? "aichat"}: ${res.status} on ${options.model}; asking again without a temperature: ${why}`);
+        // Some reasoning models take no temperature. When that was the stated reason the level stays as it is; when the
+        // reason wasn't told, every level is tried again without one.
+        console.warn(`${label}: ${res.status} on ${options.model}; asking again without a temperature: ${why}`);
         options = { ...options, temperature: undefined };
+        if (!temperatureRefused) {
+          levels = [...usable];
+          effort = levels.shift();
+        }
         continue;
       }
-      console.warn(`${options.warnLabel ?? "aichat"}: ${res.status} on ${options.model}: ${why}`);
+      console.warn(`${label}: ${res.status} on ${options.model}: ${why}`);
     }
     throw statusError(res.status, access);
   }
@@ -611,6 +628,7 @@ export async function chatStream(
     const decoder = new TextDecoder();
     let buffer = "";
     let bodyLength = 0;
+    let firstTextAt: number | null = null;
     /** Reads one `data:` line of the stream into the answer, telling what it carried. */
     const readLine = (line: string) => {
       const data = /^\s*data:\s?(.*)$/.exec(line);
@@ -633,6 +651,7 @@ export async function chatStream(
         onEvent({ kind: "thinking" });
       }
       if (pieces.text !== "") {
+        firstTextAt ??= Date.now();
         answer.text += pieces.text;
         onEvent({ kind: "text", text: pieces.text });
       }
@@ -658,7 +677,8 @@ export async function chatStream(
       if (controller.signal.aborted) throw new EditError(signal?.aborted ? "Stopped." : "The AI took too long; try again.");
       throw new EditError("The AI stopped answering; try again.");
     }
-    return finishReply(access, answer, res.status, contentType, bodyLength, options, startedAt);
+    const reply = finishReply(access, answer, res.status, contentType, bodyLength, options, startedAt);
+    return firstTextAt === null ? reply : { ...reply, firstTextSeconds: Math.round((firstTextAt - startedAt) / 100) / 10 };
   } finally {
     clearTimeout(total);
     clearTimeout(idle);

@@ -19,8 +19,8 @@ export const PICK_MAX_RULES = 12;
 /** …in an answer of at most this many tokens (a thinking model's reasoning counts too; DeepSeek thought past 4,000 at
  * "low" on 2026-12-06, and 8,000 is about what it writes within the time below)… */
 export const PICK_MAX_TOKENS = 8_000;
-/** …within this time; after it the answer is written with the usual picks only. */
-export const PICK_TIMEOUT_MS = 30_000;
+/** …within this time; after it the request is stopped and the answer is written with the usual picks only. */
+export const PICK_TIMEOUT_MS = 12_000;
 /** How many of the newest earlier messages the first step sees, so a follow-up question finds its rules too. */
 export const PICK_HISTORY = 4;
 
@@ -39,6 +39,8 @@ export interface RulesChatResult {
   outputTokens: number | null;
   /** The tokens spent thinking, when the model reports them; null otherwise. */
   reasoningTokens: number | null;
+  /** Seconds until the answer's first word, when it streamed. */
+  firstTextSeconds?: number;
 }
 
 /** What the rules chat needs from outside, handed in so the tests can fake it. */
@@ -53,9 +55,9 @@ export interface RulesDeps {
   chat: (messages: RulesChatMessage[], options: { maxTokens: number; temperature: number; reasoningEffort: ReasoningEffort }) => Promise<RulesChatResult>;
   /**
    * The first step's request, never streamed to the screen (lib/aiprimer.ts's chatRequest); without it the rules are
-   * picked from the fixed lists only.
+   * picked from the fixed lists only. Its signal stops it when the answer no longer waits for it.
    */
-  pick?: (messages: RulesChatMessage[], options: { maxTokens: number; temperature: number; reasoningEffort: ReasoningEffort }) => Promise<RulesChatResult>;
+  pick?: (messages: RulesChatMessage[], options: { maxTokens: number; temperature: number; reasoningEffort: ReasoningEffort; signal: AbortSignal }) => Promise<RulesChatResult>;
   /** Hears each step as it starts, for a streamed answer's status line; nothing listens when undefined. */
   onStage?: (stage: RulesStage) => void;
 }
@@ -84,13 +86,26 @@ export interface RulesAnswer {
   effective: string | null;
   /** Whether the answer had to go without the Comprehensive Rules (the copy is missing). */
   rulesMissing: boolean;
+  /** How long each step took, for the logs only. */
+  steps: RulesSteps;
+}
+
+/** How long each step of one answer took, in seconds. */
+export interface RulesSteps {
+  cards: number;
+  /** Reading the kept rules and, for the models that do it, the AI naming the ones it needs. */
+  rules: number;
+  /** Until the answer's first word; null when it didn't stream. */
+  firstText: number | null;
+  answer: number;
 }
 
 const SYSTEM_PROMPT = [
   "You are a Magic: The Gathering rules expert answering a rules question at the table.",
   "Base your answer on the given Oracle texts, the Scryfall rulings and the Comprehensive Rules excerpts; never invent card text.",
   "When the excerpts don't settle it, say what is uncertain.",
-  "Start with a one-line short answer in bold (**Yes.**, **No.**, **It depends.** or a short sentence), then explain step by step.",
+  "Start with a one-line short answer in bold (**Yes.**, **No.**, **It depends.** or a short sentence), then give only the steps that decide it, each in one or two sentences.",
+  "Keep it under about 150 words unless the question has several parts, and don't repeat card texts or rules in full.",
   'End with a line "Rules: " listing the rule numbers you relied on.',
   "Write card names from the list in double square brackets exactly as given, like [[Sol Ring]].",
   'Write plain text with only # or ## headings, lines starting with "- " and **bold**; no tables, links, HTML or code blocks.',
@@ -227,11 +242,15 @@ export function buildPickMessages(cards: RulesCard[], request: RulesRequest): Ru
  */
 async function askedRules(cards: RulesCard[], request: RulesRequest, cr: CompRules, pick: NonNullable<RulesDeps["pick"]>): Promise<string[]> {
   let timer: ReturnType<typeof setTimeout> | undefined;
+  const stop = new AbortController();
   try {
     const late = new Promise<never>((_, reject) => {
-      timer = setTimeout(() => reject(new Error("late")), PICK_TIMEOUT_MS);
+      timer = setTimeout(() => {
+        reject(new Error("late"));
+        stop.abort();
+      }, PICK_TIMEOUT_MS);
     });
-    const reply = await Promise.race([pick(buildPickMessages(cards, request), { maxTokens: PICK_MAX_TOKENS, temperature: 0, reasoningEffort: "low" }), late]);
+    const reply = await Promise.race([pick(buildPickMessages(cards, request), { maxTokens: PICK_MAX_TOKENS, temperature: 0, reasoningEffort: "low", signal: stop.signal }), late]);
     return askedRuleNumbers(cr, reply.text, PICK_MAX_RULES);
   } catch {
     return [];
@@ -255,13 +274,25 @@ function questionParts(cards: RulesCard[], request: RulesRequest): string[] {
   return parts;
 }
 
+/** The seconds between two moments, to one decimal. */
+function secondsBetween(from: number, to: number): number {
+  return Math.round((to - from) / 100) / 10;
+}
+
+/** One line in the logs saying where an answer's time went: never the question, the cards or the answer. */
+export function logRulesSteps(answer: RulesAnswer, model: string, effort: ReasoningEffort): void {
+  console.info(`rules steps: ${JSON.stringify({ model, effort, ...answer.steps, outputTokens: answer.outputTokens, reasoningTokens: answer.reasoningTokens })}`);
+}
+
 /**
  * One rules answer: the cards looked up, the rules their texts and the situation touch quoted, the question asked, and
  * the answer cleaned for the chat. Throws an EditError when a card can't be found or the answer comes back empty.
  */
 export async function answerRules(request: RulesRequest, deps: RulesDeps): Promise<RulesAnswer> {
+  const startedAt = Date.now();
   deps.onStage?.("cards");
   const cards = await rulesCardsFor(request, deps);
+  const cardsAt = Date.now();
   deps.onStage?.("rules");
   // A missing copy is not an error: the answer says what it can and the screen says the rules are missing.
   const cr = await deps.compRules().catch(() => null);
@@ -269,6 +300,7 @@ export async function answerRules(request: RulesRequest, deps: RulesDeps): Promi
   const asked = cr && deps.pick ? await askedRules(cards, request, cr, deps.pick) : [];
   const excerpts = cr ? pickRules(cr, cards.flatMap((c) => c.rules.faces.map((f) => f.oracleText)), [...new Set(request.cards.map((c) => c.zone))], request.situation, asked) : [];
   const messages = buildRulesMessages(cards, request, excerpts, cr?.effective ?? null);
+  const rulesAt = Date.now();
   deps.onStage?.("thinking");
   const answer = await deps.chat(messages, { maxTokens: RULES_MAX_TOKENS, temperature: RULES_TEMPERATURE, reasoningEffort: REASONING_EFFORT.rules });
   const text = cleanPrimer(answer.text);
@@ -281,5 +313,6 @@ export async function answerRules(request: RulesRequest, deps: RulesDeps): Promi
     rules: excerpts.map((e) => e.number),
     effective: cr?.effective ?? null,
     rulesMissing: cr === null,
+    steps: { cards: secondsBetween(startedAt, cardsAt), rules: secondsBetween(cardsAt, rulesAt), firstText: answer.firstTextSeconds ?? null, answer: answer.seconds },
   };
 }

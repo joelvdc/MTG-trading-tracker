@@ -3,7 +3,7 @@
 // row per account and feature, like the daily limits in ai_limits (lib/ailimits.ts). Server only.
 import type { AccountStore } from "./accounts";
 import type { AiFeature } from "./ailimits";
-import { isAiProvider, isReasoningEffort, REASONING_EFFORT, type AiProvider, type ReasoningEffort } from "./aiprimershared";
+import { effortLevels, fitEffort, isAiProvider, isReasoningEffort, REASONING_EFFORT, type AiProvider, type ReasoningEffort } from "./aiprimershared";
 
 /**
  * One feature's saved default model: the service, the model id it writes with and, since app 1.136, the thinking level
@@ -15,28 +15,33 @@ export interface AiModelChoice {
   effort?: ReasoningEffort;
 }
 
-/**
- * [value] when it names one of the thinking levels a picker offers (REASONING_EFFORT_LEVELS), else null. "max" is not
- * one: it can think past the routes' time limits (Mistral 5 Flash took 5 minutes on one rules question, 2026-12-17).
- */
+/** [value] when it names a thinking level, else null; effortLevels says which of them a model takes. */
 export function effortOf(value: unknown): ReasoningEffort | null {
   return isReasoningEffort(value) ? value : null;
 }
 
-/** The level [feature]'s picker starts on: the one it last asked for, else the feature's own default. */
-export function startingEffort(saved: AiModelChoice | null, feature: AiFeature): ReasoningEffort {
-  return saved?.effort ?? REASONING_EFFORT[feature];
+/**
+ * The level [feature] starts on with [model]: the one it last asked for, else the feature's own default, fitted to the
+ * levels the model has (a saved Medium is Low on a model without it).
+ */
+export function startingEffort(saved: AiModelChoice | null, feature: AiFeature, model: string): ReasoningEffort {
+  return fitEffort(saved?.effort ?? REASONING_EFFORT[feature], effortLevels(model, feature));
+}
+
+/** The thinking levels of each of [models] in [feature], by model id, as the model lists send them to the pickers. */
+export function levelsByModel(models: string[], feature: AiFeature): Record<string, ReasoningEffort[]> {
+  return Object.fromEntries(models.map((model) => [model, effortLevels(model, feature)]));
 }
 
 /** The most room any answer gets, also on "high". */
 const MOST_TOKENS = 32_000;
 
 /**
- * A chat's options at thinking level [effort]: on "high" the answer gets twice the room (at most [MOST_TOKENS]), because
+ * A chat's options at thinking level [effort]: on "high" the answer gets twice the room (at most [MOST_TOKENS]) and on "max" all of it, because
  * the thinking counts against max_tokens and could otherwise use it all before a word of the answer is written.
  */
 export function withEffort<T extends { maxTokens: number }>(options: T, effort: ReasoningEffort): T & { reasoningEffort: ReasoningEffort } {
-  const maxTokens = effort === "high" ? Math.min(options.maxTokens * 2, MOST_TOKENS) : options.maxTokens;
+  const maxTokens = effort === "max" ? MOST_TOKENS : effort === "high" ? Math.min(options.maxTokens * 2, MOST_TOKENS) : options.maxTokens;
   return { ...options, maxTokens, reasoningEffort: effort };
 }
 

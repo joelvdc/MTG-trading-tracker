@@ -3,7 +3,7 @@
 // model first. With no ?provider= the picker starts on the service the ?feature= last wrote with, and on that model when
 // the service still offers it (since app 1.127 every use remembers its model: lib/airouteshared.ts).
 import { accountStore } from "@/lib/accounts";
-import { isAiFeature, savedChoice, startingEffort } from "@/lib/aimodels";
+import { isAiFeature, levelsByModel, savedChoice, startingEffort } from "@/lib/aimodels";
 import { accessFor, listModels, websiteServices } from "@/lib/aiprimer";
 import { AI_PROVIDERS, DEFAULT_MODEL } from "@/lib/aiprimershared";
 import { currentAccount, json } from "@/lib/auth";
@@ -22,12 +22,10 @@ export async function GET(req: Request) {
   const asked = new URL(req.url).searchParams.get("feature");
   const feature = isAiFeature(asked) ? asked : "primer";
   const saved = await savedChoice(store, a.accountId, feature);
-  // The thinking level the picker starts on: the feature's last, else its default (since app 1.136).
-  const effort = startingEffort(saved, feature);
   // The saved service is the one the dialog starts on; accessFor ignores it for another account, whose own key decides.
   const access = await accessFor(a, store, Date.now(), wanted ?? saved?.provider ?? null);
   // The dialog then asks the account to save a key, or says the website has none that the owner's account could use.
-  if (!access) return json({ configured: false, needsKey: !a.admin, models: [], defaultModel: DEFAULT_MODEL, effort });
+  if (!access) return json({ configured: false, needsKey: !a.admin, models: [], defaultModel: DEFAULT_MODEL, effort: startingEffort(saved, feature, DEFAULT_MODEL) });
   const defaultModel = AI_PROVIDERS[access.provider].defaultModel;
   const provider = AI_PROVIDERS[access.provider].label;
   // Which service this list is, and (for the owner's account) every service it can switch between.
@@ -39,17 +37,20 @@ export async function GET(req: Request) {
   const lastFirst = (models: string[]): string[] => (savedModel !== null && models.includes(savedModel) ? [savedModel, ...models.filter((m) => m !== savedModel)] : models);
   try {
     const models = lastFirst(await listModels(access));
+    const startsOn = savedModel !== null && models.includes(savedModel) ? savedModel : defaultModel;
     return json({
       configured: true,
       needsKey: false,
       provider,
       models,
       // What the picker starts on (the feature's last model), and the service's own default.
-      defaultModel: savedModel !== null && models.includes(savedModel) ? savedModel : defaultModel,
+      defaultModel: startsOn,
       serviceDefault: defaultModel,
       service,
       services,
-      effort,
+      // The thinking level the picker starts on, and the levels each model has (since app 1.138).
+      effort: startingEffort(saved, feature, startsOn),
+      levels: levelsByModel(models, feature),
     });
   } catch (e) {
     // The dialog can still offer the default model, and says why the list isn't there.
@@ -62,7 +63,8 @@ export async function GET(req: Request) {
       serviceDefault: defaultModel,
       service,
       services,
-      effort,
+      effort: startingEffort(saved, feature, defaultModel),
+      levels: levelsByModel([defaultModel], feature),
       error: e instanceof Error ? e.message : "The AI isn't reachable right now.",
     });
   }
