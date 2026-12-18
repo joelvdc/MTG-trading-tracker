@@ -406,23 +406,24 @@ describe("a rules question", () => {
     expect(calls).toHaveLength(2);
     const pick = sent(calls[0]);
     expect(pick.max_tokens).toBe(8000);
-    expect(pick.temperature).toBe(0);
+    // DeepSeek is asked for at its own temperature, whatever the feature would like (1.138).
+    expect(pick.temperature).toBe(1);
     expect((pick as unknown as Record<string, unknown>).reasoning_effort).toBe("low");
     expect(headerOf(calls[0], "x-opencode-session")).toMatch(/^rules-/);
     expect(pick.messages[1].content).toContain("Card: Sol Ring");
     expect(pick.messages[1].content).not.toContain("Comprehensive Rules excerpts");
     calls.shift();
 
-    // Then the answer, with the rules chat's own room and temperature, and the card and the excerpts in it.
+    // Then the answer, with the rules chat's own room, and the card and the excerpts in it.
     expect(calls[0].url).toBe("https://opencode.ai/inference/go/openai/v1/chat/completions");
     expect(headerOf(calls[0], "Authorization")).toBe(`Bearer ${WEBSITE_KEY}`);
     expect(headerOf(calls[0], "x-opencode-session")).toMatch(/^rules-/);
     const request = sent(calls[0]);
     expect(request.model).toBe(AI_PROVIDERS["opencode-go"].defaultModel);
     expect(request.max_tokens).toBe(16000);
-    expect(request.temperature).toBe(0.2);
-    // A thinking model is asked to think at a medium level, or it spends all its room on thinking (1.127).
-    expect((request as unknown as Record<string, unknown>).reasoning_effort).toBe("medium");
+    expect(request.temperature).toBe(1);
+    // DeepSeek has no medium level, so the rules chat's default is low on it (1.138).
+    expect((request as unknown as Record<string, unknown>).reasoning_effort).toBe("low");
     expect(request.messages.map((m) => m.role)).toEqual(["system", "user"]);
     expect(request.messages[1].content).toContain("Card: Sol Ring — where: Battlefield, controller: Mine");
     expect(request.messages[1].content).toContain("{T}: Add {C}{C}.");
@@ -502,33 +503,58 @@ describe("a rules question", () => {
     expect(sent(second[0]) as unknown as Record<string, unknown>).toMatchObject({ max_tokens: 32_000, reasoning_effort: "high" });
   });
 
-  it("steps down to a low thinking level when the model refuses medium (glm-5.3-flash)", async () => {
+  it("steps down to a low thinking level when an unknown model refuses medium", async () => {
     vi.spyOn(console, "warn").mockImplementation(() => undefined);
     const { fn, calls } = fakeFetch((_url, init) =>
       (JSON.parse(String(init.body)) as Record<string, unknown>).reasoning_effort === "medium" ? jsonBody({ message: "reasoning_effort 'medium' is not supported" }, 400) : chatAnswer("**Yes.** Fine.\n\nRules: 110.4"),
     );
     vi.stubGlobal("fetch", fn);
 
-    expect((await rulesCall(question(), ownerToken)).status).toBe(200);
+    expect((await rulesCall(question({ model: "some-model" }), ownerToken)).status).toBe(200);
     // The first step asks for low from the start; the answer asks for medium, then low.
     expect(calls).toHaveLength(3);
     expect((sent(calls[1]) as unknown as Record<string, unknown>).reasoning_effort).toBe("medium");
     expect((sent(calls[2]) as unknown as Record<string, unknown>).reasoning_effort).toBe("low");
   });
 
-  it("asks once more without a temperature when the model refuses even without a level (mistral-5-flash, 1.136)", async () => {
+  it("answers straight away on Mistral 5 Flash, at its own temperature and the level asked for (1.138)", async () => {
+    const { fn, calls } = fakeFetch(() => chatAnswer("**Yes.** Fine.\n\nRules: 110.4"));
+    vi.stubGlobal("fetch", fn);
+    const info = vi.spyOn(console, "info").mockImplementation(() => undefined);
+
+    expect((await rulesCall(question({ model: "mistral-5-flash", effort: "max" }), ownerToken)).status).toBe(200);
+    expect(calls).toHaveLength(1);
+    expect(sent(calls[0]) as unknown as Record<string, unknown>).toMatchObject({ model: "mistral-5-flash", temperature: 1, reasoning_effort: "max", max_tokens: 32_000 });
+    // One line in the logs says where the time went, without a word of the question or the answer.
+    const line = info.mock.calls.map((c) => String(c[0])).find((l) => l.startsWith("rules steps: "))!;
+    expect(JSON.parse(line.slice("rules steps: ".length))).toMatchObject({ model: "mistral-5-flash", effort: "max", firstText: null });
+    expect(line).not.toContain("Sol Ring");
+  });
+
+  it("never asks a model that thinks high by default without a level", async () => {
+    vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    const { fn, calls } = fakeFetch(() => jsonBody({ message: "no" }, 400));
+    vi.stubGlobal("fetch", fn);
+
+    expect((await rulesCall(question({ model: "mistral-5-flash", effort: "high" }), ownerToken)).status).toBe(400);
+    const tried = calls.map((c) => sent(c) as unknown as Record<string, unknown>).map((b) => [b.reasoning_effort, b.temperature]);
+    expect(tried).toEqual([["high", 1], ["low", 1], ["high", undefined], ["low", undefined]]);
+  });
+
+  it("keeps the thinking level when the model refuses the temperature", async () => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
     const { fn, calls } = fakeFetch((_url, init) =>
       "temperature" in (JSON.parse(String(init.body)) as Record<string, unknown>) ? jsonBody({ message: "temperature is not supported" }, 400) : chatAnswer("**Yes.** Fine.\n\nRules: 110.4"),
     );
     vi.stubGlobal("fetch", fn);
 
-    const answer = await rulesCall(question(), ownerToken);
+    const answer = await rulesCall(question({ model: "mistral-5-flash", effort: "high" }), ownerToken);
     expect(answer.status).toBe(200);
     expect(((await answer.json()) as RulesAnswer).text).toBe("**Yes.** Fine.\n\nRules: 110.4");
+    expect(calls).toHaveLength(2);
     const last = sent(calls[calls.length - 1]) as unknown as Record<string, unknown>;
     expect(last).not.toHaveProperty("temperature");
-    expect(last).not.toHaveProperty("reasoning_effort");
+    expect(last.reasoning_effort).toBe("high");
     // The logs say why the service refused.
     expect(warn.mock.calls.some((c) => String(c[0]).includes("temperature is not supported"))).toBe(true);
   });
@@ -540,7 +566,7 @@ describe("a rules question", () => {
     );
     vi.stubGlobal("fetch", fn);
 
-    const answer = await rulesCall(question(), ownerToken);
+    const answer = await rulesCall(question({ model: "some-model" }), ownerToken);
     expect(answer.status).toBe(200);
     expect(((await answer.json()) as RulesAnswer).text).toBe("**Yes.** Fine.\n\nRules: 110.4");
     // The first step: low, then none; the answer: medium, low, then none.
@@ -624,7 +650,7 @@ describe("upgrades from my cards", () => {
     expect(calls).toHaveLength(1);
     const request = sent(calls[0]);
     expect(request.max_tokens).toBe(8000);
-    expect(request.temperature).toBe(0.4);
+    expect(request.temperature).toBe(1);
     expect(request.messages[1].content).toContain("Vohar Danse");
     expect(request.messages[1].content).toContain("Rhystic Study");
     expect(request.messages[1].content).toContain("More draw");
@@ -701,7 +727,7 @@ describe("AI recommendations", () => {
     expect(calls).toHaveLength(1);
     const request = sent(calls[0]);
     expect(request.max_tokens).toBe(8000);
-    expect(request.temperature).toBe(0.5);
+    expect(request.temperature).toBe(1);
     expect(request.messages[1].content).toContain("More draw");
     expect((await store.job(dayKey("aiupgrades", OWNER_ID)))!.info).toEqual({ count: 1 });
   });

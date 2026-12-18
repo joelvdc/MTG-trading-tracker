@@ -14,12 +14,13 @@ vi.mock("@/lib/auth", async (importOriginal) => {
 });
 
 import { accountStore, resetMemoryStore, type AccountStore } from "@/lib/accounts";
-import { cleanAiModelChoice, effortOf, savedChoice, startingEffort, withEffort, type AiModelChoice } from "@/lib/aimodels";
+import { cleanAiModelChoice, effortOf, levelsByModel, savedChoice, startingEffort, withEffort, type AiModelChoice } from "@/lib/aimodels";
 import { forgetModelLists, sealAiKey } from "@/lib/aiprimer";
-import { AI_PROVIDERS, DEFAULT_MODEL } from "@/lib/aiprimershared";
+import { AI_PROVIDERS, DEFAULT_MODEL, effortLevels, fitEffort, modelSettings } from "@/lib/aiprimershared";
 import { aiRunFor } from "@/lib/airouteshared";
 import { GET as keyGet, POST as keyPost } from "@/app/api/account/aikey/route";
 import { GET as modelsGet } from "@/app/api/ai/models/route";
+import { GET as phoneModelsGet } from "@/app/api/app/ai/models/route";
 import { GET as statusGet } from "@/app/api/app/ai/route";
 import { addDevice } from "@/lib/users";
 
@@ -387,17 +388,36 @@ describe("the thinking level", () => {
       throw new Error("must not be asked");
     });
 
-  it("knows low, medium and high only", () => {
-    expect(["low", "medium", "high"].map(effortOf)).toEqual(["low", "medium", "high"]);
-    for (const other of ["max", "none", "HIGH", "", null, undefined, 2]) expect(effortOf(other)).toBeNull();
+  it("knows low, medium, high and max only", () => {
+    expect(["low", "medium", "high", "max"].map(effortOf)).toEqual(["low", "medium", "high", "max"]);
+    for (const other of ["none", "HIGH", "", null, undefined, 2]) expect(effortOf(other)).toBeNull();
   });
 
   it("starts on the feature's last level, else its default", () => {
-    expect(startingEffort(null, "rules")).toBe("medium");
-    expect(startingEffort(null, "primer")).toBe("low");
-    expect(startingEffort(null, "upgrades")).toBe("low");
-    expect(startingEffort({ provider: "mistral", model: "m" }, "rules")).toBe("medium");
-    expect(startingEffort({ provider: "mistral", model: "m", effort: "high" }, "rules")).toBe("high");
+    expect(startingEffort(null, "rules", "m")).toBe("medium");
+    expect(startingEffort(null, "primer", "m")).toBe("low");
+    expect(startingEffort(null, "upgrades", "m")).toBe("low");
+    expect(startingEffort({ provider: "mistral", model: "m" }, "rules", "m")).toBe("medium");
+    expect(startingEffort({ provider: "mistral", model: "m", effort: "high" }, "rules", "m")).toBe("high");
+  });
+
+  it("is fitted to the model: no Medium on Mistral 5 Flash and DeepSeek, and Max for rules questions only (1.138)", () => {
+    for (const id of ["mistral-5-flash", "mistral-5-0-flash", "mistral-flash-5-0", "deepseek-v4.1-flash", "deepseek-v4-1-flash-1017", "deepseek/deepseek-v4.1-flash", "zai-glm-5-3-flash"]) {
+      expect(effortLevels(id, "rules")).toEqual(["low", "high", "max"]);
+      expect(effortLevels(id, "primer")).toEqual(["low", "high"]);
+      expect(startingEffort(null, "rules", id)).toBe("low");
+      expect(startingEffort({ provider: "mistral", model: id, effort: "medium" }, "rules", id)).toBe("low");
+      expect(startingEffort({ provider: "mistral", model: id, effort: "max" }, "rules", id)).toBe("max");
+    }
+    expect(effortLevels("mistral-large-4", "rules")).toEqual(["low", "medium", "high"]);
+    expect(fitEffort("max", ["low", "medium", "high"])).toBe("high");
+    expect(fitEffort("low", ["high"])).toBe("high");
+    expect(levelsByModel(["mistral-5-flash", "mistral-large-4"], "upgrades")).toEqual({ "mistral-5-flash": ["low", "high"], "mistral-large-4": ["low", "medium", "high"] });
+  });
+
+  it("skips naming the rules on Mistral 5 Flash only", () => {
+    expect(["mistral-5-flash", "mistral-5-0-flash"].map((m) => modelSettings(m).skipRulePick)).toEqual([true, true]);
+    for (const id of ["mistral-5-nano", "mistral-large-4", "deepseek-v4-1-flash-1017"]) expect(modelSettings(id).skipRulePick).toBeUndefined();
   });
 
   it("gives an answer on high twice the room, at most 32,000 tokens", () => {
@@ -406,11 +426,12 @@ describe("the thinking level", () => {
     expect(withEffort({ maxTokens: 8000 }, "high")).toEqual({ maxTokens: 16_000, reasoningEffort: "high" });
     expect(withEffort({ maxTokens: 16_000 }, "high").maxTokens).toBe(32_000);
     expect(withEffort({ maxTokens: 20_000 }, "high").maxTokens).toBe(32_000);
+    expect(withEffort({ maxTokens: 8_000 }, "max")).toEqual({ maxTokens: 32_000, reasoningEffort: "max" });
   });
 
-  it("is kept with a cleaned choice only when it is one of the three", () => {
+  it("is kept with a cleaned choice only when it is a level", () => {
     expect(cleanAiModelChoice({ provider: "mistral", model: "m", effort: "high" })).toEqual({ provider: "mistral", model: "m", effort: "high" });
-    expect(cleanAiModelChoice({ provider: "mistral", model: "m", effort: "max" })).toEqual({ provider: "mistral", model: "m" });
+    expect(cleanAiModelChoice({ provider: "mistral", model: "m", effort: "most" })).toEqual({ provider: "mistral", model: "m" });
   });
 
   it("is the request's own, and is remembered with the model", async () => {
@@ -432,9 +453,28 @@ describe("the thinking level", () => {
 
   it("falls back to the feature's default for a level it doesn't know", async () => {
     vi.stubGlobal("fetch", never().fn);
-    expect((await aiRunFor(owner, store, { model: "m", effort: "max" }, "rules")).effort).toBe("medium");
+    expect((await aiRunFor(owner, store, { model: "m", effort: "most" }, "rules")).effort).toBe("medium");
     // Nothing about the level was saved, so the remembered choice has none.
     expect((await store.aiModels(OWNER_ID)).rules).toEqual({ provider: "opencode-go", model: "m" });
+  });
+
+  it("is remembered as the level the model really has when an older phone asks for Medium (1.138)", async () => {
+    vi.stubGlobal("fetch", never().fn);
+    expect((await aiRunFor(owner, store, { model: "deepseek-v4.1-flash", effort: "medium" }, "rules")).effort).toBe("low");
+    expect((await store.aiModels(OWNER_ID)).rules).toEqual({ provider: "opencode-go", model: "deepseek-v4.1-flash", effort: "low" });
+    expect((await aiRunFor(owner, store, { model: "deepseek-v4.1-flash", effort: "max" }, "primer")).effort).toBe("high");
+  });
+
+  it("reaches the pickers with each model's levels, and Max only a phone that knows it (1.138)", async () => {
+    asOwner();
+    await store.setAiModel(OWNER_ID, "rules", { provider: "opencode-go", model: "deepseek-v4.1-flash", effort: "max" }, NOW);
+    vi.stubGlobal("fetch", modelList(["deepseek-v4.1-flash", "other-model"]).fn);
+    const levels = { "deepseek-v4.1-flash": ["low", "high", "max"], "other-model": ["low", "medium", "high"] };
+    expect(await (await modelsGet(new Request("http://localhost/api/ai/models?feature=rules"))).json()).toMatchObject({ effort: "max", levels });
+    const phone = async (query: string) =>
+      (await phoneModelsGet(new Request(`http://localhost/api/app/ai/models?feature=rules${query}`, { headers: { Authorization: `Bearer ${ownerToken}` } }))).json();
+    expect(await phone("&max=1")).toMatchObject({ effort: "max", levels });
+    expect(await phone("")).toMatchObject({ effort: "high" });
   });
 
   it("is what the website's picker starts on", async () => {

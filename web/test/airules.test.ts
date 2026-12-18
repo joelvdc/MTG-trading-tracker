@@ -479,7 +479,7 @@ describe("the AI naming the rules first", () => {
     const answer = await answerRules(question({ history: [{ role: "user", content: "Earlier question." }] }), deps("614.12, 123.4"));
     expect(calls.map((c) => c.kind)).toEqual(["pick", "chat"]);
     const pick = calls[0];
-    expect(pick.options).toEqual({ maxTokens: 8_000, temperature: 0, reasoningEffort: "low" });
+    expect(pick.options).toMatchObject({ maxTokens: 8_000, temperature: 0, reasoningEffort: "low" });
     expect(pick.messages[0].content).toContain("only the rule numbers");
     expect(pick.messages[0].content).toContain("Don't work out the answer");
     expect(pick.messages[1].content).toBe("Earlier question.");
@@ -501,11 +501,17 @@ describe("the AI naming the rules first", () => {
     expect(nothing.rules).toContain("101.1");
   });
 
-  it("stops waiting for the first step after its time", async () => {
+  it("stops waiting for the first step after its time, and stops its request", async () => {
     vi.useFakeTimers();
     const pending = answerRules(question(), deps(() => new Promise<never>(() => {})));
-    await vi.advanceTimersByTimeAsync(PICK_TIMEOUT_MS + 10);
+    await vi.advanceTimersByTimeAsync(PICK_TIMEOUT_MS - 10);
+    const signal = (calls[0].options as unknown as { signal: AbortSignal }).signal;
+    expect(signal.aborted).toBe(false);
+    await vi.advanceTimersByTimeAsync(20);
     const answer = await pending;
+    expect(signal.aborted).toBe(true);
+    // The wait shows in the step times the logs get.
+    expect(answer.steps).toEqual({ cards: 0, rules: 12, firstText: null, answer: 3 });
     expect(calls.map((c) => c.kind)).toEqual(["pick", "chat"]);
     expect(answer.rules).toContain("101.1");
   });
