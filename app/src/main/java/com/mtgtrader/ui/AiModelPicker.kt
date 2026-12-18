@@ -52,25 +52,50 @@ class AiModelPickerState(val feature: String) {
     /** The thinking level picked: one of [EFFORTS]'s ids, the feature's own default until the website says what it last used. */
     var effort by mutableStateOf(defaultEffort(feature))
 
+    /** Each model's own thinking levels as the website listed them; empty from a website that doesn't say (every model has low, medium and high then). */
+    var levels by mutableStateOf<Map<String, List<String>>>(emptyMap())
+
     /** The service to name in the request: only the owner's account has several to choose from. */
     fun provider(): String? = service?.id.takeIf { services.size > 1 }
 
     /** The model to name in the request, or null so the website picks (its default, or the account's last for the feature). */
     fun modelOrNull(): String? = model.ifBlank { null }
 
-    /** The thinking level to name in the request, or null before there is a model list (the website's own default then). */
-    fun effortOrNull(): String? = effort.takeIf { models.isNotEmpty() }
+    /** The thinking level to name in the request (the picked one, fitted to the model's [efforts]), or null before there is a model list (the website's own default then). */
+    fun effortOrNull(): String? = effortShown().takeIf { models.isNotEmpty() }
+
+    /**
+     * The thinking levels the chosen model has, as [EFFORTS] entries, lowest first: its own from [levels], or low,
+     * medium and high when the website listed none for it.
+     */
+    fun efforts(): List<Pair<String, String>> {
+        val own = levels[model].orEmpty().filter { id -> EFFORTS.any { it.first == id } }
+        val ids = own.ifEmpty { listOf("low", "medium", "high") }
+        return EFFORTS.filter { it.first in ids }
+    }
+
+    /**
+     * The thinking level shown and sent: the picked [effort] when the model has it, else the nearest lower one in
+     * [EFFORTS] order that it has (Max becomes High, Medium becomes Low), else its first level. [effort] itself stays
+     * what was picked, so switching back to a model that has the level shows it again.
+     */
+    fun effortShown(): String {
+        val have = efforts().map { it.first }
+        if (effort in have) return effort
+        val upTo = EFFORTS.map { it.first }.take(EFFORTS.indexOfFirst { it.first == effort } + 1)
+        return upTo.reversed().firstOrNull { it in have } ?: have.firstOrNull() ?: effort
+    }
 
     companion object {
         /** The thinking levels as the website's ids and the app's words, lowest first. */
-        val EFFORTS = listOf("low" to "Low", "medium" to "Medium", "high" to "High")
+        val EFFORTS = listOf("low" to "Low", "medium" to "Medium", "high" to "High", "max" to "Max")
 
         /** The level a feature starts on: rules questions need more thought than primers and upgrades. */
         fun defaultEffort(feature: String): String = if (feature == "rules") "medium" else "low"
     }
 }
 
-/** The level to start on: the website's [said] when it is one of the three, else [feature]'s default. */
+/** The level to start on: the website's [said] when it is one of [AiModelPickerState.EFFORTS], else [feature]'s default. */
 private fun startEffort(feature: String, said: String?): String =
     said?.takeIf { s -> AiModelPickerState.EFFORTS.any { it.first == s } } ?: AiModelPickerState.defaultEffort(feature)
 
@@ -88,6 +113,7 @@ fun rememberAiModelPicker(feature: String): AiModelPickerState {
         state.service = state.services.firstOrNull()
         val offered = runCatching { c.webAi.models(feature, null) }.getOrDefault(AiModelList(emptyList()))
         state.models = offered.models.ifEmpty { listOfNotNull(status?.defaultModel) }
+        state.levels = offered.levels
         state.model = state.models.firstOrNull().orEmpty()
         state.effort = startEffort(feature, offered.effort)
     }
@@ -102,9 +128,10 @@ fun AiModelPickerState.pickService(web: WebAi, scope: CoroutineScope, service: A
     val picker = this
     picker.service = service
     scope.launch {
-        val offered = runCatching { web.models(picker.feature, service.id) }.getOrDefault(AiModelList(emptyList())).models
-        picker.models = offered
-        picker.model = offered.firstOrNull().orEmpty()
+        val offered = runCatching { web.models(picker.feature, service.id) }.getOrDefault(AiModelList(emptyList()))
+        picker.models = offered.models
+        picker.levels = offered.levels
+        picker.model = offered.models.firstOrNull().orEmpty()
         // The thinking level stays as picked: it isn't a service's own.
     }
 }
@@ -128,10 +155,12 @@ fun AiModelPicker(
         }
         if (state.models.isNotEmpty()) {
             DropdownSelector("Model", state.model, state.models, { it }, { state.model = it }, Modifier.fillMaxWidth(), enabled = enabled)
+            // The thinking levels the model has; the shown one is the picked level fitted to them.
+            val efforts = state.efforts()
             DropdownSelector(
                 "Thinking",
-                AiModelPickerState.EFFORTS.firstOrNull { it.first == state.effort } ?: AiModelPickerState.EFFORTS.first(),
-                AiModelPickerState.EFFORTS,
+                efforts.firstOrNull { it.first == state.effortShown() } ?: efforts.first(),
+                efforts,
                 { it.second },
                 { state.effort = it.first },
                 Modifier.fillMaxWidth(),
@@ -143,12 +172,13 @@ fun AiModelPicker(
 
 /**
  * The folded picker's one line (since 1.137): the service's label (only when there is a choice of services), the
- * model and the thinking level's label, as "Mistral · mistral-5-flash · High".
+ * model and the thinking level's label as it is shown (the picked level fitted to the model's own), as
+ * "Mistral · mistral-5-flash · High".
  */
 internal fun aiModelPickerLine(state: AiModelPickerState): String = buildList {
     if (state.services.size > 1) state.service?.let { add(it.label) }
     if (state.model.isNotBlank()) add(state.model)
-    add(AiModelPickerState.EFFORTS.firstOrNull { it.first == state.effort }?.second ?: AiModelPickerState.EFFORTS.first().second)
+    add(AiModelPickerState.EFFORTS.firstOrNull { it.first == state.effortShown() }?.second ?: AiModelPickerState.EFFORTS.first().second)
 }.joinToString(" · ")
 
 /**

@@ -5,6 +5,7 @@ import kotlinx.coroutines.withContext
 import kotlinx.serialization.KSerializer
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
@@ -224,20 +225,38 @@ class WebAccountClient(http: OkHttpClient, private val base: String = BASE) {
 
     /**
      * The models [provider] offers for [feature] (the account's own service when null; "primer", "rules", "upgrades"),
-     * the model the account last wrote that feature with first, then the service's default. Since 1.125.
+     * the model the account last wrote that feature with first, then the service's default, and each model's own
+     * thinking levels when the website lists them. The request carries max=1, so the website knows this app knows the
+     * "max" level. Since 1.125.
      */
     suspend fun aiModels(login: WebLogin, feature: String, provider: String? = null): AiModelList =
         aiJson(
             login,
-            "api/app/ai/models?feature=" + java.net.URLEncoder.encode(feature, "UTF-8") +
+            "api/app/ai/models?feature=" + java.net.URLEncoder.encode(feature, "UTF-8") + "&max=1" +
                 (provider?.let { "&provider=" + java.net.URLEncoder.encode(it, "UTF-8") }.orEmpty()),
         ) { text ->
             val o = json.parseToJsonElement(text).jsonObject
             AiModelList(
                 (o["models"] as? JsonArray).orEmpty().mapNotNull { it.jsonPrimitive.contentOrNull },
                 (o["effort"] as? JsonPrimitive)?.contentOrNull,
+                readLevels(o["levels"]),
             )
         }
+
+    /** The thinking levels this app knows; an answer's others are dropped. */
+    private val knownEfforts = setOf("low", "medium", "high", "max")
+
+    /**
+     * The answer's [levels] object as model to thinking levels, read leniently: a missing or malformed object gives an
+     * empty map, and unknown levels and empty lists are dropped, so a model keeps only the levels this app knows.
+     */
+    private fun readLevels(levels: JsonElement?): Map<String, List<String>> {
+        val obj = levels as? JsonObject ?: return emptyMap()
+        return obj.mapNotNull { (model, value) ->
+            val list = (value as? JsonArray)?.mapNotNull { (it as? JsonPrimitive)?.contentOrNull }?.filter { it in knownEfforts }
+            if (list.isNullOrEmpty()) null else model to list
+        }.toMap()
+    }
 
     /**
      * Encodes an AI request with [bodies], leaving "effort" out when it is null (a website from before the thinking level

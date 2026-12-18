@@ -60,8 +60,8 @@ class WebAiTest {
                 )
                 "/api/app/ai/models" -> answer(
                     200,
-                    if (req.url.queryParameter("feature") == "rules") """{"models":["deepseek-v4.1-flash"],"effort":"high"}"""
-                    else """{"models":["deepseek-v4.1-flash","mistral-large"]}""",
+                    if (req.url.queryParameter("feature") == "rules") """{"models":["deepseek-v4.1-flash"],"effort":"high","levels":{"deepseek-v4.1-flash":["low","high","max"]}}"""
+                    else """{"models":["deepseek-v4.1-flash","mistral-large"],"levels":{"deepseek-v4.1-flash":["low","high","max"],"mistral-large":["low","medium","high"],"mistral-nano":["low","bogus"],"empty-model":[]}}""",
                 )
                 "/api/app/aiprimer" -> answer(
                     200,
@@ -127,11 +127,23 @@ class WebAiTest {
         assertEquals(listOf("deepseek-v4.1-flash", "mistral-large"), primer.models)
         // A website from before the thinking level says none.
         assertNull(primer.effort)
-        // The feature asked for goes in the address, and with it the service; none means the account's own.
+        // Each model's own thinking levels; unknown levels and empty lists are dropped.
+        assertEquals(
+            mapOf(
+                "deepseek-v4.1-flash" to listOf("low", "high", "max"),
+                "mistral-large" to listOf("low", "medium", "high"),
+                "mistral-nano" to listOf("low"),
+            ),
+            primer.levels,
+        )
+        // The feature asked for goes in the address, and with it the service; none means the account's own. max=1
+        // tells the website this app knows the "max" level.
         assertEquals("primer", site.seen.last().url.queryParameter("feature"))
+        assertEquals("1", site.seen.last().url.queryParameter("max"))
         assertNull(site.seen.last().url.queryParameter("provider"))
         client.aiModels(login, "upgrades", "mistral")
         assertEquals("upgrades", site.seen.last().url.queryParameter("feature"))
+        assertEquals("1", site.seen.last().url.queryParameter("max"))
         assertEquals("mistral", site.seen.last().url.queryParameter("provider"))
     }
 
@@ -140,6 +152,16 @@ class WebAiTest {
         val rules = client.aiModels(login, "rules", null)
         assertEquals(listOf("deepseek-v4.1-flash"), rules.models)
         assertEquals("high", rules.effort)
+        assertEquals(mapOf("deepseek-v4.1-flash" to listOf("low", "high", "max")), rules.levels)
+    }
+
+    @Test
+    fun readsNoLevelsFromAWebsiteThatDoesNotSendThem() = runBlocking {
+        // An older website answers no levels at all, or one that isn't an object: no model has its own levels then.
+        site.error = 200 to """{"models":["m"]}"""
+        assertTrue(client.aiModels(login, "primer", null).levels.isEmpty())
+        site.error = 200 to """{"models":["m"],"levels":"none"}"""
+        assertTrue(client.aiModels(login, "primer", null).levels.isEmpty())
     }
 
     @Test

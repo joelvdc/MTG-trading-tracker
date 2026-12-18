@@ -51,15 +51,17 @@ data class PrimerAiOptions(
     val provider: String? = null,
     /** The model to write with, or the service's default when null. */
     val model: String? = null,
-    /** How hard the model thinks: "low", "medium" or "high"; left out of the request when null. */
+    /** How hard the model thinks: "low", "medium", "high" or "max"; left out of the request when null. */
     val effort: String? = null,
 )
 
 /**
  * The models a service offers for a feature (GET /api/app/ai/models), the one last written with first, and [effort]: the
- * thinking level ("low", "medium" or "high") the feature last used, null from a website that doesn't say.
+ * thinking level ("low", "medium", "high" or "max") the feature last used, null from a website that doesn't say.
+ * [levels] holds each model's own thinking levels when the website lists them; a model without an entry has "low",
+ * "medium" and "high".
  */
-data class AiModelList(val models: List<String>, val effort: String? = null)
+data class AiModelList(val models: List<String>, val effort: String? = null, val levels: Map<String, List<String>> = emptyMap())
 
 /** A primer the website's AI wrote, with what it cost. */
 @Serializable
@@ -125,7 +127,7 @@ data class RulesRequest(
     val history: List<RulesMessage> = emptyList(),
     val provider: String? = null,
     val model: String? = null,
-    /** The thinking level: "low", "medium" or "high"; left out of the request when null. */
+    /** The thinking level: "low", "medium", "high" or "max"; left out of the request when null. */
     val effort: String? = null,
 )
 
@@ -164,7 +166,7 @@ data class UpgradesRequest(
     val wishes: String = "",
     val provider: String? = null,
     val model: String? = null,
-    /** The thinking level: "low", "medium" or "high"; left out of the request when null. */
+    /** The thinking level: "low", "medium", "high" or "max"; left out of the request when null. */
     val effort: String? = null,
 )
 
@@ -215,7 +217,7 @@ data class RecsAiRequest(
     val keepBracket: Boolean = true,
     val provider: String? = null,
     val model: String? = null,
-    /** The thinking level: "low", "medium" or "high"; left out of the request when null. */
+    /** The thinking level: "low", "medium", "high" or "max"; left out of the request when null. */
     val effort: String? = null,
 )
 

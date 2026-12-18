@@ -3,9 +3,10 @@
 // The AI model picker every AI feature shows beside its button (since app 1.127): the service (the owner's account only,
 // when the website has more than one key), the model and the thinking level. It starts on what the feature last wrote
 // with: the website remembers each feature's last model and thinking level for the account (lib/airouteshared.ts), so
-// a choice made on a phone shows here too.
+// a choice made on a phone shows here too. The Thinking select offers only the levels the chosen model has (the
+// answer's levels, or the website's own knowledge of the model), and the picked level is shown and sent fitted to them.
 import { useEffect, useRef, useState } from "react";
-import { DEFAULT_MODEL, isReasoningEffort, REASONING_EFFORT, REASONING_EFFORT_LABELS, REASONING_EFFORT_LEVELS, type ReasoningEffort } from "@/lib/aiprimershared";
+import { DEFAULT_MODEL, effortLevels, fitEffort, isReasoningEffort, REASONING_EFFORT, REASONING_EFFORT_LABELS, type ReasoningEffort } from "@/lib/aiprimershared";
 import { api } from "./api";
 
 /** The features that keep their own last model and thinking level. */
@@ -23,6 +24,8 @@ interface AiModelList {
   services: { id: string; label: string }[];
   /** The thinking level the feature last wrote with, when the website knows one. */
   effort?: ReasoningEffort;
+  /** Each model's own thinking levels, when the website lists them; a model without an entry has low, medium and high. */
+  levels?: Record<string, ReasoningEffort[]>;
 }
 
 /** A picker's state: the list, the chosen model and thinking level, and what a request sends for them. */
@@ -31,8 +34,10 @@ export interface AiModelPickerState {
   list: AiModelList | null;
   /** The model a request writes with. */
   model: string;
-  /** The thinking level a request writes with. */
+  /** The thinking level a request writes with: the picked one fitted to the model's levels (a model without Medium sends Low). */
   effort: ReasoningEffort;
+  /** The thinking levels the chosen model has; the Thinking select lists these. */
+  levels: ReasoningEffort[];
   /** A new service's list is on its way: the picker and the feature's button wait for it. */
   switching: boolean;
   /** Why the list couldn't be read, when it couldn't; the default model is all it offers then. */
@@ -42,6 +47,18 @@ export interface AiModelPickerState {
   pickService: (service: string) => Promise<void>;
   /** What a request adds to its body: the model, the thinking level, and the service when the account has more than one. */
   fields: () => { model: string; effort: ReasoningEffort; provider?: string };
+}
+
+/** The answer's [levels] as model to thinking levels: unknown levels and empty lists are dropped; undefined when nothing valid is left. */
+function readLevels(raw: unknown): Record<string, ReasoningEffort[]> | undefined {
+  if (typeof raw !== "object" || raw === null || Array.isArray(raw)) return undefined;
+  const out: Record<string, ReasoningEffort[]> = {};
+  for (const [model, value] of Object.entries(raw)) {
+    if (!Array.isArray(value)) continue;
+    const levels = value.filter(isReasoningEffort);
+    if (levels.length > 0) out[model] = levels;
+  }
+  return Object.keys(out).length > 0 ? out : undefined;
 }
 
 /** The list for [feature], starting on its last model and thinking level; ?provider= switches the owner's account to another service. */
@@ -74,6 +91,7 @@ export function useAiModels(feature: AiPickerFeature): AiModelPickerState {
       service: r.data.service,
       services: r.data.services ?? [],
       effort: isReasoningEffort(r.data.effort) ? r.data.effort : undefined,
+      levels: readLevels(r.data.levels),
     };
     setList(next);
     // The list is ordered with the feature's last model first; the answer's defaultModel is that one.
@@ -108,16 +126,22 @@ export function useAiModels(feature: AiPickerFeature): AiModelPickerState {
 
   const options = list === null ? [] : list.models.length > 0 ? list.models : [list.defaultModel];
   const chosen = options.includes(model) ? model : (list?.defaultModel ?? DEFAULT_MODEL);
+  // The chosen model's own thinking levels, or what the website knows of the model when the list doesn't say.
+  const levels = list?.levels?.[chosen] ?? effortLevels(chosen, feature);
+  // The picked level stays in the React state, so switching to a model without it and back shows it again; what the
+  // select shows and a request sends is the picked level fitted to the model's levels.
+  const shown = fitEffort(effort, levels);
   return {
     list,
     model: chosen,
-    effort,
+    effort: shown,
+    levels,
     switching,
     error,
     pickModel: setModel,
     pickEffort: setEffort,
     pickService,
-    fields: () => ({ model: chosen, effort, ...(list && list.services.length > 1 && list.service ? { provider: list.service } : {}) }),
+    fields: () => ({ model: chosen, effort: shown, ...(list && list.services.length > 1 && list.service ? { provider: list.service } : {}) }),
   };
 }
 
@@ -153,7 +177,7 @@ export function AiModelPicker({ state, busy = false }: { state: AiModelPickerSta
       <label className="primer-ai-field small">
         <span className="muted">Thinking</span>
         <select value={state.effort} onChange={(e) => state.pickEffort(e.target.value as ReasoningEffort)} disabled={busy || state.switching} aria-label="AI thinking level">
-          {REASONING_EFFORT_LEVELS.map((level) => (
+          {state.levels.map((level) => (
             <option key={level} value={level}>
               {REASONING_EFFORT_LABELS[level]}
             </option>
