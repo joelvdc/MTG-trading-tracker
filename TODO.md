@@ -14,8 +14,13 @@ How to use this file:
 (Trimmed on 2026-11-02 and tidied on 2026-11-12: finished plans and design notes were removed; they are in the git
 history, the release notes and `web/README.md`.)
 
-## Right now (2026-12-17, app 1.137)
-- **Newest: app 1.137 (2026-12-17):** the rules chat's cards and AI choices fold to one line each (after an answer, or
+## Right now (2026-12-18, app 1.138)
+- **Newest: app 1.138 + website (2026-12-18):** rules answers made faster for Mistral 5 Flash, the owner's main model.
+  Settings per model in `MODEL_SETTINGS` (`web/src/lib/aiprimershared.ts`): Flash, Nano and DeepSeek take low/high/max at
+  temperature 1.0 and are never asked without a level (they think High then). Flash skips the rule-naming step (24 s on
+  average in a 6-question test, answers as good without it); for other models it stops after 12 s. Max in the rules chat
+  only (primers must finish in 100 s). Logs: `rules steps: {...}` per answer (Vercel keeps them an hour).
+- **Before that: app 1.137 (2026-12-17):** the rules chat's cards and AI choices fold to one line each (after an answer, or
   while typing the question), a new card scrolls into sight, the question field stays above the keyboard. Built by
   Mistral 5 Flash through Vibe (23 min), reviewed by Opus. Mistral 5 Flash answers rules questions since 1.136's retry.
 - **Before that: app 1.136 + website (2026-12-17):** a Thinking drop-down (Low/Medium/High) next to every AI model picker,
@@ -30,12 +35,12 @@ history, the release notes and `web/README.md`.)
   keep-bracket: 6 GC in bracket 4, no fast mana GC in 3. `FACTS_SINCE` moved to 2026-12-17 12:00 UTC.
 - **Before that: app 1.134 (2026-12-17):** win turn v19 reads the Terra deck's graveyard cards. App 1.133 + website:
   the collection search box takes Scryfall's search words; the nightly job fills rules text (`nightly.cardText`).
-- **Health check (1.137):** User-Agent 1.137 (nothing new in 1.136/1.137); since 1.135 item (8): Scryfall's Game Changer categories, WotC's bracket rules,
+- **Health check (1.138):** User-Agent 1.138, the levels per model and Mistral 5 Flash's model card; since 1.135 item (8): Scryfall's Game Changer categories, WotC's bracket rules,
   Spellbook's share of O/C/E two-card combos, no Banned tags left on Griselbrand combos.
 - **Claude connector:** connected (cloud sessions of 2026-12-10 had its read-only MTG Trader tools).
 - **Still to do from 2026-12-04:** read `bytesOut.yesterday.top` on `/api/health` and plan a fix for the heaviest pages
   (Vercel transfer was near its limit). 30-day totals stay partial until early January.
-- **Waiting on the owner:** update phones to 1.137 and try the folding rules chat (3+ cards, typing with the keyboard open); look at the decks' new brackets; from before: Terra's win turn,
+- **Waiting on the owner:** update phones to 1.138, ask rules questions with Mistral 5 Flash (Low) and say if they are fast enough; try the folding rules chat (3+ cards, typing with the keyboard open); look at the decks' new brackets; from before: Terra's win turn,
   the collection search (`t:creature o:draw`, `otag:ramp`), Browse cards by price ↓ with "I own", 3-player table,
   Kept chats, Neon/Vercel usage, Zur's combo share, playtester checks, email/"Forgot password?", Archidekt Compare.
 - **Expected to look odd:** until the card facts rebuild (the 04:00 UTC job on 2026-12-18) no deck can be rated, so

@@ -124,13 +124,15 @@ turn on two-step login with an authenticator app.
   an **AI source** on a deck's Recommendations (wishes, max price per card, keep the bracket; every card checked on
   Scryfall, with a reason), and a **rules chat** from any card window (app and website, Explore → Rules chat on the
   website, and the gavel on the app's Games tab): tag more cards, say where each one is (battlefield, hand, on the stack, entering or leaving, graveyard…) and
-  whose it is, describe the situation and get an answer quoting the current Comprehensive Rules (the AI first names
-  the rules the question needs, and those rules' exact text is quoted along with the usual ones), written out live with
+  whose it is, describe the situation and get an answer quoting the current Comprehensive Rules (most AI
+  models first name the rules the question needs, quoted along with the usual ones; Mistral 5 Flash answers straight
+  away, which is faster), written out live with
   a status line while it comes (looking up the cards, reading the rules, thinking, writing); the last 50 chats are
   kept with your account, shared between your phones and the website, with a filter by card, and New chat starts
   a fresh one; press and hold a message to copy its text in the app. Every AI feature has a model picker and a
-  **Thinking** level (Low, Medium, High) that start on what you used last for it, on the website and every phone
-  alike.
+  **Thinking** level that start on what you used last for it, on the website and every phone alike; it offers the levels
+  the chosen model has (Low, High and, for rules questions, Max on Mistral 5 Flash and DeepSeek; Low, Medium and High on
+  Mistral Large 4).
 - On the website, **Compare** a deck with a public Archidekt deck, another of your decks or a pasted list: it lists the
   cards to add and to remove, matched by name so printings don't matter.
 - A **bracket card** per deck for rule zero (bracket, salt, win turn, criteria, the deck's lands, ramp, draw, removal,
