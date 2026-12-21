@@ -64,6 +64,15 @@ sync file as one more device.
 - Vercel's secrets (`SESSION_SECRET`, `NEXTCLOUD_PASS`, `CRON_SECRET`) and the owner's Cloudflare rules: don't print or
   change them without asking, like the signing secrets.
 
+## MTG Trader connector (MCP)
+Claude and Vibe both have the owner's MTG Trader connector: read-only access to their decks, collection and wishlist as
+last synced (how it works: `web/README.md`, "Claude connector").
+- Use it for questions about the owner's own cards and decks instead of guessing or asking them.
+- It can't change anything, and it isn't a source for card text or rules (use Scryfall and the Comprehensive Rules).
+- Automated tests never use it or the internet: save a fixed copy of the deck data they need.
+- Never put its address (it holds a key) or the owner's collection, wishlist, prices or trades in code, commits or pull
+  requests. Don't make a new address on the website: that disconnects every assistant using the old one.
+
 ## Another assistant working on its own
 The owner may carry on with another assistant (for example Cline, on the PC or in VS Code) instead of Claude Code.
 The same agreement applies, with these differences:
