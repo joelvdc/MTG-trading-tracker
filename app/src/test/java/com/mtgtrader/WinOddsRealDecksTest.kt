@@ -69,7 +69,8 @@ class WinOddsRealDecksTest {
     // Before: identical arrays — this planeswalker commander's abilities never reach 0 loyalty in these games.
     @Test fun polyJace() = run("Poly Jace")
 
-    // Before: identical arrays — none of the phase-1 fixes touch this deck's lines.
+    // Before (version 20): byTurn=[0,0,0,0,0,0,3,20,57,88,97,99,99,99,100]. Fear of Missing Out's extra combat was for every
+    // creature and without delirium, and Alesha's reanimation didn't need an attack.
     @Test fun terra() = run("Terra")
 
     private companion object {
@@ -79,7 +80,7 @@ class WinOddsRealDecksTest {
         val json = Json { ignoreUnknownKeys = true }
         val PINS = mapOf(
             "Quintorius (upgraded precon)" to Triple(
-                listOf(0, 0, 0, 0, 0, 0, 3, 28, 63, 88, 97, 99, 99, 99, 100),
+                listOf(0, 0, 0, 0, 0, 0, 3, 28, 64, 87, 97, 99, 99, 99, 100),
                 List(TURNS) { 0 },
                 mapOf("combat" to 100)),
             "Auntie Plague" to Triple(
@@ -91,9 +92,9 @@ class WinOddsRealDecksTest {
                 List(TURNS) { 0 },
                 mapOf("combat" to 95, "drain" to 5)),
             "Terra" to Triple(
-                listOf(0, 0, 0, 0, 0, 0, 3, 20, 57, 88, 97, 99, 99, 99, 100),
+                listOf(0, 0, 0, 0, 0, 0, 1, 14, 51, 85, 97, 99, 99, 99, 99),
                 List(TURNS) { 0 },
-                mapOf("combat" to 72, "commander" to 22, "drain" to 6)),
+                mapOf("combat" to 72, "commander" to 21, "drain" to 6)),
         )
     }
 }

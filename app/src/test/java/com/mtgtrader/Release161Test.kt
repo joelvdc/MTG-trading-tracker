@@ -169,7 +169,7 @@ class Release161Test {
             "2/2", quantity = 10,
         )
         val w = classify(wanderglyph)
-        assertTrue(w.lords.single().ascend)
+        assertEquals(WinOddsCalc.Check.BLESSING, w.lords.single().need?.check)
         assertEquals(1, odds(listOf(wanderglyph, bears(31))).counted.tokenMakers)
     }
 

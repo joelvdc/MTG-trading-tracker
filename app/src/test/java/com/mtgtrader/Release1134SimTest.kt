@@ -46,7 +46,9 @@ class Release1134SimTest {
         assertEquals(3, leo.onEnter.reanimateMaxValue)
         val alesha = classify(card("Alesha, Who Laughs at Fate", "Legendary Creature — Human Warrior", "{1}{B}{R}",
             "First strike\nWhenever Alesha attacks, put a +1/+1 counter on it.\nRaid — At the beginning of your end step, if you attacked this turn, return target creature card with mana value less than or equal to Alesha's power from your graveyard to the battlefield.", "2/2"))
-        assertTrue(alesha.eachTurn.reanimateUpToPower)
+        // Behind its condition since 1.140.
+        assertTrue(alesha.onEndStep.parts.single().reanimateUpToPower)
+        assertEquals(WinOddsCalc.Check.ATTACKED, alesha.onEndStep.parts.single().need?.check)
         assertEquals(1, alesha.onAttack.selfCounters)
     }
 

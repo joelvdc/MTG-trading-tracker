@@ -452,6 +452,7 @@ object WinOddsCalc {
     private val powerDamage = Regex("deals damage equal to that creature's power to (?:any target|target (?:player|opponent)|each opponent)", I)
     private val lordText = Regex("^(other )?((?:[a-z]+ )*?)(creatures|[a-z]+s)(?: you control)?(?: that are ([a-z]+)s(?: and/or tokens)?)? get \\+(\\d+)/\\+\\d+", I)
     private val twoLords = Regex("^([a-z]+)s you control and other ([a-z]+)s you control get \\+(\\d+)/\\+\\d+", I)
+    private val extraOneText = Regex("untap (?:it|that creature|equipped creature|enchanted creature|(?:up to one )?(?:another )?target (?:attacking )?creature)\\b", I)
     private val pumpPerCreature = Regex("creatures you control [^.]*?get \\+x/\\+x until end of turn, where x is the number of creatures you control", I)
     private val activatedPump = Regex(
         "^((?:\\{[^}]+\\})+): (?:(other )?((?:[a-z]+ )*?)(creatures|[a-z]+s)(?: you control)?|(this creature|[a-z ,'-]+?)) gets? \\+(\\d+)/\\+\\d+ until end of turn\\.?$",
@@ -671,10 +672,13 @@ object WinOddsCalc {
     )
 
     /**
-     * "Other Zombies you control get +1/+1": [kind] null for all creatures, "a|b" for either. Since 1.55. [ascend]: only
-     * with the city's blessing, ten permanents (Illustrious Wanderglyph; since 1.61).
+     * "Other Zombies you control get +1/+1": [kind] null for all creatures, "a|b" for either. Since 1.55.
      */
-    data class Lord(val kind: String?, val amount: Int, val other: Boolean, val ascend: Boolean = false)
+    data class Lord(
+        val kind: String?, val amount: Int, val other: Boolean,
+        /** Since 1.140: only while this holds ("as long as you control eight or more lands"); only the creature itself. */
+        val need: Need? = null, val self: Boolean = false,
+    )
 
     /** "{1}{R}: Dragons you control get +1/+0 until end of turn" ([kind]), or the creature itself ([kind] null). Since 1.55. */
     data class ActivatedPump(val cost: ManaOddsCalc.Cost, val kind: String?, val amount: Int)
@@ -684,6 +688,23 @@ object WinOddsCalc {
      * one, and cards drawn ([draw]). [self]: its own death counts too; [nontoken]: tokens don't. Since 1.64.
      */
     data class DeathDrain(val each: Boolean, val amount: Int, val draw: Int, val self: Boolean, val another: Boolean, val nontoken: Boolean, val kind: String?)
+
+    /** What a condition looks at ([Need]). Since 1.140. */
+    enum class Check {
+        /** At least (or [Need.none]) so many permanents of a kind; creatures with a power; the commander on the battlefield. */
+        CONTROL, POWER, COMMANDER, BLESSING, ATTACKED, DRAWN, SPELLS, TOKEN, DIED, GAINED, LIFE, LEFT_GRAVEYARD,
+        /** Cards (of a kind) and card types in the graveyard; cards in hand, at least or at most. */
+        GRAVEYARD, GRAVEYARD_TYPES, HAND, HAND_MOST,
+        /** The kicker was paid; the card was cast, not put onto the battlefield. */
+        KICKED, CAST,
+    }
+
+    /**
+     * "If you control six or more lands", "if there are four or more card types among cards in your graveyard": a condition
+     * the game checks before the effect behind it happens. [kind]: "a|b" for either, "a&b" for both; [power]: at least so
+     * much; [other]: not the card itself. Since 1.140 (before, the effect always happened).
+     */
+    data class Need(val check: Check, val n: Int = 1, val kind: String = "", val none: Boolean = false, val other: Boolean = false, val power: Int = 0)
 
     /**
      * What a spell, a trigger or an ability does with the graveyard, copies and cheating, and for abilities (tap,
@@ -817,6 +838,23 @@ object WinOddsCalc {
         var sawInHalf = false
         /** Coiling Rebirth (since 1.124): a 1/1 token copy of the creature it brought back, unless it's legendary. */
         var reanimateCopy = false
+        // Since 1.140.
+        /** Only when this holds; "… instead" ([instead]: it holds the difference with what happens otherwise). */
+        var need: Need? = null
+        var instead = false
+        /** "Create five of those tokens instead" (Rite of Replication). */
+        var ofThose = 0
+        /** The effects behind a condition, each with its own [need]. */
+        val parts = ArrayList<Ability>()
+        /** "You may pay {5}{R}{R}. If you do, …": paid from the mana left, or nothing happens. */
+        var pay: ManaOddsCalc.Cost? = null
+        /** An extra combat with "untap it" (1) or "untap target creature" (2): only that creature attacks again. */
+        var extraOne = 0
+        /** Its tokens have decayed: sacrificed after they attack (Jadar). */
+        var decayed = false
+
+        /** This and the effects behind conditions. */
+        fun all(): List<Ability> = if (parts.isEmpty()) listOf(this) else parts.flatMap { it.all() } + this
 
         val graveyard get() = mill + surveil + lootDiscard + reanimate + toHand + exileGraveyard + flicker > 0 || copyExiled || landBack || thatMany
         val copying get() = copies + polymorph + populate > 0 || copyArtifactToken || copyExiled || copyFromGraveyard || copyArtifact
@@ -824,12 +862,14 @@ object WinOddsCalc {
         private var frozen: Boolean? = null
         fun freeze() { frozen = null; frozen = any }
         val any: Boolean get() = frozen ?: anything()
+        /** The same while the card is still being read. */
+        fun anyNow() = anything()
         private fun anything() = draw + drainEach + drainOne + tokens + artifacts + treasures + selfPump + teamPump + landRamp + sacrificeForToken + digLand > 0 ||
                 graveyard || copying || doubleStrikeFor != null || drawPerEquipped || toBottom > 0 || made.isNotEmpty() ||
                 selfCounters + countersAll + countersTarget + countersHit + eachPlayerDraws + oppDraws > 0 || doubleCounters || tokensPer != null ||
                 drawPerCounters || copySelf || landFromHand || extraCombat || copyFromGraveyard || copyArtifact || populate > 0 ||
                 proliferate + poison + poisonTo + emblemAnthem > 0 || minusOwn + minusTarget + minusEach + minusOpp + amass > 0 || drawX ||
-                addMana.isNotEmpty() || cheapArtifact || topFree || sawInHalf || reanimateCopy
+                addMana.isNotEmpty() || cheapArtifact || topFree || sawInHalf || reanimateCopy || extraOne > 0 || parts.any { it.any }
     }
 
     /** What a card does in the game, read once per card from its type, power and rules text. */
@@ -1209,6 +1249,16 @@ object WinOddsCalc {
         val landTaps = ArrayList<Ability>()
         /** Wilderness Reclamation: the lands untap at the end step, for what can be done then. */
         var untapLandsEnd = false
+        // Since 1.140.
+        /** What happens behind a condition at the upkeep, at the beginning of combat and at the end step (only [Ability.parts]). */
+        val onUpkeep = Ability()
+        val onCombat = Ability()
+        val onEndStep = Ability()
+        /** The kicker cost, when paying it does something here; [kickOnly]: without it the card does nothing here. */
+        var kick: ManaOddsCalc.Cost? = null
+        var kickOnly = false
+        /** The kicker is what pumps (Vines of Vastwood). */
+        var kickPump = false
         val minusPayoff get() = minusTokens != null || minusToken != null || minusDrain > 0 || minusEveryToken != null || minusDraw || counterBurn
         /** Mirkwood Bats, Marionette Master and Apprentice: sacrificing artifacts or tokens drains (since 1.61). */
         val sacrificePayoff get() = artifactDrain || dieDrain > 0 || tokenDrain > 0
@@ -1244,13 +1294,17 @@ object WinOddsCalc {
                 madeTurn.isNotEmpty() || madeLandfall.isNotEmpty() || truce || animateArtifacts > 0 || riseAndShine > 0 || monarch ||
                 cascade > 0 || cascadeFirst || discover > 0 || discoverPower > 0 || capstone > 0 || newCounters > 0 || paradigm ||
                 deathDrains.isNotEmpty() || freeSac != null || minusPayoff || minusDeathSpread || minusDeathDraw || sunbird || approach ||
-                melee || meleeOthers || battleCry || shardsOnce > 0 || shardCopy || panharmonicon
+                melee || meleeOthers || battleCry || shardsOnce > 0 || shardCopy || panharmonicon ||
+                onUpkeep.any || onCombat.any || onEndStep.any
         }
 
         /** Every ability it has (to freeze them once it's read). */
         fun abilities(): List<Ability> = listOf(onEnter, eachTurn, onAttack, onYouAttack, onKindAttack, onHit, onSecondDraw, onOppSecondDraw,
             eachUpkeep, onSecondSpell, onCreatureEnter, onAnyHit, onClueSac, postCombat, onDeath) + taps + activated + loyalties.map { it.second } + onCast.map { it.second } +
-            listOfNotNull(freeSac) + landTaps
+            listOfNotNull(freeSac) + landTaps + listOf(onUpkeep, onCombat, onEndStep)
+
+        /** [abilities] with the effects behind conditions (since 1.140). */
+        fun effects(): List<Ability> = abilities().flatMap { it.all() }
 
         /** Fills or uses the graveyard (for the "How?"). */
         val graveyardUse
@@ -1343,6 +1397,8 @@ object WinOddsCalc {
         // out of the text the rest of the card is read from (since 1.124).
         readStation(w, text)?.let { kept -> text = kept.joinToString("\n") }
         // Animate Dead's "enchant creature card in a graveyard" brings a creature back: no gear (since 1.64).
+        // Effects behind a condition or a kicker are read apart and taken out of the text too (since 1.140).
+        text = readConditions(w, text)
         w.aura = "Aura" in type && "enchant creature" in text.lowercase() && "enchant creature card in a graveyard" !in text.lowercase()
         w.text = text.lowercase()
         // The modes under a trigger ("At the beginning of your first main phase, choose one or more — • …") are read with
@@ -1409,8 +1465,206 @@ object WinOddsCalc {
         read62(w, text, own)
         // Soul Immolation's blight is its cost, paid in the game (since 1.69).
         if (w.blightX) w.onEnter.minusOwn = 0
-        w.abilities().forEach { it.freeze() }
+        settleInstead(w)
+        w.effects().forEach { it.freeze() }
+        if (w.kick != null && !w.kickPump && w.effects().none { it.need?.check == Check.KICKED && it.any }) w.kick = null
+        if (w.kick != null && !w.permanent && !w.kickPump && w.mana.kind != ManaOddsCalc.Kind.RAMP) {
+            val plain = classify(c.copy(oracleText = text), own, lands, comboKeys)
+            w.kickOnly = !useful(plain, spellTriggers = false, creatureTriggers = false, fodder = false)
+        }
         return w
+    }
+
+    private operator fun ManaOddsCalc.Cost.plus(other: ManaOddsCalc.Cost) = ManaOddsCalc.Cost(generic + other.generic, pips + other.pips)
+
+    // Conditions (since 1.140).
+    private const val COUNT = "(\\d+|an?|one|two|three|four|five|six|seven|eight|nine|ten)"
+    private val controlText = Regex("^you control (no|another|$COUNT or more|an?) (other )?((?:[a-z]+ ){0,2}[a-z]+)$")
+    private val powerText = Regex("^you control (?:an?|$COUNT or more) creatures? with power (\\d+) or greater$")
+    private val attackedText = Regex("^you attacked(?: with (?:a creature|$COUNT or more creatures))? this turn$")
+    private val drawnText = Regex("^you've drawn (?:(more than one)|$COUNT or more) cards? this turn$")
+    private val castText = Regex("^you've cast (?:(another)|$COUNT or more) spells? this turn$")
+    private val gainedText = Regex("^you(?:'ve)? gained (?:$COUNT or more )?life this turn$")
+    private val lifeText = Regex("^you have (?:$COUNT or more life|at least (\\d+) life more than your starting life total)$")
+    private val diedText = Regex("^(?:an? |$COUNT or more )?(?:nontoken )?creatures? died (?:under your control )?this turn$")
+    private val graveyardTypes = Regex("^there are $COUNT or more card types among cards in your graveyard$")
+    private val graveyardCards = Regex("^(?:there are|you have) $COUNT or more (?:([a-z]+) )?cards in your graveyard$")
+    private val handText = Regex("^you have (?:(no)|$COUNT or (more|fewer)) cards in hand$")
+    /** Words in "if you control …" the battlefield here doesn't know about, so the condition isn't read. */
+    private val unknownKinds = setOf(
+        "with", "that", "the", "tapped", "untapped", "attacking", "blocking", "snow", "basic", "nonbasic", "nonland", "noncreature", "modified",
+        "multicolored", "monocolored", "colorless", "white", "blue", "black", "red", "green", "historic", "outlaw", "face", "enchanted", "equipped",
+        "greater", "different", "named", "and", "or", "as",
+    )
+    private val ifFirst = Regex("^(?:then )?(?:if|as long as) ([^,]+), (.+)$", I)
+    private val ifLast = Regex("^(?:then )?(.+?) (?:only )?if ([^,.]+)\\.?$", I)
+    private val gateHead = Regex(
+        "^(at the beginning of (?:your upkeep|your draw step|your (?:precombat|first) main phase|combat on your turn|each combat|(?:your|each|the) end step)" +
+            "|when (?:you cast this spell|.{1,60}? enters(?: the battlefield)?)), (.+)$", I,
+    )
+    private val staticFirst = Regex("^as long as ([^,]+), (.+)$", I)
+    private val staticLast = Regex("^(.+?) as long as ([^,.]+)\\.?$", I)
+    private val kickerLine = Regex("^kicker ((?:\\{[^}x]+\\})+)\\.?$", I)
+    private val followUp = Regex("^(?:they|it|those|that|you may choose new)\\b", I)
+    private val anyAbilityWord = Regex("^[^—:{•\"]{1,40} — ")
+    private val onlyIf = Regex("activate only (?:as a sorcery and only )?if ([^.]+)", I)
+
+    private fun singular(noun: String) = when {
+        noun.endsWith("elves") || noun.endsWith("dwarves") || noun.endsWith("wolves") -> noun.removeSuffix("ves") + "f"
+        noun.endsWith("ies") && noun !in setOf("faeries", "zombies") -> noun.removeSuffix("ies") + "y"
+        noun.endsWith("s") && !noun.endsWith("ss") && noun != "plains" -> noun.removeSuffix("s")
+        else -> noun
+    }
+
+    /** What a condition's words ask, or null when the game can't tell (the opponents' side, words it doesn't know). */
+    internal fun needOf(words: String): Need? {
+        val t = words.trim().removeSuffix(".").lowercase()
+        when (t) {
+            "you control your commander", "you control a commander", "you control a commander as you cast this spell" -> return Need(Check.COMMANDER)
+            "you have the city's blessing" -> return Need(Check.BLESSING)
+            "it was kicked", "this spell was kicked" -> return Need(Check.KICKED)
+            "a card left your graveyard this turn" -> return Need(Check.LEFT_GRAVEYARD)
+            "you cast it", "you cast it from your hand", "it was cast", "he was cast", "she was cast" -> return Need(Check.CAST)
+            "you created a token this turn" -> return Need(Check.TOKEN)
+        }
+        fun n(s: String) = if (s.isEmpty()) 1 else number(s)
+        attackedText.find(t)?.let { return Need(Check.ATTACKED, n(it.groupValues[1])) }
+        drawnText.find(t)?.let { return Need(Check.DRAWN, if (it.groupValues[1].isNotEmpty()) 2 else n(it.groupValues[2])) }
+        castText.find(t)?.let { return Need(Check.SPELLS, if (it.groupValues[1].isNotEmpty()) 2 else n(it.groupValues[2])) }
+        gainedText.find(t)?.let { return Need(Check.GAINED, n(it.groupValues[1])) }
+        lifeText.find(t)?.let { return Need(Check.LIFE, if (it.groupValues[2].isNotEmpty()) LIFE + it.groupValues[2].toInt() else n(it.groupValues[1])) }
+        diedText.find(t)?.let { return Need(Check.DIED, n(it.groupValues[1])) }
+        graveyardTypes.find(t)?.let { return Need(Check.GRAVEYARD_TYPES, n(it.groupValues[1])) }
+        graveyardCards.find(t)?.let { m ->
+            if (m.groupValues[2].isNotEmpty() && m.groupValues[2] !in setOf("creature", "land", "artifact", "enchantment")) return null
+            return Need(Check.GRAVEYARD, n(m.groupValues[1]), m.groupValues[2])
+        }
+        handText.find(t)?.let { m ->
+            return if (m.groupValues[1].isNotEmpty()) Need(Check.HAND_MOST, 0) else Need(if (m.groupValues[3] == "more") Check.HAND else Check.HAND_MOST, n(m.groupValues[2]))
+        }
+        powerText.find(t)?.let { return Need(Check.POWER, n(it.groupValues[1]), power = it.groupValues[2].toInt()) }
+        // "A Forest or a Plains": either kind.
+        val either = Regex("^you control an? ([a-z]+) or (?:an? )?([a-z]+)$").find(t)
+        val none = t.removeSuffix(" with decayed")
+        val m = controlText.find(either?.let { "you control a ${it.groupValues[1]}" } ?: none) ?: return null
+        if (none != t && m.groupValues[1] != "no") return null
+        val nouns = m.groupValues[4].split(' ') + listOfNotNull(either?.groupValues?.get(2))
+        if (nouns.any { it in unknownKinds }) return null
+        val kind = if (either != null) nouns.joinToString("|") { singular(it) } else nouns.joinToString("&") { singular(it) }
+        return Need(
+            Check.CONTROL, if (m.groupValues[2].isNotEmpty()) number(m.groupValues[2]) else 1, kind + if (none != t) "&decayed" else "",
+            none = m.groupValues[1] == "no", other = m.groupValues[1] == "another" || m.groupValues[3].isNotEmpty(),
+        )
+    }
+
+    /** An effect behind a condition: its words, and whether it replaces what happens otherwise. Since 1.140. */
+    private class Gated(val need: Need, val text: String, val instead: Boolean)
+
+    private fun gated(sentence: String): Gated? {
+        if ("win the game" in sentence.lowercase() || " cost " in sentence || " costs " in sentence) return null
+        val first = ifFirst.find(sentence)
+        val (words, effect) = if (first != null) first.groupValues[1] to first.groupValues[2] else
+            ifLast.find(sentence)?.let { it.groupValues[2] to it.groupValues[1] } ?: return null
+        if ("activate" == effect.lowercase().trim()) return null
+        val need = needOf(words) ?: return null
+        val instead = Regex("\\binstead\\b", I)
+        return Gated(need, effect.replace(instead, "").replace(Regex("\\s+([.,])"), "$1").trim(), instead.containsMatchIn(effect))
+    }
+
+    /** The sentences without the ones behind a condition, and those (with what follows on them: "They become …"). */
+    private fun gates(text: String): Pair<String, List<Gated>> {
+        if ('"' in text || " if " !in " " + text.lowercase()) return text to emptyList()
+        val kept = ArrayList<String>()
+        val out = ArrayList<Gated>()
+        var following = false
+        for (sentence in text.split(Regex("(?<=\\.) "))) {
+            val g = gated(sentence)
+            when {
+                g != null -> { out += g; following = true }
+                following && followUp.containsMatchIn(sentence) -> out[out.size - 1] = out.last().let { Gated(it.need, it.text + " " + sentence, it.instead) }
+                else -> { kept += sentence; following = false }
+            }
+        }
+        return kept.joinToString(" ") to out
+    }
+
+    private fun part(w: WinCard, g: Gated): Ability {
+        val a = Ability()
+        readAbility(a, g.text, w, full = true)
+        a.need = g.need
+        a.instead = g.instead
+        Regex("create $COUNT of those tokens", I).find(g.text)?.let { a.ofThose = number(it.groupValues[1]) }
+        return a
+    }
+
+    /**
+     * The effects behind a condition the game can check, read into [Ability.parts]: at the upkeep, the beginning of combat
+     * and the end step, on entering, of a spell, and lords "as long as …". Returns the text without them, so nothing else
+     * reads them as always happening; a condition it doesn't know leaves the line as it was. Since 1.140.
+     */
+    private fun readConditions(w: WinCard, text: String): String {
+        val lines = text.split('\n')
+        lines.firstNotNullOfOrNull { kickerLine.find(it.replace(reminder, "").trim()) }?.let { w.kick = ManaOddsCalc.cost(it.groupValues[1]) }
+        return lines.mapNotNull { raw ->
+            val low = raw.lowercase()
+            if (" if " !in " $low" && "as long as " !in low || "you've drawn this turn minus one" in low || "deals damage equal to its power to each opponent" in low || "win the game" in low) return@mapNotNull raw
+            val line = raw.replace(reminder, "").trim().replace(anyAbilityWord, "")
+            val head = gateHead.find(line)
+            if (head != null || !w.permanent) {
+                val start = head?.groupValues?.get(1).orEmpty()
+                val into = start.lowercase().let {
+                    when {
+                        "upkeep" in it || "draw step" in it || "main phase" in it -> w.onUpkeep
+                        "combat" in it -> w.onCombat
+                        "end step" in it -> w.onEndStep
+                        else -> w.onEnter
+                    }
+                }
+                val rest = head?.groupValues?.get(2) ?: line
+                // "At the beginning of …, if …, X. Y.": the condition is for all of it.
+                val whole = if (head == null) null else ifFirst.find(rest)?.let { m -> needOf(m.groupValues[1])?.let { Gated(it, m.groupValues[2], false) } }
+                val (kept, found) = if (whole != null) "" to listOf(whole) else gates(rest)
+                if (found.isEmpty()) return@mapNotNull raw
+                for (g in found) {
+                    // Vines of Vastwood: a pump with its kicker is a pump spell for both costs.
+                    val pump = if (w.permanent || g.need.check != Check.KICKED) null else kickPumpText.find(g.text)
+                    if (pump != null) { w.pump = pump.groupValues[1].toInt(); w.kickPump = true; continue }
+                    part(w, g).takeIf { it.anyNow() || it.ofThose > 0 }?.let { into.parts += it }
+                }
+                return@mapNotNull if (kept.isEmpty()) null else if (head != null) "$start, $kept" else kept
+            }
+            val (words, rest) = staticFirst.find(line)?.let { it.groupValues[1] to it.groupValues[2] }
+                ?: staticLast.find(line)?.let { it.groupValues[2] to it.groupValues[1] } ?: return@mapNotNull raw
+            val need = needOf(words) ?: return@mapNotNull raw
+            val self = Regex("^(?:this creature|${Regex.escape(w.name.lowercase())}|${Regex.escape(w.name.substringBefore(',').lowercase())}) gets \\+(\\d+)/").find(rest.lowercase())
+            if (self != null) {
+                w.lords += Lord(null, self.groupValues[1].toInt(), other = false, need = need, self = true)
+                return@mapNotNull null
+            }
+            val before = w.lords.size
+            if ("have " in rest.lowercase() || !readLords(w, rest.lowercase())) return@mapNotNull raw
+            for (i in before until w.lords.size) w.lords[i] = w.lords[i].copy(need = need)
+            null
+        }.joinToString("\n")
+    }
+
+    private val kickPumpText = Regex("creature gets \\+(\\d+)/\\+\\d+ until end of turn", I)
+
+    /** "… instead": only the difference with what already happened counts. Since 1.140. */
+    private fun settleInstead(w: WinCard) {
+        for (a in w.abilities()) for (p in a.parts) {
+            val once = a === w.onEnter
+            if (p.ofThose > 0) {
+                if (a.copies > 0) p.copies = p.ofThose else { p.tokens = p.ofThose; p.token = a.token ?: w.token }
+            }
+            if (!p.instead) continue
+            p.copies = (p.copies - a.copies).coerceAtLeast(0)
+            p.draw = (p.draw - a.draw - (if (once) w.drawOnce else 0) - (if (a === w.onUpkeep) w.drawTurn else 0) - (if (a === w.onEndStep) w.drawLate else 0)).coerceAtLeast(0)
+            p.drainEach = (p.drainEach - a.drainEach - if (once) w.drainOnce else 0).coerceAtLeast(0)
+            p.drainOne = (p.drainOne - a.drainOne - if (once) w.oneOnce else 0).coerceAtLeast(0)
+            p.tokens = (p.tokens - a.tokens - (if (once) w.tokensOnceCount else 0) - if (a === w.onUpkeep || a === w.onEndStep || a === w.onCombat) w.tokensTurnCount else 0).coerceAtLeast(0)
+            p.landRamp = minOf(p.landRamp, 1)
+        }
     }
 
     /**
@@ -1595,11 +1849,11 @@ object WinOddsCalc {
         // A token that grows (Urza's Command's Construct) is worth more than its 0 power.
         (if (w.token?.per != null) 3 * w.tokensOnceCount else 0) + w.artifactsOnce + 2 * w.artifactsTurn + w.treasuresOnce + 3 * (w.scaled.size + w.castTriggers.size + w.enterTriggers.size) +
         (if (w.mana.kind == ManaOddsCalc.Kind.RAMP) 2 else 0) + w.ritualMana + 2 * (w.extraLands + w.extraLandsNow) +
-        w.abilities().sumOf { a ->
+        w.effects().sumOf { a ->
             2 * a.draw + 3 * a.drainEach + a.drainOne + a.tokens * maxOf(1, a.token?.power ?: 1) + a.treasures + a.artifacts +
                 4 * a.reanimate.coerceAtMost(3) + 4 * a.copies + 3 * a.flicker + 2 * a.toHand + 2 * a.landRamp + a.made.values.sum() + a.proliferate +
                 // Since 1.70: spree and "dies" modes. Since 1.124: Saw in Half's two copies, Planar Genesis's land.
-                (if (a.extraCombat) 6 else 0) + a.lootDraw + 2 * a.countersAll + (if (a.sawInHalf) 8 else 0) + 2 * a.digLand
+                (if (a.extraCombat) 6 else 0) + (if (a.extraOne > 0) 3 else 0) + a.lootDraw + 2 * a.countersAll + (if (a.sawInHalf) 8 else 0) + 2 * a.digLand
         }
 
     /** How much the card does so far, to tell whether a mode of a "choose one" trigger read as something. Since 1.124. */
@@ -1792,6 +2046,22 @@ object WinOddsCalc {
      * elsewhere).
      */
     private fun readAbility(a: Ability, text: String, w: WinCard, full: Boolean) {
+        if (!full || " if " !in " " + text.lowercase()) return readEffect(a, text, w, full)
+        // Since 1.140: what's behind a condition the game can check goes into [Ability.parts].
+        val t = text.trim()
+        onlyIf.find(t)?.let { m -> needOf(m.groupValues[1])?.let { a.need = it } }
+        ifFirst.find(t)?.let { m ->
+            val need = needOf(m.groupValues[1]) ?: return@let
+            part(w, Gated(need, m.groupValues[2], false)).takeIf { it.anyNow() }?.let { a.parts += it }
+            return
+        }
+        val (kept, found) = gates(t)
+        if (found.isEmpty()) return readEffect(a, text, w, full)
+        for (g in found) part(w, g).takeIf { it.anyNow() || it.ofThose > 0 }?.let { a.parts += it }
+        if (kept.isNotEmpty()) readEffect(a, kept, w, full)
+    }
+
+    private fun readEffect(a: Ability, text: String, w: WinCard, full: Boolean) {
         val low = text.lowercase()
         lootText.find(low)?.let { a.lootDraw += number(it.groupValues[1]); a.lootDiscard += number(it.groupValues[2]) }
         discardThenDraw.find(low)?.let { a.lootDiscard += number(it.groupValues[1]); a.lootDraw += number(it.groupValues[2]) }
@@ -1812,7 +2082,11 @@ object WinOddsCalc {
                 if (Regex("with mana value less than or equal to (?:its|[a-z' ,-]+'s) power").containsMatchIn(with)) a.reanimateUpToPower = true
             }
         }
-        Regex("^\\s*you may pay \\{(\\d+)\\}\\. (?:when|if) you do").find(low)?.let { a.payFirst = it.groupValues[1].toInt() }
+        // Since 1.140 any cost, and for every trigger; what a creature does on a hit is paid after combat (since 1.134).
+        Regex("^\\s*you may pay ((?:\\{[^}x]+\\})+)\\. (?:when|if) you do").find(low)?.let { m ->
+            val cost = ManaOddsCalc.cost(m.groupValues[1].uppercase())
+            if (a === w.onHit) a.payFirst = cost.manaValue else a.pay = cost
+        }
         if (a.reanimate == 0) reanimateSome.find(low)?.let { a.reanimate += number(it.groupValues[1]) }
         reanimateChosen.find(low)?.let { a.reanimate = number(it.groupValues[1]); a.reanimateSacrifice = true }
         if (a.reanimate == 0 && reanimateEach.containsMatchIn(low)) a.reanimate = 1
@@ -1864,7 +2138,11 @@ object WinOddsCalc {
         if ("create a token that's a copy of this creature" in low) a.copySelf = true
         if ("put a land card from your hand onto the battlefield" in low) a.landFromHand = true
         if ("only once each turn" in low) a.oncePerTurn = true
-        if ("there is an additional combat phase" in low) a.extraCombat = true
+        if ("there is an additional combat phase" in low) {
+            // Since 1.140: "untap it" and "untap target creature" let one creature attack again, not all of them.
+            val one = extraOneText.find(low)
+            if (one == null) a.extraCombat = true else a.extraOne = if ("target" in one.value) 2 else 1
+        }
         artifactToken.findAll(low).forEach { m -> if (m.groupValues[2] != "treasure") a.made[m.groupValues[2]] = (a.made[m.groupValues[2]] ?: 0) + number(m.groupValues[1]) }
         // Since 1.63: proliferate (the first mention: "proliferate twice. (to proliferate, …)" is two), poison, emblems.
         proliferateText.find(low)?.let { a.proliferate += if (it.groupValues[1].isNotEmpty()) 2 else 1 }
@@ -1901,6 +2179,7 @@ object WinOddsCalc {
             a.token = tokenKind(text.substring(m.range.first))
             if (m.groupValues[1].equals("x", true)) perKindX.find(low)?.let { a.tokensPer = it.groupValues[1] }
             if ("tapped and attacking" in low) a.attackingTokens = true
+            if (Regex("tokens? with decayed").containsMatchIn(low)) a.decayed = true
         }
         artifactToken.findAll(low).forEach { m ->
             val n = number(m.groupValues[1])
@@ -2146,7 +2425,7 @@ object WinOddsCalc {
             noun != "creatures" -> noun.removeSuffix("s")
             else -> words.lastOrNull()
         }
-        w.lords += Lord(kind, n, m.groupValues[1].isNotEmpty(), ascend = "as long as you have the city's blessing" in low)
+        w.lords += Lord(kind, n, m.groupValues[1].isNotEmpty())
         w.anthem += n
         if (kind != null && Regex("and have [^.]*haste").containsMatchIn(low)) w.hasteFor = kind
         return true
@@ -2336,6 +2615,8 @@ object WinOddsCalc {
                 else -> w.onAttack.also { w.onAttackEquipped = equipped }
             }
             readAbility(a, line.substringAfter(',').trim(), w, full = true)
+            // Since 1.140: everything behind a condition the game checks is in the ability's parts.
+            if (ifFirst.find(line.substringAfter(',').trim())?.let { needOf(it.groupValues[1]) } != null) return true
             // Commander Spock: the "draw a card" at the end only happens when the top card wasn't cast or put in.
             if (topFreeText.containsMatchIn(low)) { a.topFree = true; a.draw = 0 }
             whileCondition.find(low)?.let { a.needsPower = it.groupValues[1].toInt() }
@@ -2575,7 +2856,7 @@ object WinOddsCalc {
             counted = WinCounted(
                 creatures = deck.count { it.creature && it.power > 0 } + leaders.count { it.creature && it.power > 0 },
                 tokenMakers = all.count {
-                    it.tokensOnce + it.tokensTurn + it.landfallTokens + it.xTokens + it.eachUpkeep.tokens + it.eachTurn.tokens > 0 || it.leaveToken != null
+                    it.tokensOnce + it.tokensTurn + it.landfallTokens + it.xTokens + it.eachUpkeep.tokens + it.eachTurn.tokens > 0 || listOf(it.onUpkeep, it.onCombat, it.onEndStep).any { a -> a.parts.any { p -> p.tokens > 0 } } || it.leaveToken != null
                 },
                 triggers = all.count { it.castTriggers.isNotEmpty() || it.enterTriggers.isNotEmpty() },
                 drains = all.count { it.dealsDamage },
@@ -2713,6 +2994,9 @@ object WinOddsCalc {
         var minus = 0
         /** A Shard token (Niko); with a card, a Shard that is a copy of it until the end step (since 1.128). */
         var shard = false
+        /** Its kicker was paid; it was cast (since 1.140). */
+        var kicked = false
+        var wasCast = false
     }
 
     /** What the deck's cards can do at all, so a game skips the checks for the rest (they'd scan the battlefield). Since 1.55. */
@@ -2737,25 +3021,27 @@ object WinOddsCalc {
         val dorks = cards.any { it.mana.kind == ManaOddsCalc.Kind.CREATURE }
         val manaTokens = cards.any {
             it.treasuresOnce + it.treasuresTurn + it.treasuresLandfall > 0 || it.foodMana || it.manufactor || it.monument ||
-                it.kindTriggers.any { k -> k.treasures > 0 } || it.oppDrawTreasure || it.abilities().any { a -> a.treasures > 0 }
+                it.kindTriggers.any { k -> k.treasures > 0 } || it.oppDrawTreasure || it.effects().any { a -> a.treasures > 0 }
         }
         val reanimator = cards.any { c ->
-            listOf(c.onEnter, c.eachTurn, c.onHit).any { it.reanimate > 0 || it.copyExiled } || c.taps.any { it.reanimate > 0 || it.copyExiled } ||
+            listOf(c.onEnter, c.eachTurn, c.onHit, c.onUpkeep, c.onCombat, c.onEndStep).flatMap { it.all() }.any { it.reanimate > 0 || it.copyExiled } || c.taps.any { it.reanimate > 0 || it.copyExiled } ||
                 c.loyalties.any { it.second.reanimate > 0 } || c.castFromGraveyard != null
         }
         val mazeDeck = cards.any { it.mazeEnd }
         val fodder = cards.any { it.sacrifice != null }
         val eachUpkeep = cards.any { it.eachUpkeep.any || it.eachUpkeepDraws || it.mechanized || it.artifactWin > 0 }
         val eachTurn = cards.any { it.eachTurn.any }
+        /** Since 1.140: effects behind a condition at the upkeep, the beginning of combat or the end step. */
+        val gates = cards.any { it.onUpkeep.any || it.onCombat.any || it.onEndStep.any }
         val animate = cards.any { it.animateClues > 0 || it.animateArtifacts > 0 }
         val pumps = cards.any { it.pumps.isNotEmpty() }
         val attack55 = cards.any { it.onAttack.any || it.onYouAttack.any || it.onKindAttack.any || it.attackOverrun > 0 }
         /** Since 1.124 also U.S.S. Farragut's creature, which goes at the end of the turn. */
         val afterCombat = cards.any { it.onAnyHit.any || it.counteredHitDraw || it.onHit.any || it.postCombat.any || it.endDrawIfToken || it.monarch || it.sneakCost != null || it.landfallSneak || it.unearthCost != null }
-        val clues = cards.any { it.onClueSac.any } || cards.any { c -> (c.madeOnce + c.madeTurn + c.madeLandfall).containsKey("clue") || c.abilities().any { it.made.containsKey("clue") } || c.kindTriggers.any { it.made.containsKey("clue") } }
-        val mutagens = cards.any { c -> c.extraMutagen || (c.madeOnce + c.madeTurn + c.madeLandfall).containsKey("mutagen") || c.abilities().any { it.made.containsKey("mutagen") } || c.kindTriggers.any { it.made.containsKey("mutagen") } }
+        val clues = cards.any { it.onClueSac.any } || cards.any { c -> (c.madeOnce + c.madeTurn + c.madeLandfall).containsKey("clue") || c.effects().any { it.made.containsKey("clue") } || c.kindTriggers.any { it.made.containsKey("clue") } }
+        val mutagens = cards.any { c -> c.extraMutagen || (c.madeOnce + c.madeTurn + c.madeLandfall).containsKey("mutagen") || c.effects().any { it.made.containsKey("mutagen") } || c.kindTriggers.any { it.made.containsKey("mutagen") } }
         /** Landers, used for {2} and a basic land (since 1.124). */
-        val landers = cards.any { c -> (c.madeOnce + c.madeTurn + c.madeLandfall).containsKey("lander") || c.abilities().any { it.made.containsKey("lander") } || c.kindTriggers.any { it.made.containsKey("lander") } }
+        val landers = cards.any { c -> (c.madeOnce + c.madeTurn + c.madeLandfall).containsKey("lander") || c.effects().any { it.made.containsKey("lander") } || c.kindTriggers.any { it.made.containsKey("lander") } }
         val drawnBonus = cards.any { it.drawnAnthem || it.combatCountersDrawn || it.tapTwoDraw }
         val doubles = cards.any { it.attackersDouble || it.doubleCountered || it.background > 0 || it.attackDouble || it.targetedBonus > 0 }
         val graveyardCasts = cards.any { it.castFromGraveyard != null || it.selfFromGraveyard != null || it.flashbackCost != null || it.unearthCost != null }
@@ -2770,7 +3056,7 @@ object WinOddsCalc {
         val spellLands = cards.any { it.spellSide != null }
         /** Since 1.63. */
         val xCreature = cards.any { it.xCreature != null }
-        val proliferate = cards.any { c -> c.landfallProliferate > 0 || c.abilities().any { it.proliferate > 0 } }
+        val proliferate = cards.any { c -> c.landfallProliferate > 0 || c.effects().any { it.proliferate > 0 } }
         /** Since 1.64. */
         val deaths = cards.any { it.deathDrains.isNotEmpty() || it.minusDeathSpread || it.minusDeathDraw || it.onDeath.any || it.deathCopy || it.deathToken != null }
         val freeSac = cards.any { it.freeSac != null }
@@ -2856,6 +3142,53 @@ object WinOddsCalc {
         val firedThisTurn = HashSet<Any>()
         var extraGuard = false
         var extraCombat = false
+        // Since 1.140.
+        /** The creatures that attack again on their own ("untap it"), and whether the best attacker does ("untap target creature"). */
+        val attacksAgain = HashSet<Entry>()
+        var bestAgain = false
+        /** The mana of this turn that's left; empty before the lands untap. */
+        var pool: List<Pair<Set<Char>, Int>> = emptyList()
+        /** For conditions: attackers and deaths this turn, whether the spell being cast was kicked. */
+        var attackedWith = 0
+        var diedNow = 0
+        var kicked = false
+        private var lording = false
+
+        /** Whether a condition holds now, for the permanent it's on ([user]). */
+        fun met(need: Need, user: Entry?): Boolean = when (need.check) {
+            Check.CONTROL -> {
+                val kinds = need.kind.split('|').map { it.split('&') }
+                val n = board.count { e -> !(need.other && e === user) && kinds.any { all -> all.all { k -> isKind(e, k) } } }
+                if (need.none) n == 0 else n >= need.n
+            }
+            Check.POWER -> board.count { it.creature && (if (lording) it.power + it.counters + it.gear.sumOf { g -> g.bonus } else gearPower(it).first) >= need.power } >= need.n
+            Check.COMMANDER -> board.any { it.card in leaders && !it.token }
+            Check.BLESSING -> blessed()
+            Check.ATTACKED -> attackedWith >= need.n
+            Check.DRAWN -> drawnThisTurn >= need.n
+            Check.SPELLS -> spells >= need.n
+            Check.TOKEN -> tokensThisTurn
+            Check.DIED -> diedNow >= need.n
+            Check.LEFT_GRAVEYARD -> leftThisTurn
+            Check.GAINED -> false
+            Check.LIFE -> LIFE >= need.n
+            Check.GRAVEYARD -> graveyard.count { need.kind.isEmpty() || it.types.any { t -> t.equals(need.kind, true) } } >= need.n
+            Check.GRAVEYARD_TYPES -> graveyard.flatMap { it.types }.toSet().size >= need.n
+            Check.HAND -> hand.size >= need.n
+            Check.HAND_MOST -> hand.size <= need.n
+            Check.KICKED -> user?.kicked ?: kicked
+            Check.CAST -> user?.wasCast != false
+        }
+
+        private fun isKind(e: Entry, kind: String) = when (kind) {
+            "permanent" -> true
+            "legendary" -> e.card?.legendary == true
+            "nontoken" -> !e.token
+            "decayed" -> e.decayed
+            "commander" -> e.card in leaders && !e.token
+            "creature" -> e.creature
+            else -> e.isA(kind)
+        }
         /** Cyberdrive Awakener's 4/4 artifacts this turn. */
         var animateNow = 0
         /** Creature lands made creatures this turn (Mutavault; since 1.124). */
@@ -3233,6 +3566,9 @@ object WinOddsCalc {
             return ManaOddsCalc.Cost((c.cost.generic + tax - less).coerceAtLeast(0), c.cost.pips)
         }
 
+        /** The mana left after a card and its kicker, when there's enough for both (since 1.140). */
+        fun kickedLeft(c: WinCard) = c.kick?.let { spend(pool, costOf(c) + it, c.manaValue) }
+
         /** Treasures as mana (Goldspan's make two), for checking what can be paid. */
         /** Treasures, and Foods with Ninja Pizza: one-use mana. */
         fun manaToken(e: Entry) = (e.treasure || f.foodMana && e.art == "food" && board.any { it.card?.foodMana == true }) && e.tapped != turn
@@ -3302,6 +3638,8 @@ object WinOddsCalc {
             ) return spellTriggers || reanimationWorth(c.onEnter) >= 5
             if (c.permanent) return true
             val a = c.onEnter
+            // Since 1.140: something behind a condition that holds now (or a kicker, whose cost decides).
+            if (a.parts.any { p -> p.any && p.need!!.let { it.check == Check.KICKED || met(it, null) } }) return true
             val other = c.drainOnce + c.oneOnce + c.tokensOnce + c.drawOnce + c.artifactsOnce + c.overrun > 0 || c.dealsDamage ||
                 c.scaled.isNotEmpty() || c.tutorUseful || c.combo || c.mana.kind == ManaOddsCalc.Kind.RAMP || spellTriggers || c.approach
             if (other || !c.use55) return true
@@ -3608,6 +3946,14 @@ object WinOddsCalc {
         /** What an ability, spell or trigger does (since 1.55); [user] is the permanent using it, [attackers] for "that many". */
         fun use(a: Ability, user: Entry? = null, attackers: List<Entry> = emptyList()) {
             if (!a.any) return
+            // Since 1.140: a condition, and "you may pay {2}. If you do" from the mana left.
+            a.need?.let { if (!met(it, user)) return }
+            a.pay?.let { pool = ManaOddsCalc.pay(pool, it) ?: return }
+            effect(a, user, attackers)
+            for (p in a.parts) use(p, user, attackers)
+        }
+
+        private fun effect(a: Ability, user: Entry?, attackers: List<Entry>) {
             // Currency Converter (since 1.70): a card exiled with it back to the graveyard, a Treasure for a land, else a Rogue.
             if (a.fromExiled) {
                 val c = user?.exiled?.removeFirstOrNull() ?: return
@@ -3629,7 +3975,7 @@ object WinOddsCalc {
             each(a.drainEach * per, 3)
             one(a.drainOne * per, 3)
             a.tokensPer?.let { k -> repeat(minOf(count(k), 20)) { token(a.token?.power ?: 1, a.token) } }
-            if (a.tokens > 0) repeat(a.tokens) { token(a.token?.power ?: 1, a.token).also { t -> if (a.attackingTokens) { t.joins = turn; t.hasteNow = true } } }
+            if (a.tokens > 0) repeat(a.tokens) { token(a.token?.power ?: 1, a.token).also { t -> if (a.attackingTokens) { t.joins = turn; t.hasteNow = true }; if (a.decayed) t.decayed = true } }
             makeAll(a.made)
             if (a.powerAtLeast == 0 || user?.let { gearPower(it).first >= a.powerAtLeast } == true) make("treasure", a.treasures)
             if (a.selfCounters > 0 && user != null) addCounters(user, a.selfCounters)
@@ -3645,6 +3991,8 @@ object WinOddsCalc {
             if (a.oppDraws > 0) life.indices.firstOrNull { life[it] > 0 }?.let { oppDraw(it, a.oppDraws) }
             if (a.copyFromGraveyard) graveyard.filter { it.creature }.maxByOrNull { worth(it) }?.let { leftGraveyard(listOf(it)); enter(it, cheated = true, token = true) }
             if (a.extraCombat) extraCombat = true
+            if (a.extraOne == 1) user?.let { attacksAgain += it }
+            if (a.extraOne == 2) bestAgain = true
             if (a.drawPerEquipped) draw(attackers.count { it.gear.any { g -> g.equipment } })
             repeat(a.landRamp) { rampLand(own, tapped = true) }
             mill(a.mill)
@@ -4003,7 +4351,12 @@ object WinOddsCalc {
             landEntered(e)
         }
 
-        fun cast(c: WinCard, free: Boolean = false, x: Int = 0, fromGraveyard: Boolean = false, copy: Boolean = false): Int {
+        fun cast(c: WinCard, free: Boolean = false, x: Int = 0, fromGraveyard: Boolean = false, copy: Boolean = false, kick: Boolean = false): Int {
+            // A free spell's kicker from the mana left (since 1.140).
+            if (free && !kick) c.kick?.let { k -> ManaOddsCalc.pay(pool, k) }?.let { left ->
+                pool = left
+                return cast(c, free = true, x = x, fromGraveyard = fromGraveyard, copy = copy, kick = true)
+            }
             val fromHand = !copy && !fromGraveyard && c !in command && c in hand
             val fromCommand = !copy && command.remove(c)
             if (fromCommand && c in leaders) commanderCasts[c] = (commanderCasts[c] ?: 0) + 1
@@ -4079,13 +4432,15 @@ object WinOddsCalc {
                     it.power = 0
                     addCounters(it, c.riseAndShine)
                 }
+                kicked = kick
                 use(c.onEnter)
+                kicked = false
                 // Flashback and jump-start cards are exiled; the rest go to the graveyard. Paradigm: exiled, and a copy
                 // cast every turn after (since 1.55).
                 if (c.paradigm) { if (!copy && paradigms.none { it.name == c.name }) paradigms += c } else if (!fromGraveyard && !copy) graveyard += c
                 return c.overrun
             }
-            enter(c, cheated = free)
+            enter(c, cheated = free, cast = true, kick = kick)
             return 0
         }
 
@@ -4093,7 +4448,7 @@ object WinOddsCalc {
          * A permanent coming onto the battlefield (cast, reanimated, flickered, copied or cheated in): its mana, its
          * enter effects and the triggers it sets off. Since 1.55 (before, part of [cast]).
          */
-        fun enter(c: WinCard, cheated: Boolean, token: Boolean = false, haste: Boolean = false, extraTypes: Set<String> = emptySet()): Entry {
+        fun enter(c: WinCard, cheated: Boolean, token: Boolean = false, haste: Boolean = false, extraTypes: Set<String> = emptySet(), cast: Boolean = false, kick: Boolean = false): Entry {
             // Phyrexian Metamorph and Auton Soldier come in as a copy of the creature worth most.
             val target = if (c.entersAsCopy && !token) board.filter { it.creature && it.card != null }.maxByOrNull { worth(it.card!!) - if (it.card.legendary) 4 else 0 }?.card else null
             val card = target ?: c
@@ -4109,6 +4464,8 @@ object WinOddsCalc {
             e.cheated = cheated
             e.hasteNow = haste
             e.source = source
+            e.wasCast = cast
+            e.kicked = kick
             board += e
             addCounters(e, card.fabricate + card.entersWithCounters)
             if (card.aura && card.auraCounter > 0) carrier()?.let { addCounters(it, card.auraCounter) }
@@ -4331,8 +4688,15 @@ object WinOddsCalc {
         fun lordBonus(b: Entry): Int = chosenBonus(b) + if (!f.lords) 0 else board.sumOf { l ->
             l.card?.lords?.sumOf { lord ->
                 val fits = lord.kind == null || lord.kind.split('|').any { k -> if (k == "token") b.token else if (k == "commander") b.card in leaders && !b.token else b.isA(k) }
-                if (fits && !(lord.other && l === b) && (!lord.ascend || blessed())) lord.amount else 0
+                if (fits && !(lord.other && l === b) && (!lord.self || l === b) && (lord.need == null || lordMet(lord.need, l))) lord.amount else 0
             } ?: 0
+        }
+
+        /** A lord's condition: "a creature with power 4 or greater" looks at the power without lords, so it can't go round. */
+        private fun lordMet(need: Need, lord: Entry): Boolean {
+            val before = lording
+            lording = true
+            return met(need, lord).also { lording = before }
         }
 
         /**
@@ -4340,7 +4704,7 @@ object WinOddsCalc {
          * +1/+0, and at the end step each token of it that entered this turn is copied.
          */
         val chosenType: String? by lazy {
-            (hand + rest + leaders).flatMap { c -> listOfNotNull(c.token, c.xToken) + c.abilities().mapNotNull { it.token } }
+            (hand + rest + leaders).flatMap { c -> listOfNotNull(c.token, c.xToken) + c.effects().mapNotNull { it.token } }
                 .flatMap { it.subtypes }.groupingBy { it }.eachCount().maxByOrNull { it.value }?.key
         }
 
@@ -4393,6 +4757,10 @@ object WinOddsCalc {
                 leftThisTurn = false
                 equipFreeUsed = false
                 extraCombat = false
+                attacksAgain.clear()
+                bestAgain = false
+                attackedWith = 0
+                diedNow = 0
                 animateNow = 0
                 // Lands entering this turn start with none of Lotus Cobra's mana made (since 1.124).
                 landfallManaNow = 0
@@ -4411,6 +4779,10 @@ object WinOddsCalc {
                     make(kind, 1)
                     if (board.count { it.art == kind } >= 8) { byCombo = true; return t }
                 }
+                // This turn's mana can already pay for the upkeep's "you may pay" (since 1.140).
+                pool = pool()
+                val untapped = pool.sumOf { it.second }
+                if (f.gates) for (b in board.filter { it.turn < t }.toList()) b.card?.let { use(it.onUpkeep, b) }
                 if (f.eachUpkeep) {
                     board.mapNotNull { it.card?.artifactWin?.takeIf { w -> w > 0 } }.minOrNull()?.let { if (count("artifact") >= it) { byCombo = true; return t } }
                     board.filter { it.card?.eachUpkeepDraws == true }.sumOf { it.counters }.takeIf { it > 0 }?.let { draw(it) }
@@ -4438,7 +4810,9 @@ object WinOddsCalc {
                     board.count { e -> e.card?.stationLands?.let { e.charge >= it } == true }
                 playLand()
                 // Lotus Cobra (since 1.124): the mana the lands that enter this turn make comes with them.
-                var pool = extraLands(pool()) + chapterMana
+                val early = untapped - pool.sumOf { it.second }
+                pool = extraLands(pool()) + chapterMana
+                if (early > 0) pool = ManaOddsCalc.pay(pool, ManaOddsCalc.Cost(early, emptyList())) ?: emptyList()
                 chapterMana.clear()
                 // An ability a chapter grants (Urza's Saga's Construct): its cost and the Saga's own mana for its {T}.
                 for ((a, e) in granted) if (e in board) ManaOddsCalc.pay(pool, ManaOddsCalc.Cost(a.cost.generic + 1, a.cost.pips))?.let { pool = it; use(a, e) }
@@ -4469,9 +4843,9 @@ object WinOddsCalc {
                 }
                 for (c in hand.filter { it.mana.kind in RAMP_KINDS && !holding(it) }.sortedBy { it.manaValue }) {
                     if (c !in hand) continue
-                    val left = spend(pool, costOf(c), c.manaValue) ?: continue
-                    pool = left
-                    cast(c)
+                    val full = kickedLeft(c)
+                    pool = full ?: spend(pool, costOf(c), c.manaValue) ?: continue
+                    cast(c, kick = full != null)
                 }
                 when (comboReady(potential(pool))) {
                     ComboKind.WINS, ComboKind.LOOP -> {
@@ -4502,9 +4876,10 @@ object WinOddsCalc {
                 var i = 0
                 while (i < options.size) {
                     val c = options[i]
-                    var left = if (c in hand || c in command) spend(pool, costOf(c), c.manaValue) else null
+                    val full = if (c in hand || c in command) kickedLeft(c) else null
+                    var left = full ?: if ((c in hand || c in command) && (!c.kickOnly || spellTriggers)) spend(pool, costOf(c), c.manaValue) else null
                     // A ritual when its mana pays for it (since 1.62).
-                    if (left == null && f.rituals && (c in hand || c in command)) ritualFor(pool, c)?.let { p ->
+                    if (left == null && f.rituals && (c in hand || c in command) && !c.kickOnly) ritualFor(pool, c)?.let { p ->
                         pool = p
                         left = spend(p, costOf(c), c.manaValue)
                     }
@@ -4515,7 +4890,7 @@ object WinOddsCalc {
                     pool = left
                     val before = hand.size
                     val triggers = spellTriggers to creatureTriggers
-                    cast(c).let { overrun += it }
+                    cast(c, kick = full != null).let { overrun += it }
                     pool = extraLands(pool)
                     if (hand.size >= before || triggers != (spellTriggers to creatureTriggers)) {
                         options = mainOptions()
@@ -4624,6 +4999,7 @@ object WinOddsCalc {
                     e.power = power
                     manlands += e
                 }
+                if (f.gates) for (b in board.toList()) b.card?.let { use(it.onCombat, b) }
                 station(t)
                 val crewed = crew(t)
                 // Since 1.134: The Warring Triad is a creature only with eight cards in the graveyard.
@@ -4636,6 +5012,7 @@ object WinOddsCalc {
                     life.fill(0)
                     return t
                 }
+                attackedWith = attackers.size
                 val extra = HashMap<Entry, Int>()
                 val doubled = HashSet<Entry>()
                 // Gogo (since 1.134): a copy of the best other attacker, both +2/+0.
@@ -4657,7 +5034,7 @@ object WinOddsCalc {
                     for (c in hand.filter { it.pumpSpell }.sortedWith(compareByDescending<WinCard> { it.pumpDouble }.thenByDescending { it.pump })) {
                         // Akroma's Will (since 1.69): when the attackers hit hard enough.
                         if (c.teamDouble && (doubleFor.contains("creature") || attackers.sumOf { gearPower(it).first } < 6)) continue
-                        var left = spend(pool, costOf(c)) ?: continue
+                        var left = spend(pool, if (c.kickPump) costOf(c) + c.kick!! else costOf(c)) ?: continue
                         val x = if (c.pumpX) left.sumOf { it.second }.also { left = emptyList() } else 0
                         pool = left
                         cast(c)
@@ -4676,6 +5053,7 @@ object WinOddsCalc {
                             if (c.onAttack.selfPump > 0 && (c.onAttack.needsPower == 0 || board.any { o -> o.creature && gearPower(o).first >= c.onAttack.needsPower })) {
                                 extra[b] = (extra[b] ?: 0) + c.onAttack.selfPump
                             }
+                            for (p in c.onAttack.parts) if (p.selfPump > 0 && met(p.need!!, b)) extra[b] = (extra[b] ?: 0) + p.selfPump
                         }
                         b.gear.filter { it.onAttackEquipped }.forEach { g -> use(g.onAttack, b, attackers) }
                     }
@@ -4725,7 +5103,10 @@ object WinOddsCalc {
                     meleeX = if (attackers.any { hasMyriad(it) }) open else minOf(open, attackers.size)
                     battleCries = attackers.count { it.card?.battleCry == true }
                 }
+                // One creature attacking again (since 1.140): "target creature" is the one that hits hardest.
+                if (bestAgain && !extraCombat) attackers.filter { it in board }.maxByOrNull { b -> gearPower(b).let { (p, d) -> (p + (extra[b] ?: 0)) * if (d || b in doubled) 2 else 1 } }?.let { attacksAgain += it }
                 for (b in fighters) {
+                    val again = extraCombat || b in attacksAgain
                     val (power, double) = gearPower(b)
                     val bg = if (pumpedTypes.isNotEmpty() && b.subtypes.any { it in pumpedTypes }) background else 0
                     val ds = double || allDouble || b in doubled || doubleFor.any { k -> k == "creature" || b.isA(k) }
@@ -4736,13 +5117,13 @@ object WinOddsCalc {
                     fun hit(bonus: Int) = (power + overrun + bg + drawnBonus + cry + bonus + (extra[b] ?: 0)).coerceAtLeast(0) * (if (ds) 2 else 1) *
                         (if (counteredDouble && b.counters > 0) 2 else 1)
                     val once = hit(melee)
-                    val p = once * (if (extraCombat) 2 else 1)
+                    val p = once * (if (again) 2 else 1)
                     val k = b.card?.let { leaders.indexOf(it) }?.takeIf { !b.token } ?: -1
                     when {
                         k >= 0 -> {
                             fromCommanders[k] += p
                             // Toxic comes with each hit: twice with an extra combat, as in the two hit events below.
-                            fromCommandersToxic[k] += toxic(b) * (if (extraCombat) 2 else 1)
+                            fromCommandersToxic[k] += toxic(b) * (if (again) 2 else 1)
                             if (hasMyriad(b)) legendaryMyriadCopies(b)
                         }
                         // Myriad: it and its copies attack each opponent once; the copies have no melee bonus (since 1.128).
@@ -4751,10 +5132,10 @@ object WinOddsCalc {
                         hasMyriad(b) -> {
                             if (b.card?.legendary == true) {
                                 legendaryMyriadCopies(b)
-                                if (extraCombat) { hits += once to toxic(b); hits += once to toxic(b) } else hits += p to toxic(b)
+                                if (again) { hits += once to toxic(b); hits += once to toxic(b) } else hits += p to toxic(b)
                             } else {
-                                val copy = hit(0) * (if (extraCombat) 2 else 1)
-                                val tx = toxic(b) * (if (extraCombat) 2 else 1)
+                                val copy = hit(0) * (if (again) 2 else 1)
+                                val tx = toxic(b) * (if (again) 2 else 1)
                                 life.indices.filter { life[it] > 0 }.forEachIndexed { n, i ->
                                     val d = if (n == 0) p else copy
                                     life[i] -= d
@@ -4764,7 +5145,7 @@ object WinOddsCalc {
                             }
                         }
                         // An extra combat: it attacks again, maybe someone else.
-                        extraCombat -> { hits += once to toxic(b); hits += once to toxic(b) }
+                        again -> { hits += once to toxic(b); hits += once to toxic(b) }
                         else -> hits += p to toxic(b)
                     }
                     b.card?.combatDraw?.takeIf { it != 0 && p > 0 }?.let { draws += if (it == MANA_VALUE) p else it }
@@ -4843,6 +5224,7 @@ object WinOddsCalc {
                     if (tokensThisTurn) draw(live.count { it.card?.endDrawIfToken == true })
                     if (live.any { it.card?.monarch == true }) draw(1)
                 }
+                if (f.gates) for (b in board.toList()) b.card?.let { use(it.onEndStep, b) }
                 // The end step (since 1.134): Gau's damage when a card left the graveyard; Braids sacrificing a spare permanent.
                 if (leftThisTurn) board.filter { it.card?.endPowerDamage == true }.forEach { each(gearPower(it).first, 3) }
                 for (b in board.filter { it.card?.braids == true }) {
@@ -5019,6 +5401,8 @@ object WinOddsCalc {
 
         /** Whether an ability can do something now. */
         fun abilityReady(a: Ability, user: Entry): Boolean = when {
+            a.need != null && !met(a.need!!, user) -> false
+            a.pay != null && !canSpend(pool, a.pay!!) -> false
             a.polymorph > 0 -> board.any { it.creature && it.token } || a.polymorph != ALL && board.any { it.creature && it !== user && it.card !in leaders && it.power <= 2 }
             a.reanimate > 0 -> if (a.reanimateKind == "land") graveyard.any { it.land } else reanimationWorth(a, user) >= 4
             a.copyExiled -> board.count { it.token && "Artifact" in it.types } >= 2 && graveyard.any { it.creature || "Artifact" in it.types }
@@ -5035,7 +5419,7 @@ object WinOddsCalc {
         }
 
         /** Roughly what an ability is worth (to pick one). */
-        fun value(a: Ability): Int = 2 * a.draw + 3 * a.drainEach + a.drainOne + a.tokens * maxOf(1, a.token?.power ?: 1) + a.treasures + a.artifacts +
+        fun value(a: Ability): Int = (if (a.parts.isEmpty()) 0 else a.parts.sumOf { p -> if (met(p.need!!, null)) value(p) else 0 }) + 2 * a.draw + 3 * a.drainEach + a.drainOne + a.tokens * maxOf(1, a.token?.power ?: 1) + a.treasures + a.artifacts +
             a.lootDraw + a.mill / 2 + (if (a.reanimate > 0) reanimationWorth(a) else 0) + a.toHand * 2 +
             (if (a.copyExiled) graveyard.filter { it.creature || "Artifact" in it.types }.maxOfOrNull { worth(it) } ?: 0 else 0) +
             (if (a.copyArtifactToken) 2 else 0) + (if (a.polymorph > 0) 6 else 0) + a.copies * 4 + a.flicker * 3 +
@@ -5266,6 +5650,7 @@ object WinOddsCalc {
         /** A sacrificed permanent: what the deck's cards do about it (since 1.54); its card goes to the graveyard (1.55). */
         fun left(e: Entry, artifact: Boolean) {
             val land = LAND_TYPE in e.types
+            if (e.creature) diedNow++
             for (b in board.toList()) {
                 val c = b.card ?: continue
                 if (artifact && c.artifactDrain) one(b.power + b.counters, 3)
