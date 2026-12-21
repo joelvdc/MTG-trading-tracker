@@ -14,41 +14,23 @@ How to use this file:
 (Trimmed on 2026-11-02 and tidied on 2026-11-12: finished plans and design notes were removed; they are in the git
 history, the release notes and `web/README.md`.)
 
-## Right now (2026-12-18, app 1.138)
-- **Newest: app 1.138 + website (2026-12-18):** rules answers made faster for Mistral 5 Flash, the owner's main model.
-  Settings per model in `MODEL_SETTINGS` (`web/src/lib/aiprimershared.ts`): Flash, Nano and DeepSeek take low/high/max at
-  temperature 1.0 and are never asked without a level (they think High then). Flash skips the rule-naming step (24 s on
-  average in a 6-question test, answers as good without it); for other models it stops after 12 s. Max in the rules chat
-  only (primers must finish in 100 s). Logs: `rules steps: {...}` per answer (Vercel keeps them an hour).
-- **Before that: app 1.137 (2026-12-17):** the rules chat's cards and AI choices fold to one line each (after an answer, or
-  while typing the question), a new card scrolls into sight, the question field stays above the keyboard. Built by
-  Mistral 5 Flash through Vibe (23 min), reviewed by Opus. Mistral 5 Flash answers rules questions since 1.136's retry.
-- **Before that: app 1.136 + website (2026-12-17):** a Thinking drop-down (Low/Medium/High) next to every AI model picker,
-  saved per feature with the model (`ai_models.effort`); High doubles max tokens (cap 32k); rules step 1 stays low.
-  Rules chat: long-press to copy, gavel on the Games tab, + Card always visible. Mistral 5 Flash got 400 on every level:
-  the website now retries once without a temperature and logs the service's reason (check the logs if it still fails).
+## Right now (2026-12-21, app 1.139)
+- **Newest: app 1.139 + website (2026-12-21):** win-turn simulator v20 (built by Mistral Vibe, reviewed by Opus and
+  Claude): combos finished in the main phase count that turn, commanders pay the commander tax, a planeswalker
+  commander that dies returns to the command zone, toxic works for commanders and myriad, legendary myriad copies
+  die to the legend rule while the original still hits. Golden masters on 3 synthetic + 4 real decks; 18 of the 20
+  decks unchanged, Quintorius and Auntie Plague move slightly.
+- **Before that: app 1.138 + website (2026-12-18):** faster rules answers for Mistral 5 Flash (per-model settings in
+  `MODEL_SETTINGS`; Flash skips the rule-naming step, other models stop after 12 s).
 - **Helpers:** never Claude models; Vibe first (Mistral 5 Flash, then DeepSeek on Mistral), OpenCode Go only backup.
-- **Before that: app 1.135 + website (2026-12-17):** the Commander brackets of 14 Dec 2026. Names Exhibition, Battlecruiser,
-  Clash, High-Power, Unlimited; rating version 6 (`bracketOf`/`comboCounts` in `localratings.ts`): GC 1–3 → 3, 4–6 → 4,
-  7+ → 5; fast mana GC (Scryfall's `game_changer_category`, kept as tag `gc-fastmana`) any → 4, 4+ → 5; two-card combo
-  tagged R/S/P (untagged: when it wins) → 4, 3+ pieces never count; MLD → 5; 2 extra turns → 4; no tutor rule. AI
-  keep-bracket: 6 GC in bracket 4, no fast mana GC in 3. `FACTS_SINCE` moved to 2026-12-17 12:00 UTC.
-- **Before that: app 1.134 (2026-12-17):** win turn v19 reads the Terra deck's graveyard cards. App 1.133 + website:
-  the collection search box takes Scryfall's search words; the nightly job fills rules text (`nightly.cardText`).
-- **Health check (1.138):** User-Agent 1.138, the levels per model and Mistral 5 Flash's model card; since 1.135 item (8): Scryfall's Game Changer categories, WotC's bracket rules,
-  Spellbook's share of O/C/E two-card combos, no Banned tags left on Griselbrand combos.
-- **Claude connector:** connected (cloud sessions of 2026-12-10 had its read-only MTG Trader tools).
-- **Still to do from 2026-12-04:** read `bytesOut.yesterday.top` on `/api/health` and plan a fix for the heaviest pages
-  (Vercel transfer was near its limit). 30-day totals stay partial until early January.
-- **Waiting on the owner:** update phones to 1.138, ask rules questions with Mistral 5 Flash (Low) and say if they are fast enough; try the folding rules chat (3+ cards, typing with the keyboard open); look at the decks' new brackets; from before: Terra's win turn,
-  the collection search (`t:creature o:draw`, `otag:ramp`), Browse cards by price ↓ with "I own", 3-player table,
-  Kept chats, Neon/Vercel usage, Zur's combo share, playtester checks, email/"Forgot password?", Archidekt Compare.
-- **Expected to look odd:** until the card facts rebuild (the 04:00 UTC job on 2026-12-18) no deck can be rated, so
-  decks keep their old bracket (old rules) and the phones retry; then every deck is rated again once, and some
-  brackets move (3+-card combos and tutors no longer count, fast mana GCs and 2-card combos raise to 4, MLD to 5).
-- **Also odd:** win turns are recalculated for every deck after 1.134 (model v19), so some show ↻/old numbers until done. "I own" / "I don't own" on Browse cards filter Scryfall's pages, so the count reads
-  "N shown". With price ↑, cards without a price (some Dune/Universes Beyond printings) come first: that is Scryfall's
-  order. The app's deck search counts `*` power as 0, unlike Scryfall. The collection search reads cards without fetched details (new scans) as having no type or text until their details arrive; the first `o:` search on the website fetches text for every printing (a few seconds per 400).
+- **Health check (1.139):** User-Agent 1.139 in `docs/health-check-instructions.txt`; no new services or fields.
+- **Waiting on the owner:** update phones to 1.139; win turns recompute once per deck (model v20), so some show
+  ↻/old numbers until done; from before: Terra's win turn, the collection search, Browse cards by price ↓ with
+  "I own", 3-player table, Kept chats, Neon/Vercel usage (`bytesOut.yesterday.top` on `/api/health`), Zur's combo
+  share, playtester checks, email/"Forgot password?", Archidekt Compare.
+- **Expected to look odd:** "I own"/"I don't own" on Browse cards read "N shown" (they filter Scryfall's pages);
+  with price ↑ cards without a price come first (Scryfall's order); the app's deck search counts `*` power as 0;
+  the collection search reads cards without fetched details as having no type or text until their details arrive.
 
 ## Finished: deck builder parity (green light 2026-11-15, all five releases done 2026-11-16)
 Owner: "keep improving" local and imported decks against Archidekt/Moxfield. Green light for everything; DeepSeek
