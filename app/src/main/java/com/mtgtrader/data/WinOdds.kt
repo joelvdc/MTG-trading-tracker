@@ -225,9 +225,11 @@ object WinOddsCalc {
      * read as flicker (1.121). 17: landfall choose-one, Landers, station, creature lands and the other 1.124 reading
      * fixes (1.124). 18: melee, lieutenant, battle cry, myriad after another keyword, Niko's Shards, Panharmonicon,
      * Flickerwisp (1.128). 19: graveyard limits, Terra's {2}, Priest, unearth, exhaust, Serra Paragon, Banon, Celes, Gau,
-     * Siegfried, Braids, Shadow, The Warring Triad, Gogo (1.134).
+     * Siegfried, Braids, Shadow, The Warring Triad, Gogo (1.134). 20: combo check after the main phase, commander tax,
+     * planeswalker commanders back to the command zone, toxic for commanders and myriad, legendary myriad copies enter
+     * and die to the legend rule while the original still hits.
      */
-    const val VERSION = 19
+    const val VERSION = 20
 
     private const val OPPONENTS = 3
     private const val LIFE = 40
@@ -2836,6 +2838,8 @@ object WinOddsCalc {
         var entering = 0
         /** The same for cascade and discover. */
         var cascading = 0
+        /** Commander tax (CR 903.8): how often each commander has been cast from the command zone this game. */
+        val commanderCasts = HashMap<WinCard, Int>()
         /** Paradigm spells that have resolved: a copy of each is cast for free every first main phase. */
         val paradigms = ArrayList<WinCard>()
 
@@ -3209,7 +3213,9 @@ object WinOddsCalc {
          * commander spells, and spells cast from the command zone or the graveyard ("from anywhere other than your hand").
          */
         fun costOf(c: WinCard, fromGraveyard: Boolean = false): ManaOddsCalc.Cost {
-            if (!f.costChanges) return c.cost
+            // Commander tax: {2} more for each previous cast of this commander from the command zone this game.
+            val tax = if (c in leaders && c in command) 2 * (commanderCasts[c] ?: 0) else 0
+            if (!f.costChanges) return if (tax == 0) c.cost else ManaOddsCalc.Cost(c.cost.generic + tax, c.cost.pips)
             var less = 0
             for (b in board) b.card?.reducers?.forEach { (kind, n) ->
                 val colour = COLOUR_WORDS[kind]
@@ -3223,8 +3229,8 @@ object WinOddsCalc {
                 if (fits) less += n
             }
             c.affinityFor?.let { k -> less += if (k == "token") board.count { it.token } else count(k) }
-            if (less == 0) return c.cost
-            return ManaOddsCalc.Cost((c.cost.generic - less).coerceAtLeast(0), c.cost.pips)
+            if (less == 0 && tax == 0) return c.cost
+            return ManaOddsCalc.Cost((c.cost.generic + tax - less).coerceAtLeast(0), c.cost.pips)
         }
 
         /** Treasures as mana (Goldspan's make two), for checking what can be paid. */
@@ -3999,7 +4005,9 @@ object WinOddsCalc {
 
         fun cast(c: WinCard, free: Boolean = false, x: Int = 0, fromGraveyard: Boolean = false, copy: Boolean = false): Int {
             val fromHand = !copy && !fromGraveyard && c !in command && c in hand
-            if (!copy && !command.remove(c)) if (!hand.remove(c) && fromGraveyard) leftGraveyard(listOf(c))
+            val fromCommand = !copy && command.remove(c)
+            if (fromCommand && c in leaders) commanderCasts[c] = (commanderCasts[c] ?: 0) + 1
+            if (!copy && !fromCommand) if (!hand.remove(c) && fromGraveyard) leftGraveyard(listOf(c))
             landDrops += c.extraLands + c.extraLandsNow
             if (!free) for (b in board) b.card?.castTriggers?.forEach { t ->
                 if (t.firstOnly && spells > 0) return@forEach
@@ -4551,6 +4559,20 @@ object WinOddsCalc {
                 if (f.sneak) pool = sneakAttack(pool)
                 pool = equip(pool)
                 if (life.all { it <= 0 }) return t
+                // A combo finished during the main phase (a tutor, a draw, cascade, a reanimation) counts this turn,
+                // not at next turn's check. Combos finished by post-combat triggers still wait for next turn.
+                when (comboReady(potential(pool))) {
+                    ComboKind.WINS, ComboKind.LOOP -> {
+                        byCombo = true
+                        return t
+                    }
+                    // Endless tokens attack and win the turn after.
+                    ComboKind.TOKENS -> {
+                        byCombo = true
+                        return if (t < turns) t + 1 else 0
+                    }
+                    null -> Unit
+                }
                 // The cards on the battlefield (not lands or plain tokens), looked through by what follows (since 1.55).
                 val live = board.filter { it.card != null && !it.card.land }
                 for (b in live) {
@@ -4676,11 +4698,20 @@ object WinOddsCalc {
                 live.firstNotNullOfOrNull { b -> b.card?.animates?.takeIf { b.turn < t && b.tapped != t } }?.let { hits += count(it.per) * it.factor to 0 }
                 var draws = 0
                 val fromCommanders = IntArray(leaders.size)
+                val fromCommandersToxic = IntArray(leaders.size)
                 // Haunted One: a commander attacking gives it and the creatures sharing a type with it +2/+0 (since 1.55).
                 val background = if (f.doubles) live.sumOf { it.card?.background ?: 0 } else 0
                 val pumpedTypes = if (background > 0) attackers.filter { it.card in leaders }.flatMap { it.subtypes }.toSet() else emptySet()
                 val myriadKinds = if (f.myriadFor) live.mapNotNull { it.card?.myriadFor } else emptyList()
                 fun hasMyriad(b: Entry) = b.card?.myriad == true || myriadKinds.any { b.isA(it) && b.card?.legendary != true }
+                // Legend rule (CR 704.5j): a myriad copy of a legendary permanent shares its name, so all but one die as
+                // a state-based action before combat damage. They still enter, so their ETB effects fire, and their deaths
+                // fire death triggers; they just never deal damage. The original always survives (the sensible choice).
+                // The defending player is approximated as the first living opponent, as in the myriad branch below.
+                fun legendaryMyriadCopies(b: Entry) {
+                    val c = b.card ?: return
+                    repeat((life.count { it > 0 } - 1).coerceAtLeast(0)) { died(enter(c, cheated = true, token = true)) }
+                }
                 // Melee and battle cry (since 1.128). The attackers are spread over the opponents, so melee counts as many
                 // opponents as there are attackers (all of them with myriad). Each lieutenant on the battlefield gives every
                 // other creature one more melee; tokens put in attacking didn't attack, so they get no melee.
@@ -4706,14 +4737,31 @@ object WinOddsCalc {
                         (if (counteredDouble && b.counters > 0) 2 else 1)
                     val once = hit(melee)
                     val p = once * (if (extraCombat) 2 else 1)
-                    val myriad = hasMyriad(b)
                     val k = b.card?.let { leaders.indexOf(it) }?.takeIf { !b.token } ?: -1
                     when {
-                        k >= 0 -> fromCommanders[k] += p
+                        k >= 0 -> {
+                            fromCommanders[k] += p
+                            // Toxic comes with each hit: twice with an extra combat, as in the two hit events below.
+                            fromCommandersToxic[k] += toxic(b) * (if (extraCombat) 2 else 1)
+                            if (hasMyriad(b)) legendaryMyriadCopies(b)
+                        }
                         // Myriad: it and its copies attack each opponent once; the copies have no melee bonus (since 1.128).
-                        myriad -> {
-                            val copy = hit(0) * (if (extraCombat) 2 else 1)
-                            life.indices.filter { life[it] > 0 }.forEachIndexed { n, i -> val d = if (n == 0) p else copy; life[i] -= d; dealt[0] += d.toLong() }
+                        // A legendary one's copies die to the legend rule before damaging (their ETB and death triggers
+                        // still fire), but the original itself still deals its damage like any other attacker.
+                        hasMyriad(b) -> {
+                            if (b.card?.legendary == true) {
+                                legendaryMyriadCopies(b)
+                                if (extraCombat) { hits += once to toxic(b); hits += once to toxic(b) } else hits += p to toxic(b)
+                            } else {
+                                val copy = hit(0) * (if (extraCombat) 2 else 1)
+                                val tx = toxic(b) * (if (extraCombat) 2 else 1)
+                                life.indices.filter { life[it] > 0 }.forEachIndexed { n, i ->
+                                    val d = if (n == 0) p else copy
+                                    life[i] -= d
+                                    dealt[0] += d.toLong()
+                                    if (tx > 0 && life[i] > 0) { poison[i] += tx; if (poison[i] >= POISON) life[i] = 0 }
+                                }
+                            }
                         }
                         // An extra combat: it attacks again, maybe someone else.
                         extraCombat -> { hits += once to toxic(b); hits += once to toxic(b) }
@@ -4728,6 +4776,11 @@ object WinOddsCalc {
                     life[i] -= p
                     commanderDamage[k][i] += p
                     dealt[1] += p.toLong()
+                    // Toxic on a commander: the poison counters come with the commander damage.
+                    if (fromCommandersToxic[k] > 0 && life[i] > 0) {
+                        poison[i] += fromCommandersToxic[k]
+                        if (poison[i] >= POISON) life[i] = 0
+                    }
                     if (commanderDamage[k][i] >= COMMANDER_LETHAL) {
                         life[i] = 0
                         knockout = true
@@ -4958,7 +5011,8 @@ object WinOddsCalc {
                 val pick = if (minus != null && (plus == null || value(minus.second) >= value(plus.second) + 3)) minus else plus ?: continue
                 pw.loyalty += pick.first
                 use(pick.second, pw)
-                if (pw.loyalty <= 0) { board.remove(pw); graveyard += pw.card }
+                // A planeswalker at 0 loyalty dies; a commander goes back to the command zone like any other leader.
+                if (pw.loyalty <= 0) died(pw)
             }
             return pool
         }

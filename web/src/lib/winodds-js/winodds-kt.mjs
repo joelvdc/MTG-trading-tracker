@@ -7162,13 +7162,13 @@ protoOf(sam$kotlin_Comparator$0_22).hashCode = function () {
   return hashCode(this.j3());
 };
 function station$canAttack($t, this$0, o) {
-  return o.h2a_1 < $t || this$0.x2d(o);
+  return o.h2a_1 < $t || this$0.y2d(o);
 }
 function station$fodder(e, $t, o) {
   return !(o === e) && o.j2a_1 && !(o.x2a_1 === $t) && (o.i2a_1 + o.o2a_1 | 0) > 0 && o.p2a_1 === 0;
 }
 function crew$canAttack($t, this$0, e) {
-  return e.h2a_1 < $t || this$0.x2d(e);
+  return e.h2a_1 < $t || this$0.y2d(e);
 }
 function minusOwnTarget$lost($n, this$0, e) {
   // Inline function 'kotlin.comparisons.minOf' call
@@ -7177,7 +7177,7 @@ function minusOwnTarget$lost($n, this$0, e) {
   return imul(tmp$ret$0, contains_1(this$0.r2b_1, e.g2a_1) ? 3 : 1);
 }
 function sacrificeForDeaths$_anonymous_$deathWorth_n263ku(alive, this$0, outletWorth, e) {
-  var tmp = ((imul(alive, this$0.y2d(e, true)) + this$0.y2d(e, false) | 0) + this$0.y2d(e, null) | 0) + outletWorth | 0;
+  var tmp = ((imul(alive, this$0.z2d(e, true)) + this$0.z2d(e, false) | 0) + this$0.z2d(e, null) | 0) + outletWorth | 0;
   var tmp_0;
   if (e.n2b_1 > 0) {
     var tmp$ret$0;
@@ -7229,9 +7229,9 @@ function xCreatureTarget$ok($x, kind, this$0, t) {
       tmp_0 = true;
     } else {
       if (startsWith(kind, 'non')) {
-        tmp_0 = !this$0.z2d(t, removePrefix(removePrefix(kind, 'non'), '-'));
+        tmp_0 = !this$0.a2e(t, removePrefix(removePrefix(kind, 'non'), '-'));
       } else {
-        tmp_0 = this$0.z2d(t, kind);
+        tmp_0 = this$0.a2e(t, kind);
       }
     }
     tmp = tmp_0;
@@ -7244,7 +7244,7 @@ function shardCopies$attacks(open, commanderOut, attackersNow, c, copies) {
   var tmp = (((c.f1y_1 + (c.i21_1 ? imul(c.f1y_1, open - 1 | 0) : 0) | 0) + (c.j21_1 ? open : 0) | 0) + (c.k21_1 && (!c.l21_1 || commanderOut) ? imul(open, attackersNow + copies | 0) : 0) | 0) + (c.m21_1 ? attackersNow + copies | 0 : 0) | 0;
   var tmp_0 = c.u21_1.l1u_1;
   var tmp0_safe_receiver = c.u21_1.m1u_1;
-  var tmp1_elvis_lhs = tmp0_safe_receiver == null ? null : tmp0_safe_receiver.a2e_1;
+  var tmp1_elvis_lhs = tmp0_safe_receiver == null ? null : tmp0_safe_receiver.b2e_1;
   return (tmp + imul(tmp_0, (tmp1_elvis_lhs == null ? 1 : tmp1_elvis_lhs) + 1 | 0) | 0) + (!(c.k1z_1 === 0) ? 2 : 0) | 0;
 }
 function shardCopies$stays(c) {
@@ -7274,7 +7274,7 @@ function play$hasMyriad(myriadKinds, b) {
         var element = tmp0_iterator.o();
         // Inline function 'com.mtgtrader.data.Game.play.hasMyriad.<anonymous>' call
         var tmp_1;
-        if (b.i2e(element)) {
+        if (b.j2e(element)) {
           var tmp0_safe_receiver_0 = b.g2a_1;
           tmp_1 = !((tmp0_safe_receiver_0 == null ? null : tmp0_safe_receiver_0.f21_1) === true);
         } else {
@@ -7291,13 +7291,49 @@ function play$hasMyriad(myriadKinds, b) {
   }
   return tmp;
 }
+function play$legendaryMyriadCopies(this$0, b) {
+  var tmp0_elvis_lhs = b.g2a_1;
+  var tmp;
+  if (tmp0_elvis_lhs == null) {
+    return Unit_instance;
+  } else {
+    tmp = tmp0_elvis_lhs;
+  }
+  var c = tmp;
+  // Inline function 'kotlin.repeat' call
+  // Inline function 'kotlin.collections.count' call
+  var count = 0;
+  var indexedObject = this$0.y2b_1;
+  var inductionVariable = 0;
+  var last = indexedObject.length;
+  while (inductionVariable < last) {
+    var element = indexedObject[inductionVariable];
+    inductionVariable = inductionVariable + 1 | 0;
+    // Inline function 'com.mtgtrader.data.Game.play.legendaryMyriadCopies.<anonymous>' call
+    if (element > 0) {
+      count = count + 1 | 0;
+    }
+  }
+  var tmp$ret$1 = count;
+  var times = coerceAtLeast(tmp$ret$1 - 1 | 0, 0);
+  // Inline function 'kotlin.contracts.contract' call
+  var inductionVariable_0 = 0;
+  if (inductionVariable_0 < times)
+    do {
+      var index = inductionVariable_0;
+      inductionVariable_0 = inductionVariable_0 + 1 | 0;
+      // Inline function 'com.mtgtrader.data.Game.play.legendaryMyriadCopies.<anonymous>' call
+      this$0.l2e(this$0.k2e(c, true, true));
+    }
+     while (inductionVariable_0 < times);
+}
 function play$hit(power, this$0, bg, drawnBonus, cry, extra, b, ds, counteredDouble, bonus) {
   var tmp = ((((power + this$0.u2c_1 | 0) + bg | 0) + drawnBonus | 0) + cry | 0) + bonus | 0;
   var tmp0_elvis_lhs = extra.c2(b);
   return imul(imul(coerceAtLeast(tmp + (tmp0_elvis_lhs == null ? 0 : tmp0_elvis_lhs) | 0, 0), ds ? 2 : 1), counteredDouble && b.o2a_1 > 0 ? 2 : 1);
 }
 function fromGraveyard$permits(this$0, k, c) {
-  return k === 'fresh' ? c.c1y_1 && this$0.o2d_1.u(c) : startsWith(k, 'permanent:') ? c.b1y_1 && !c.j2e() && c.z1x_1 <= toInt(substringAfter_0(k, _Char___init__impl__6a9atx(58))) : c.c1y_1 && (k === 'creature' || this$0.z2d(c, k));
+  return k === 'fresh' ? c.c1y_1 && this$0.p2d_1.u(c) : startsWith(k, 'permanent:') ? c.b1y_1 && !c.m2e() && c.z1x_1 <= toInt(substringAfter_0(k, _Char___init__impl__6a9atx(58))) : c.c1y_1 && (k === 'creature' || this$0.a2e(c, k));
 }
 function sacrificeOnce$cost(lands, e) {
   var tmp;
@@ -7366,13 +7402,13 @@ function sacrificeOnce$cost(lands, e) {
 function sacrificeOnce$search(bestCost, free, $ability, best, bestMask, candidates, masks, costs, from, picked, mask, total, size) {
   if (total >= bestCost._v)
     return Unit_instance;
-  if (Integer_instance.k2e(mask | free) >= $ability.m2e_1) {
+  if (Integer_instance.n2e(mask | free) >= $ability.p2e_1) {
     best._v = picked;
     bestCost._v = total;
     bestMask._v = mask;
     return Unit_instance;
   }
-  if (size === $ability.l2e_1)
+  if (size === $ability.o2e_1)
     return Unit_instance;
   var inductionVariable = from;
   var last = candidates.p();
@@ -7393,10 +7429,10 @@ function playLand$lambda($out$delegate) {
 }
 function playLand$untappedNow(this$0, out$delegate, l) {
   var tmp = WinOddsCalc$Game$playLand$untappedNow$lambda(out$delegate);
-  return this$0.p2e(l, tmp, WinOddsCalc$Game$playLand$untappedNow$lambda_0(this$0, l));
+  return this$0.s2e(l, tmp, WinOddsCalc$Game$playLand$untappedNow$lambda_0(this$0, l));
 }
 function tutor$wantedPayoffs(plan, c) {
-  return plan.f2f_1.u(c.a1y_1);
+  return plan.i2f_1.u(c.a1y_1);
 }
 function WinOddsCalc$Game$mainOptions$lambda(this$0) {
   return function (a, b) {
@@ -7426,17 +7462,17 @@ function WinOddsCalc$Game$mainOptions$lambda_0($this) {
   };
 }
 function _no_name_provided__qut3iv($this) {
-  this.g2f_1 = $this;
+  this.j2f_1 = $this;
 }
 protoOf(_no_name_provided__qut3iv).z3 = function () {
-  return this.g2f_1.m();
+  return this.j2f_1.m();
 };
-protoOf(_no_name_provided__qut3iv).h2f = function (element) {
+protoOf(_no_name_provided__qut3iv).k2f = function (element) {
   // Inline function 'com.mtgtrader.data.Game.scaled.<anonymous>' call
   return element;
 };
 protoOf(_no_name_provided__qut3iv).a4 = function (element) {
-  return this.h2f((element == null ? true : !(element == null)) ? element : THROW_CCE());
+  return this.k2f((element == null ? true : !(element == null)) ? element : THROW_CCE());
 };
 function WinOddsCalc$Game$untapped$lambda($hand) {
   return function () {
@@ -7455,21 +7491,21 @@ function WinOddsCalc$Game$untapped$lambda($hand) {
   };
 }
 function _no_name_provided__qut3iv_0($this) {
-  this.i2f_1 = $this;
+  this.l2f_1 = $this;
 }
 protoOf(_no_name_provided__qut3iv_0).z3 = function () {
-  return this.i2f_1.m();
+  return this.l2f_1.m();
 };
-protoOf(_no_name_provided__qut3iv_0).h2f = function (element) {
+protoOf(_no_name_provided__qut3iv_0).k2f = function (element) {
   // Inline function 'com.mtgtrader.data.Game.landsOut.<anonymous>' call
   return element;
 };
 protoOf(_no_name_provided__qut3iv_0).a4 = function (element) {
-  return this.h2f((element == null ? true : !(element == null)) ? element : THROW_CCE());
+  return this.k2f((element == null ? true : !(element == null)) ? element : THROW_CCE());
 };
 function WinOddsCalc$Game$putGate$lambda(this$0) {
   return function () {
-    return this$0.j2f();
+    return this$0.m2f();
   };
 }
 function WinOddsCalc$Game$putGate$lambda_0(this$0) {
@@ -7486,25 +7522,25 @@ function WinOddsCalc$Game$spend$lambda(a, b) {
   return compareValues(tmp, tmp$ret$1);
 }
 function _no_name_provided__qut3iv_1($this) {
-  this.k2f_1 = $this;
+  this.n2f_1 = $this;
 }
 protoOf(_no_name_provided__qut3iv_1).z3 = function () {
-  return this.k2f_1.m();
+  return this.n2f_1.m();
 };
-protoOf(_no_name_provided__qut3iv_1).h2f = function (element) {
+protoOf(_no_name_provided__qut3iv_1).k2f = function (element) {
   // Inline function 'com.mtgtrader.data.Game.chosenType.<anonymous>' call
   return element;
 };
 protoOf(_no_name_provided__qut3iv_1).a4 = function (element) {
-  return this.h2f((element == null ? true : !(element == null)) ? element : THROW_CCE());
+  return this.k2f((element == null ? true : !(element == null)) ? element : THROW_CCE());
 };
 function WinOddsCalc$Game$reanimate$lambda(this$0) {
   return function (a, b) {
     // Inline function 'kotlin.comparisons.compareValuesBy' call
     // Inline function 'com.mtgtrader.data.Game.reanimate.<anonymous>' call
-    var tmp = this$0.l2f(b);
+    var tmp = this$0.o2f(b);
     // Inline function 'com.mtgtrader.data.Game.reanimate.<anonymous>' call
-    var tmp$ret$1 = this$0.l2f(a);
+    var tmp$ret$1 = this$0.o2f(a);
     return compareValues(tmp, tmp$ret$1);
   };
 }
@@ -7520,9 +7556,9 @@ function WinOddsCalc$Game$station$lambda_0(this$0) {
   return function (a, b) {
     // Inline function 'kotlin.comparisons.compareValuesBy' call
     // Inline function 'com.mtgtrader.data.Game.station.<anonymous>' call
-    var tmp = this$0.m2f(a).ae_1;
+    var tmp = this$0.p2f(a).ae_1;
     // Inline function 'com.mtgtrader.data.Game.station.<anonymous>' call
-    var tmp$ret$1 = this$0.m2f(b).ae_1;
+    var tmp$ret$1 = this$0.p2f(b).ae_1;
     return compareValues(tmp, tmp$ret$1);
   };
 }
@@ -7565,9 +7601,9 @@ function WinOddsCalc$Game$mizzix$lambda(this$0) {
   return function (a, b) {
     // Inline function 'kotlin.comparisons.compareValuesBy' call
     // Inline function 'com.mtgtrader.data.Game.mizzix.<anonymous>' call
-    var tmp = this$0.l2f(b);
+    var tmp = this$0.o2f(b);
     // Inline function 'com.mtgtrader.data.Game.mizzix.<anonymous>' call
-    var tmp$ret$1 = this$0.l2f(a);
+    var tmp$ret$1 = this$0.o2f(a);
     return compareValues(tmp, tmp$ret$1);
   };
 }
@@ -7575,9 +7611,9 @@ function WinOddsCalc$Game$use$lambda(this$0) {
   return function (a, b) {
     // Inline function 'kotlin.comparisons.compareValuesBy' call
     // Inline function 'com.mtgtrader.data.Game.use.<anonymous>' call
-    var tmp = b.j2e() ? 1 : this$0.l2f(b) + b.z1x_1 | 0;
+    var tmp = b.m2e() ? 1 : this$0.o2f(b) + b.z1x_1 | 0;
     // Inline function 'com.mtgtrader.data.Game.use.<anonymous>' call
-    var tmp$ret$1 = a.j2e() ? 1 : this$0.l2f(a) + a.z1x_1 | 0;
+    var tmp$ret$1 = a.m2e() ? 1 : this$0.o2f(a) + a.z1x_1 | 0;
     return compareValues(tmp, tmp$ret$1);
   };
 }
@@ -7585,9 +7621,9 @@ function WinOddsCalc$Game$use$lambda_0(this$0) {
   return function (a, b) {
     // Inline function 'kotlin.comparisons.compareValuesBy' call
     // Inline function 'com.mtgtrader.data.Game.use.<anonymous>' call
-    var tmp = a.c1y_1 ? this$0.l2f(a) + 10 | 0 : 0;
+    var tmp = a.c1y_1 ? this$0.o2f(a) + 10 | 0 : 0;
     // Inline function 'com.mtgtrader.data.Game.use.<anonymous>' call
-    var tmp$ret$1 = b.c1y_1 ? this$0.l2f(b) + 10 | 0 : 0;
+    var tmp$ret$1 = b.c1y_1 ? this$0.o2f(b) + 10 | 0 : 0;
     return compareValues(tmp, tmp$ret$1);
   };
 }
@@ -7601,7 +7637,7 @@ function WinOddsCalc$Game$use$lambda_1(a, b) {
 }
 function WinOddsCalc$Game$wantedGate$ref($boundThis) {
   var l = function (p0) {
-    return $boundThis.n2f(p0);
+    return $boundThis.q2f(p0);
   };
   l.callableName = 'wantedGate';
   return l;
@@ -7669,14 +7705,14 @@ function WinOddsCalc$Game$cast$lambda(this$0) {
     if (tmp_0) {
       tmp = l.j20_1;
     } else {
-      tmp = this$0.n2f(l);
+      tmp = this$0.q2f(l);
     }
     return tmp;
   };
 }
 function WinOddsCalc$Game$cast$lambda_0(it) {
   var tmp;
-  if (it.j2e()) {
+  if (it.m2e()) {
     var tmp$ret$0;
     $l$block_0: {
       // Inline function 'kotlin.collections.any' call
@@ -7709,17 +7745,17 @@ function WinOddsCalc$Game$cast$lambda_0(it) {
   return tmp;
 }
 function _no_name_provided__qut3iv_2($this) {
-  this.o2f_1 = $this;
+  this.r2f_1 = $this;
 }
 protoOf(_no_name_provided__qut3iv_2).z3 = function () {
-  return this.o2f_1.m();
+  return this.r2f_1.m();
 };
-protoOf(_no_name_provided__qut3iv_2).h2f = function (element) {
+protoOf(_no_name_provided__qut3iv_2).k2f = function (element) {
   // Inline function 'com.mtgtrader.data.Game.chosenType$delegate.<anonymous>.<anonymous>' call
   return element;
 };
 protoOf(_no_name_provided__qut3iv_2).a4 = function (element) {
-  return this.h2f((element == null ? true : !(element == null)) ? element : THROW_CCE());
+  return this.k2f((element == null ? true : !(element == null)) ? element : THROW_CCE());
 };
 function WinOddsCalc$Game$chosenType$delegate$lambda(this$0) {
   return function () {
@@ -7737,7 +7773,7 @@ function WinOddsCalc$Game$chosenType$delegate$lambda(this$0) {
       var tmp = listOfNotNull([element.d20_1, element.j23_1]);
       // Inline function 'kotlin.collections.mapNotNull' call
       // Inline function 'kotlin.collections.mapNotNullTo' call
-      var this_1 = element.p2f();
+      var this_1 = element.s2f();
       var destination_0 = ArrayList_init_$Create$();
       // Inline function 'kotlin.collections.forEach' call
       var tmp0_iterator_0 = this_1.m();
@@ -7763,7 +7799,7 @@ function WinOddsCalc$Game$chosenType$delegate$lambda(this$0) {
     while (tmp0_iterator_1.n()) {
       var element_1 = tmp0_iterator_1.o();
       // Inline function 'com.mtgtrader.data.Game.chosenType$delegate.<anonymous>.<anonymous>' call
-      var list_0 = element_1.c2e_1;
+      var list_0 = element_1.d2e_1;
       addAll(destination_1, list_0);
     }
     var tmp$ret$10 = new _no_name_provided__qut3iv_2(destination_1);
@@ -7800,17 +7836,17 @@ function WinOddsCalc$Game$chosenType$delegate$lambda(this$0) {
   };
 }
 function _no_name_provided__qut3iv_3($this) {
-  this.q2f_1 = $this;
+  this.t2f_1 = $this;
 }
 protoOf(_no_name_provided__qut3iv_3).z3 = function () {
-  return this.q2f_1.m();
+  return this.t2f_1.m();
 };
-protoOf(_no_name_provided__qut3iv_3).h2f = function (element) {
+protoOf(_no_name_provided__qut3iv_3).k2f = function (element) {
   // Inline function 'com.mtgtrader.data.Game.play.<anonymous>' call
   return ensureNotNull(element.a2b_1);
 };
 protoOf(_no_name_provided__qut3iv_3).a4 = function (element) {
-  return this.h2f((element == null ? true : !(element == null)) ? element : THROW_CCE());
+  return this.k2f((element == null ? true : !(element == null)) ? element : THROW_CCE());
 };
 function WinOddsCalc$Game$play$lambda(a, b) {
   // Inline function 'kotlin.comparisons.compareValuesBy' call
@@ -7873,9 +7909,9 @@ function WinOddsCalc$Game$fromGraveyard$lambda(this$0) {
   return function (a, b) {
     // Inline function 'kotlin.comparisons.compareValuesBy' call
     // Inline function 'com.mtgtrader.data.Game.fromGraveyard.<anonymous>' call
-    var tmp = this$0.l2f(b) + b.z1x_1 | 0;
+    var tmp = this$0.o2f(b) + b.z1x_1 | 0;
     // Inline function 'com.mtgtrader.data.Game.fromGraveyard.<anonymous>' call
-    var tmp$ret$1 = this$0.l2f(a) + a.z1x_1 | 0;
+    var tmp$ret$1 = this$0.o2f(a) + a.z1x_1 | 0;
     return compareValues(tmp, tmp$ret$1);
   };
 }
@@ -7883,9 +7919,9 @@ function WinOddsCalc$Game$abilities$lambda(this$0) {
   return function (a, b) {
     // Inline function 'kotlin.comparisons.compareValuesBy' call
     // Inline function 'com.mtgtrader.data.Game.abilities.<anonymous>.<anonymous>' call
-    var tmp = a.c1y_1 ? this$0.l2f(a) + 10 | 0 : 0;
+    var tmp = a.c1y_1 ? this$0.o2f(a) + 10 | 0 : 0;
     // Inline function 'com.mtgtrader.data.Game.abilities.<anonymous>.<anonymous>' call
-    var tmp$ret$1 = b.c1y_1 ? this$0.l2f(b) + 10 | 0 : 0;
+    var tmp$ret$1 = b.c1y_1 ? this$0.o2f(b) + 10 | 0 : 0;
     return compareValues(tmp, tmp$ret$1);
   };
 }
@@ -7893,9 +7929,9 @@ function WinOddsCalc$Game$sneakAttack$lambda(this$0) {
   return function (a, b) {
     // Inline function 'kotlin.comparisons.compareValuesBy' call
     // Inline function 'com.mtgtrader.data.Game.sneakAttack.<anonymous>' call
-    var tmp = this$0.l2f(b);
+    var tmp = this$0.o2f(b);
     // Inline function 'com.mtgtrader.data.Game.sneakAttack.<anonymous>' call
-    var tmp$ret$1 = this$0.l2f(a);
+    var tmp$ret$1 = this$0.o2f(a);
     return compareValues(tmp, tmp$ret$1);
   };
 }
@@ -7917,7 +7953,7 @@ function WinOddsCalc$Game$ritualFor$lambda(a, b) {
 }
 function WinOddsCalc$Game$playLand$lambda(this$0) {
   return function () {
-    return this$0.j2f();
+    return this$0.m2f();
   };
 }
 function WinOddsCalc$Game$playLand$lambda_0(it) {
@@ -7930,7 +7966,7 @@ function WinOddsCalc$Game$playLand$lambda_1(this$0, $out$delegate) {
 }
 function WinOddsCalc$Game$playLand$lambda_2(this$0) {
   return function () {
-    return this$0.r2f();
+    return this$0.u2f();
   };
 }
 function WinOddsCalc$Game$playLand$lambda_3(it) {
@@ -7938,7 +7974,7 @@ function WinOddsCalc$Game$playLand$lambda_3(it) {
 }
 function WinOddsCalc$Game$playLand$lambda_4(this$0) {
   return function () {
-    return this$0.s2f();
+    return this$0.v2f();
   };
 }
 function WinOddsCalc$Game$comboReady$lambda(a, b) {
@@ -8009,21 +8045,21 @@ function ComboPlan(names, wins, loops, tokens, creatures, opponentCreature, enab
   reenterKeys = reenterKeys === VOID ? emptySet() : reenterKeys;
   exiledBy = exiledBy === VOID ? emptyMap() : exiledBy;
   graveyardCards = graveyardCards === VOID ? 0 : graveyardCards;
-  this.q2e_1 = names;
-  this.r2e_1 = wins;
-  this.s2e_1 = loops;
-  this.t2e_1 = tokens;
-  this.u2e_1 = creatures;
-  this.v2e_1 = opponentCreature;
-  this.w2e_1 = enablers;
-  this.x2e_1 = zones;
-  this.y2e_1 = manaNeeded;
-  this.z2e_1 = reenterKeys;
-  this.a2f_1 = exiledBy;
-  this.b2f_1 = graveyardCards;
+  this.t2e_1 = names;
+  this.u2e_1 = wins;
+  this.v2e_1 = loops;
+  this.w2e_1 = tokens;
+  this.x2e_1 = creatures;
+  this.y2e_1 = opponentCreature;
+  this.z2e_1 = enablers;
+  this.a2f_1 = zones;
+  this.b2f_1 = manaNeeded;
+  this.c2f_1 = reenterKeys;
+  this.d2f_1 = exiledBy;
+  this.e2f_1 = graveyardCards;
   var tmp = this;
   // Inline function 'kotlin.collections.filterValues' call
-  var this_0 = this.x2e_1;
+  var this_0 = this.a2f_1;
   var result = LinkedHashMap_init_$Create$_0();
   // Inline function 'kotlin.collections.iterator' call
   var tmp0_iterator = this_0.f2().m();
@@ -8035,10 +8071,10 @@ function ComboPlan(names, wins, loops, tokens, creatures, opponentCreature, enab
       result.k2(entry.y1(), entry.z1());
     }
   }
-  tmp.c2f_1 = result.d2();
+  tmp.f2f_1 = result.d2();
   var tmp_0 = this;
   // Inline function 'kotlin.collections.map' call
-  var this_1 = this.q2e_1;
+  var this_1 = this.t2e_1;
   var tmp1_map_$receiver = Companion_getInstance_0();
   // Inline function 'kotlin.collections.mapTo' call
   var destination = ArrayList_init_$Create$_0(collectionSizeOrDefault(this_1, 10));
@@ -8048,12 +8084,12 @@ function ComboPlan(names, wins, loops, tokens, creatures, opponentCreature, enab
     var tmp$ret$3 = tmp1_map_$receiver.s1p(item);
     destination.h(tmp$ret$3);
   }
-  tmp_0.d2f_1 = toSet(destination);
-  this.e2f_1 = this.r2e_1 ? ComboKind_WINS_getInstance() : ComboKind_TOKENS_getInstance();
-  this.f2f_1 = emptySet();
+  tmp_0.g2f_1 = toSet(destination);
+  this.h2f_1 = this.u2e_1 ? ComboKind_WINS_getInstance() : ComboKind_TOKENS_getInstance();
+  this.i2f_1 = emptySet();
 }
-protoOf(ComboPlan).t2f = function (key) {
-  var tmp0_safe_receiver = this.x2e_1.c2(key);
+protoOf(ComboPlan).w2f = function (key) {
+  var tmp0_safe_receiver = this.a2f_1.c2(key);
   var tmp;
   if (tmp0_safe_receiver == null) {
     tmp = null;
@@ -8097,19 +8133,19 @@ function ForEach(name, ordinal) {
   Enum.call(this, name, ordinal);
 }
 function CastTrigger(firstOnly, filter, each, amount) {
-  this.u2f_1 = firstOnly;
-  this.v2f_1 = filter;
-  this.w2f_1 = each;
-  this.x2f_1 = amount;
+  this.x2f_1 = firstOnly;
+  this.y2f_1 = filter;
+  this.z2f_1 = each;
+  this.a2g_1 = amount;
 }
 protoOf(CastTrigger).toString = function () {
-  return 'CastTrigger(firstOnly=' + this.u2f_1 + ', filter=' + this.v2f_1.toString() + ', each=' + this.w2f_1 + ', amount=' + this.x2f_1 + ')';
+  return 'CastTrigger(firstOnly=' + this.x2f_1 + ', filter=' + this.y2f_1.toString() + ', each=' + this.z2f_1 + ', amount=' + this.a2g_1 + ')';
 };
 protoOf(CastTrigger).hashCode = function () {
-  var result = getBooleanHashCode(this.u2f_1);
-  result = imul(result, 31) + this.v2f_1.hashCode() | 0;
-  result = imul(result, 31) + getBooleanHashCode(this.w2f_1) | 0;
-  result = imul(result, 31) + this.x2f_1 | 0;
+  var result = getBooleanHashCode(this.x2f_1);
+  result = imul(result, 31) + this.y2f_1.hashCode() | 0;
+  result = imul(result, 31) + getBooleanHashCode(this.z2f_1) | 0;
+  result = imul(result, 31) + this.a2g_1 | 0;
   return result;
 };
 protoOf(CastTrigger).equals = function (other) {
@@ -8118,30 +8154,30 @@ protoOf(CastTrigger).equals = function (other) {
   if (!(other instanceof CastTrigger))
     return false;
   var tmp0_other_with_cast = other instanceof CastTrigger ? other : THROW_CCE();
-  if (!(this.u2f_1 === tmp0_other_with_cast.u2f_1))
-    return false;
-  if (!this.v2f_1.equals(tmp0_other_with_cast.v2f_1))
-    return false;
-  if (!(this.w2f_1 === tmp0_other_with_cast.w2f_1))
-    return false;
   if (!(this.x2f_1 === tmp0_other_with_cast.x2f_1))
+    return false;
+  if (!this.y2f_1.equals(tmp0_other_with_cast.y2f_1))
+    return false;
+  if (!(this.z2f_1 === tmp0_other_with_cast.z2f_1))
+    return false;
+  if (!(this.a2g_1 === tmp0_other_with_cast.a2g_1))
     return false;
   return true;
 };
 function SacrificeAbility(count, types, drain, draw) {
-  this.l2e_1 = count;
-  this.m2e_1 = types;
-  this.n2e_1 = drain;
-  this.o2e_1 = draw;
+  this.o2e_1 = count;
+  this.p2e_1 = types;
+  this.q2e_1 = drain;
+  this.r2e_1 = draw;
 }
 protoOf(SacrificeAbility).toString = function () {
-  return 'SacrificeAbility(count=' + this.l2e_1 + ', types=' + this.m2e_1 + ', drain=' + this.n2e_1 + ', draw=' + this.o2e_1 + ')';
+  return 'SacrificeAbility(count=' + this.o2e_1 + ', types=' + this.p2e_1 + ', drain=' + this.q2e_1 + ', draw=' + this.r2e_1 + ')';
 };
 protoOf(SacrificeAbility).hashCode = function () {
-  var result = this.l2e_1;
-  result = imul(result, 31) + this.m2e_1 | 0;
-  result = imul(result, 31) + this.n2e_1 | 0;
-  result = imul(result, 31) + this.o2e_1 | 0;
+  var result = this.o2e_1;
+  result = imul(result, 31) + this.p2e_1 | 0;
+  result = imul(result, 31) + this.q2e_1 | 0;
+  result = imul(result, 31) + this.r2e_1 | 0;
   return result;
 };
 protoOf(SacrificeAbility).equals = function (other) {
@@ -8150,33 +8186,33 @@ protoOf(SacrificeAbility).equals = function (other) {
   if (!(other instanceof SacrificeAbility))
     return false;
   var tmp0_other_with_cast = other instanceof SacrificeAbility ? other : THROW_CCE();
-  if (!(this.l2e_1 === tmp0_other_with_cast.l2e_1))
-    return false;
-  if (!(this.m2e_1 === tmp0_other_with_cast.m2e_1))
-    return false;
-  if (!(this.n2e_1 === tmp0_other_with_cast.n2e_1))
-    return false;
   if (!(this.o2e_1 === tmp0_other_with_cast.o2e_1))
+    return false;
+  if (!(this.p2e_1 === tmp0_other_with_cast.p2e_1))
+    return false;
+  if (!(this.q2e_1 === tmp0_other_with_cast.q2e_1))
+    return false;
+  if (!(this.r2e_1 === tmp0_other_with_cast.r2e_1))
     return false;
   return true;
 };
 function EnterTrigger(land, another, each, amount, nontoken) {
   nontoken = nontoken === VOID ? false : nontoken;
-  this.y2f_1 = land;
-  this.z2f_1 = another;
-  this.a2g_1 = each;
-  this.b2g_1 = amount;
-  this.c2g_1 = nontoken;
+  this.b2g_1 = land;
+  this.c2g_1 = another;
+  this.d2g_1 = each;
+  this.e2g_1 = amount;
+  this.f2g_1 = nontoken;
 }
 protoOf(EnterTrigger).toString = function () {
-  return 'EnterTrigger(land=' + this.y2f_1 + ', another=' + this.z2f_1 + ', each=' + this.a2g_1 + ', amount=' + this.b2g_1 + ', nontoken=' + this.c2g_1 + ')';
+  return 'EnterTrigger(land=' + this.b2g_1 + ', another=' + this.c2g_1 + ', each=' + this.d2g_1 + ', amount=' + this.e2g_1 + ', nontoken=' + this.f2g_1 + ')';
 };
 protoOf(EnterTrigger).hashCode = function () {
-  var result = getBooleanHashCode(this.y2f_1);
-  result = imul(result, 31) + getBooleanHashCode(this.z2f_1) | 0;
-  result = imul(result, 31) + getBooleanHashCode(this.a2g_1) | 0;
-  result = imul(result, 31) + this.b2g_1 | 0;
+  var result = getBooleanHashCode(this.b2g_1);
   result = imul(result, 31) + getBooleanHashCode(this.c2g_1) | 0;
+  result = imul(result, 31) + getBooleanHashCode(this.d2g_1) | 0;
+  result = imul(result, 31) + this.e2g_1 | 0;
+  result = imul(result, 31) + getBooleanHashCode(this.f2g_1) | 0;
   return result;
 };
 protoOf(EnterTrigger).equals = function (other) {
@@ -8185,15 +8221,15 @@ protoOf(EnterTrigger).equals = function (other) {
   if (!(other instanceof EnterTrigger))
     return false;
   var tmp0_other_with_cast = other instanceof EnterTrigger ? other : THROW_CCE();
-  if (!(this.y2f_1 === tmp0_other_with_cast.y2f_1))
-    return false;
-  if (!(this.z2f_1 === tmp0_other_with_cast.z2f_1))
-    return false;
-  if (!(this.a2g_1 === tmp0_other_with_cast.a2g_1))
-    return false;
   if (!(this.b2g_1 === tmp0_other_with_cast.b2g_1))
     return false;
   if (!(this.c2g_1 === tmp0_other_with_cast.c2g_1))
+    return false;
+  if (!(this.d2g_1 === tmp0_other_with_cast.d2g_1))
+    return false;
+  if (!(this.e2g_1 === tmp0_other_with_cast.e2g_1))
+    return false;
+  if (!(this.f2g_1 === tmp0_other_with_cast.f2g_1))
     return false;
   return true;
 };
@@ -8203,27 +8239,27 @@ function TokenKind(power, types, subtypes, flying, per, haste, toughness, toxic)
   haste = haste === VOID ? false : haste;
   toughness = toughness === VOID ? -1 : toughness;
   toxic = toxic === VOID ? 0 : toxic;
-  this.a2e_1 = power;
-  this.b2e_1 = types;
-  this.c2e_1 = subtypes;
-  this.d2e_1 = flying;
-  this.e2e_1 = per;
-  this.f2e_1 = haste;
-  this.g2e_1 = toughness;
-  this.h2e_1 = toxic;
+  this.b2e_1 = power;
+  this.c2e_1 = types;
+  this.d2e_1 = subtypes;
+  this.e2e_1 = flying;
+  this.f2e_1 = per;
+  this.g2e_1 = haste;
+  this.h2e_1 = toughness;
+  this.i2e_1 = toxic;
 }
 protoOf(TokenKind).toString = function () {
-  return 'TokenKind(power=' + this.a2e_1 + ', types=' + toString(this.b2e_1) + ', subtypes=' + toString(this.c2e_1) + ', flying=' + this.d2e_1 + ', per=' + this.e2e_1 + ', haste=' + this.f2e_1 + ', toughness=' + this.g2e_1 + ', toxic=' + this.h2e_1 + ')';
+  return 'TokenKind(power=' + this.b2e_1 + ', types=' + toString(this.c2e_1) + ', subtypes=' + toString(this.d2e_1) + ', flying=' + this.e2e_1 + ', per=' + this.f2e_1 + ', haste=' + this.g2e_1 + ', toughness=' + this.h2e_1 + ', toxic=' + this.i2e_1 + ')';
 };
 protoOf(TokenKind).hashCode = function () {
-  var result = this.a2e_1;
-  result = imul(result, 31) + hashCode(this.b2e_1) | 0;
+  var result = this.b2e_1;
   result = imul(result, 31) + hashCode(this.c2e_1) | 0;
-  result = imul(result, 31) + getBooleanHashCode(this.d2e_1) | 0;
-  result = imul(result, 31) + (this.e2e_1 == null ? 0 : getStringHashCode(this.e2e_1)) | 0;
-  result = imul(result, 31) + getBooleanHashCode(this.f2e_1) | 0;
-  result = imul(result, 31) + this.g2e_1 | 0;
+  result = imul(result, 31) + hashCode(this.d2e_1) | 0;
+  result = imul(result, 31) + getBooleanHashCode(this.e2e_1) | 0;
+  result = imul(result, 31) + (this.f2e_1 == null ? 0 : getStringHashCode(this.f2e_1)) | 0;
+  result = imul(result, 31) + getBooleanHashCode(this.g2e_1) | 0;
   result = imul(result, 31) + this.h2e_1 | 0;
+  result = imul(result, 31) + this.i2e_1 | 0;
   return result;
 };
 protoOf(TokenKind).equals = function (other) {
@@ -8232,21 +8268,21 @@ protoOf(TokenKind).equals = function (other) {
   if (!(other instanceof TokenKind))
     return false;
   var tmp0_other_with_cast = other instanceof TokenKind ? other : THROW_CCE();
-  if (!(this.a2e_1 === tmp0_other_with_cast.a2e_1))
-    return false;
-  if (!equals(this.b2e_1, tmp0_other_with_cast.b2e_1))
+  if (!(this.b2e_1 === tmp0_other_with_cast.b2e_1))
     return false;
   if (!equals(this.c2e_1, tmp0_other_with_cast.c2e_1))
     return false;
-  if (!(this.d2e_1 === tmp0_other_with_cast.d2e_1))
+  if (!equals(this.d2e_1, tmp0_other_with_cast.d2e_1))
     return false;
-  if (!(this.e2e_1 == tmp0_other_with_cast.e2e_1))
+  if (!(this.e2e_1 === tmp0_other_with_cast.e2e_1))
     return false;
-  if (!(this.f2e_1 === tmp0_other_with_cast.f2e_1))
+  if (!(this.f2e_1 == tmp0_other_with_cast.f2e_1))
     return false;
   if (!(this.g2e_1 === tmp0_other_with_cast.g2e_1))
     return false;
   if (!(this.h2e_1 === tmp0_other_with_cast.h2e_1))
+    return false;
+  if (!(this.i2e_1 === tmp0_other_with_cast.i2e_1))
     return false;
   return true;
 };
@@ -8257,23 +8293,23 @@ function Scaled(what, turn, per, factor, each, token) {
   factor = factor === VOID ? 1 : factor;
   each = each === VOID ? true : each;
   token = token === VOID ? null : token;
-  this.d2g_1 = what;
-  this.e2g_1 = turn;
-  this.f2g_1 = per;
-  this.g2g_1 = factor;
-  this.h2g_1 = each;
-  this.i2g_1 = token;
+  this.g2g_1 = what;
+  this.h2g_1 = turn;
+  this.i2g_1 = per;
+  this.j2g_1 = factor;
+  this.k2g_1 = each;
+  this.l2g_1 = token;
 }
 protoOf(Scaled).toString = function () {
-  return 'Scaled(what=' + this.d2g_1.toString() + ', turn=' + this.e2g_1 + ', per=' + this.f2g_1 + ', factor=' + this.g2g_1 + ', each=' + this.h2g_1 + ', token=' + toString_1(this.i2g_1) + ')';
+  return 'Scaled(what=' + this.g2g_1.toString() + ', turn=' + this.h2g_1 + ', per=' + this.i2g_1 + ', factor=' + this.j2g_1 + ', each=' + this.k2g_1 + ', token=' + toString_1(this.l2g_1) + ')';
 };
 protoOf(Scaled).hashCode = function () {
-  var result = this.d2g_1.hashCode();
-  result = imul(result, 31) + getBooleanHashCode(this.e2g_1) | 0;
-  result = imul(result, 31) + getStringHashCode(this.f2g_1) | 0;
-  result = imul(result, 31) + this.g2g_1 | 0;
+  var result = this.g2g_1.hashCode();
   result = imul(result, 31) + getBooleanHashCode(this.h2g_1) | 0;
-  result = imul(result, 31) + (this.i2g_1 == null ? 0 : this.i2g_1.hashCode()) | 0;
+  result = imul(result, 31) + getStringHashCode(this.i2g_1) | 0;
+  result = imul(result, 31) + this.j2g_1 | 0;
+  result = imul(result, 31) + getBooleanHashCode(this.k2g_1) | 0;
+  result = imul(result, 31) + (this.l2g_1 == null ? 0 : this.l2g_1.hashCode()) | 0;
   return result;
 };
 protoOf(Scaled).equals = function (other) {
@@ -8282,17 +8318,17 @@ protoOf(Scaled).equals = function (other) {
   if (!(other instanceof Scaled))
     return false;
   var tmp0_other_with_cast = other instanceof Scaled ? other : THROW_CCE();
-  if (!this.d2g_1.equals(tmp0_other_with_cast.d2g_1))
-    return false;
-  if (!(this.e2g_1 === tmp0_other_with_cast.e2g_1))
-    return false;
-  if (!(this.f2g_1 === tmp0_other_with_cast.f2g_1))
-    return false;
-  if (!(this.g2g_1 === tmp0_other_with_cast.g2g_1))
+  if (!this.g2g_1.equals(tmp0_other_with_cast.g2g_1))
     return false;
   if (!(this.h2g_1 === tmp0_other_with_cast.h2g_1))
     return false;
-  if (!equals(this.i2g_1, tmp0_other_with_cast.i2g_1))
+  if (!(this.i2g_1 === tmp0_other_with_cast.i2g_1))
+    return false;
+  if (!(this.j2g_1 === tmp0_other_with_cast.j2g_1))
+    return false;
+  if (!(this.k2g_1 === tmp0_other_with_cast.k2g_1))
+    return false;
+  if (!equals(this.l2g_1, tmp0_other_with_cast.l2g_1))
     return false;
   return true;
 };
@@ -8391,19 +8427,19 @@ protoOf(KindTrigger).equals = function (other) {
 };
 function Lord(kind, amount, other, ascend) {
   ascend = ascend === VOID ? false : ascend;
-  this.j2g_1 = kind;
-  this.k2g_1 = amount;
-  this.l2g_1 = other;
-  this.m2g_1 = ascend;
+  this.m2g_1 = kind;
+  this.n2g_1 = amount;
+  this.o2g_1 = other;
+  this.p2g_1 = ascend;
 }
 protoOf(Lord).toString = function () {
-  return 'Lord(kind=' + this.j2g_1 + ', amount=' + this.k2g_1 + ', other=' + this.l2g_1 + ', ascend=' + this.m2g_1 + ')';
+  return 'Lord(kind=' + this.m2g_1 + ', amount=' + this.n2g_1 + ', other=' + this.o2g_1 + ', ascend=' + this.p2g_1 + ')';
 };
 protoOf(Lord).hashCode = function () {
-  var result = this.j2g_1 == null ? 0 : getStringHashCode(this.j2g_1);
-  result = imul(result, 31) + this.k2g_1 | 0;
-  result = imul(result, 31) + getBooleanHashCode(this.l2g_1) | 0;
-  result = imul(result, 31) + getBooleanHashCode(this.m2g_1) | 0;
+  var result = this.m2g_1 == null ? 0 : getStringHashCode(this.m2g_1);
+  result = imul(result, 31) + this.n2g_1 | 0;
+  result = imul(result, 31) + getBooleanHashCode(this.o2g_1) | 0;
+  result = imul(result, 31) + getBooleanHashCode(this.p2g_1) | 0;
   return result;
 };
 protoOf(Lord).equals = function (other) {
@@ -8412,28 +8448,28 @@ protoOf(Lord).equals = function (other) {
   if (!(other instanceof Lord))
     return false;
   var tmp0_other_with_cast = other instanceof Lord ? other : THROW_CCE();
-  if (!(this.j2g_1 == tmp0_other_with_cast.j2g_1))
+  if (!(this.m2g_1 == tmp0_other_with_cast.m2g_1))
     return false;
-  if (!(this.k2g_1 === tmp0_other_with_cast.k2g_1))
+  if (!(this.n2g_1 === tmp0_other_with_cast.n2g_1))
     return false;
-  if (!(this.l2g_1 === tmp0_other_with_cast.l2g_1))
+  if (!(this.o2g_1 === tmp0_other_with_cast.o2g_1))
     return false;
-  if (!(this.m2g_1 === tmp0_other_with_cast.m2g_1))
+  if (!(this.p2g_1 === tmp0_other_with_cast.p2g_1))
     return false;
   return true;
 };
 function ActivatedPump(cost, kind, amount) {
-  this.n2g_1 = cost;
-  this.o2g_1 = kind;
-  this.p2g_1 = amount;
+  this.q2g_1 = cost;
+  this.r2g_1 = kind;
+  this.s2g_1 = amount;
 }
 protoOf(ActivatedPump).toString = function () {
-  return 'ActivatedPump(cost=' + this.n2g_1.toString() + ', kind=' + this.o2g_1 + ', amount=' + this.p2g_1 + ')';
+  return 'ActivatedPump(cost=' + this.q2g_1.toString() + ', kind=' + this.r2g_1 + ', amount=' + this.s2g_1 + ')';
 };
 protoOf(ActivatedPump).hashCode = function () {
-  var result = this.n2g_1.hashCode();
-  result = imul(result, 31) + (this.o2g_1 == null ? 0 : getStringHashCode(this.o2g_1)) | 0;
-  result = imul(result, 31) + this.p2g_1 | 0;
+  var result = this.q2g_1.hashCode();
+  result = imul(result, 31) + (this.r2g_1 == null ? 0 : getStringHashCode(this.r2g_1)) | 0;
+  result = imul(result, 31) + this.s2g_1 | 0;
   return result;
 };
 protoOf(ActivatedPump).equals = function (other) {
@@ -8442,34 +8478,34 @@ protoOf(ActivatedPump).equals = function (other) {
   if (!(other instanceof ActivatedPump))
     return false;
   var tmp0_other_with_cast = other instanceof ActivatedPump ? other : THROW_CCE();
-  if (!this.n2g_1.equals(tmp0_other_with_cast.n2g_1))
+  if (!this.q2g_1.equals(tmp0_other_with_cast.q2g_1))
     return false;
-  if (!(this.o2g_1 == tmp0_other_with_cast.o2g_1))
+  if (!(this.r2g_1 == tmp0_other_with_cast.r2g_1))
     return false;
-  if (!(this.p2g_1 === tmp0_other_with_cast.p2g_1))
+  if (!(this.s2g_1 === tmp0_other_with_cast.s2g_1))
     return false;
   return true;
 };
 function DeathDrain(each, amount, draw, self_0, another, nontoken, kind) {
-  this.q2g_1 = each;
-  this.r2g_1 = amount;
-  this.s2g_1 = draw;
-  this.t2g_1 = self_0;
-  this.u2g_1 = another;
-  this.v2g_1 = nontoken;
-  this.w2g_1 = kind;
+  this.t2g_1 = each;
+  this.u2g_1 = amount;
+  this.v2g_1 = draw;
+  this.w2g_1 = self_0;
+  this.x2g_1 = another;
+  this.y2g_1 = nontoken;
+  this.z2g_1 = kind;
 }
 protoOf(DeathDrain).toString = function () {
-  return 'DeathDrain(each=' + this.q2g_1 + ', amount=' + this.r2g_1 + ', draw=' + this.s2g_1 + ', self=' + this.t2g_1 + ', another=' + this.u2g_1 + ', nontoken=' + this.v2g_1 + ', kind=' + this.w2g_1 + ')';
+  return 'DeathDrain(each=' + this.t2g_1 + ', amount=' + this.u2g_1 + ', draw=' + this.v2g_1 + ', self=' + this.w2g_1 + ', another=' + this.x2g_1 + ', nontoken=' + this.y2g_1 + ', kind=' + this.z2g_1 + ')';
 };
 protoOf(DeathDrain).hashCode = function () {
-  var result = getBooleanHashCode(this.q2g_1);
-  result = imul(result, 31) + this.r2g_1 | 0;
-  result = imul(result, 31) + this.s2g_1 | 0;
-  result = imul(result, 31) + getBooleanHashCode(this.t2g_1) | 0;
-  result = imul(result, 31) + getBooleanHashCode(this.u2g_1) | 0;
-  result = imul(result, 31) + getBooleanHashCode(this.v2g_1) | 0;
-  result = imul(result, 31) + (this.w2g_1 == null ? 0 : getStringHashCode(this.w2g_1)) | 0;
+  var result = getBooleanHashCode(this.t2g_1);
+  result = imul(result, 31) + this.u2g_1 | 0;
+  result = imul(result, 31) + this.v2g_1 | 0;
+  result = imul(result, 31) + getBooleanHashCode(this.w2g_1) | 0;
+  result = imul(result, 31) + getBooleanHashCode(this.x2g_1) | 0;
+  result = imul(result, 31) + getBooleanHashCode(this.y2g_1) | 0;
+  result = imul(result, 31) + (this.z2g_1 == null ? 0 : getStringHashCode(this.z2g_1)) | 0;
   return result;
 };
 protoOf(DeathDrain).equals = function (other) {
@@ -8478,19 +8514,19 @@ protoOf(DeathDrain).equals = function (other) {
   if (!(other instanceof DeathDrain))
     return false;
   var tmp0_other_with_cast = other instanceof DeathDrain ? other : THROW_CCE();
-  if (!(this.q2g_1 === tmp0_other_with_cast.q2g_1))
-    return false;
-  if (!(this.r2g_1 === tmp0_other_with_cast.r2g_1))
-    return false;
-  if (!(this.s2g_1 === tmp0_other_with_cast.s2g_1))
-    return false;
   if (!(this.t2g_1 === tmp0_other_with_cast.t2g_1))
     return false;
   if (!(this.u2g_1 === tmp0_other_with_cast.u2g_1))
     return false;
   if (!(this.v2g_1 === tmp0_other_with_cast.v2g_1))
     return false;
-  if (!(this.w2g_1 == tmp0_other_with_cast.w2g_1))
+  if (!(this.w2g_1 === tmp0_other_with_cast.w2g_1))
+    return false;
+  if (!(this.x2g_1 === tmp0_other_with_cast.x2g_1))
+    return false;
+  if (!(this.y2g_1 === tmp0_other_with_cast.y2g_1))
+    return false;
+  if (!(this.z2g_1 == tmp0_other_with_cast.z2g_1))
     return false;
   return true;
 };
@@ -8593,7 +8629,7 @@ protoOf(Ability).u1x = function () {
 protoOf(Ability).v1x = function () {
   return ((this.m1v_1 + this.q1v_1 | 0) + this.u1w_1 | 0) > 0 || this.n1v_1 || this.o1v_1 || this.r1w_1 || this.t1w_1;
 };
-protoOf(Ability).x2g = function () {
+protoOf(Ability).a2h = function () {
   this.t1x_1 = null;
   this.t1x_1 = this.a29();
 };
@@ -8879,7 +8915,7 @@ function WinCard(name, mana, cost, manaValue) {
   var tmp_0 = this;
   tmp_0.j28_1 = lazy(WinOddsCalc$WinCard$use55$delegate$lambda(this));
 }
-protoOf(WinCard).y2g = function () {
+protoOf(WinCard).b2h = function () {
   // Inline function 'kotlin.collections.sumOf' call
   var sum = 0;
   var tmp0_iterator = this.r26_1.m();
@@ -8894,19 +8930,19 @@ protoOf(WinCard).y2g = function () {
 protoOf(WinCard).b29 = function () {
   return !(this.e27_1 == null) || !(this.f27_1 == null) || this.g27_1 > 0 || !(this.h27_1 == null) || this.i27_1 || this.m27_1;
 };
-protoOf(WinCard).z2g = function () {
+protoOf(WinCard).c2h = function () {
   return this.v20_1 || this.b23_1 > 0 || this.z22_1 > 0;
 };
-protoOf(WinCard).j2e = function () {
+protoOf(WinCard).m2e = function () {
   return this.x1x_1.v1g_1.equals(Kind_LAND_getInstance());
 };
-protoOf(WinCard).a2h = function () {
+protoOf(WinCard).d2h = function () {
   return this.y1y_1 > 0 || !(this.z1y_1 == null) || !(this.a1z_1 == null) || this.b1z_1 || this.c1z_1 || this.x27_1 > 0;
 };
-protoOf(WinCard).b2h = function () {
+protoOf(WinCard).e2h = function () {
   return !this.b1y_1 && (this.f1z_1 > 0 || this.g1z_1 || this.h1z_1 || this.q27_1);
 };
-protoOf(WinCard).c2h = function () {
+protoOf(WinCard).f2h = function () {
   var tmp;
   var tmp_0;
   var tmp_1;
@@ -8944,7 +8980,7 @@ protoOf(WinCard).c2h = function () {
       while (tmp0_iterator.n()) {
         var element = tmp0_iterator.o();
         // Inline function 'com.mtgtrader.data.WinCard.<get-dealsDamage>.<anonymous>' call
-        if (element.r2g_1 > 0) {
+        if (element.u2g_1 > 0) {
           tmp$ret$0 = true;
           break $l$block_0;
         }
@@ -8965,19 +9001,19 @@ protoOf(WinCard).c2h = function () {
   }
   return tmp;
 };
-protoOf(WinCard).d2h = function () {
+protoOf(WinCard).g2h = function () {
   // Inline function 'kotlin.getValue' call
   var this_0 = this.i28_1;
   newUse$factory();
   return this_0.z1();
 };
-protoOf(WinCard).e2h = function () {
+protoOf(WinCard).h2h = function () {
   // Inline function 'kotlin.getValue' call
   var this_0 = this.j28_1;
   use55$factory();
   return this_0.z1();
 };
-protoOf(WinCard).p2f = function () {
+protoOf(WinCard).s2f = function () {
   var tmp = plus_0(plus_0(listOf([this.s21_1, this.t21_1, this.u21_1, this.w21_1, this.y21_1, this.z21_1, this.g24_1, this.h24_1, this.n24_1, this.o24_1, this.q24_1, this.t24_1, this.u24_1, this.v24_1, this.c28_1]), this.a22_1), this.b22_1);
   // Inline function 'kotlin.collections.map' call
   var this_0 = this.r21_1;
@@ -9004,7 +9040,7 @@ protoOf(WinCard).p2f = function () {
   }
   return plus_0(plus_0(plus_0(tmp_0, destination_0), listOfNotNull_0(this.c27_1)), this.g28_1);
 };
-protoOf(WinCard).f2h = function () {
+protoOf(WinCard).i2h = function () {
   var tmp;
   var tmp_0;
   var tmp_1;
@@ -9148,7 +9184,7 @@ protoOf(WinCard).f2h = function () {
   }
   return tmp;
 };
-protoOf(WinCard).g2h = function () {
+protoOf(WinCard).j2h = function () {
   var tmp;
   var tmp_0;
   var tmp_1;
@@ -9682,7 +9718,7 @@ function spree($this, c, own, lands, comboKeys) {
     }
   }
   var base = destination_0;
-  var plain = modeScore($this, $this.h2h(spree$with(base, c, emptyList()), own, lands, comboKeys));
+  var plain = modeScore($this, $this.k2h(spree$with(base, c, emptyList()), own, lands, comboKeys));
   // Inline function 'kotlin.collections.associateWith' call
   var result = LinkedHashMap_init_$Create$(coerceAtLeast(mapCapacity(collectionSizeOrDefault(modes, 10)), 16));
   // Inline function 'kotlin.collections.associateWithTo' call
@@ -9690,7 +9726,7 @@ function spree($this, c, own, lands, comboKeys) {
   while (tmp0_iterator_2.n()) {
     var element_2 = tmp0_iterator_2.o();
     // Inline function 'com.mtgtrader.data.WinOddsCalc.spree.<anonymous>' call
-    var tmp$ret$13 = modeScore(WinOddsCalc_getInstance(), WinOddsCalc_getInstance().h2h(spree$with(base, c, listOf_0(element_2)), own, lands, comboKeys)) - plain | 0;
+    var tmp$ret$13 = modeScore(WinOddsCalc_getInstance(), WinOddsCalc_getInstance().k2h(spree$with(base, c, listOf_0(element_2)), own, lands, comboKeys)) - plain | 0;
     result.k2(element_2, tmp$ret$13);
   }
   var scores = result;
@@ -9843,15 +9879,15 @@ function modeScore($this, w) {
   var tmp = (((((((((imul(3, w.m1y_1 + w.n1y_1 | 0) + w.o1y_1 | 0) + w.p1y_1 | 0) + w.i1y_1 | 0) + imul(2, w.j1y_1) | 0) + imul(2, w.s1y_1 + w.t1y_1 | 0) | 0) + imul(3, w.r1y_1 + w.q1y_1 | 0) | 0) + w.f1z_1 | 0) + (w.h1z_1 ? 6 : 0) | 0) + (w.q27_1 ? 8 : 0) | 0) + (w.g1z_1 ? 3 : 0) | 0;
   var tmp_0;
   var tmp0_safe_receiver = w.d20_1;
-  if (!((tmp0_safe_receiver == null ? null : tmp0_safe_receiver.e2e_1) == null)) {
+  if (!((tmp0_safe_receiver == null ? null : tmp0_safe_receiver.f2e_1) == null)) {
     tmp_0 = imul(3, w.k1y_1);
   } else {
     tmp_0 = 0;
   }
-  var tmp_1 = (((((((tmp + tmp_0 | 0) + w.o1z_1 | 0) + imul(2, w.p1z_1) | 0) + w.r1z_1 | 0) + imul(3, (w.e20_1.p() + w.u1y_1.p() | 0) + w.v1y_1.p() | 0) | 0) + (w.x1x_1.v1g_1.equals(Kind_RAMP_getInstance()) ? 2 : 0) | 0) + w.y2g() | 0) + imul(2, w.s26_1 + w.t26_1 | 0) | 0;
+  var tmp_1 = (((((((tmp + tmp_0 | 0) + w.o1z_1 | 0) + imul(2, w.p1z_1) | 0) + w.r1z_1 | 0) + imul(3, (w.e20_1.p() + w.u1y_1.p() | 0) + w.v1y_1.p() | 0) | 0) + (w.x1x_1.v1g_1.equals(Kind_RAMP_getInstance()) ? 2 : 0) | 0) + w.b2h() | 0) + imul(2, w.s26_1 + w.t26_1 | 0) | 0;
   // Inline function 'kotlin.collections.sumOf' call
   var sum_0 = 0;
-  var tmp0_iterator = w.p2f().m();
+  var tmp0_iterator = w.s2f().m();
   while (tmp0_iterator.n()) {
     var element = tmp0_iterator.o();
     var tmp_2 = sum_0;
@@ -9860,7 +9896,7 @@ function modeScore($this, w) {
     var tmp_4 = element.l1u_1;
     // Inline function 'kotlin.comparisons.maxOf' call
     var tmp0_safe_receiver_0 = element.m1u_1;
-    var tmp1_elvis_lhs = tmp0_safe_receiver_0 == null ? null : tmp0_safe_receiver_0.a2e_1;
+    var tmp1_elvis_lhs = tmp0_safe_receiver_0 == null ? null : tmp0_safe_receiver_0.b2e_1;
     var b = tmp1_elvis_lhs == null ? 1 : tmp1_elvis_lhs;
     var tmp$ret$0 = Math.max(1, b);
     sum_0 = tmp_2 + (((((((((((((((tmp_3 + imul(tmp_4, tmp$ret$0) | 0) + element.o1u_1 | 0) + element.n1u_1 | 0) + imul(4, coerceAtMost(element.w1u_1, 3)) | 0) + imul(4, element.m1v_1) | 0) + imul(3, element.l1v_1) | 0) + imul(2, element.j1v_1) | 0) + imul(2, element.u1v_1) | 0) + sum(element.c1w_1.e2()) | 0) + element.v1w_1 | 0) + (element.q1w_1 ? 6 : 0) | 0) + element.r1u_1 | 0) + imul(2, element.e1w_1) | 0) + (element.r1x_1 ? 8 : 0) | 0) + imul(2, element.q1x_1) | 0) | 0;
@@ -11907,7 +11943,7 @@ function readLine($this, w, raw) {
     // Inline function 'kotlin.js.asDynamic' call
     var tmp$ret$72 = this_28.substring(startIndex_1);
     var tmp0_safe_receiver_1 = tokenKind(tmp_33, tmp$ret$72);
-    var per = !((tmp0_safe_receiver_1 == null ? null : tmp0_safe_receiver_1.e2e_1) == null);
+    var per = !((tmp0_safe_receiver_1 == null ? null : tmp0_safe_receiver_1.f2e_1) == null);
     var tmp_34 = WinOddsCalc_getInstance().e1p(tmp18_safe_receiver.qc().q(1));
     // Inline function 'kotlin.takeIf' call
     var tmp1_elvis_lhs = toIntOrNull(tmp18_safe_receiver.qc().q(2));
@@ -12263,7 +12299,7 @@ function deathScore($this, a) {
   var tmp_0 = a.l1u_1;
   // Inline function 'kotlin.comparisons.maxOf' call
   var tmp0_safe_receiver = a.m1u_1;
-  var tmp1_elvis_lhs = tmp0_safe_receiver == null ? null : tmp0_safe_receiver.a2e_1;
+  var tmp1_elvis_lhs = tmp0_safe_receiver == null ? null : tmp0_safe_receiver.b2e_1;
   var b = tmp1_elvis_lhs == null ? 1 : tmp1_elvis_lhs;
   var tmp$ret$0 = Math.max(1, b);
   return (((((tmp + imul(tmp_0, tmp$ret$0) | 0) + a.o1u_1 | 0) + imul(2, a.e1w_1) | 0) + imul(3, a.j1u_1) | 0) + a.k1u_1 | 0) + a.n1u_1 | 0;
@@ -13007,7 +13043,7 @@ function readSpecial($this, w, line, low) {
         var tmp_29 = a_0.l1u_1;
         // Inline function 'kotlin.comparisons.maxOf' call
         var tmp31_safe_receiver = a_0.m1u_1;
-        var tmp32_elvis_lhs = tmp31_safe_receiver == null ? null : tmp31_safe_receiver.a2e_1;
+        var tmp32_elvis_lhs = tmp31_safe_receiver == null ? null : tmp31_safe_receiver.b2e_1;
         var b = tmp32_elvis_lhs == null ? 1 : tmp32_elvis_lhs;
         var tmp$ret$83 = Math.max(1, b);
         tmp_27.i1y_1 = tmp_28 + imul(tmp_29, tmp$ret$83) | 0;
@@ -13424,7 +13460,7 @@ function useful($this, c, spellTriggers, creatureTriggers, fodder) {
   var tmp;
   var tmp_0;
   var tmp_1;
-  if (c.j2e() || c.b2h() || c.d21_1 || c.i23_1 > 0) {
+  if (c.m2e() || c.e2h() || c.d21_1 || c.i23_1 > 0) {
     tmp_1 = true;
   } else {
     // Inline function 'kotlin.collections.isNotEmpty' call
@@ -13471,7 +13507,7 @@ function useful($this, c, spellTriggers, creatureTriggers, fodder) {
             var tmp_20;
             var tmp_21;
             var tmp_22;
-            if (c.c1y_1 && (c.f1y_1 > 0 || c.m26_1) || (c.i1y_1 + c.j1y_1 | 0) > 0 || c.c2h() || (c.q1y_1 + c.r1y_1 | 0) > 0 || (c.s1y_1 + c.t1y_1 | 0) > 0 || (c.l1z_1 && c.b1y_1)) {
+            if (c.c1y_1 && (c.f1y_1 > 0 || c.m26_1) || (c.i1y_1 + c.j1y_1 | 0) > 0 || c.f2h() || (c.q1y_1 + c.r1y_1 | 0) > 0 || (c.s1y_1 + c.t1y_1 | 0) > 0 || (c.l1z_1 && c.b1y_1)) {
               tmp_22 = true;
             } else {
               // Inline function 'kotlin.collections.isNotEmpty' call
@@ -13486,7 +13522,7 @@ function useful($this, c, spellTriggers, creatureTriggers, fodder) {
             if (tmp_21) {
               tmp_20 = true;
             } else {
-              tmp_20 = ((c.w1y_1 || c.x1y_1) && c.a2h());
+              tmp_20 = ((c.w1y_1 || c.x1y_1) && c.d2h());
             }
             if (tmp_20) {
               tmp_19 = true;
@@ -13521,12 +13557,12 @@ function useful($this, c, spellTriggers, creatureTriggers, fodder) {
             if (tmp_14) {
               tmp_13 = true;
             } else {
-              tmp_13 = c.d2h();
+              tmp_13 = c.g2h();
             }
             if (tmp_13) {
               tmp_12 = true;
             } else {
-              tmp_12 = c.e2h();
+              tmp_12 = c.h2h();
             }
             if (tmp_12) {
               tmp_11 = true;
@@ -13597,7 +13633,7 @@ function playBatch($this, count, random, deck, leaders, own, plans, features, tu
       var index = inductionVariable;
       inductionVariable = inductionVariable + 1 | 0;
       // Inline function 'com.mtgtrader.data.WinOddsCalc.playBatch.<anonymous>' call
-      WebProgress_instance.k2h(r);
+      WebProgress_instance.n2h(r);
       if (stop())
         return r;
       var tmp = ManaOddsCalc_getInstance();
@@ -13605,17 +13641,17 @@ function playBatch($this, count, random, deck, leaders, own, plans, features, tu
       var hand = _destruct__k2r9zo.ce();
       var rest = _destruct__k2r9zo.de();
       var game = new Game(hand, toMutableList(rest), leaders, own, plans, features);
-      var turn = game.l2h(turns);
+      var turn = game.o2h(turns);
       if (turn > 0) {
-        var _array__4zh2yp = r.m2h_1;
+        var _array__4zh2yp = r.p2h_1;
         _array__4zh2yp[turn] = _array__4zh2yp[turn] + 1 | 0;
-        r.q2h_1 = r.q2h_1 + 1 | 0;
+        r.t2h_1 = r.t2h_1 + 1 | 0;
         if (game.h2c_1) {
-          var _array__4zh2yp_0 = r.n2h_1;
+          var _array__4zh2yp_0 = r.q2h_1;
           _array__4zh2yp_0[turn] = _array__4zh2yp_0[turn] + 1 | 0;
         }
         if (game.o2c_1) {
-          var _array__4zh2yp_1 = r.o2h_1;
+          var _array__4zh2yp_1 = r.r2h_1;
           _array__4zh2yp_1[turn] = _array__4zh2yp_1[turn] + 1 | 0;
         }
         // Inline function 'kotlin.collections.forEachIndexed' call
@@ -13629,34 +13665,34 @@ function playBatch($this, count, random, deck, leaders, own, plans, features, tu
           // Inline function 'com.mtgtrader.data.WinOddsCalc.playBatch.<anonymous>.<anonymous>' call
           var tmp1 = index_0;
           index_0 = tmp1 + 1 | 0;
-          var _array__4zh2yp_2 = r.p2h_1;
+          var _array__4zh2yp_2 = r.s2h_1;
           _array__4zh2yp_2[tmp1] = _array__4zh2yp_2[tmp1].g(item);
         }
         if (game.k2c_1) {
-          r.r2h_1 = r.r2h_1 + 1 | 0;
+          r.u2h_1 = r.u2h_1 + 1 | 0;
         }
       }
     }
      while (inductionVariable < count);
-  WebProgress_instance.s2h(r);
+  WebProgress_instance.v2h(r);
   return r;
 }
 function Batch(turns) {
-  this.m2h_1 = new Int32Array(turns + 1 | 0);
-  this.n2h_1 = new Int32Array(turns + 1 | 0);
-  this.o2h_1 = new Int32Array(turns + 1 | 0);
-  this.p2h_1 = longArray(WinOddsCalc_getInstance().y1i_1.p());
-  this.q2h_1 = 0;
-  this.r2h_1 = 0;
+  this.p2h_1 = new Int32Array(turns + 1 | 0);
+  this.q2h_1 = new Int32Array(turns + 1 | 0);
+  this.r2h_1 = new Int32Array(turns + 1 | 0);
+  this.s2h_1 = longArray(WinOddsCalc_getInstance().y1i_1.p());
+  this.t2h_1 = 0;
+  this.u2h_1 = 0;
 }
 function Source(colours, amount, from, creature, until) {
   creature = creature === VOID ? false : creature;
   until = until === VOID ? 2147483647 : until;
-  this.t2h_1 = colours;
-  this.u2h_1 = amount;
-  this.v2h_1 = from;
-  this.w2h_1 = creature;
-  this.x2h_1 = until;
+  this.w2h_1 = colours;
+  this.x2h_1 = amount;
+  this.y2h_1 = from;
+  this.z2h_1 = creature;
+  this.a2i_1 = until;
 }
 function Entry(card, turn, power, creature, haste, double, types, subtypes) {
   var tmp;
@@ -13744,7 +13780,7 @@ function Entry(card, turn, power, creature, haste, double, types, subtypes) {
   this.n2b_1 = 0;
   this.o2b_1 = false;
 }
-protoOf(Entry).i2e = function (kind) {
+protoOf(Entry).j2e = function (kind) {
   var tmp;
   var tmp_0;
   var tmp_1;
@@ -13841,7 +13877,7 @@ function Features(cards) {
     }
     tmp$ret$0 = false;
   }
-  tmp.y2h_1 = tmp$ret$0;
+  tmp.b2i_1 = tmp$ret$0;
   var tmp_1 = this;
   var tmp$ret$2;
   $l$block_2: {
@@ -13868,7 +13904,7 @@ function Features(cards) {
     }
     tmp$ret$2 = false;
   }
-  tmp_1.z2h_1 = tmp$ret$2;
+  tmp_1.c2i_1 = tmp$ret$2;
   var tmp_3 = this;
   var tmp$ret$5;
   $l$block_4: {
@@ -13894,7 +13930,7 @@ function Features(cards) {
     }
     tmp$ret$5 = false;
   }
-  tmp_3.a2i_1 = tmp$ret$5;
+  tmp_3.d2i_1 = tmp$ret$5;
   var tmp_5 = this;
   var tmp$ret$7;
   $l$block_6: {
@@ -13920,7 +13956,7 @@ function Features(cards) {
     }
     tmp$ret$7 = false;
   }
-  tmp_5.b2i_1 = tmp$ret$7;
+  tmp_5.e2i_1 = tmp$ret$7;
   var tmp_7 = this;
   var tmp$ret$9;
   $l$block_8: {
@@ -13946,7 +13982,7 @@ function Features(cards) {
     }
     tmp$ret$9 = false;
   }
-  tmp_7.c2i_1 = tmp$ret$9;
+  tmp_7.f2i_1 = tmp$ret$9;
   var tmp_9 = this;
   var tmp$ret$11;
   $l$block_10: {
@@ -13972,7 +14008,7 @@ function Features(cards) {
     }
     tmp$ret$11 = false;
   }
-  tmp_9.d2i_1 = tmp$ret$11;
+  tmp_9.g2i_1 = tmp$ret$11;
   var tmp_11 = this;
   var tmp$ret$13;
   $l$block_12: {
@@ -13998,7 +14034,7 @@ function Features(cards) {
     }
     tmp$ret$13 = false;
   }
-  tmp_11.e2i_1 = tmp$ret$13;
+  tmp_11.h2i_1 = tmp$ret$13;
   var tmp_13 = this;
   var tmp$ret$15;
   $l$block_14: {
@@ -14017,14 +14053,14 @@ function Features(cards) {
     while (tmp0_iterator_6.n()) {
       var element_6 = tmp0_iterator_6.o();
       // Inline function 'com.mtgtrader.data.Features.sacrificePayoffs.<anonymous>' call
-      if (element_6.z2g()) {
+      if (element_6.c2h()) {
         tmp$ret$15 = true;
         break $l$block_14;
       }
     }
     tmp$ret$15 = false;
   }
-  tmp_13.f2i_1 = tmp$ret$15;
+  tmp_13.i2i_1 = tmp$ret$15;
   var tmp_15 = this;
   var tmp$ret$17;
   $l$block_16: {
@@ -14050,7 +14086,7 @@ function Features(cards) {
     }
     tmp$ret$17 = false;
   }
-  tmp_15.g2i_1 = tmp$ret$17;
+  tmp_15.j2i_1 = tmp$ret$17;
   var tmp_17 = this;
   var tmp$ret$19;
   $l$block_18: {
@@ -14083,7 +14119,7 @@ function Features(cards) {
     }
     tmp$ret$19 = false;
   }
-  tmp_17.h2i_1 = tmp$ret$19;
+  tmp_17.k2i_1 = tmp$ret$19;
   var tmp_20 = this;
   var tmp$ret$22;
   $l$block_20: {
@@ -14109,7 +14145,7 @@ function Features(cards) {
     }
     tmp$ret$22 = false;
   }
-  tmp_20.i2i_1 = tmp$ret$22;
+  tmp_20.l2i_1 = tmp$ret$22;
   var tmp_22 = this;
   var tmp$ret$24;
   $l$block_22: {
@@ -14136,7 +14172,7 @@ function Features(cards) {
     }
     tmp$ret$24 = false;
   }
-  tmp_22.j2i_1 = tmp$ret$24;
+  tmp_22.m2i_1 = tmp$ret$24;
   var tmp_24 = this;
   var tmp$ret$27;
   $l$block_24: {
@@ -14163,7 +14199,7 @@ function Features(cards) {
     }
     tmp$ret$27 = false;
   }
-  tmp_24.k2i_1 = tmp$ret$27;
+  tmp_24.n2i_1 = tmp$ret$27;
   var tmp_26 = this;
   var tmp$ret$30;
   $l$block_26: {
@@ -14189,7 +14225,7 @@ function Features(cards) {
     }
     tmp$ret$30 = false;
   }
-  tmp_26.l2i_1 = tmp$ret$30;
+  tmp_26.o2i_1 = tmp$ret$30;
   var tmp_28 = this;
   var tmp$ret$32;
   $l$block_28: {
@@ -14215,7 +14251,7 @@ function Features(cards) {
     }
     tmp$ret$32 = false;
   }
-  tmp_28.m2i_1 = tmp$ret$32;
+  tmp_28.p2i_1 = tmp$ret$32;
   var tmp_30 = this;
   var tmp$ret$34;
   $l$block_30: {
@@ -14248,7 +14284,7 @@ function Features(cards) {
     }
     tmp$ret$34 = false;
   }
-  tmp_30.n2i_1 = tmp$ret$34;
+  tmp_30.q2i_1 = tmp$ret$34;
   var tmp_33 = this;
   var tmp$ret$37;
   $l$block_32: {
@@ -14274,7 +14310,7 @@ function Features(cards) {
     }
     tmp$ret$37 = false;
   }
-  tmp_33.o2i_1 = tmp$ret$37;
+  tmp_33.r2i_1 = tmp$ret$37;
   var tmp_35 = this;
   var tmp$ret$39;
   $l$block_38: {
@@ -14337,7 +14373,7 @@ function Features(cards) {
         var tmp$ret$42;
         $l$block_37: {
           // Inline function 'kotlin.collections.any' call
-          var this_1 = element_16.p2f();
+          var this_1 = element_16.s2f();
           var tmp_41;
           if (isInterface(this_1, Collection)) {
             tmp_41 = this_1.r();
@@ -14368,7 +14404,7 @@ function Features(cards) {
     }
     tmp$ret$39 = false;
   }
-  tmp_35.p2i_1 = tmp$ret$39;
+  tmp_35.s2i_1 = tmp$ret$39;
   var tmp_42 = this;
   var tmp$ret$45;
   $l$block_46: {
@@ -14487,7 +14523,7 @@ function Features(cards) {
     }
     tmp$ret$45 = false;
   }
-  tmp_42.q2i_1 = tmp$ret$45;
+  tmp_42.t2i_1 = tmp$ret$45;
   var tmp_50 = this;
   var tmp$ret$53;
   $l$block_48: {
@@ -14513,7 +14549,7 @@ function Features(cards) {
     }
     tmp$ret$53 = false;
   }
-  tmp_50.r2i_1 = tmp$ret$53;
+  tmp_50.u2i_1 = tmp$ret$53;
   var tmp_52 = this;
   var tmp$ret$55;
   $l$block_50: {
@@ -14539,7 +14575,7 @@ function Features(cards) {
     }
     tmp$ret$55 = false;
   }
-  tmp_52.s2i_1 = tmp$ret$55;
+  tmp_52.v2i_1 = tmp$ret$55;
   var tmp_54 = this;
   var tmp$ret$57;
   $l$block_52: {
@@ -14565,7 +14601,7 @@ function Features(cards) {
     }
     tmp$ret$57 = false;
   }
-  tmp_54.t2i_1 = tmp$ret$57;
+  tmp_54.w2i_1 = tmp$ret$57;
   var tmp_56 = this;
   var tmp$ret$59;
   $l$block_54: {
@@ -14591,7 +14627,7 @@ function Features(cards) {
     }
     tmp$ret$59 = false;
   }
-  tmp_56.u2i_1 = tmp$ret$59;
+  tmp_56.x2i_1 = tmp$ret$59;
   var tmp_58 = this;
   var tmp$ret$61;
   $l$block_56: {
@@ -14617,7 +14653,7 @@ function Features(cards) {
     }
     tmp$ret$61 = false;
   }
-  tmp_58.v2i_1 = tmp$ret$61;
+  tmp_58.y2i_1 = tmp$ret$61;
   var tmp_60 = this;
   var tmp$ret$63;
   $l$block_58: {
@@ -14644,7 +14680,7 @@ function Features(cards) {
     }
     tmp$ret$63 = false;
   }
-  tmp_60.w2i_1 = tmp$ret$63;
+  tmp_60.z2i_1 = tmp$ret$63;
   var tmp_62 = this;
   var tmp$ret$66;
   $l$block_60: {
@@ -14670,7 +14706,7 @@ function Features(cards) {
     }
     tmp$ret$66 = false;
   }
-  tmp_62.x2i_1 = tmp$ret$66;
+  tmp_62.a2j_1 = tmp$ret$66;
   var tmp_64 = this;
   var tmp$ret$68;
   $l$block_62: {
@@ -14696,7 +14732,7 @@ function Features(cards) {
     }
     tmp$ret$68 = false;
   }
-  tmp_64.y2i_1 = tmp$ret$68;
+  tmp_64.b2j_1 = tmp$ret$68;
   var tmp_66 = this;
   var tmp_67;
   var tmp$ret$70;
@@ -14751,7 +14787,7 @@ function Features(cards) {
           var tmp$ret$73;
           $l$block_67: {
             // Inline function 'kotlin.collections.any' call
-            var this_5 = element_32.p2f();
+            var this_5 = element_32.s2f();
             var tmp_72;
             if (isInterface(this_5, Collection)) {
               tmp_72 = this_5.r();
@@ -14814,7 +14850,7 @@ function Features(cards) {
     }
     tmp_67 = tmp$ret$72;
   }
-  tmp_66.z2i_1 = tmp_67;
+  tmp_66.c2j_1 = tmp_67;
   var tmp_74 = this;
   var tmp$ret$78;
   $l$block_76: {
@@ -14841,7 +14877,7 @@ function Features(cards) {
         var tmp$ret$79;
         $l$block_73: {
           // Inline function 'kotlin.collections.any' call
-          var this_7 = element_35.p2f();
+          var this_7 = element_35.s2f();
           var tmp_78;
           if (isInterface(this_7, Collection)) {
             tmp_78 = this_7.r();
@@ -14902,7 +14938,7 @@ function Features(cards) {
     }
     tmp$ret$78 = false;
   }
-  tmp_74.a2j_1 = tmp$ret$78;
+  tmp_74.d2j_1 = tmp$ret$78;
   var tmp_80 = this;
   var tmp$ret$84;
   $l$block_82: {
@@ -14929,7 +14965,7 @@ function Features(cards) {
         var tmp$ret$85;
         $l$block_79: {
           // Inline function 'kotlin.collections.any' call
-          var this_9 = element_38.p2f();
+          var this_9 = element_38.s2f();
           var tmp_84;
           if (isInterface(this_9, Collection)) {
             tmp_84 = this_9.r();
@@ -14990,7 +15026,7 @@ function Features(cards) {
     }
     tmp$ret$84 = false;
   }
-  tmp_80.b2j_1 = tmp$ret$84;
+  tmp_80.e2j_1 = tmp$ret$84;
   var tmp_86 = this;
   var tmp$ret$90;
   $l$block_84: {
@@ -15016,7 +15052,7 @@ function Features(cards) {
     }
     tmp$ret$90 = false;
   }
-  tmp_86.c2j_1 = tmp$ret$90;
+  tmp_86.f2j_1 = tmp$ret$90;
   var tmp_88 = this;
   var tmp$ret$92;
   $l$block_86: {
@@ -15042,7 +15078,7 @@ function Features(cards) {
     }
     tmp$ret$92 = false;
   }
-  tmp_88.d2j_1 = tmp$ret$92;
+  tmp_88.g2j_1 = tmp$ret$92;
   var tmp_90 = this;
   var tmp$ret$94;
   $l$block_88: {
@@ -15068,7 +15104,7 @@ function Features(cards) {
     }
     tmp$ret$94 = false;
   }
-  tmp_90.e2j_1 = tmp$ret$94;
+  tmp_90.h2j_1 = tmp$ret$94;
   var tmp_92 = this;
   var tmp$ret$96;
   $l$block_90: {
@@ -15101,7 +15137,7 @@ function Features(cards) {
     }
     tmp$ret$96 = false;
   }
-  tmp_92.f2j_1 = tmp$ret$96;
+  tmp_92.i2j_1 = tmp$ret$96;
   var tmp_95 = this;
   var tmp$ret$99;
   $l$block_92: {
@@ -15142,7 +15178,7 @@ function Features(cards) {
     }
     tmp$ret$99 = false;
   }
-  tmp_95.g2j_1 = tmp$ret$99;
+  tmp_95.j2j_1 = tmp$ret$99;
   var tmp_99 = this;
   var tmp$ret$104;
   $l$block_94: {
@@ -15168,7 +15204,7 @@ function Features(cards) {
     }
     tmp$ret$104 = false;
   }
-  tmp_99.h2j_1 = tmp$ret$104;
+  tmp_99.k2j_1 = tmp$ret$104;
   var tmp_101 = this;
   var tmp$ret$106;
   $l$block_96: {
@@ -15194,7 +15230,7 @@ function Features(cards) {
     }
     tmp$ret$106 = false;
   }
-  tmp_101.i2j_1 = tmp$ret$106;
+  tmp_101.l2j_1 = tmp$ret$106;
   var tmp_103 = this;
   var tmp$ret$108;
   $l$block_98: {
@@ -15220,7 +15256,7 @@ function Features(cards) {
     }
     tmp$ret$108 = false;
   }
-  tmp_103.j2j_1 = tmp$ret$108;
+  tmp_103.m2j_1 = tmp$ret$108;
   var tmp_105 = this;
   var tmp$ret$110;
   $l$block_100: {
@@ -15246,7 +15282,7 @@ function Features(cards) {
     }
     tmp$ret$110 = false;
   }
-  tmp_105.k2j_1 = tmp$ret$110;
+  tmp_105.n2j_1 = tmp$ret$110;
   var tmp_107 = this;
   var tmp$ret$112;
   $l$block_102: {
@@ -15273,7 +15309,7 @@ function Features(cards) {
     }
     tmp$ret$112 = false;
   }
-  tmp_107.l2j_1 = tmp$ret$112;
+  tmp_107.o2j_1 = tmp$ret$112;
   var tmp_109 = this;
   var tmp$ret$115;
   $l$block_104: {
@@ -15299,7 +15335,7 @@ function Features(cards) {
     }
     tmp$ret$115 = false;
   }
-  tmp_109.m2j_1 = tmp$ret$115;
+  tmp_109.p2j_1 = tmp$ret$115;
   var tmp_111 = this;
   var tmp$ret$117;
   $l$block_106: {
@@ -15325,7 +15361,7 @@ function Features(cards) {
     }
     tmp$ret$117 = false;
   }
-  tmp_111.n2j_1 = tmp$ret$117;
+  tmp_111.q2j_1 = tmp$ret$117;
   var tmp_113 = this;
   var tmp$ret$119;
   $l$block_110: {
@@ -15351,7 +15387,7 @@ function Features(cards) {
         var tmp$ret$120;
         $l$block_109: {
           // Inline function 'kotlin.collections.any' call
-          var this_11 = element_53.p2f();
+          var this_11 = element_53.s2f();
           var tmp_116;
           if (isInterface(this_11, Collection)) {
             tmp_116 = this_11.r();
@@ -15382,7 +15418,7 @@ function Features(cards) {
     }
     tmp$ret$119 = false;
   }
-  tmp_113.o2j_1 = tmp$ret$119;
+  tmp_113.r2j_1 = tmp$ret$119;
   var tmp_117 = this;
   var tmp$ret$123;
   $l$block_112: {
@@ -15439,7 +15475,7 @@ function Features(cards) {
     }
     tmp$ret$123 = false;
   }
-  tmp_117.p2j_1 = tmp$ret$123;
+  tmp_117.s2j_1 = tmp$ret$123;
   var tmp_124 = this;
   var tmp$ret$126;
   $l$block_114: {
@@ -15465,7 +15501,7 @@ function Features(cards) {
     }
     tmp$ret$126 = false;
   }
-  tmp_124.q2j_1 = tmp$ret$126;
+  tmp_124.t2j_1 = tmp$ret$126;
   var tmp_126 = this;
   var tmp$ret$128;
   $l$block_116: {
@@ -15491,7 +15527,7 @@ function Features(cards) {
     }
     tmp$ret$128 = false;
   }
-  tmp_126.r2j_1 = tmp$ret$128;
+  tmp_126.u2j_1 = tmp$ret$128;
   var tmp_128 = this;
   var tmp$ret$130;
   $l$block_118: {
@@ -15517,7 +15553,7 @@ function Features(cards) {
     }
     tmp$ret$130 = false;
   }
-  tmp_128.s2j_1 = tmp$ret$130;
+  tmp_128.v2j_1 = tmp$ret$130;
   var tmp_130 = this;
   var tmp$ret$132;
   $l$block_120: {
@@ -15543,7 +15579,7 @@ function Features(cards) {
     }
     tmp$ret$132 = false;
   }
-  tmp_130.t2j_1 = tmp$ret$132;
+  tmp_130.w2j_1 = tmp$ret$132;
   var tmp_132 = this;
   var tmp$ret$134;
   $l$block_122: {
@@ -15569,7 +15605,7 @@ function Features(cards) {
     }
     tmp$ret$134 = false;
   }
-  tmp_132.u2j_1 = tmp$ret$134;
+  tmp_132.x2j_1 = tmp$ret$134;
   var tmp_134 = this;
   var tmp$ret$136;
   $l$block_124: {
@@ -15595,7 +15631,7 @@ function Features(cards) {
     }
     tmp$ret$136 = false;
   }
-  tmp_134.v2j_1 = tmp$ret$136;
+  tmp_134.y2j_1 = tmp$ret$136;
   var tmp_136 = this;
   var tmp$ret$138;
   $l$block_126: {
@@ -15621,7 +15657,7 @@ function Features(cards) {
     }
     tmp$ret$138 = false;
   }
-  tmp_136.w2j_1 = tmp$ret$138;
+  tmp_136.z2j_1 = tmp$ret$138;
   var tmp_138 = this;
   var tmp$ret$140;
   $l$block_128: {
@@ -15647,7 +15683,7 @@ function Features(cards) {
     }
     tmp$ret$140 = false;
   }
-  tmp_138.x2j_1 = tmp$ret$140;
+  tmp_138.a2k_1 = tmp$ret$140;
 }
 function Game(hand, rest, leaders, own, combos, f) {
   Companion_getInstance_6();
@@ -15693,11 +15729,11 @@ function Game(hand, rest, leaders, own, combos, f) {
   this.m2c_1 = false;
   this.n2c_1 = false;
   this.o2c_1 = false;
-  this.p2c_1 = this.u2b_1.r2i_1;
+  this.p2c_1 = this.u2b_1.u2i_1;
   this.q2c_1 = 0;
-  this.r2c_1 = this.u2b_1.s2i_1;
+  this.r2c_1 = this.u2b_1.v2i_1;
   this.s2c_1 = ArrayList_init_$Create$();
-  this.t2c_1 = this.u2b_1.q2i_1;
+  this.t2c_1 = this.u2b_1.t2i_1;
   this.u2c_1 = 0;
   this.v2c_1 = HashSet_init_$Create$();
   this.w2c_1 = 0;
@@ -15706,30 +15742,31 @@ function Game(hand, rest, leaders, own, combos, f) {
   this.z2c_1 = false;
   this.a2d_1 = 0;
   this.b2d_1 = 0;
-  this.c2d_1 = ArrayList_init_$Create$();
-  this.d2d_1 = 0;
-  this.e2d_1 = false;
-  this.f2d_1 = new Int32Array(3);
-  this.g2d_1 = -1;
-  this.h2d_1 = false;
-  this.i2d_1 = HashSet_init_$Create$();
-  this.j2d_1 = false;
+  this.c2d_1 = HashMap_init_$Create$();
+  this.d2d_1 = ArrayList_init_$Create$();
+  this.e2d_1 = 0;
+  this.f2d_1 = false;
+  this.g2d_1 = new Int32Array(3);
+  this.h2d_1 = -1;
+  this.i2d_1 = false;
+  this.j2d_1 = HashSet_init_$Create$();
   this.k2d_1 = false;
-  this.l2d_1 = 0;
-  this.m2d_1 = ArrayList_init_$Create$();
-  this.n2d_1 = 0;
-  this.o2d_1 = HashSet_init_$Create$();
-  this.p2d_1 = false;
-  this.q2d_1 = HashSet_init_$Create$();
-  this.r2d_1 = 0;
-  this.s2d_1 = false;
-  this.t2d_1 = ArrayList_init_$Create$();
+  this.l2d_1 = false;
+  this.m2d_1 = 0;
+  this.n2d_1 = ArrayList_init_$Create$();
+  this.o2d_1 = 0;
+  this.p2d_1 = HashSet_init_$Create$();
+  this.q2d_1 = false;
+  this.r2d_1 = HashSet_init_$Create$();
+  this.s2d_1 = 0;
+  this.t2d_1 = false;
+  this.u2d_1 = ArrayList_init_$Create$();
   var tmp_6 = this;
-  tmp_6.u2d_1 = lazy(WinOddsCalc$Game$chosenType$delegate$lambda(this));
-  this.v2d_1 = false;
-  this.w2d_1 = 0;
+  tmp_6.v2d_1 = lazy(WinOddsCalc$Game$chosenType$delegate$lambda(this));
+  this.w2d_1 = false;
+  this.x2d_1 = 0;
 }
-protoOf(Game).y2j = function () {
+protoOf(Game).b2k = function () {
   // Inline function 'kotlin.collections.filter' call
   // Inline function 'kotlin.collections.filterTo' call
   var this_0 = plus_0(this.v2b_1, this.p2b_1);
@@ -15738,7 +15775,7 @@ protoOf(Game).y2j = function () {
   while (tmp0_iterator.n()) {
     var element = tmp0_iterator.o();
     // Inline function 'com.mtgtrader.data.Game.mainOptions.<anonymous>' call
-    if (useful(WinOddsCalc_getInstance(), element, this.l2c_1, this.m2c_1, this.r2c_1) && this.z2j(element) && !this.a2k(element)) {
+    if (useful(WinOddsCalc_getInstance(), element, this.l2c_1, this.m2c_1, this.r2c_1) && this.c2k(element) && !this.d2k(element)) {
       destination.h(element);
     }
   }
@@ -15751,13 +15788,13 @@ protoOf(Game).y2j = function () {
   var tmp$ret$4 = new sam$kotlin_Comparator$0_6(tmp_1);
   return sortedWith(tmp, tmp$ret$4);
 };
-protoOf(Game).b2k = function () {
-  this.d2d_1 = 0;
-  fill(this.f2d_1, 0);
-  this.i2d_1.h2();
-  this.h2d_1 = false;
+protoOf(Game).e2k = function () {
+  this.e2d_1 = 0;
+  fill(this.g2d_1, 0);
+  this.j2d_1.h2();
+  this.i2d_1 = false;
 };
-protoOf(Game).c2k = function (n) {
+protoOf(Game).f2k = function (n) {
   // Inline function 'kotlin.contracts.contract' call
   var inductionVariable = 0;
   var tmp;
@@ -15766,12 +15803,12 @@ protoOf(Game).c2k = function (n) {
       var index = inductionVariable;
       inductionVariable = inductionVariable + 1 | 0;
       // Inline function 'com.mtgtrader.data.Game.draw.<anonymous>' call
-      var first = this.e2d_1;
-      this.e2d_1 = false;
+      var first = this.f2d_1;
+      this.f2d_1 = false;
       // Inline function 'kotlin.repeat' call
       var tmp_0;
       var tmp_1;
-      if (!first && this.u2b_1.j2j_1) {
+      if (!first && this.u2b_1.m2j_1) {
         var tmp$ret$0;
         $l$block_0: {
           // Inline function 'kotlin.collections.any' call
@@ -15815,7 +15852,7 @@ protoOf(Game).c2k = function (n) {
           var index_0 = inductionVariable_0;
           inductionVariable_0 = inductionVariable_0 + 1 | 0;
           // Inline function 'com.mtgtrader.data.Game.draw.<anonymous>.<anonymous>' call
-          this.d2k();
+          this.g2k();
         }
          while (inductionVariable_0 < times);
     }
@@ -15824,7 +15861,7 @@ protoOf(Game).c2k = function (n) {
   }
   return tmp;
 };
-protoOf(Game).d2k = function () {
+protoOf(Game).g2k = function () {
   if (this.d2c_1 >= this.q2b_1.p())
     return Unit_instance;
   // Inline function 'kotlin.collections.plusAssign' call
@@ -15833,8 +15870,8 @@ protoOf(Game).d2k = function () {
   this.d2c_1 = _unary__edvuaz + 1 | 0;
   var element = this.q2b_1.q(_unary__edvuaz);
   this_0.h(element);
-  this.d2d_1 = this.d2d_1 + 1 | 0;
-  if (this.u2b_1.b2i_1) {
+  this.e2d_1 = this.e2d_1 + 1 | 0;
+  if (this.u2b_1.e2i_1) {
     var _iterator__ex2g4s = toList(this.x2b_1).m();
     while (_iterator__ex2g4s.n()) {
       var b = _iterator__ex2g4s.o();
@@ -15845,16 +15882,16 @@ protoOf(Game).d2k = function () {
         // Inline function 'kotlin.let' call
         // Inline function 'kotlin.contracts.contract' call
         if (tmp0_safe_receiver.q25_1) {
-          this.e2k(b, 1);
+          this.h2k(b, 1);
         }
-        if (this.d2d_1 === 2 && tmp0_safe_receiver.g24_1.a29() && !(tmp0_safe_receiver.i24_1 && this.g2d_1 >= 0)) {
-          this.f2k(tmp0_safe_receiver.g24_1, b);
+        if (this.e2d_1 === 2 && tmp0_safe_receiver.g24_1.a29() && !(tmp0_safe_receiver.i24_1 && this.h2d_1 >= 0)) {
+          this.i2k(tmp0_safe_receiver.g24_1, b);
         }
       }
     }
   }
 };
-protoOf(Game).g2k = function (i, n) {
+protoOf(Game).j2k = function (i, n) {
   // Inline function 'kotlin.contracts.contract' call
   var inductionVariable = 0;
   var tmp;
@@ -15867,7 +15904,7 @@ protoOf(Game).g2k = function (i, n) {
         if (this.y2b_1[i] <= 0) {
           break $l$block;
         }
-        var _array__4zh2yp = this.f2d_1;
+        var _array__4zh2yp = this.g2d_1;
         _array__4zh2yp[i] = _array__4zh2yp[i] + 1 | 0;
         var _iterator__ex2g4s = toList(this.x2b_1).m();
         while (_iterator__ex2g4s.n()) {
@@ -15884,11 +15921,11 @@ protoOf(Game).g2k = function (i, n) {
               var _array__4zh2yp_1 = this.c2c_1;
               _array__4zh2yp_1[3] = _array__4zh2yp_1[3].g(toLong(tmp0_safe_receiver.j24_1));
             }
-            if (tmp0_safe_receiver.k24_1 && !(this.g2d_1 === i) && this.i2d_1.h(to(b, 'treasure'))) {
-              this.h2k('treasure', 1);
+            if (tmp0_safe_receiver.k24_1 && !(this.h2d_1 === i) && this.j2d_1.h(to(b, 'treasure'))) {
+              this.k2k('treasure', 1);
             }
-            if (this.f2d_1[i] === 2 && tmp0_safe_receiver.h24_1.a29() && (!tmp0_safe_receiver.i24_1 || this.g2d_1 === i)) {
-              this.f2k(tmp0_safe_receiver.h24_1, b);
+            if (this.g2d_1[i] === 2 && tmp0_safe_receiver.h24_1.a29() && (!tmp0_safe_receiver.i24_1 || this.h2d_1 === i)) {
+              this.i2k(tmp0_safe_receiver.h24_1, b);
             }
           }
         }
@@ -15899,8 +15936,8 @@ protoOf(Game).g2k = function (i, n) {
   }
   return tmp;
 };
-protoOf(Game).i2k = function () {
-  if (!this.u2b_1.g2i_1)
+protoOf(Game).l2k = function () {
+  if (!this.u2b_1.j2i_1)
     return Unit_instance;
   var inductionVariable = 0;
   var last = this.y2b_1.length - 1 | 0;
@@ -15910,8 +15947,8 @@ protoOf(Game).i2k = function () {
       inductionVariable = inductionVariable + 1 | 0;
       if (this.y2b_1[i] <= 0)
         continue $l$loop;
-      this.g2d_1 = i;
-      this.b2k();
+      this.h2d_1 = i;
+      this.e2k();
       // Inline function 'kotlin.takeIf' call
       // Inline function 'kotlin.collections.sumOf' call
       // Inline function 'kotlin.collections.filter' call
@@ -15950,7 +15987,7 @@ protoOf(Game).i2k = function () {
       else {
         // Inline function 'kotlin.let' call
         // Inline function 'kotlin.contracts.contract' call
-        this.g2k(i, tmp0_safe_receiver_0);
+        this.j2k(i, tmp0_safe_receiver_0);
       }
       // Inline function 'kotlin.collections.forEach' call
       var tmp0_iterator_1 = toList(this.x2b_1).m();
@@ -15964,7 +16001,7 @@ protoOf(Game).i2k = function () {
           // Inline function 'kotlin.let' call
           // Inline function 'kotlin.contracts.contract' call
           if (tmp0_safe_receiver_1.n24_1.a29()) {
-            this.f2k(tmp0_safe_receiver_1.n24_1, element_1);
+            this.i2k(tmp0_safe_receiver_1.n24_1, element_1);
           }
         }
       }
@@ -15980,7 +16017,7 @@ protoOf(Game).i2k = function () {
         sum_0 = tmp_1 + (tmp1_elvis_lhs == null ? 0 : tmp1_elvis_lhs) | 0;
       }
       var tmp$ret$10 = sum_0;
-      this.g2k(i, 1 + tmp$ret$10 | 0);
+      this.j2k(i, 1 + tmp$ret$10 | 0);
       var tmp_2;
       var tmp_3;
       if (this.y2b_1[i] > 0) {
@@ -16040,20 +16077,20 @@ protoOf(Game).i2k = function () {
         tmp_2 = false;
       }
       if (tmp_2) {
-        this.c2k(1);
-        this.g2k(i, 1);
+        this.f2k(1);
+        this.j2k(i, 1);
       }
     }
      while (inductionVariable <= last);
-  this.g2d_1 = -1;
+  this.h2d_1 = -1;
 };
-protoOf(Game).e2k = function (e, n) {
+protoOf(Game).h2k = function (e, n) {
   if (n <= 0)
     return Unit_instance;
-  if (this.u2b_1.s2j_1) {
-    this.j2k(n);
+  if (this.u2b_1.v2j_1) {
+    this.m2k(n);
   }
-  if (!this.u2b_1.c2i_1) {
+  if (!this.u2b_1.f2i_1) {
     e.o2a_1 = e.o2a_1 + n | 0;
     return Unit_instance;
   }
@@ -16119,15 +16156,15 @@ protoOf(Game).e2k = function (e, n) {
       // Inline function 'kotlin.let' call
       // Inline function 'kotlin.contracts.contract' call
       if (tmp0_safe_receiver_1.o25_1) {
-        this.k2k(k, 3);
+        this.n2k(k, 3);
       }
-      if (tmp0_safe_receiver_1.p25_1 && this.i2d_1.h(to(b, 'counter'))) {
-        this.c2k(1);
+      if (tmp0_safe_receiver_1.p25_1 && this.j2d_1.h(to(b, 'counter'))) {
+        this.f2k(1);
       }
     }
   }
 };
-protoOf(Game).l2k = function () {
+protoOf(Game).o2k = function () {
   var tmp$ret$3;
   $l$block_0: {
     // Inline function 'kotlin.collections.maxByOrNull' call
@@ -16139,7 +16176,7 @@ protoOf(Game).l2k = function () {
     while (tmp0_iterator.n()) {
       var element = tmp0_iterator.o();
       // Inline function 'com.mtgtrader.data.Game.bestForCounters.<anonymous>' call
-      if (element.j2a_1 && (element.h2a_1 < this.e2c_1 || this.x2d(element)) && contains_1(this.r2b_1, element.g2a_1)) {
+      if (element.j2a_1 && (element.h2a_1 < this.e2c_1 || this.y2d(element)) && contains_1(this.r2b_1, element.g2a_1)) {
         destination.h(element);
       }
     }
@@ -16181,7 +16218,7 @@ protoOf(Game).l2k = function () {
       while (tmp0_iterator_0.n()) {
         var element_0 = tmp0_iterator_0.o();
         // Inline function 'com.mtgtrader.data.Game.bestForCounters.<anonymous>' call
-        if (element_0.j2a_1 && (element_0.h2a_1 < this.e2c_1 || this.x2d(element_0))) {
+        if (element_0.j2a_1 && (element_0.h2a_1 < this.e2c_1 || this.y2d(element_0))) {
           destination_0.h(element_0);
         }
       }
@@ -16263,7 +16300,7 @@ protoOf(Game).l2k = function () {
   }
   return tmp_0;
 };
-protoOf(Game).h2k = function (kind, n) {
+protoOf(Game).k2k = function (kind, n) {
   if (n <= 0)
     return Unit_instance;
   var count = n;
@@ -16336,7 +16373,7 @@ protoOf(Game).h2k = function (kind, n) {
     tmp_2 = false;
   }
   if (tmp_2) {
-    tmp_1 = this.i2d_1.h('investigate');
+    tmp_1 = this.j2d_1.h('investigate');
   } else {
     tmp_1 = false;
   }
@@ -16404,7 +16441,7 @@ protoOf(Game).h2k = function (kind, n) {
         // Inline function 'kotlin.collections.plusAssign' call
         this.x2b_1.h(e);
         // Inline function 'kotlin.repeat' call
-        var times_0 = this.m2k(true);
+        var times_0 = this.p2k(true);
         // Inline function 'kotlin.contracts.contract' call
         var inductionVariable_0 = 0;
         if (inductionVariable_0 < times_0)
@@ -16412,27 +16449,27 @@ protoOf(Game).h2k = function (kind, n) {
             var index_0 = inductionVariable_0;
             inductionVariable_0 = inductionVariable_0 + 1 | 0;
             // Inline function 'com.mtgtrader.data.Game.make.<anonymous>.<anonymous>' call
-            this.n2k(e);
+            this.q2k(e);
           }
            while (inductionVariable_0 < times_0);
       }
        while (inductionVariable < times);
   }
-  this.o2k(imul(count, kinds.p()), true);
+  this.r2k(imul(count, kinds.p()), true);
 };
-protoOf(Game).p2k = function (e) {
-  if (!this.u2b_1.e2i_1)
+protoOf(Game).s2k = function (e) {
+  if (!this.u2b_1.h2i_1)
     return Unit_instance;
   var _iterator__ex2g4s = toList(this.x2b_1).m();
   while (_iterator__ex2g4s.n()) {
     var b = _iterator__ex2g4s.o();
     var tmp0_safe_receiver = b.g2a_1;
     if ((tmp0_safe_receiver == null ? null : tmp0_safe_receiver.i26_1) === true) {
-      this.e2k(b, 1);
+      this.h2k(b, 1);
     }
   }
 };
-protoOf(Game).q2k = function (kinds) {
+protoOf(Game).t2k = function (kinds) {
   // Inline function 'kotlin.collections.iterator' call
   var tmp0_iterator = kinds.f2().m();
   while (tmp0_iterator.n()) {
@@ -16442,11 +16479,11 @@ protoOf(Game).q2k = function (kinds) {
     var k = element.y1();
     // Inline function 'kotlin.collections.component2' call
     var n = element.z1();
-    this.h2k(k, n);
+    this.k2k(k, n);
   }
   return Unit_instance;
 };
-protoOf(Game).r2k = function (n, source) {
+protoOf(Game).u2k = function (n, source) {
   if (n <= 0)
     return Unit_instance;
   var inductionVariable = 0;
@@ -16464,7 +16501,7 @@ protoOf(Game).r2k = function (n, source) {
     }
      while (inductionVariable <= last);
 };
-protoOf(Game).k2k = function (n, source) {
+protoOf(Game).n2k = function (n, source) {
   if (n <= 0)
     return Unit_instance;
   var tmp$ret$3;
@@ -16525,8 +16562,8 @@ protoOf(Game).k2k = function (n, source) {
   var _array__4zh2yp_0 = this.c2c_1;
   _array__4zh2yp_0[source] = _array__4zh2yp_0[source].g(toLong(n));
 };
-protoOf(Game).s2k = function (self_0, land) {
-  if (!this.u2b_1.k2i_1)
+protoOf(Game).v2k = function (self_0, land) {
+  if (!this.u2b_1.n2i_1)
     return Unit_instance;
   var _iterator__ex2g4s = toList(this.x2b_1).m();
   while (_iterator__ex2g4s.n()) {
@@ -16542,9 +16579,9 @@ protoOf(Game).s2k = function (self_0, land) {
         var element = tmp0_iterator.o();
         // Inline function 'com.mtgtrader.data.Game.entered.<anonymous>' call
         var tmp;
-        if (element.y2f_1 === land && !(element.z2f_1 && b === self_0)) {
+        if (element.b2g_1 === land && !(element.c2g_1 && b === self_0)) {
           var tmp_0;
-          if (element.c2g_1) {
+          if (element.f2g_1) {
             tmp_0 = (self_0 == null ? null : self_0.y2a_1) === true;
           } else {
             tmp_0 = false;
@@ -16555,7 +16592,7 @@ protoOf(Game).s2k = function (self_0, land) {
         }
         if (tmp) {
           var tmp_1;
-          if (element.b2g_1 === -2) {
+          if (element.e2g_1 === -2) {
             var tmp_2;
             if (self_0 == null) {
               tmp_2 = null;
@@ -16568,38 +16605,38 @@ protoOf(Game).s2k = function (self_0, land) {
             var tmp1_elvis_lhs = tmp_2;
             tmp_1 = tmp1_elvis_lhs == null ? 0 : tmp1_elvis_lhs;
           } else {
-            tmp_1 = element.b2g_1;
+            tmp_1 = element.e2g_1;
           }
           var n = tmp_1;
-          if (element.a2g_1) {
-            this.r2k(n, 2);
+          if (element.d2g_1) {
+            this.u2k(n, 2);
           } else {
-            this.k2k(n, 2);
+            this.n2k(n, 2);
           }
         }
       }
     }
   }
 };
-protoOf(Game).t2k = function (power, kind) {
+protoOf(Game).w2k = function (power, kind) {
   // Inline function 'kotlin.also' call
   var tmp = this.e2c_1;
-  var tmp1_elvis_lhs = kind == null ? null : kind.b2e_1;
+  var tmp1_elvis_lhs = kind == null ? null : kind.c2e_1;
   var tmp_0 = tmp1_elvis_lhs == null ? Companion_getInstance_6().j29_1 : tmp1_elvis_lhs;
   // Inline function 'kotlin.collections.orEmpty' call
-  var tmp0_elvis_lhs = kind == null ? null : kind.c2e_1;
+  var tmp0_elvis_lhs = kind == null ? null : kind.d2e_1;
   var tmp$ret$0 = tmp0_elvis_lhs == null ? emptySet() : tmp0_elvis_lhs;
   var this_0 = new Entry(null, tmp, power, true, false, false, tmp_0, tmp$ret$0);
   // Inline function 'kotlin.contracts.contract' call
   // Inline function 'com.mtgtrader.data.Game.token.<anonymous>' call
   var tmp_1 = this_0;
-  tmp_1.c2b_1 = (kind == null ? null : kind.d2e_1) === true;
+  tmp_1.c2b_1 = (kind == null ? null : kind.e2e_1) === true;
   var tmp_2 = this_0;
-  tmp_2.d2b_1 = kind == null ? null : kind.e2e_1;
+  tmp_2.d2b_1 = kind == null ? null : kind.f2e_1;
   var tmp_3 = this_0;
-  tmp_3.f2b_1 = (kind == null ? null : kind.f2e_1) === true;
+  tmp_3.f2b_1 = (kind == null ? null : kind.g2e_1) === true;
   var tmp_4 = this_0;
-  var tmp4_safe_receiver = kind == null ? null : kind.g2e_1;
+  var tmp4_safe_receiver = kind == null ? null : kind.h2e_1;
   var tmp_5;
   if (tmp4_safe_receiver == null) {
     tmp_5 = null;
@@ -16625,14 +16662,14 @@ protoOf(Game).t2k = function (power, kind) {
   }
   tmp_4.m2b_1 = tmp_7;
   var tmp_8 = this_0;
-  var tmp7_elvis_lhs = kind == null ? null : kind.h2e_1;
+  var tmp7_elvis_lhs = kind == null ? null : kind.i2e_1;
   tmp_8.r2a_1 = tmp7_elvis_lhs == null ? 0 : tmp7_elvis_lhs;
   // Inline function 'kotlin.collections.plusAssign' call
   this.x2b_1.h(this_0);
-  this.o2k(1, this_0.m2a_1.u('Artifact'));
+  this.r2k(1, this_0.m2a_1.u('Artifact'));
   var e = this_0;
   // Inline function 'kotlin.repeat' call
-  var times = this.m2k(true);
+  var times = this.p2k(true);
   // Inline function 'kotlin.contracts.contract' call
   var inductionVariable = 0;
   if (inductionVariable < times)
@@ -16640,19 +16677,19 @@ protoOf(Game).t2k = function (power, kind) {
       var index = inductionVariable;
       inductionVariable = inductionVariable + 1 | 0;
       // Inline function 'com.mtgtrader.data.Game.token.<anonymous>.<anonymous>' call
-      this.p2k(e);
-      this.s2k(e, false);
-      this.u2k(e);
-      this.n2k(e);
+      this.s2k(e);
+      this.v2k(e, false);
+      this.x2k(e);
+      this.q2k(e);
     }
      while (inductionVariable < times);
   return this_0;
 };
-protoOf(Game).v2k = function (power, kind, $super) {
+protoOf(Game).y2k = function (power, kind, $super) {
   kind = kind === VOID ? null : kind;
-  return $super === VOID ? this.t2k(power, kind) : $super.t2k.call(this, power, kind);
+  return $super === VOID ? this.w2k(power, kind) : $super.w2k.call(this, power, kind);
 };
-protoOf(Game).w2k = function (n, total, kind) {
+protoOf(Game).z2k = function (n, total, kind) {
   if (total <= 0 && n <= 0)
     return Unit_instance;
   var count = coerceIn(n, 1, 30);
@@ -16665,20 +16702,20 @@ protoOf(Game).w2k = function (n, total, kind) {
       inductionVariable = inductionVariable + 1 | 0;
       // Inline function 'com.mtgtrader.data.Game.tokens.<anonymous>' call
       var tmp;
-      if (!((kind == null ? null : kind.e2e_1) == null)) {
+      if (!((kind == null ? null : kind.f2e_1) == null)) {
         tmp = 0;
       } else {
         tmp = (total / count | 0) + (index < (total % count | 0) ? 1 : 0) | 0;
       }
-      this.t2k(tmp, kind);
+      this.w2k(tmp, kind);
     }
      while (inductionVariable < count);
 };
-protoOf(Game).o2k = function (n, artifact) {
+protoOf(Game).r2k = function (n, artifact) {
   if (n <= 0)
     return Unit_instance;
-  this.h2d_1 = true;
-  if (!this.u2b_1.d2i_1)
+  this.i2d_1 = true;
+  if (!this.u2b_1.g2i_1)
     return Unit_instance;
   var _iterator__ex2g4s = this.x2b_1.m();
   while (_iterator__ex2g4s.n()) {
@@ -16689,12 +16726,12 @@ protoOf(Game).o2k = function (n, artifact) {
     else {
       // Inline function 'kotlin.let' call
       // Inline function 'kotlin.contracts.contract' call
-      this.r2k(imul(tmp0_safe_receiver.z22_1, n), 3);
-      this.r2k(tmp0_safe_receiver.a23_1, 3);
+      this.u2k(imul(tmp0_safe_receiver.z22_1, n), 3);
+      this.u2k(tmp0_safe_receiver.a23_1, 3);
     }
   }
-  if (!this.j2d_1) {
-    this.j2d_1 = true;
+  if (!this.k2d_1) {
+    this.k2d_1 = true;
     var tmp$ret$1;
     $l$block_0: {
       // Inline function 'kotlin.collections.any' call
@@ -16722,7 +16759,7 @@ protoOf(Game).o2k = function (n, artifact) {
       tmp$ret$1 = false;
     }
     if (tmp$ret$1) {
-      this.h2k('mutagen', 1);
+      this.k2k('mutagen', 1);
     }
     var tmp$ret$3;
     $l$block_2: {
@@ -16751,7 +16788,7 @@ protoOf(Game).o2k = function (n, artifact) {
       tmp$ret$3 = false;
     }
     if (tmp$ret$3) {
-      this.h2k('food', 1);
+      this.k2k('food', 1);
     }
     var tmp_1;
     if (artifact) {
@@ -16786,24 +16823,24 @@ protoOf(Game).o2k = function (n, artifact) {
       tmp_1 = false;
     }
     if (tmp_1) {
-      this.h2k('map', 1);
+      this.k2k('map', 1);
     }
-    this.j2d_1 = false;
+    this.k2d_1 = false;
   }
 };
-protoOf(Game).x2k = function (n, artifact, $super) {
+protoOf(Game).a2l = function (n, artifact, $super) {
   artifact = artifact === VOID ? false : artifact;
   var tmp;
   if ($super === VOID) {
-    this.o2k(n, artifact);
+    this.r2k(n, artifact);
     tmp = Unit_instance;
   } else {
-    tmp = $super.o2k.call(this, n, artifact);
+    tmp = $super.r2k.call(this, n, artifact);
   }
   return tmp;
 };
-protoOf(Game).u2k = function (e) {
-  if (!this.u2b_1.i2i_1)
+protoOf(Game).x2k = function (e) {
+  if (!this.u2b_1.l2i_1)
     return Unit_instance;
   var _iterator__ex2g4s = toList(this.x2b_1).m();
   while (_iterator__ex2g4s.n()) {
@@ -16815,12 +16852,12 @@ protoOf(Game).u2k = function (e) {
       // Inline function 'kotlin.let' call
       // Inline function 'kotlin.contracts.contract' call
       if (tmp0_safe_receiver.q24_1.a29() && !(tmp0_safe_receiver.r24_1 && b === e) && !(tmp0_safe_receiver.s24_1 && e.y2a_1)) {
-        this.f2k(tmp0_safe_receiver.q24_1, b);
+        this.i2k(tmp0_safe_receiver.q24_1, b);
       }
     }
   }
 };
-protoOf(Game).y2k = function (kind) {
+protoOf(Game).b2l = function (kind) {
   var tmp$ret$0;
   $l$block: {
     // Inline function 'kotlin.collections.count' call
@@ -16840,7 +16877,7 @@ protoOf(Game).y2k = function (kind) {
     while (tmp0_iterator.n()) {
       var element = tmp0_iterator.o();
       // Inline function 'com.mtgtrader.data.Game.count.<anonymous>' call
-      if (element.i2e(kind)) {
+      if (element.j2e(kind)) {
         count = count + 1 | 0;
         checkCountOverflow(count);
       }
@@ -16849,7 +16886,7 @@ protoOf(Game).y2k = function (kind) {
   }
   return tmp$ret$0;
 };
-protoOf(Game).z2k = function () {
+protoOf(Game).c2l = function () {
   // Inline function 'kotlin.collections.mapNotNull' call
   // Inline function 'kotlin.collections.filter' call
   // Inline function 'kotlin.collections.filterTo' call
@@ -16859,7 +16896,7 @@ protoOf(Game).z2k = function () {
   while (tmp0_iterator.n()) {
     var element = tmp0_iterator.o();
     // Inline function 'com.mtgtrader.data.Game.gateNames.<anonymous>' call
-    if (element.i2e('gate')) {
+    if (element.j2e('gate')) {
       destination.h(element);
     }
   }
@@ -16883,10 +16920,10 @@ protoOf(Game).z2k = function () {
   }
   return toSet(destination_0);
 };
-protoOf(Game).n2k = function (e) {
-  if (this.n2d_1 > 3 || !this.u2b_1.j2i_1)
+protoOf(Game).q2k = function (e) {
+  if (this.o2d_1 > 3 || !this.u2b_1.m2i_1)
     return Unit_instance;
-  this.n2d_1 = this.n2d_1 + 1 | 0;
+  this.o2d_1 = this.o2d_1 + 1 | 0;
   var _iterator__ex2g4s = toList(this.x2b_1).m();
   while (_iterator__ex2g4s.n()) {
     var b = _iterator__ex2g4s.o();
@@ -16901,25 +16938,25 @@ protoOf(Game).n2k = function (e) {
         var element = tmp0_iterator.o();
         $l$block_0: {
           // Inline function 'com.mtgtrader.data.Game.arrived.<anonymous>' call
-          if (!e.i2e(element.k28_1) || (!element.l28_1 && b === e) || (element.m28_1 && e.y2a_1)) {
+          if (!e.j2e(element.k28_1) || (!element.l28_1 && b === e) || (element.m28_1 && e.y2a_1)) {
             break $l$block_0;
           }
-          if (element.z28_1 && !this.i2d_1.h(to(b, element))) {
+          if (element.z28_1 && !this.j2d_1.h(to(b, element))) {
             break $l$block_0;
           }
-          this.q2k(element.x28_1);
+          this.t2k(element.x28_1);
           if (element.y28_1 > 0) {
-            this.e2k(b, element.y28_1);
+            this.h2k(b, element.y28_1);
           }
-          this.r2k(element.n28_1, 3);
-          this.k2k(element.o28_1, 3);
+          this.u2k(element.n28_1, 3);
+          this.n2k(element.o28_1, 3);
           var tmp0_safe_receiver_0 = element.w28_1;
           if (tmp0_safe_receiver_0 == null)
             null;
           else {
             // Inline function 'kotlin.let' call
             // Inline function 'kotlin.contracts.contract' call
-            this.r2k(this.y2k(tmp0_safe_receiver_0), 3);
+            this.u2k(this.b2l(tmp0_safe_receiver_0), 3);
           }
           var tmp1_safe_receiver_0 = element.v28_1;
           if (tmp1_safe_receiver_0 == null)
@@ -16927,7 +16964,7 @@ protoOf(Game).n2k = function (e) {
           else {
             // Inline function 'kotlin.let' call
             // Inline function 'kotlin.contracts.contract' call
-            this.k2k(this.y2k(tmp1_safe_receiver_0), 3);
+            this.n2k(this.b2l(tmp1_safe_receiver_0), 3);
           }
           // Inline function 'kotlin.repeat' call
           var times = element.q28_1;
@@ -16939,12 +16976,12 @@ protoOf(Game).n2k = function (e) {
               inductionVariable = inductionVariable + 1 | 0;
               // Inline function 'com.mtgtrader.data.Game.arrived.<anonymous>.<anonymous>' call
               var tmp0_safe_receiver_1 = element.p28_1;
-              var tmp1_elvis_lhs = tmp0_safe_receiver_1 == null ? null : tmp0_safe_receiver_1.a2e_1;
-              this.t2k(tmp1_elvis_lhs == null ? 1 : tmp1_elvis_lhs, element.p28_1);
+              var tmp1_elvis_lhs = tmp0_safe_receiver_1 == null ? null : tmp0_safe_receiver_1.b2e_1;
+              this.w2k(tmp1_elvis_lhs == null ? 1 : tmp1_elvis_lhs, element.p28_1);
             }
              while (inductionVariable < times);
-          this.a2l(element.u28_1);
-          this.c2k(element.r28_1);
+          this.d2l(element.u28_1);
+          this.f2k(element.r28_1);
           if (element.s28_1 > 0) {
             // Inline function 'kotlin.collections.forEach' call
             // Inline function 'kotlin.collections.filter' call
@@ -16963,7 +17000,7 @@ protoOf(Game).n2k = function (e) {
             while (tmp0_iterator_1.n()) {
               var element_1 = tmp0_iterator_1.o();
               // Inline function 'com.mtgtrader.data.Game.arrived.<anonymous>.<anonymous>' call
-              this.e2k(element_1, element.s28_1);
+              this.h2k(element_1, element.s28_1);
             }
           }
           if (element.t28_1) {
@@ -16976,11 +17013,11 @@ protoOf(Game).n2k = function (e) {
       }
     }
   }
-  this.n2d_1 = this.n2d_1 - 1 | 0;
+  this.o2d_1 = this.o2d_1 - 1 | 0;
 };
-protoOf(Game).b2l = function (s) {
+protoOf(Game).e2l = function (s) {
   var tmp;
-  if (s.f2g_1 === 'permanent') {
+  if (s.i2g_1 === 'permanent') {
     // Inline function 'kotlin.collections.groupingBy' call
     // Inline function 'kotlin.collections.flatMap' call
     // Inline function 'kotlin.collections.filter' call
@@ -17008,17 +17045,17 @@ protoOf(Game).b2l = function (s) {
     var tmp0_elvis_lhs = maxOrNull(eachCount(tmp$ret$6).e2());
     tmp = tmp0_elvis_lhs == null ? 0 : tmp0_elvis_lhs;
   } else {
-    tmp = this.y2k(s.f2g_1);
+    tmp = this.b2l(s.i2g_1);
   }
-  var n = imul(tmp, s.g2g_1);
+  var n = imul(tmp, s.j2g_1);
   if (n <= 0)
     return Unit_instance;
-  switch (s.d2g_1.o2_1) {
+  switch (s.g2g_1.o2_1) {
     case 0:
-      if (s.h2g_1) {
-        this.r2k(n, 3);
+      if (s.k2g_1) {
+        this.u2k(n, 3);
       } else {
-        this.k2k(n, 3);
+        this.n2k(n, 3);
       }
 
       break;
@@ -17036,14 +17073,14 @@ protoOf(Game).b2l = function (s) {
           var index = inductionVariable;
           inductionVariable = inductionVariable + 1 | 0;
           // Inline function 'com.mtgtrader.data.Game.scaled.<anonymous>' call
-          var tmp0_safe_receiver = s.i2g_1;
-          var tmp1_elvis_lhs = tmp0_safe_receiver == null ? null : tmp0_safe_receiver.a2e_1;
-          this.t2k(tmp1_elvis_lhs == null ? 1 : tmp1_elvis_lhs, s.i2g_1);
+          var tmp0_safe_receiver = s.l2g_1;
+          var tmp1_elvis_lhs = tmp0_safe_receiver == null ? null : tmp0_safe_receiver.b2e_1;
+          this.w2k(tmp1_elvis_lhs == null ? 1 : tmp1_elvis_lhs, s.l2g_1);
         }
          while (inductionVariable < times);
       break;
     case 2:
-      this.c2k(n);
+      this.f2k(n);
       break;
     case 3:
       // Inline function 'kotlin.collections.forEach' call
@@ -17067,7 +17104,7 @@ protoOf(Game).b2l = function (s) {
       while (tmp0_iterator_2.n()) {
         var element_2 = tmp0_iterator_2.o();
         // Inline function 'com.mtgtrader.data.Game.scaled.<anonymous>' call
-        this.e2k(element_2, n);
+        this.h2k(element_2, n);
       }
 
       break;
@@ -17079,7 +17116,7 @@ protoOf(Game).b2l = function (s) {
       break;
   }
 };
-protoOf(Game).p2e = function (land, out, hand) {
+protoOf(Game).s2e = function (land, out, hand) {
   var tmp;
   var tmp_0;
   if (land == null) {
@@ -17131,7 +17168,7 @@ protoOf(Game).p2e = function (land, out, hand) {
   }
   return tmp;
 };
-protoOf(Game).j2f = function () {
+protoOf(Game).m2f = function () {
   // Inline function 'kotlin.collections.filter' call
   // Inline function 'kotlin.collections.filterTo' call
   var this_0 = this.x2b_1;
@@ -17140,7 +17177,7 @@ protoOf(Game).j2f = function () {
   while (tmp0_iterator.n()) {
     var element = tmp0_iterator.o();
     // Inline function 'com.mtgtrader.data.Game.landsOut.<anonymous>' call
-    if (element.i2e('land')) {
+    if (element.j2e('land')) {
       destination.h(element);
     }
   }
@@ -17160,7 +17197,7 @@ protoOf(Game).j2f = function () {
       var tmp_0 = ManaOddsCalc_getInstance();
       // Inline function 'kotlin.collections.orEmpty' call
       var tmp3_safe_receiver = element_0.w2a_1;
-      var tmp0_elvis_lhs = tmp3_safe_receiver == null ? null : tmp3_safe_receiver.t2h_1;
+      var tmp0_elvis_lhs = tmp3_safe_receiver == null ? null : tmp3_safe_receiver.w2h_1;
       var tmp$ret$3 = tmp0_elvis_lhs == null ? emptySet() : tmp0_elvis_lhs;
       tmp = tmp_0.g1p(tmp$ret$3);
     } else {
@@ -17269,7 +17306,7 @@ protoOf(Game).j2f = function () {
   var tmp$ret$14 = Math.min(40, b);
   return new LandsOut(tmp_1, tmp_3, tmp_4, tmp_5, tmp_8, tmp_10, tmp$ret$14);
 };
-protoOf(Game).s2f = function () {
+protoOf(Game).v2f = function () {
   var tmp;
   var tmp$ret$0;
   $l$block_0: {
@@ -17410,8 +17447,8 @@ protoOf(Game).s2f = function () {
   }
   return tmp;
 };
-protoOf(Game).c2l = function () {
-  var names = this.z2k();
+protoOf(Game).f2l = function () {
+  var names = this.c2l();
   var tmp$ret$1;
   $l$block: {
     // Inline function 'kotlin.collections.firstOrNull' call
@@ -17424,7 +17461,7 @@ protoOf(Game).c2l = function () {
         inductionVariable = inductionVariable + 1 | 0;
         // Inline function 'com.mtgtrader.data.Game.putGate.<anonymous>' call
         var it = element;
-        if (this.q2b_1.q(it).j2e() && this.q2b_1.q(it).c20_1.u('Gate') && !names.u(this.q2b_1.q(it).w1x_1)) {
+        if (this.q2b_1.q(it).m2e() && this.q2b_1.q(it).c20_1.u('Gate') && !names.u(this.q2b_1.q(it).w1x_1)) {
           tmp$ret$1 = element;
           break $l$block;
         }
@@ -17443,7 +17480,7 @@ protoOf(Game).c2l = function () {
   var gate = this.q2b_1.j2(i);
   var tmp_0;
   var tmp_1 = WinOddsCalc$Game$putGate$lambda(this);
-  if (this.p2e(gate, tmp_1, WinOddsCalc$Game$putGate$lambda_0(this))) {
+  if (this.s2e(gate, tmp_1, WinOddsCalc$Game$putGate$lambda_0(this))) {
     tmp_0 = this.e2c_1;
   } else {
     tmp_0 = this.e2c_1 + 1 | 0;
@@ -17459,16 +17496,16 @@ protoOf(Game).c2l = function () {
   var e = this_0;
   // Inline function 'kotlin.collections.plusAssign' call
   this.x2b_1.h(e);
-  this.d2l(e);
+  this.g2l(e);
 };
-protoOf(Game).d2l = function (e) {
-  this.s2k(null, true);
+protoOf(Game).g2l = function (e) {
+  this.v2k(null, true);
   if (e == null)
     null;
   else {
     // Inline function 'kotlin.let' call
     // Inline function 'kotlin.contracts.contract' call
-    this.n2k(e);
+    this.q2k(e);
   }
   var _iterator__ex2g4s = toList(this.x2b_1).m();
   while (_iterator__ex2g4s.n()) {
@@ -17479,7 +17516,7 @@ protoOf(Game).d2l = function (e) {
     else {
       // Inline function 'kotlin.let' call
       // Inline function 'kotlin.contracts.contract' call
-      this.q2k(tmp1_safe_receiver.f24_1);
+      this.t2k(tmp1_safe_receiver.f24_1);
       // Inline function 'kotlin.repeat' call
       var times = tmp1_safe_receiver.p22_1;
       // Inline function 'kotlin.contracts.contract' call
@@ -17490,8 +17527,8 @@ protoOf(Game).d2l = function (e) {
           inductionVariable = inductionVariable + 1 | 0;
           // Inline function 'com.mtgtrader.data.Game.landEntered.<anonymous>.<anonymous>' call
           var tmp0_safe_receiver = tmp1_safe_receiver.q22_1;
-          var tmp1_elvis_lhs = tmp0_safe_receiver == null ? null : tmp0_safe_receiver.a2e_1;
-          this.t2k(tmp1_elvis_lhs == null ? 1 : tmp1_elvis_lhs, tmp1_safe_receiver.q22_1);
+          var tmp1_elvis_lhs = tmp0_safe_receiver == null ? null : tmp0_safe_receiver.b2e_1;
+          this.w2k(tmp1_elvis_lhs == null ? 1 : tmp1_elvis_lhs, tmp1_safe_receiver.q22_1);
         }
          while (inductionVariable < times);
       var tmp0_safe_receiver_0 = tmp1_safe_receiver.r22_1;
@@ -17509,7 +17546,7 @@ protoOf(Game).d2l = function (e) {
         while (tmp0_iterator.n()) {
           var element = tmp0_iterator.o();
           // Inline function 'com.mtgtrader.data.Game.landEntered.<anonymous>.<anonymous>.<anonymous>' call
-          if (element.j2a_1 && element.i2e(tmp0_safe_receiver_0)) {
+          if (element.j2a_1 && element.j2e(tmp0_safe_receiver_0)) {
             destination.h(element);
           }
         }
@@ -17517,17 +17554,17 @@ protoOf(Game).d2l = function (e) {
         while (tmp0_iterator_0.n()) {
           var element_0 = tmp0_iterator_0.o();
           // Inline function 'com.mtgtrader.data.Game.landEntered.<anonymous>.<anonymous>.<anonymous>' call
-          this.e2k(element_0, 1);
+          this.h2k(element_0, 1);
         }
       }
       if (tmp1_safe_receiver.s22_1 > 0) {
-        var tmp1_safe_receiver_0 = this.l2k();
+        var tmp1_safe_receiver_0 = this.o2k();
         if (tmp1_safe_receiver_0 == null)
           null;
         else {
           // Inline function 'kotlin.let' call
           // Inline function 'kotlin.contracts.contract' call
-          this.e2k(tmp1_safe_receiver_0, tmp1_safe_receiver.s22_1);
+          this.h2k(tmp1_safe_receiver_0, tmp1_safe_receiver.s22_1);
         }
       }
       this.g2c_1 = this.g2c_1 + tmp1_safe_receiver.t22_1 | 0;
@@ -17535,13 +17572,13 @@ protoOf(Game).d2l = function (e) {
         b.j2b_1 = b.j2b_1 + tmp1_safe_receiver.u22_1 | 0;
       }
       if (tmp1_safe_receiver.v22_1) {
-        this.e2l();
+        this.h2l();
       }
-      this.f2l(tmp1_safe_receiver.x26_1);
+      this.i2l(tmp1_safe_receiver.x26_1);
     }
   }
 };
-protoOf(Game).e2l = function () {
+protoOf(Game).h2l = function () {
   var tmp$ret$3;
   $l$block_0: {
     // Inline function 'kotlin.collections.maxByOrNull' call
@@ -17569,11 +17606,11 @@ protoOf(Game).e2l = function () {
     }
     // Inline function 'com.mtgtrader.data.Game.sneakFromHand.<anonymous>' call
     var it = maxElem;
-    var maxValue = this.l2f(it);
+    var maxValue = this.o2f(it);
     do {
       var e = iterator.o();
       // Inline function 'com.mtgtrader.data.Game.sneakFromHand.<anonymous>' call
-      var v = this.l2f(e);
+      var v = this.o2f(e);
       if (compareTo(maxValue, v) < 0) {
         maxElem = e;
         maxValue = v;
@@ -17591,7 +17628,7 @@ protoOf(Game).e2l = function () {
     // Inline function 'kotlin.contracts.contract' call
     var tmp_0;
     // Inline function 'com.mtgtrader.data.Game.sneakFromHand.<anonymous>' call
-    if (this.l2f(tmp0_safe_receiver) >= 3) {
+    if (this.o2f(tmp0_safe_receiver) >= 3) {
       tmp_0 = tmp0_safe_receiver;
     } else {
       tmp_0 = null;
@@ -17607,9 +17644,9 @@ protoOf(Game).e2l = function () {
   }
   var c = tmp_1;
   this.p2b_1.g2(c);
-  this.g2l(c, true, VOID, true).i2b_1 = true;
+  this.k2e(c, true, VOID, true).i2b_1 = true;
 };
-protoOf(Game).h2l = function (want) {
+protoOf(Game).j2l = function (want) {
   var tmp$ret$1;
   $l$block: {
     // Inline function 'kotlin.collections.firstOrNull' call
@@ -17643,9 +17680,9 @@ protoOf(Game).h2l = function (want) {
   var element_0 = this.q2b_1.j2(i);
   this_0.h(element_0);
 };
-protoOf(Game).n2f = function (c) {
+protoOf(Game).q2f = function (c) {
   var tmp;
-  if (c.j2e() && c.c20_1.u('Gate') && !this.z2k().u(c.w1x_1)) {
+  if (c.m2e() && c.c20_1.u('Gate') && !this.c2l().u(c.w1x_1)) {
     var tmp$ret$0;
     $l$block_0: {
       // Inline function 'kotlin.collections.none' call
@@ -17677,7 +17714,7 @@ protoOf(Game).n2f = function (c) {
   }
   return tmp;
 };
-protoOf(Game).i2l = function (kind) {
+protoOf(Game).k2l = function (kind) {
   var tmp$ret$3;
   $l$block_1: {
     // Inline function 'kotlin.collections.firstOrNull' call
@@ -17691,7 +17728,7 @@ protoOf(Game).i2l = function (kind) {
         // Inline function 'com.mtgtrader.data.Game.fetch.<anonymous>' call
         var i = element;
         var tmp;
-        if (this.q2b_1.q(i).b1y_1 && !this.q2b_1.q(i).j2e()) {
+        if (this.q2b_1.q(i).b1y_1 && !this.q2b_1.q(i).m2e()) {
           var tmp$ret$0;
           $l$block_0: {
             // Inline function 'kotlin.collections.any' call
@@ -17740,9 +17777,9 @@ protoOf(Game).i2l = function (kind) {
   var c = this.q2b_1.j2(i_0);
   // Inline function 'kotlin.collections.plusAssign' call
   this.p2b_1.h(c);
-  this.j2l(c, true);
+  this.l2l(c, true);
 };
-protoOf(Game).k2l = function (pool, tokens) {
+protoOf(Game).m2l = function (pool, tokens) {
   var tmp$ret$3;
   $l$block_0: {
     // Inline function 'kotlin.collections.minByOrNull' call
@@ -17790,7 +17827,7 @@ protoOf(Game).k2l = function (pool, tokens) {
     tmp = tmp0_elvis_lhs;
   }
   var c = tmp;
-  var tmp1_elvis_lhs = ManaOddsCalc_getInstance().m1p(plus_0(pool, this.l2l()), this.m2l(c));
+  var tmp1_elvis_lhs = ManaOddsCalc_getInstance().m1p(plus_0(pool, this.n2l()), this.o2l(c));
   var tmp_0;
   if (tmp1_elvis_lhs == null) {
     return null;
@@ -17818,11 +17855,11 @@ protoOf(Game).k2l = function (pool, tokens) {
   }
   return to(c, tmp_2);
 };
-protoOf(Game).n2l = function (pool, tokens, $super) {
+protoOf(Game).p2l = function (pool, tokens, $super) {
   tokens = tokens === VOID ? false : tokens;
-  return $super === VOID ? this.k2l(pool, tokens) : $super.k2l.call(this, pool, tokens);
+  return $super === VOID ? this.m2l(pool, tokens) : $super.m2l.call(this, pool, tokens);
 };
-protoOf(Game).o2l = function (pool) {
+protoOf(Game).q2l = function (pool) {
   var tmp$ret$1;
   $l$block: {
     // Inline function 'kotlin.collections.firstOrNull' call
@@ -17834,7 +17871,7 @@ protoOf(Game).o2l = function (pool) {
       var tmp0_safe_receiver = element.g2a_1;
       if ((tmp0_safe_receiver == null ? null : tmp0_safe_receiver.j20_1) === true) {
         var tmp1_safe_receiver = element.w2a_1;
-        var tmp2_elvis_lhs = tmp1_safe_receiver == null ? null : tmp1_safe_receiver.v2h_1;
+        var tmp2_elvis_lhs = tmp1_safe_receiver == null ? null : tmp1_safe_receiver.y2h_1;
         tmp = (tmp2_elvis_lhs == null ? 2147483647 : tmp2_elvis_lhs) <= this.e2c_1;
       } else {
         tmp = false;
@@ -17876,15 +17913,15 @@ protoOf(Game).o2l = function (pool) {
   var this_0 = this.p2b_1;
   var element_0 = ensureNotNull(m.g2a_1);
   this_0.h(element_0);
-  this.c2l();
-  if (this.z2k().p() >= 10)
+  this.f2l();
+  if (this.c2l().p() >= 10)
     this.o2c_1 = true;
   return left;
 };
-protoOf(Game).a2l = function (n) {
-  return this.h2k('treasure', n);
+protoOf(Game).d2l = function (n) {
+  return this.k2k('treasure', n);
 };
-protoOf(Game).p2l = function () {
+protoOf(Game).r2l = function () {
   var tmp$ret$3;
   $l$block_0: {
     // Inline function 'kotlin.collections.maxByOrNull' call
@@ -17973,58 +18010,66 @@ protoOf(Game).p2l = function () {
   }
   return tmp;
 };
-protoOf(Game).q2l = function (c, fromGraveyard) {
-  if (!this.u2b_1.n2i_1)
-    return c.y1x_1;
+protoOf(Game).s2l = function (c, fromGraveyard) {
+  var tmp;
+  if (this.r2b_1.u(c) && this.v2b_1.u(c)) {
+    var tmp0_elvis_lhs = this.c2d_1.c2(c);
+    tmp = imul(2, tmp0_elvis_lhs == null ? 0 : tmp0_elvis_lhs);
+  } else {
+    tmp = 0;
+  }
+  var tax = tmp;
+  if (!this.u2b_1.q2i_1)
+    return tax === 0 ? c.y1x_1 : new Cost(c.y1x_1.s1g_1 + tax | 0, c.y1x_1.t1g_1);
   var less = 0;
   var _iterator__ex2g4s = this.x2b_1.m();
   while (_iterator__ex2g4s.n()) {
     var b = _iterator__ex2g4s.o();
-    var tmp0_safe_receiver = b.g2a_1;
-    var tmp1_safe_receiver = tmp0_safe_receiver == null ? null : tmp0_safe_receiver.j22_1;
-    if (tmp1_safe_receiver == null)
+    var tmp1_safe_receiver = b.g2a_1;
+    var tmp2_safe_receiver = tmp1_safe_receiver == null ? null : tmp1_safe_receiver.j22_1;
+    if (tmp2_safe_receiver == null)
       null;
     else {
       // Inline function 'kotlin.collections.forEach' call
-      var tmp0_iterator = tmp1_safe_receiver.m();
+      var tmp0_iterator = tmp2_safe_receiver.m();
       while (tmp0_iterator.n()) {
         var element = tmp0_iterator.o();
         // Inline function 'com.mtgtrader.data.Game.costOf.<anonymous>' call
         var kind = element.ce();
         var n = element.de();
-        var tmp = Companion_getInstance_6().o29_1.c2(kind);
-        var colour = tmp == null ? null : tmp.k1_1;
-        var tmp_0;
+        var tmp_0 = Companion_getInstance_6().o29_1.c2(kind);
+        var colour = tmp_0 == null ? null : tmp_0.k1_1;
+        var tmp_1;
         switch (kind) {
           case 'spell':
-            tmp_0 = true;
+            tmp_1 = true;
             break;
           case 'commander':
-            tmp_0 = this.r2b_1.u(c);
+            tmp_1 = this.r2b_1.u(c);
             break;
           case '\x00not from hand':
-            tmp_0 = fromGraveyard || this.v2b_1.u(c);
+            tmp_1 = fromGraveyard || this.v2b_1.u(c);
             break;
           case '\x00graveyard':
-            tmp_0 = fromGraveyard;
+            tmp_1 = fromGraveyard;
             break;
           default:
-            var tmp_1;
             var tmp_2;
             var tmp_3;
-            var tmp_4 = colour;
-            if (!((tmp_4 == null ? null : new Char(tmp_4)) == null)) {
+            var tmp_4;
+            var tmp_5 = colour;
+            if (!((tmp_5 == null ? null : new Char(tmp_5)) == null)) {
               var tmp$ret$0;
               $l$block_0: {
                 // Inline function 'kotlin.collections.any' call
                 var this_0 = c.y1x_1.t1g_1;
-                var tmp_5;
+                var tmp_6;
                 if (isInterface(this_0, Collection)) {
-                  tmp_5 = this_0.r();
+                  tmp_6 = this_0.r();
                 } else {
-                  tmp_5 = false;
+                  tmp_6 = false;
                 }
-                if (tmp_5) {
+                if (tmp_6) {
                   tmp$ret$0 = false;
                   break $l$block_0;
                 }
@@ -18032,33 +18077,33 @@ protoOf(Game).q2l = function (c, fromGraveyard) {
                 while (tmp0_iterator_0.n()) {
                   var element_0 = tmp0_iterator_0.o();
                   // Inline function 'com.mtgtrader.data.Game.costOf.<anonymous>.<anonymous>' call
-                  var tmp_6 = colour;
-                  if (element_0.u(tmp_6 == null ? null : new Char(tmp_6))) {
+                  var tmp_7 = colour;
+                  if (element_0.u(tmp_7 == null ? null : new Char(tmp_7))) {
                     tmp$ret$0 = true;
                     break $l$block_0;
                   }
                 }
                 tmp$ret$0 = false;
               }
-              tmp_3 = tmp$ret$0;
+              tmp_4 = tmp$ret$0;
             } else {
-              tmp_3 = false;
+              tmp_4 = false;
             }
 
-            if (tmp_3) {
-              tmp_2 = true;
+            if (tmp_4) {
+              tmp_3 = true;
             } else {
               var tmp$ret$2;
               $l$block_2: {
                 // Inline function 'kotlin.collections.any' call
                 var this_1 = c.c20_1;
-                var tmp_7;
+                var tmp_8;
                 if (isInterface(this_1, Collection)) {
-                  tmp_7 = this_1.r();
+                  tmp_8 = this_1.r();
                 } else {
-                  tmp_7 = false;
+                  tmp_8 = false;
                 }
-                if (tmp_7) {
+                if (tmp_8) {
                   tmp$ret$2 = false;
                   break $l$block_2;
                 }
@@ -18073,23 +18118,23 @@ protoOf(Game).q2l = function (c, fromGraveyard) {
                 }
                 tmp$ret$2 = false;
               }
-              tmp_2 = tmp$ret$2;
+              tmp_3 = tmp$ret$2;
             }
 
-            if (tmp_2) {
-              tmp_1 = true;
+            if (tmp_3) {
+              tmp_2 = true;
             } else {
               var tmp$ret$4;
               $l$block_4: {
                 // Inline function 'kotlin.collections.any' call
                 var this_2 = c.m1z_1;
-                var tmp_8;
+                var tmp_9;
                 if (isInterface(this_2, Collection)) {
-                  tmp_8 = this_2.r();
+                  tmp_9 = this_2.r();
                 } else {
-                  tmp_8 = false;
+                  tmp_9 = false;
                 }
-                if (tmp_8) {
+                if (tmp_9) {
                   tmp$ret$4 = false;
                   break $l$block_4;
                 }
@@ -18104,38 +18149,38 @@ protoOf(Game).q2l = function (c, fromGraveyard) {
                 }
                 tmp$ret$4 = false;
               }
-              tmp_1 = tmp$ret$4;
+              tmp_2 = tmp$ret$4;
             }
 
-            tmp_0 = tmp_1;
+            tmp_1 = tmp_2;
             break;
         }
-        var fits = tmp_0;
+        var fits = tmp_1;
         if (fits)
           less = less + n | 0;
       }
     }
   }
-  var tmp2_safe_receiver = c.k22_1;
-  if (tmp2_safe_receiver == null)
+  var tmp3_safe_receiver = c.k22_1;
+  if (tmp3_safe_receiver == null)
     null;
   else {
     // Inline function 'kotlin.let' call
     // Inline function 'kotlin.contracts.contract' call
-    var tmp_9 = less;
-    var tmp_10;
-    if (tmp2_safe_receiver === 'token') {
+    var tmp_10 = less;
+    var tmp_11;
+    if (tmp3_safe_receiver === 'token') {
       var tmp$ret$6;
       $l$block_5: {
         // Inline function 'kotlin.collections.count' call
         var this_3 = this.x2b_1;
-        var tmp_11;
+        var tmp_12;
         if (isInterface(this_3, Collection)) {
-          tmp_11 = this_3.r();
+          tmp_12 = this_3.r();
         } else {
-          tmp_11 = false;
+          tmp_12 = false;
         }
-        if (tmp_11) {
+        if (tmp_12) {
           tmp$ret$6 = 0;
           break $l$block_5;
         }
@@ -18151,28 +18196,28 @@ protoOf(Game).q2l = function (c, fromGraveyard) {
         }
         tmp$ret$6 = count;
       }
-      tmp_10 = tmp$ret$6;
+      tmp_11 = tmp$ret$6;
     } else {
-      tmp_10 = this.y2k(tmp2_safe_receiver);
+      tmp_11 = this.b2l(tmp3_safe_receiver);
     }
-    less = tmp_9 + tmp_10 | 0;
+    less = tmp_10 + tmp_11 | 0;
   }
-  if (less === 0)
+  if (less === 0 && tax === 0)
     return c.y1x_1;
-  return new Cost(coerceAtLeast(c.y1x_1.s1g_1 - less | 0, 0), c.y1x_1.t1g_1);
+  return new Cost(coerceAtLeast((c.y1x_1.s1g_1 + tax | 0) - less | 0, 0), c.y1x_1.t1g_1);
 };
-protoOf(Game).m2l = function (c, fromGraveyard, $super) {
+protoOf(Game).o2l = function (c, fromGraveyard, $super) {
   fromGraveyard = fromGraveyard === VOID ? false : fromGraveyard;
-  return $super === VOID ? this.q2l(c, fromGraveyard) : $super.q2l.call(this, c, fromGraveyard);
+  return $super === VOID ? this.s2l(c, fromGraveyard) : $super.s2l.call(this, c, fromGraveyard);
 };
-protoOf(Game).r2l = function (e) {
+protoOf(Game).t2l = function (e) {
   var tmp;
   var tmp_0;
   if (e.z2a_1) {
     tmp_0 = true;
   } else {
     var tmp_1;
-    if (this.u2b_1.m2i_1 && e.a2b_1 === 'food') {
+    if (this.u2b_1.p2i_1 && e.a2b_1 === 'food') {
       var tmp$ret$0;
       $l$block_0: {
         // Inline function 'kotlin.collections.any' call
@@ -18212,8 +18257,8 @@ protoOf(Game).r2l = function (e) {
   }
   return tmp;
 };
-protoOf(Game).l2l = function () {
-  if (!this.u2b_1.p2i_1)
+protoOf(Game).n2l = function () {
+  if (!this.u2b_1.s2i_1)
     return emptyList();
   var tmp$ret$0;
   $l$block: {
@@ -18234,7 +18279,7 @@ protoOf(Game).l2l = function () {
     while (tmp0_iterator.n()) {
       var element = tmp0_iterator.o();
       // Inline function 'com.mtgtrader.data.Game.treasurePool.<anonymous>' call
-      if (this.r2l(element)) {
+      if (this.t2l(element)) {
         count = count + 1 | 0;
         checkCountOverflow(count);
       }
@@ -18300,9 +18345,9 @@ protoOf(Game).l2l = function () {
      while (inductionVariable < n);
   return list;
 };
-protoOf(Game).s2l = function () {
+protoOf(Game).u2l = function () {
   var tmp;
-  if (!this.u2b_1.o2i_1) {
+  if (!this.u2b_1.r2i_1) {
     tmp = emptyList();
   } else {
     // Inline function 'kotlin.collections.filter' call
@@ -18318,12 +18363,12 @@ protoOf(Game).s2l = function () {
       var tmp_2;
       if (element.j2a_1) {
         var tmp0_safe_receiver = element.w2a_1;
-        tmp_2 = (tmp0_safe_receiver == null ? null : tmp0_safe_receiver.w2h_1) === true;
+        tmp_2 = (tmp0_safe_receiver == null ? null : tmp0_safe_receiver.z2h_1) === true;
       } else {
         tmp_2 = false;
       }
       if (tmp_2) {
-        tmp_1 = ensureNotNull(element.w2a_1).v2h_1 <= this.e2c_1;
+        tmp_1 = ensureNotNull(element.w2a_1).y2h_1 <= this.e2c_1;
       } else {
         tmp_1 = false;
       }
@@ -18340,25 +18385,25 @@ protoOf(Game).s2l = function () {
   }
   return tmp;
 };
-protoOf(Game).t2l = function (pool, cost) {
+protoOf(Game).v2l = function (pool, cost) {
   var tmp = ManaOddsCalc_getInstance();
   // Inline function 'kotlin.collections.map' call
-  var this_0 = this.s2l();
+  var this_0 = this.u2l();
   // Inline function 'kotlin.collections.mapTo' call
   var destination = ArrayList_init_$Create$_0(collectionSizeOrDefault(this_0, 10));
   var tmp0_iterator = this_0.m();
   while (tmp0_iterator.n()) {
     var item = tmp0_iterator.o();
     // Inline function 'com.mtgtrader.data.Game.canSpend.<anonymous>' call
-    var tmp$ret$0 = to(ensureNotNull(item.w2a_1).t2h_1, ensureNotNull(item.w2a_1).u2h_1);
+    var tmp$ret$0 = to(ensureNotNull(item.w2a_1).w2h_1, ensureNotNull(item.w2a_1).x2h_1);
     destination.h(tmp$ret$0);
   }
-  return !(tmp.m1p(plus_0(plus_0(pool, destination), this.l2l()), cost) == null);
+  return !(tmp.m1p(plus_0(plus_0(pool, destination), this.n2l()), cost) == null);
 };
-protoOf(Game).u2l = function (pool, cost, manaValue) {
+protoOf(Game).w2l = function (pool, cost, manaValue) {
   // Inline function 'kotlin.collections.filter' call
   // Inline function 'kotlin.collections.filterTo' call
-  var this_0 = this.s2l();
+  var this_0 = this.u2l();
   var destination = ArrayList_init_$Create$();
   var tmp0_iterator = this_0.m();
   while (tmp0_iterator.n()) {
@@ -18389,12 +18434,12 @@ protoOf(Game).u2l = function (pool, cost, manaValue) {
       return tmp0_safe_receiver_0;
     }
   }
-  if (!this.u2b_1.o2i_1 && !this.u2b_1.p2i_1)
+  if (!this.u2b_1.r2i_1 && !this.u2b_1.s2i_1)
     return null;
   // Inline function 'kotlin.collections.sortedBy' call
   // Inline function 'kotlin.collections.filter' call
   // Inline function 'kotlin.collections.filterTo' call
-  var this_1 = this.s2l();
+  var this_1 = this.u2l();
   var destination_0 = ArrayList_init_$Create$();
   var tmp0_iterator_0 = this_1.m();
   while (tmp0_iterator_0.n()) {
@@ -18445,7 +18490,7 @@ protoOf(Game).u2l = function (pool, cost, manaValue) {
   while (tmp0_iterator_2.n()) {
     var element_2 = tmp0_iterator_2.o();
     // Inline function 'com.mtgtrader.data.Game.spend.<anonymous>' call
-    if (this.r2l(element_2)) {
+    if (this.t2l(element_2)) {
       destination_1.h(element_2);
     }
   }
@@ -18457,7 +18502,7 @@ protoOf(Game).u2l = function (pool, cost, manaValue) {
     var e = _iterator__ex2g4s.o();
     var tmp_2 = p;
     var tmp_3;
-    if (this.r2l(e)) {
+    if (this.t2l(e)) {
       // Inline function 'kotlin.collections.ifEmpty' call
       var this_4 = this.s2b_1;
       // Inline function 'kotlin.contracts.contract' call
@@ -18471,7 +18516,7 @@ protoOf(Game).u2l = function (pool, cost, manaValue) {
       var tmp$ret$15 = tmp_4;
       tmp_3 = to(tmp$ret$15, two && e.z2a_1 ? 2 : 1);
     } else {
-      tmp_3 = to(ensureNotNull(e.w2a_1).t2h_1, ensureNotNull(e.w2a_1).u2h_1);
+      tmp_3 = to(ensureNotNull(e.w2a_1).w2h_1, ensureNotNull(e.w2a_1).x2h_1);
     }
     p = plus(tmp_2, tmp_3);
     // Inline function 'kotlin.collections.plusAssign' call
@@ -18485,16 +18530,16 @@ protoOf(Game).u2l = function (pool, cost, manaValue) {
       var _iterator__ex2g4s_0 = used.m();
       while (_iterator__ex2g4s_0.n()) {
         var u = _iterator__ex2g4s_0.o();
-        if (this.r2l(u)) {
+        if (this.t2l(u)) {
           this.x2b_1.g2(u);
-          this.v2l(u, true);
+          this.x2l(u, true);
         } else {
           u.x2a_1 = this.e2c_1;
           var tmp0_safe_receiver_2 = u.g2a_1;
           var tmp1_elvis_lhs_0 = tmp0_safe_receiver_2 == null ? null : tmp0_safe_receiver_2.l22_1;
           var containsArg = tmp1_elvis_lhs_0 == null ? 0 : tmp1_elvis_lhs_0;
           if (1 <= containsArg ? containsArg <= manaValue : false) {
-            this.c2k(1);
+            this.f2k(1);
           }
         }
       }
@@ -18503,28 +18548,28 @@ protoOf(Game).u2l = function (pool, cost, manaValue) {
   }
   return null;
 };
-protoOf(Game).w2l = function (pool, cost, manaValue, $super) {
+protoOf(Game).y2l = function (pool, cost, manaValue, $super) {
   manaValue = manaValue === VOID ? cost.u1g() : manaValue;
-  return $super === VOID ? this.u2l(pool, cost, manaValue) : $super.u2l.call(this, pool, cost, manaValue);
+  return $super === VOID ? this.w2l(pool, cost, manaValue) : $super.w2l.call(this, pool, cost, manaValue);
 };
-protoOf(Game).x2l = function (pool) {
+protoOf(Game).z2l = function (pool) {
   // Inline function 'kotlin.collections.map' call
-  var this_0 = this.s2l();
+  var this_0 = this.u2l();
   // Inline function 'kotlin.collections.mapTo' call
   var destination = ArrayList_init_$Create$_0(collectionSizeOrDefault(this_0, 10));
   var tmp0_iterator = this_0.m();
   while (tmp0_iterator.n()) {
     var item = tmp0_iterator.o();
     // Inline function 'com.mtgtrader.data.Game.potential.<anonymous>' call
-    var tmp$ret$0 = to(ensureNotNull(item.w2a_1).t2h_1, ensureNotNull(item.w2a_1).u2h_1);
+    var tmp$ret$0 = to(ensureNotNull(item.w2a_1).w2h_1, ensureNotNull(item.w2a_1).x2h_1);
     destination.h(tmp$ret$0);
   }
-  return plus_0(plus_0(pool, destination), this.l2l());
+  return plus_0(plus_0(pool, destination), this.n2l());
 };
-protoOf(Game).l2f = function (c) {
-  return (c.c1y_1 ? c.f1y_1 : 0) + this.y2l(c) | 0;
+protoOf(Game).o2f = function (c) {
+  return (c.c1y_1 ? c.f1y_1 : 0) + this.a2m(c) | 0;
 };
-protoOf(Game).y2l = function (c) {
+protoOf(Game).a2m = function (c) {
   var tmp = imul(3, c.m1y_1) + c.o1y_1 | 0;
   var tmp_0;
   var tmp_1 = c.o22_1;
@@ -18586,16 +18631,16 @@ protoOf(Game).y2l = function (c) {
     while (tmp0_iterator_0.n()) {
       var element_0 = tmp0_iterator_0.o();
       // Inline function 'com.mtgtrader.data.Game.enterWorth.<anonymous>' call
-      if (!element_0.e2g_1) {
+      if (!element_0.h2g_1) {
         count_0 = count_0 + 1 | 0;
         checkCountOverflow(count_0);
       }
     }
     tmp$ret$2 = count_0;
   }
-  return (((tmp_5 + imul(tmp$ret$2, 3) | 0) + c.f20_1.p() | 0) + c.w20_1 | 0) + (this.u2b_1.w2j_1 ? imul(2, c.n21_1) : 0) | 0;
+  return (((tmp_5 + imul(tmp$ret$2, 3) | 0) + c.f20_1.p() | 0) + c.w20_1 | 0) + (this.u2b_1.z2j_1 ? imul(2, c.n21_1) : 0) | 0;
 };
-protoOf(Game).z2j = function (c) {
+protoOf(Game).c2k = function (c) {
   var tmp;
   var tmp_0;
   var tmp_1;
@@ -18618,7 +18663,7 @@ protoOf(Game).z2j = function (c) {
     tmp_1 = false;
   }
   if (tmp_1) {
-    tmp_0 = !c.c2h();
+    tmp_0 = !c.f2h();
   } else {
     tmp_0 = false;
   }
@@ -18628,7 +18673,7 @@ protoOf(Game).z2j = function (c) {
     tmp = false;
   }
   if (tmp)
-    return this.l2c_1 || this.z2l(c.s21_1) >= 5;
+    return this.l2c_1 || this.b2m(c.s21_1) >= 5;
   if (c.b1y_1)
     return true;
   var a = c.s21_1;
@@ -18638,7 +18683,7 @@ protoOf(Game).z2j = function (c) {
   var tmp_7;
   var tmp_8;
   var tmp_9;
-  if ((((((c.m1y_1 + c.o1y_1 | 0) + c.i1y_1 | 0) + c.s1y_1 | 0) + c.o1z_1 | 0) + c.r1y_1 | 0) > 0 || c.c2h()) {
+  if ((((((c.m1y_1 + c.o1y_1 | 0) + c.i1y_1 | 0) + c.s1y_1 | 0) + c.o1z_1 | 0) + c.r1y_1 | 0) > 0 || c.f2h()) {
     tmp_9 = true;
   } else {
     // Inline function 'kotlin.collections.isNotEmpty' call
@@ -18670,7 +18715,7 @@ protoOf(Game).z2j = function (c) {
     tmp_4 = c.o27_1;
   }
   var other = tmp_4;
-  if (other || !c.e2h())
+  if (other || !c.h2h())
     return true;
   var tmp_10;
   var tmp_11;
@@ -18703,7 +18748,7 @@ protoOf(Game).z2j = function (c) {
       while (tmp0_iterator.n()) {
         var element = tmp0_iterator.o();
         // Inline function 'com.mtgtrader.data.Game.ready.<anonymous>' call
-        if (element.j2e()) {
+        if (element.m2e()) {
           tmp$ret$1 = true;
           break $l$block_0;
         }
@@ -18718,7 +18763,7 @@ protoOf(Game).z2j = function (c) {
     tmp_20 = true;
   } else {
     var tmp_23;
-    if (a.w1u_1 > 0 && this.z2l(a) >= (a.w1u_1 === 99 ? 12 : 5)) {
+    if (a.w1u_1 > 0 && this.b2m(a) >= (a.w1u_1 === 99 ? 12 : 5)) {
       var tmp_24;
       if (!a.y1u_1) {
         tmp_24 = true;
@@ -18789,7 +18834,7 @@ protoOf(Game).z2j = function (c) {
               // Inline function 'kotlin.let' call
               // Inline function 'kotlin.contracts.contract' call
               // Inline function 'com.mtgtrader.data.Game.ready.<anonymous>.<anonymous>' call
-              tmp_29 = this.y2l(tmp0_safe_receiver) >= 3;
+              tmp_29 = this.a2m(tmp0_safe_receiver) >= 3;
             }
             tmp_28 = tmp_29 === true;
           } else {
@@ -18841,7 +18886,7 @@ protoOf(Game).z2j = function (c) {
               // Inline function 'kotlin.let' call
               // Inline function 'kotlin.contracts.contract' call
               // Inline function 'com.mtgtrader.data.Game.ready.<anonymous>.<anonymous>' call
-              tmp_33 = this.l2f(tmp0_safe_receiver_0) >= 4;
+              tmp_33 = this.o2f(tmp0_safe_receiver_0) >= 4;
             }
             tmp_32 = tmp_33 === true;
           } else {
@@ -18893,7 +18938,7 @@ protoOf(Game).z2j = function (c) {
               // Inline function 'kotlin.let' call
               // Inline function 'kotlin.contracts.contract' call
               // Inline function 'com.mtgtrader.data.Game.ready.<anonymous>.<anonymous>' call
-              tmp_37 = this.y2l(tmp0_safe_receiver_1) >= 3;
+              tmp_37 = this.a2m(tmp0_safe_receiver_1) >= 3;
             }
             tmp_36 = tmp_37 === true;
           } else {
@@ -18977,7 +19022,7 @@ protoOf(Game).z2j = function (c) {
         while (tmp0_iterator_5.n()) {
           var element_5 = tmp0_iterator_5.o();
           // Inline function 'com.mtgtrader.data.Game.ready.<anonymous>' call
-          if (this.a2m(element_5, a.k1v_1)) {
+          if (this.c2m(element_5, a.k1v_1)) {
             tmp$ret$19 = true;
             break $l$block_11;
           }
@@ -19003,7 +19048,7 @@ protoOf(Game).z2j = function (c) {
   if (tmp_12) {
     tmp_11 = true;
   } else {
-    tmp_11 = (a.v1w_1 > 0 && this.b2m() > 0);
+    tmp_11 = (a.v1w_1 > 0 && this.d2m() > 0);
   }
   if (tmp_11) {
     tmp_10 = true;
@@ -19012,7 +19057,7 @@ protoOf(Game).z2j = function (c) {
   }
   return tmp_10;
 };
-protoOf(Game).a2m = function (c, kind) {
+protoOf(Game).c2m = function (c, kind) {
   var tmp;
   switch (kind) {
     case null:
@@ -19023,7 +19068,7 @@ protoOf(Game).a2m = function (c, kind) {
       tmp = !c.b1y_1;
       break;
     case 'land':
-      tmp = c.j2e();
+      tmp = c.m2e();
       break;
     default:
       var tmp_0;
@@ -19089,7 +19134,7 @@ protoOf(Game).a2m = function (c, kind) {
   }
   return tmp;
 };
-protoOf(Game).c2m = function (c, kind, chosen) {
+protoOf(Game).e2m = function (c, kind, chosen) {
   var tmp;
   if (c.c1y_1) {
     switch (kind) {
@@ -19100,7 +19145,7 @@ protoOf(Game).c2m = function (c, kind, chosen) {
         tmp = chosen == null || c.c20_1.u(chosen);
         break;
       default:
-        tmp = startsWith(kind, 'non') ? !this.z2d(c, removePrefix(removePrefix(kind, 'non'), '-')) : this.z2d(c, kind);
+        tmp = startsWith(kind, 'non') ? !this.a2e(c, removePrefix(removePrefix(kind, 'non'), '-')) : this.a2e(c, kind);
         break;
     }
   } else {
@@ -19108,7 +19153,7 @@ protoOf(Game).c2m = function (c, kind, chosen) {
   }
   return tmp;
 };
-protoOf(Game).z2d = function (_this__u8e3s4, k) {
+protoOf(Game).a2e = function (_this__u8e3s4, k) {
   var tmp;
   if (k === 'legendary') {
     tmp = _this__u8e3s4.f21_1;
@@ -19266,10 +19311,10 @@ protoOf(Game).chosenTypeInGraveyard = function () {
   var tmp0_safe_receiver = tmp$ret$7;
   return tmp0_safe_receiver == null ? null : tmp0_safe_receiver.y1();
 };
-protoOf(Game).d2m = function (c, a, user) {
-  return (a.b1v_1 < 0 || c.f1y_1 <= a.b1v_1) && (a.c1v_1 < 0 || c.z1x_1 <= a.c1v_1) && (!a.d1v_1 || user == null || c.z1x_1 <= this.m2f(user).ae_1);
+protoOf(Game).f2m = function (c, a, user) {
+  return (a.b1v_1 < 0 || c.f1y_1 <= a.b1v_1) && (a.c1v_1 < 0 || c.z1x_1 <= a.c1v_1) && (!a.d1v_1 || user == null || c.z1x_1 <= this.p2f(user).ae_1);
 };
-protoOf(Game).e2m = function (a, user) {
+protoOf(Game).g2m = function (a, user) {
   var chosen = this.chosenTypeInGraveyard();
   // Inline function 'kotlin.collections.map' call
   // Inline function 'kotlin.collections.filter' call
@@ -19280,7 +19325,7 @@ protoOf(Game).e2m = function (a, user) {
   while (tmp0_iterator.n()) {
     var element = tmp0_iterator.o();
     // Inline function 'com.mtgtrader.data.Game.reanimationWorth.<anonymous>' call
-    if (this.c2m(element, a.x1u_1, chosen) && this.d2m(element, a, user)) {
+    if (this.e2m(element, a.x1u_1, chosen) && this.f2m(element, a, user)) {
       destination.h(element);
     }
   }
@@ -19290,7 +19335,7 @@ protoOf(Game).e2m = function (a, user) {
   while (tmp0_iterator_0.n()) {
     var item = tmp0_iterator_0.o();
     // Inline function 'com.mtgtrader.data.Game.reanimationWorth.<anonymous>' call
-    var tmp$ret$3 = this.l2f(item);
+    var tmp$ret$3 = this.o2f(item);
     destination_0.h(tmp$ret$3);
   }
   var ok = sortedDescending(destination_0);
@@ -19330,14 +19375,14 @@ protoOf(Game).e2m = function (a, user) {
   }
   return tmp;
 };
-protoOf(Game).z2l = function (a, user, $super) {
+protoOf(Game).b2m = function (a, user, $super) {
   user = user === VOID ? null : user;
-  return $super === VOID ? this.e2m(a, user) : $super.e2m.call(this, a, user);
+  return $super === VOID ? this.g2m(a, user) : $super.g2m.call(this, a, user);
 };
-protoOf(Game).f2m = function (cards) {
+protoOf(Game).h2m = function (cards) {
   if (cards.r())
     return Unit_instance;
-  this.p2d_1 = true;
+  this.q2d_1 = true;
   // Inline function 'kotlin.collections.forEach' call
   var tmp0_iterator = cards.m();
   while (tmp0_iterator.n()) {
@@ -19361,16 +19406,16 @@ protoOf(Game).f2m = function (cards) {
         // Inline function 'kotlin.let' call
         // Inline function 'kotlin.contracts.contract' call
         // Inline function 'com.mtgtrader.data.Game.leftGraveyard.<anonymous>.<anonymous>' call
-        this.t2k(tmp0_safe_receiver_0.a2e_1, tmp0_safe_receiver_0);
+        this.w2k(tmp0_safe_receiver_0.b2e_1, tmp0_safe_receiver_0);
       }
       if (tmp0_safe_receiver.m23_1 && !this.x2c_1) {
         this.x2c_1 = true;
-        this.c2k(1);
+        this.f2k(1);
       }
     }
   }
 };
-protoOf(Game).g2m = function (n) {
+protoOf(Game).i2m = function (n) {
   // Inline function 'kotlin.contracts.contract' call
   var inductionVariable = 0;
   var tmp;
@@ -19387,7 +19432,7 @@ protoOf(Game).g2m = function (n) {
         var it = this.q2b_1.q(_unary__edvuaz);
         // Inline function 'kotlin.collections.plusAssign' call
         this.s2c_1.h(it);
-        this.o2d_1.h(it);
+        this.p2d_1.h(it);
       }
     }
      while (inductionVariable < n);
@@ -19395,7 +19440,7 @@ protoOf(Game).g2m = function (n) {
   }
   return tmp;
 };
-protoOf(Game).h2m = function (n) {
+protoOf(Game).j2m = function (n) {
   var inductionVariable = 0;
   if (inductionVariable < n)
     $l$loop: do {
@@ -19406,11 +19451,11 @@ protoOf(Game).h2m = function (n) {
         break $l$loop;
       var c = this.q2b_1.q(i);
       var tmp;
-      if (this.t2c_1 && c.c1y_1 && this.l2f(c) >= 5) {
+      if (this.t2c_1 && c.c1y_1 && this.o2f(c) >= 5) {
         tmp = true;
       } else {
         var tmp_0;
-        if (c.j2e()) {
+        if (c.m2e()) {
           var tmp$ret$0;
           $l$block: {
             // Inline function 'kotlin.collections.count' call
@@ -19430,7 +19475,7 @@ protoOf(Game).h2m = function (n) {
             while (tmp0_iterator.n()) {
               var element = tmp0_iterator.o();
               // Inline function 'com.mtgtrader.data.Game.surveil.<anonymous>' call
-              if (element.j2e()) {
+              if (element.m2e()) {
                 count = count + 1 | 0;
                 checkCountOverflow(count);
               }
@@ -19451,13 +19496,13 @@ protoOf(Game).h2m = function (n) {
         // Inline function 'kotlin.contracts.contract' call
         // Inline function 'com.mtgtrader.data.Game.surveil.<anonymous>' call
         // Inline function 'kotlin.collections.plusAssign' call
-        this.o2d_1.h(this_2);
+        this.p2d_1.h(this_2);
         this_1.h(this_2);
       }
     }
      while (inductionVariable < n);
 };
-protoOf(Game).i2m = function (n, spellsWanted) {
+protoOf(Game).k2m = function (n, spellsWanted) {
   var spellsOut = 0;
   var tmp$ret$0;
   $l$block: {
@@ -19478,7 +19523,7 @@ protoOf(Game).i2m = function (n, spellsWanted) {
     while (tmp0_iterator.n()) {
       var element = tmp0_iterator.o();
       // Inline function 'com.mtgtrader.data.Game.discard.<anonymous>' call
-      if (!element.w2h_1) {
+      if (!element.z2h_1) {
         count = count + 1 | 0;
         checkCountOverflow(count);
       }
@@ -19504,7 +19549,7 @@ protoOf(Game).i2m = function (n, spellsWanted) {
       while (tmp0_iterator_0.n()) {
         var element_0 = tmp0_iterator_0.o();
         // Inline function 'com.mtgtrader.data.Game.discard.<anonymous>.<anonymous>' call
-        if (element_0.j2e()) {
+        if (element_0.m2e()) {
           destination.h(element_0);
         }
       }
@@ -19538,11 +19583,11 @@ protoOf(Game).i2m = function (n, spellsWanted) {
           }
           // Inline function 'com.mtgtrader.data.Game.discard.<anonymous>.<anonymous>' call
           var it = maxElem;
-          var maxValue = this.l2f(it);
+          var maxValue = this.o2f(it);
           do {
             var e = iterator.o();
             // Inline function 'com.mtgtrader.data.Game.discard.<anonymous>.<anonymous>' call
-            var v = this.l2f(e);
+            var v = this.o2f(e);
             if (compareTo(maxValue, v) < 0) {
               maxElem = e;
               maxValue = v;
@@ -19630,7 +19675,7 @@ protoOf(Game).i2m = function (n, spellsWanted) {
           while (tmp0_iterator_3.n()) {
             var element_3 = tmp0_iterator_3.o();
             // Inline function 'com.mtgtrader.data.Game.discard.<anonymous>.<anonymous>' call
-            if (!element_3.j2e() && !useful(WinOddsCalc_getInstance(), element_3, this.l2c_1, this.m2c_1, this.r2c_1)) {
+            if (!element_3.m2e() && !useful(WinOddsCalc_getInstance(), element_3, this.l2c_1, this.m2c_1, this.r2c_1)) {
               tmp$ret$17 = element_3;
               break $l$block_4;
             }
@@ -19655,7 +19700,7 @@ protoOf(Game).i2m = function (n, spellsWanted) {
           while (tmp0_iterator_4.n()) {
             var element_4 = tmp0_iterator_4.o();
             // Inline function 'com.mtgtrader.data.Game.discard.<anonymous>.<anonymous>' call
-            if (!element_4.j2e()) {
+            if (!element_4.m2e()) {
               destination_1.h(element_4);
             }
           }
@@ -19693,20 +19738,20 @@ protoOf(Game).i2m = function (n, spellsWanted) {
       // Inline function 'kotlin.collections.plusAssign' call
       this.s2c_1.h(c);
       // Inline function 'kotlin.collections.plusAssign' call
-      this.o2d_1.h(c);
+      this.p2d_1.h(c);
       if (!c.b1y_1) {
         spellsOut = spellsOut + 1 | 0;
       }
-      this.j2m(c);
+      this.l2m(c);
     }
      while (inductionVariable < n);
   return spellsOut;
 };
-protoOf(Game).k2m = function (n, spellsWanted, $super) {
+protoOf(Game).m2m = function (n, spellsWanted, $super) {
   spellsWanted = spellsWanted === VOID ? false : spellsWanted;
-  return $super === VOID ? this.i2m(n, spellsWanted) : $super.i2m.call(this, n, spellsWanted);
+  return $super === VOID ? this.k2m(n, spellsWanted) : $super.k2m.call(this, n, spellsWanted);
 };
-protoOf(Game).l2m = function () {
+protoOf(Game).n2m = function () {
   // Inline function 'kotlin.takeIf' call
   // Inline function 'kotlin.collections.filter' call
   // Inline function 'kotlin.collections.filterTo' call
@@ -19716,7 +19761,7 @@ protoOf(Game).l2m = function () {
   while (tmp0_iterator.n()) {
     var element = tmp0_iterator.o();
     // Inline function 'com.mtgtrader.data.Game.spareCard.<anonymous>' call
-    if (element.j2e()) {
+    if (element.m2e()) {
       destination.h(element);
     }
   }
@@ -19739,7 +19784,7 @@ protoOf(Game).l2m = function () {
       while (tmp0_iterator_0.n()) {
         var element_0 = tmp0_iterator_0.o();
         // Inline function 'com.mtgtrader.data.Game.spareCard.<anonymous>' call
-        if (!element_0.j2e() && !useful(WinOddsCalc_getInstance(), element_0, this.l2c_1, this.m2c_1, this.r2c_1)) {
+        if (!element_0.m2e() && !useful(WinOddsCalc_getInstance(), element_0, this.l2c_1, this.m2c_1, this.r2c_1)) {
           tmp$ret$6 = element_0;
           break $l$block;
         }
@@ -19787,7 +19832,7 @@ protoOf(Game).l2m = function () {
               while (tmp0_iterator_2.n()) {
                 var element_2 = tmp0_iterator_2.o();
                 // Inline function 'com.mtgtrader.data.Game.spareCard.<anonymous>.<anonymous>' call
-                if (!element_2.w2h_1) {
+                if (!element_2.z2h_1) {
                   count = count + 1 | 0;
                   checkCountOverflow(count);
                 }
@@ -19814,11 +19859,11 @@ protoOf(Game).l2m = function () {
         }
         // Inline function 'com.mtgtrader.data.Game.spareCard.<anonymous>' call
         var it = maxElem;
-        var maxValue = this.l2f(it);
+        var maxValue = this.o2f(it);
         do {
           var e = iterator.o();
           // Inline function 'com.mtgtrader.data.Game.spareCard.<anonymous>' call
-          var v = this.l2f(e);
+          var v = this.o2f(e);
           if (compareTo(maxValue, v) < 0) {
             maxElem = e;
             maxValue = v;
@@ -19837,7 +19882,7 @@ protoOf(Game).l2m = function () {
   }
   return tmp_1;
 };
-protoOf(Game).j2m = function (c) {
+protoOf(Game).l2m = function (c) {
   this.w2c_1 = this.w2c_1 + 1 | 0;
   var tmp$ret$1;
   $l$block: {
@@ -19861,7 +19906,7 @@ protoOf(Game).j2m = function (c) {
     // Inline function 'kotlin.let' call
     // Inline function 'kotlin.contracts.contract' call
     if (this.s2c_1.u(c)) {
-      this.f2m(listOf_0(c));
+      this.h2m(listOf_0(c));
       // Inline function 'kotlin.collections.plusAssign' call
       tmp0_safe_receiver_0.s2a_1.h(c);
     }
@@ -19878,23 +19923,23 @@ protoOf(Game).j2m = function (c) {
       if (tmp1_safe_receiver.t23_1) {
         switch (this.w2c_1) {
           case 1:
-            this.r2k(3, 3);
+            this.u2k(3, 3);
             break;
           case 2:
-            this.c2k(1);
+            this.f2k(1);
             break;
           case 3:
-            this.a2l(1);
+            this.d2l(1);
             break;
         }
       }
       if (tmp1_safe_receiver.u23_1 > 0 && c.c1y_1) {
-        this.v2k(tmp1_safe_receiver.u23_1);
+        this.y2k(tmp1_safe_receiver.u23_1);
       }
     }
   }
 };
-protoOf(Game).m2m = function (a, user) {
+protoOf(Game).o2m = function (a, user) {
   if (a.x1u_1 === 'land') {
     // Inline function 'kotlin.collections.filter' call
     // Inline function 'kotlin.collections.filterTo' call
@@ -19904,18 +19949,18 @@ protoOf(Game).m2m = function (a, user) {
     while (tmp0_iterator.n()) {
       var element = tmp0_iterator.o();
       // Inline function 'com.mtgtrader.data.Game.reanimate.<anonymous>' call
-      if (element.j2e()) {
+      if (element.m2e()) {
         destination.h(element);
       }
     }
     var lands = take(destination, a.w1u_1 === 99 ? 99 : a.w1u_1);
-    this.f2m(lands);
+    this.h2m(lands);
     // Inline function 'kotlin.collections.forEach' call
     var tmp0_iterator_0 = lands.m();
     while (tmp0_iterator_0.n()) {
       var element_0 = tmp0_iterator_0.o();
       // Inline function 'com.mtgtrader.data.Game.reanimate.<anonymous>' call
-      this.n2m(element_0, false);
+      this.p2m(element_0, false);
     }
     return Unit_instance;
   }
@@ -19929,7 +19974,7 @@ protoOf(Game).m2m = function (a, user) {
   while (tmp0_iterator_1.n()) {
     var element_1 = tmp0_iterator_1.o();
     // Inline function 'com.mtgtrader.data.Game.reanimate.<anonymous>' call
-    if (this.c2m(element_1, a.x1u_1, chosen) && this.d2m(element_1, a, user)) {
+    if (this.e2m(element_1, a.x1u_1, chosen) && this.f2m(element_1, a, user)) {
       destination_0.h(element_1);
     }
   }
@@ -19942,7 +19987,7 @@ protoOf(Game).m2m = function (a, user) {
   if (ok.r())
     return Unit_instance;
   if (a.y1u_1) {
-    if (this.o2m() == null)
+    if (this.q2m() == null)
       return Unit_instance;
   }
   if (a.z1u_1) {
@@ -19964,10 +20009,10 @@ protoOf(Game).m2m = function (a, user) {
       var element_3 = tmp0_iterator_3.o();
       // Inline function 'com.mtgtrader.data.Game.reanimate.<anonymous>' call
       this.x2b_1.g2(element_3);
-      this.v2l(element_3, element_3.m2a_1.u('Artifact'));
+      this.x2l(element_3, element_3.m2a_1.u('Artifact'));
     }
   }
-  this.f2m(ok);
+  this.h2m(ok);
   // Inline function 'kotlin.collections.map' call
   var this_3 = ok;
   // Inline function 'kotlin.collections.mapTo' call
@@ -19976,7 +20021,7 @@ protoOf(Game).m2m = function (a, user) {
   while (tmp0_iterator_4.n()) {
     var item = tmp0_iterator_4.o();
     // Inline function 'com.mtgtrader.data.Game.reanimate.<anonymous>' call
-    var tmp$ret$11 = this.g2l(item, true);
+    var tmp$ret$11 = this.k2e(item, true);
     destination_2.h(tmp$ret$11);
   }
   var back = destination_2;
@@ -20014,12 +20059,12 @@ protoOf(Game).m2m = function (a, user) {
       // Inline function 'kotlin.let' call
       // Inline function 'kotlin.contracts.contract' call
       // Inline function 'com.mtgtrader.data.Game.reanimate.<anonymous>' call
-      this.g2l(tmp2_safe_receiver, true, true);
+      this.k2e(tmp2_safe_receiver, true, true);
     }
   }
-  this.p2m(back);
+  this.r2m(back);
 };
-protoOf(Game).p2m = function (back) {
+protoOf(Game).r2m = function (back) {
   // Inline function 'kotlin.collections.filter' call
   // Inline function 'kotlin.collections.filterTo' call
   var destination = ArrayList_init_$Create$();
@@ -20083,7 +20128,7 @@ protoOf(Game).p2m = function (back) {
         // Inline function 'kotlin.let' call
         // Inline function 'kotlin.contracts.contract' call
         // Inline function 'com.mtgtrader.data.Game.graveyardEntered.<anonymous>.<anonymous>' call
-        tmp_0 = this.l2f(tmp0_safe_receiver_0);
+        tmp_0 = this.o2f(tmp0_safe_receiver_0);
       }
       var tmp1_elvis_lhs = tmp_0;
       var maxValue = tmp1_elvis_lhs == null ? 0 : tmp1_elvis_lhs;
@@ -20098,7 +20143,7 @@ protoOf(Game).p2m = function (back) {
           // Inline function 'kotlin.let' call
           // Inline function 'kotlin.contracts.contract' call
           // Inline function 'com.mtgtrader.data.Game.graveyardEntered.<anonymous>.<anonymous>' call
-          tmp_1 = this.l2f(tmp0_safe_receiver_1);
+          tmp_1 = this.o2f(tmp0_safe_receiver_1);
         }
         var tmp1_elvis_lhs_0 = tmp_1;
         var v = tmp1_elvis_lhs_0 == null ? 0 : tmp1_elvis_lhs_0;
@@ -20118,7 +20163,7 @@ protoOf(Game).p2m = function (back) {
       // Inline function 'kotlin.let' call
       // Inline function 'kotlin.contracts.contract' call
       // Inline function 'com.mtgtrader.data.Game.graveyardEntered.<anonymous>' call
-      this.g2l(tmp1_safe_receiver, true, true);
+      this.k2e(tmp1_safe_receiver, true, true);
     }
   }
   var _iterator__ex2g4s = toList(this.x2b_1).m();
@@ -20175,12 +20220,12 @@ protoOf(Game).p2m = function (back) {
       while (tmp0_iterator_3.n()) {
         var element_3 = tmp0_iterator_3.o();
         // Inline function 'com.mtgtrader.data.Game.graveyardEntered.<anonymous>' call
-        this.e2k(element_3, n);
+        this.h2k(element_3, n);
       }
     }
   }
 };
-protoOf(Game).q2m = function (b) {
+protoOf(Game).s2m = function (b) {
   var tmp = b.r2a_1;
   // Inline function 'kotlin.collections.sumOf' call
   var sum = 0;
@@ -20193,7 +20238,7 @@ protoOf(Game).q2m = function (b) {
   }
   return tmp + sum | 0;
 };
-protoOf(Game).r2m = function (t) {
+protoOf(Game).t2m = function (t) {
   var _iterator__ex2g4s = toList(this.x2b_1).m();
   $l$loop_1: while (_iterator__ex2g4s.n()) {
     var e = _iterator__ex2g4s.o();
@@ -20279,7 +20324,7 @@ protoOf(Game).r2m = function (t) {
         // Inline function 'kotlin.collections.plusAssign' call
         chosen.h(o_0);
         sum = sum + (o_0.i2a_1 + o_0.o2a_1 | 0) | 0;
-        lost = lost + this.m2f(o_0).ae_1 | 0;
+        lost = lost + this.p2f(o_0).ae_1 | 0;
       }
       if (sum >= next && (asCreature == null || (e.i2a_1 + e.o2a_1 | 0) >= lost)) {
         // Inline function 'kotlin.collections.forEach' call
@@ -20296,7 +20341,7 @@ protoOf(Game).r2m = function (t) {
       e.j2a_1 = true;
   }
 };
-protoOf(Game).s2m = function (t) {
+protoOf(Game).u2m = function (t) {
   // Inline function 'kotlin.collections.filter' call
   // Inline function 'kotlin.collections.filterTo' call
   var this_0 = this.x2b_1;
@@ -20314,7 +20359,7 @@ protoOf(Game).s2m = function (t) {
       tmp_0 = false;
     }
     if (tmp_0) {
-      tmp = element.h2a_1 < t || this.x2d(element);
+      tmp = element.h2a_1 < t || this.y2d(element);
     } else {
       tmp = false;
     }
@@ -20366,7 +20411,7 @@ protoOf(Game).s2m = function (t) {
       crew.h(c);
       sum = sum + c.i2a_1 | 0;
       if (crew$canAttack(t, this, c))
-        lost = lost + this.m2f(c).ae_1 | 0;
+        lost = lost + this.p2f(c).ae_1 | 0;
     }
     if (sum < need || lost >= v.i2a_1)
       continue $l$loop_0;
@@ -20383,7 +20428,7 @@ protoOf(Game).s2m = function (t) {
   }
   return crewed;
 };
-protoOf(Game).t2m = function (e, k) {
+protoOf(Game).v2m = function (e, k) {
   var tmp0_safe_receiver = e.g2a_1;
   var tmp1_elvis_lhs = tmp0_safe_receiver == null ? null : tmp0_safe_receiver.u27_1;
   var tmp;
@@ -20409,14 +20454,14 @@ protoOf(Game).t2m = function (e, k) {
       var elements = a.l1x_1;
       addAll(this_1, elements);
     } else {
-      this.f2k(a, e);
+      this.i2k(a, e);
     }
   }
   if (k === (chapters.p() - 1 | 0)) {
-    this.u2m(e);
+    this.l2e(e);
   }
 };
-protoOf(Game).v2m = function (start) {
+protoOf(Game).w2m = function (start) {
   var tmp$ret$1;
   $l$block: {
     // Inline function 'kotlin.collections.firstOrNull' call
@@ -20593,11 +20638,11 @@ protoOf(Game).v2m = function (start) {
         var element_4 = tmp0_iterator_5.o();
         // Inline function 'com.mtgtrader.data.Game.blightX.<anonymous>' call
         var tmp_6;
-        if (element_4.d2f_1.u(c.a1y_1)) {
+        if (element_4.g2f_1.u(c.a1y_1)) {
           var tmp$ret$24;
           $l$block_6: {
             // Inline function 'kotlin.collections.all' call
-            var this_6 = element_4.d2f_1;
+            var this_6 = element_4.g2f_1;
             var tmp_7;
             if (isInterface(this_6, Collection)) {
               tmp_7 = this_6.r();
@@ -20637,7 +20682,7 @@ protoOf(Game).v2m = function (start) {
   var waiting = tmp_4;
   if (!lethal && (x < 8 || waiting))
     return start;
-  var tmp2_elvis_lhs = this.w2l(start, this.m2l(c));
+  var tmp2_elvis_lhs = this.y2l(start, this.o2l(c));
   var tmp_8;
   if (tmp2_elvis_lhs == null) {
     return start;
@@ -20645,12 +20690,12 @@ protoOf(Game).v2m = function (start) {
     tmp_8 = tmp2_elvis_lhs;
   }
   var pool = tmp_8;
-  this.j2l(c);
-  this.w2m(target, x);
-  this.r2k(x, 3);
+  this.l2l(c);
+  this.x2m(target, x);
+  this.u2k(x, 3);
   return pool;
 };
-protoOf(Game).x2m = function (start) {
+protoOf(Game).y2m = function (start) {
   var tmp$ret$1;
   $l$block: {
     // Inline function 'kotlin.collections.firstOrNull' call
@@ -20682,7 +20727,7 @@ protoOf(Game).x2m = function (start) {
   while (tmp0_iterator_0.n()) {
     var element_0 = tmp0_iterator_0.o();
     // Inline function 'com.mtgtrader.data.Game.mizzix.<anonymous>' call
-    if (!element_0.b1y_1 && !element_0.j2e() && !element_0.s27_1 && !element_0.d21_1 && element_0.i23_1 === 0 && this.l2f(element_0) >= 2) {
+    if (!element_0.b1y_1 && !element_0.m2e() && !element_0.s27_1 && !element_0.d21_1 && element_0.i23_1 === 0 && this.o2f(element_0) >= 2) {
       destination.h(element_0);
     }
   }
@@ -20716,7 +20761,7 @@ protoOf(Game).x2m = function (start) {
     // Inline function 'kotlin.let' call
     // Inline function 'kotlin.contracts.contract' call
     // Inline function 'com.mtgtrader.data.Game.mizzix.<anonymous>' call
-    tmp_3 = this.w2l(start, tmp2_safe_receiver);
+    tmp_3 = this.y2l(start, tmp2_safe_receiver);
   }
   var overload = tmp_3;
   var tmp_4;
@@ -20726,7 +20771,7 @@ protoOf(Game).x2m = function (start) {
     // Inline function 'kotlin.contracts.contract' call
     var tmp_5;
     // Inline function 'com.mtgtrader.data.Game.mizzix.<anonymous>' call
-    if (this.l2f(this_1) >= 4) {
+    if (this.o2f(this_1) >= 4) {
       tmp_5 = this_1;
     } else {
       tmp_5 = null;
@@ -20738,7 +20783,7 @@ protoOf(Game).x2m = function (start) {
       // Inline function 'kotlin.let' call
       // Inline function 'kotlin.contracts.contract' call
       // Inline function 'com.mtgtrader.data.Game.mizzix.<anonymous>' call
-      tmp_6 = this.w2l(start, this.m2l(m));
+      tmp_6 = this.y2l(start, this.o2l(m));
     }
     tmp_4 = tmp_6;
   } else {
@@ -20752,10 +20797,10 @@ protoOf(Game).x2m = function (start) {
     tmp_7 = tmp5_elvis_lhs;
   }
   var pool = tmp_7;
-  this.j2l(m);
+  this.l2l(m);
   this.s2c_1.g2(m);
   var copies = !(overload == null) ? spells : take(spells, 1);
-  this.f2m(copies);
+  this.h2m(copies);
   // Inline function 'kotlin.collections.forEach' call
   var tmp0_iterator_1 = copies.m();
   while (tmp0_iterator_1.n()) {
@@ -20763,12 +20808,12 @@ protoOf(Game).x2m = function (start) {
     // Inline function 'com.mtgtrader.data.Game.mizzix.<anonymous>' call
     // Inline function 'kotlin.let' call
     // Inline function 'kotlin.contracts.contract' call
-    var o = this.j2l(element_1, VOID, VOID, VOID, true);
+    var o = this.l2l(element_1, VOID, VOID, VOID, true);
     this.u2c_1 = this.u2c_1 + o | 0;
   }
   return pool;
 };
-protoOf(Game).o2m = function () {
+protoOf(Game).q2m = function () {
   var tmp$ret$3;
   $l$block_0: {
     // Inline function 'kotlin.collections.minByOrNull' call
@@ -20805,7 +20850,7 @@ protoOf(Game).o2m = function () {
       // Inline function 'kotlin.let' call
       // Inline function 'kotlin.contracts.contract' call
       // Inline function 'com.mtgtrader.data.Game.sacrificeWorst.<anonymous>.<anonymous>' call
-      tmp_0 = this.y2l(tmp0_safe_receiver);
+      tmp_0 = this.a2m(tmp0_safe_receiver);
     }
     var tmp1_elvis_lhs = tmp_0;
     var minValue = tmp + (tmp1_elvis_lhs == null ? 0 : tmp1_elvis_lhs) | 0;
@@ -20821,7 +20866,7 @@ protoOf(Game).o2m = function () {
         // Inline function 'kotlin.let' call
         // Inline function 'kotlin.contracts.contract' call
         // Inline function 'com.mtgtrader.data.Game.sacrificeWorst.<anonymous>.<anonymous>' call
-        tmp_2 = this.y2l(tmp0_safe_receiver_0);
+        tmp_2 = this.a2m(tmp0_safe_receiver_0);
       }
       var tmp1_elvis_lhs_0 = tmp_2;
       var v = tmp_1 + (tmp1_elvis_lhs_0 == null ? 0 : tmp1_elvis_lhs_0) | 0;
@@ -20842,10 +20887,10 @@ protoOf(Game).o2m = function () {
   }
   var e_0 = tmp_3;
   this.x2b_1.g2(e_0);
-  this.v2l(e_0, e_0.m2a_1.u('Artifact'));
+  this.x2l(e_0, e_0.m2a_1.u('Artifact'));
   return e_0;
 };
-protoOf(Game).y2m = function (a, user, attackers) {
+protoOf(Game).z2m = function (a, user, attackers) {
   if (!a.a29())
     return Unit_instance;
   if (a.o1x_1) {
@@ -20860,12 +20905,12 @@ protoOf(Game).y2m = function (a, user, attackers) {
     var c = tmp;
     // Inline function 'kotlin.collections.plusAssign' call
     this.s2c_1.h(c);
-    if (c.j2e()) {
-      this.a2l(1);
+    if (c.m2e()) {
+      this.d2l(1);
     } else {
       var tmp3_safe_receiver = a.m1u_1;
-      var tmp4_elvis_lhs = tmp3_safe_receiver == null ? null : tmp3_safe_receiver.a2e_1;
-      this.t2k(tmp4_elvis_lhs == null ? 2 : tmp4_elvis_lhs, a.m1u_1);
+      var tmp4_elvis_lhs = tmp3_safe_receiver == null ? null : tmp3_safe_receiver.b2e_1;
+      this.w2k(tmp4_elvis_lhs == null ? 2 : tmp4_elvis_lhs, a.m1u_1);
     }
     return Unit_instance;
   }
@@ -20881,7 +20926,7 @@ protoOf(Game).y2m = function (a, user, attackers) {
       while (tmp0_iterator.n()) {
         var element = tmp0_iterator.o();
         // Inline function 'com.mtgtrader.data.Game.use.<anonymous>' call
-        if (!(element === user) && !contains_1(this.r2b_1, element.g2a_1) && !element.i2e('land')) {
+        if (!(element === user) && !contains_1(this.r2b_1, element.g2a_1) && !element.j2e('land')) {
           destination.h(element);
         }
       }
@@ -20899,13 +20944,13 @@ protoOf(Game).y2m = function (a, user, attackers) {
       var it = maxElem;
       var tmp0_safe_receiver = it.g2a_1;
       var tmp1_elvis_lhs = tmp0_safe_receiver == null ? null : tmp0_safe_receiver.z1x_1;
-      var maxValue = imul(3, tmp1_elvis_lhs == null ? 0 : tmp1_elvis_lhs) - this.z2m(it) | 0;
+      var maxValue = imul(3, tmp1_elvis_lhs == null ? 0 : tmp1_elvis_lhs) - this.a2n(it) | 0;
       do {
         var e = iterator.o();
         // Inline function 'com.mtgtrader.data.Game.use.<anonymous>' call
         var tmp0_safe_receiver_0 = e.g2a_1;
         var tmp1_elvis_lhs_0 = tmp0_safe_receiver_0 == null ? null : tmp0_safe_receiver_0.z1x_1;
-        var v = imul(3, tmp1_elvis_lhs_0 == null ? 0 : tmp1_elvis_lhs_0) - this.z2m(e) | 0;
+        var v = imul(3, tmp1_elvis_lhs_0 == null ? 0 : tmp1_elvis_lhs_0) - this.a2n(e) | 0;
         if (compareTo(maxValue, v) < 0) {
           maxElem = e;
           maxValue = v;
@@ -20926,7 +20971,7 @@ protoOf(Game).y2m = function (a, user, attackers) {
       var tmp_2 = imul(2, a.i1u_1);
       var tmp0_safe_receiver_1 = tmp5_safe_receiver.g2a_1;
       var tmp1_elvis_lhs_1 = tmp0_safe_receiver_1 == null ? null : tmp0_safe_receiver_1.z1x_1;
-      if (((tmp_2 + imul(3, tmp1_elvis_lhs_1 == null ? 0 : tmp1_elvis_lhs_1) | 0) - this.z2m(tmp5_safe_receiver) | 0) > 0) {
+      if (((tmp_2 + imul(3, tmp1_elvis_lhs_1 == null ? 0 : tmp1_elvis_lhs_1) | 0) - this.a2n(tmp5_safe_receiver) | 0) > 0) {
         tmp_1 = tmp5_safe_receiver;
       } else {
         tmp_1 = null;
@@ -20941,12 +20986,12 @@ protoOf(Game).y2m = function (a, user, attackers) {
       tmp_3 = tmp6_elvis_lhs;
     }
     var victim = tmp_3;
-    this.u2m(victim);
+    this.l2e(victim);
     var tmp7_safe_receiver = victim.g2a_1;
     var tmp8_elvis_lhs = tmp7_safe_receiver == null ? null : tmp7_safe_receiver.z1x_1;
-    this.r2k(tmp8_elvis_lhs == null ? 0 : tmp8_elvis_lhs, 3);
+    this.u2k(tmp8_elvis_lhs == null ? 0 : tmp8_elvis_lhs, 3);
   }
-  this.c2k(a.i1u_1);
+  this.f2k(a.i1u_1);
   var tmp9_safe_receiver = a.f1x_1;
   var tmp_4;
   if (tmp9_safe_receiver == null) {
@@ -20955,12 +21000,12 @@ protoOf(Game).y2m = function (a, user, attackers) {
     // Inline function 'kotlin.let' call
     // Inline function 'kotlin.contracts.contract' call
     // Inline function 'com.mtgtrader.data.Game.use.<anonymous>' call
-    tmp_4 = this.y2k(tmp9_safe_receiver);
+    tmp_4 = this.b2l(tmp9_safe_receiver);
   }
   var tmp10_elvis_lhs = tmp_4;
   var per = tmp10_elvis_lhs == null ? 1 : tmp10_elvis_lhs;
-  this.r2k(imul(a.j1u_1, per), 3);
-  this.k2k(imul(a.k1u_1, per), 3);
+  this.u2k(imul(a.j1u_1, per), 3);
+  this.n2k(imul(a.k1u_1, per), 3);
   var tmp11_safe_receiver = a.s1w_1;
   if (tmp11_safe_receiver == null)
     null;
@@ -20969,7 +21014,7 @@ protoOf(Game).y2m = function (a, user, attackers) {
     // Inline function 'kotlin.contracts.contract' call
     // Inline function 'kotlin.repeat' call
     // Inline function 'kotlin.comparisons.minOf' call
-    var a_0 = this.y2k(tmp11_safe_receiver);
+    var a_0 = this.b2l(tmp11_safe_receiver);
     var times = Math.min(a_0, 20);
     // Inline function 'kotlin.contracts.contract' call
     var inductionVariable = 0;
@@ -20979,8 +21024,8 @@ protoOf(Game).y2m = function (a, user, attackers) {
         inductionVariable = inductionVariable + 1 | 0;
         // Inline function 'com.mtgtrader.data.Game.use.<anonymous>.<anonymous>' call
         var tmp0_safe_receiver_2 = a.m1u_1;
-        var tmp1_elvis_lhs_2 = tmp0_safe_receiver_2 == null ? null : tmp0_safe_receiver_2.a2e_1;
-        this.t2k(tmp1_elvis_lhs_2 == null ? 1 : tmp1_elvis_lhs_2, a.m1u_1);
+        var tmp1_elvis_lhs_2 = tmp0_safe_receiver_2 == null ? null : tmp0_safe_receiver_2.b2e_1;
+        this.w2k(tmp1_elvis_lhs_2 == null ? 1 : tmp1_elvis_lhs_2, a.m1u_1);
       }
        while (inductionVariable < times);
   }
@@ -20996,8 +21041,8 @@ protoOf(Game).y2m = function (a, user, attackers) {
         // Inline function 'com.mtgtrader.data.Game.use.<anonymous>' call
         // Inline function 'kotlin.also' call
         var tmp0_safe_receiver_3 = a.m1u_1;
-        var tmp1_elvis_lhs_3 = tmp0_safe_receiver_3 == null ? null : tmp0_safe_receiver_3.a2e_1;
-        var this_1 = this.t2k(tmp1_elvis_lhs_3 == null ? 1 : tmp1_elvis_lhs_3, a.m1u_1);
+        var tmp1_elvis_lhs_3 = tmp0_safe_receiver_3 == null ? null : tmp0_safe_receiver_3.b2e_1;
+        var this_1 = this.w2k(tmp1_elvis_lhs_3 == null ? 1 : tmp1_elvis_lhs_3, a.m1u_1);
         // Inline function 'kotlin.contracts.contract' call
         // Inline function 'com.mtgtrader.data.Game.use.<anonymous>.<anonymous>' call
         if (a.n1w_1) {
@@ -21007,7 +21052,7 @@ protoOf(Game).y2m = function (a, user, attackers) {
       }
        while (inductionVariable_0 < times_0);
   }
-  this.q2k(a.c1w_1);
+  this.t2k(a.c1w_1);
   var tmp_5;
   if (a.a1w_1 === 0) {
     tmp_5 = true;
@@ -21019,15 +21064,15 @@ protoOf(Game).y2m = function (a, user, attackers) {
       // Inline function 'kotlin.let' call
       // Inline function 'kotlin.contracts.contract' call
       // Inline function 'com.mtgtrader.data.Game.use.<anonymous>' call
-      tmp_6 = this.m2f(user).ae_1 >= a.a1w_1;
+      tmp_6 = this.p2f(user).ae_1 >= a.a1w_1;
     }
     tmp_5 = tmp_6 === true;
   }
   if (tmp_5) {
-    this.h2k('treasure', a.o1u_1);
+    this.k2k('treasure', a.o1u_1);
   }
   if (a.d1w_1 > 0 && !(user == null)) {
-    this.e2k(user, a.d1w_1);
+    this.h2k(user, a.d1w_1);
   }
   if (a.e1w_1 > 0) {
     // Inline function 'kotlin.collections.forEach' call
@@ -21047,24 +21092,24 @@ protoOf(Game).y2m = function (a, user, attackers) {
     while (tmp0_iterator_1.n()) {
       var element_1 = tmp0_iterator_1.o();
       // Inline function 'com.mtgtrader.data.Game.use.<anonymous>' call
-      this.e2k(element_1, a.e1w_1);
+      this.h2k(element_1, a.e1w_1);
     }
   }
   if (a.f1w_1 > 0) {
-    var tmp13_safe_receiver = this.l2k();
+    var tmp13_safe_receiver = this.o2k();
     if (tmp13_safe_receiver == null)
       null;
     else {
       // Inline function 'kotlin.let' call
       // Inline function 'kotlin.contracts.contract' call
-      this.e2k(tmp13_safe_receiver, a.f1w_1);
+      this.h2k(tmp13_safe_receiver, a.f1w_1);
     }
   }
   if (a.i1w_1 && !(user == null)) {
-    this.e2k(user, user.o2a_1);
+    this.h2k(user, user.o2a_1);
   }
   if (a.j1w_1 && !(user == null)) {
-    this.c2k(user.o2a_1);
+    this.f2k(user.o2a_1);
   }
   var tmp_7;
   if (a.k1w_1) {
@@ -21073,13 +21118,13 @@ protoOf(Game).y2m = function (a, user, attackers) {
     tmp_7 = false;
   }
   if (tmp_7) {
-    this.g2l(user.g2a_1, true, true);
+    this.k2e(user.g2a_1, true, true);
   }
   if (a.p1x_1) {
-    this.a2n();
+    this.b2n();
   }
   if (a.q1x_1 > 0) {
-    this.b2n(a.q1x_1);
+    this.c2n(a.q1x_1);
   }
   if (a.l1w_1) {
     var tmp$ret$20;
@@ -21089,7 +21134,7 @@ protoOf(Game).y2m = function (a, user, attackers) {
       while (tmp0_iterator_2.n()) {
         var element_2 = tmp0_iterator_2.o();
         // Inline function 'com.mtgtrader.data.Game.use.<anonymous>' call
-        if (element_2.j2e()) {
+        if (element_2.m2e()) {
           tmp$ret$20 = element_2;
           break $l$block_1;
         }
@@ -21103,11 +21148,11 @@ protoOf(Game).y2m = function (a, user, attackers) {
       // Inline function 'kotlin.let' call
       // Inline function 'kotlin.contracts.contract' call
       this.p2b_1.g2(tmp15_safe_receiver);
-      this.n2m(tmp15_safe_receiver, true);
+      this.p2m(tmp15_safe_receiver, true);
     }
   }
   if (a.o1w_1 > 0) {
-    this.c2k(a.o1w_1);
+    this.f2k(a.o1w_1);
     // Inline function 'kotlin.collections.forEach' call
     // Inline function 'kotlin.collections.filter' call
     // Inline function 'kotlin.collections.filterTo' call
@@ -21130,7 +21175,7 @@ protoOf(Game).y2m = function (a, user, attackers) {
     while (tmp0_iterator_3.n()) {
       var element_4 = tmp0_iterator_3.o();
       // Inline function 'com.mtgtrader.data.Game.use.<anonymous>' call
-      this.g2k(element_4, a.o1w_1);
+      this.j2k(element_4, a.o1w_1);
     }
   }
   if (a.p1w_1 > 0) {
@@ -21160,7 +21205,7 @@ protoOf(Game).y2m = function (a, user, attackers) {
     else {
       // Inline function 'kotlin.let' call
       // Inline function 'kotlin.contracts.contract' call
-      this.g2k(tmp16_safe_receiver, a.p1w_1);
+      this.j2k(tmp16_safe_receiver, a.p1w_1);
     }
   }
   if (a.r1w_1) {
@@ -21191,11 +21236,11 @@ protoOf(Game).y2m = function (a, user, attackers) {
       }
       // Inline function 'com.mtgtrader.data.Game.use.<anonymous>' call
       var it_2 = maxElem_0;
-      var maxValue_0 = this.l2f(it_2);
+      var maxValue_0 = this.o2f(it_2);
       do {
         var e_0 = iterator_0.o();
         // Inline function 'com.mtgtrader.data.Game.use.<anonymous>' call
-        var v_0 = this.l2f(e_0);
+        var v_0 = this.o2f(e_0);
         if (compareTo(maxValue_0, v_0) < 0) {
           maxElem_0 = e_0;
           maxValue_0 = v_0;
@@ -21211,12 +21256,12 @@ protoOf(Game).y2m = function (a, user, attackers) {
       // Inline function 'kotlin.let' call
       // Inline function 'kotlin.contracts.contract' call
       // Inline function 'com.mtgtrader.data.Game.use.<anonymous>' call
-      this.f2m(listOf_0(tmp17_safe_receiver));
-      this.g2l(tmp17_safe_receiver, true, true);
+      this.h2m(listOf_0(tmp17_safe_receiver));
+      this.k2e(tmp17_safe_receiver, true, true);
     }
   }
   if (a.q1w_1)
-    this.k2d_1 = true;
+    this.l2d_1 = true;
   if (a.w1v_1) {
     var tmp$ret$36;
     $l$block_5: {
@@ -21268,7 +21313,7 @@ protoOf(Game).y2m = function (a, user, attackers) {
       }
       tmp$ret$36 = count;
     }
-    this.c2k(tmp$ret$36);
+    this.f2k(tmp$ret$36);
   }
   // Inline function 'kotlin.repeat' call
   var times_1 = a.u1v_1;
@@ -21279,11 +21324,11 @@ protoOf(Game).y2m = function (a, user, attackers) {
       var index_1 = inductionVariable_3;
       inductionVariable_3 = inductionVariable_3 + 1 | 0;
       // Inline function 'com.mtgtrader.data.Game.use.<anonymous>' call
-      this.c2n(this.s2b_1, true);
+      this.d2n(this.s2b_1, true);
     }
      while (inductionVariable_3 < times_1);
-  this.g2m(a.p1u_1);
-  this.h2m(a.q1u_1);
+  this.i2m(a.p1u_1);
+  this.j2m(a.q1u_1);
   if (a.h1v_1 > 0 && !(user == null)) {
     var tmp_10 = a.h1v_1;
     var tmp$ret$40;
@@ -21312,7 +21357,7 @@ protoOf(Game).y2m = function (a, user, attackers) {
       }
       tmp$ret$40 = count_0;
     }
-    this.e2k(user, imul(tmp_10, tmp$ret$40));
+    this.h2k(user, imul(tmp_10, tmp$ret$40));
   }
   var tmp_12;
   if (a.t1u_1) {
@@ -21342,7 +21387,7 @@ protoOf(Game).y2m = function (a, user, attackers) {
           // Inline function 'kotlin.let' call
           // Inline function 'kotlin.contracts.contract' call
           // Inline function 'com.mtgtrader.data.Game.use.<anonymous>.<anonymous>' call
-          tmp_14 = element_10.i2e(tmp0_safe_receiver_4);
+          tmp_14 = element_10.j2e(tmp0_safe_receiver_4);
         }
         var tmp1_elvis_lhs_4 = tmp_14;
         if (tmp1_elvis_lhs_4 == null ? true : tmp1_elvis_lhs_4) {
@@ -21358,10 +21403,10 @@ protoOf(Game).y2m = function (a, user, attackers) {
   }
   var many = tmp_12;
   if ((a.r1u_1 + many | 0) > 0) {
-    this.c2k(a.r1u_1 + many | 0);
-    var spells = this.i2m(a.s1u_1 + many | 0, a.u1u_1 > 0);
+    this.f2k(a.r1u_1 + many | 0);
+    var spells = this.k2m(a.s1u_1 + many | 0, a.u1u_1 > 0);
     if (spells > 0) {
-      this.r2k(a.u1u_1, 3);
+      this.u2k(a.u1u_1, 3);
     }
   }
   // Inline function 'kotlin.repeat' call
@@ -21382,7 +21427,7 @@ protoOf(Game).y2m = function (a, user, attackers) {
       while (tmp0_iterator_9.n()) {
         var element_11 = tmp0_iterator_9.o();
         // Inline function 'com.mtgtrader.data.Game.use.<anonymous>.<anonymous>' call
-        if (element_11.j2e()) {
+        if (element_11.m2e()) {
           destination_3.h(element_11);
         }
       }
@@ -21445,7 +21490,7 @@ protoOf(Game).y2m = function (a, user, attackers) {
     }
      while (inductionVariable_4 < times_2);
   if (a.w1u_1 > 0) {
-    this.m2m(a, user);
+    this.o2m(a, user);
   }
   if (a.j1v_1 > 0) {
     // Inline function 'kotlin.collections.sortedByDescending' call
@@ -21457,7 +21502,7 @@ protoOf(Game).y2m = function (a, user, attackers) {
     while (tmp0_iterator_10.n()) {
       var element_12 = tmp0_iterator_10.o();
       // Inline function 'com.mtgtrader.data.Game.use.<anonymous>' call
-      if (this.a2m(element_12, a.k1v_1)) {
+      if (this.c2m(element_12, a.k1v_1)) {
         destination_4.h(element_12);
       }
     }
@@ -21466,7 +21511,7 @@ protoOf(Game).y2m = function (a, user, attackers) {
     var tmp$ret$59 = new sam$kotlin_Comparator$0_12(tmp_17);
     var tmp$ret$60 = sortedWith(destination_4, tmp$ret$59);
     var back = take(tmp$ret$60, a.j1v_1);
-    this.f2m(back);
+    this.h2m(back);
     // Inline function 'kotlin.collections.plusAssign' call
     var this_9 = this.p2b_1;
     addAll(this_9, back);
@@ -21478,7 +21523,7 @@ protoOf(Game).y2m = function (a, user, attackers) {
     var tmp_18 = WinOddsCalc$Game$use$lambda_0(this);
     var tmp$ret$61 = new sam$kotlin_Comparator$0_12(tmp_18);
     var tmp$ret$62 = sortedWith(this_10, tmp$ret$61);
-    this.f2m(take(tmp$ret$62, a.p1v_1));
+    this.h2m(take(tmp$ret$62, a.p1v_1));
   }
   if (a.t1v_1) {
     var tmp$ret$64;
@@ -21488,7 +21533,7 @@ protoOf(Game).y2m = function (a, user, attackers) {
       while (tmp0_iterator_11.n()) {
         var element_13 = tmp0_iterator_11.o();
         // Inline function 'com.mtgtrader.data.Game.use.<anonymous>' call
-        if (element_13.j2e()) {
+        if (element_13.m2e()) {
           tmp$ret$64 = element_13;
           break $l$block_12;
         }
@@ -21501,7 +21546,7 @@ protoOf(Game).y2m = function (a, user, attackers) {
     else {
       // Inline function 'kotlin.let' call
       // Inline function 'kotlin.contracts.contract' call
-      this.f2m(listOf_0(tmp18_safe_receiver));
+      this.h2m(listOf_0(tmp18_safe_receiver));
       var source = new Source(tmp18_safe_receiver.x1x_1.w1g_1, 1, this.e2c_1 + 1 | 0);
       // Inline function 'kotlin.collections.plusAssign' call
       this.w2b_1.h(source);
@@ -21513,7 +21558,7 @@ protoOf(Game).y2m = function (a, user, attackers) {
       var e_2 = this_11;
       // Inline function 'kotlin.collections.plusAssign' call
       this.x2b_1.h(e_2);
-      this.d2l(e_2);
+      this.g2l(e_2);
     }
   }
   var blinked = HashSet_init_$Create$();
@@ -21526,7 +21571,7 @@ protoOf(Game).y2m = function (a, user, attackers) {
       var index_3 = inductionVariable_5;
       inductionVariable_5 = inductionVariable_5 + 1 | 0;
       // Inline function 'com.mtgtrader.data.Game.use.<anonymous>' call
-      this.d2n(blinked);
+      this.e2n(blinked);
     }
      while (inductionVariable_5 < times_3);
   // Inline function 'kotlin.repeat' call
@@ -21538,14 +21583,14 @@ protoOf(Game).y2m = function (a, user, attackers) {
       var index_4 = inductionVariable_6;
       inductionVariable_6 = inductionVariable_6 + 1 | 0;
       // Inline function 'com.mtgtrader.data.Game.use.<anonymous>' call
-      this.e2n();
+      this.f2n();
     }
      while (inductionVariable_6 < times_4);
   if (a.r1x_1) {
-    this.f2n();
+    this.g2n();
   }
   if (a.t1w_1) {
-    this.g2n();
+    this.h2n();
   }
   // Inline function 'kotlin.repeat' call
   var times_5 = a.u1w_1;
@@ -21556,7 +21601,7 @@ protoOf(Game).y2m = function (a, user, attackers) {
       var index_5 = inductionVariable_7;
       inductionVariable_7 = inductionVariable_7 + 1 | 0;
       // Inline function 'com.mtgtrader.data.Game.use.<anonymous>' call
-      this.h2n();
+      this.i2n();
     }
      while (inductionVariable_7 < times_5);
   if (a.n1v_1) {
@@ -21587,11 +21632,11 @@ protoOf(Game).y2m = function (a, user, attackers) {
       }
       // Inline function 'com.mtgtrader.data.Game.use.<anonymous>' call
       var it_3 = maxElem_1;
-      var maxValue_1 = !(it_3.g2a_1 == null) ? 10 + this.l2f(it_3.g2a_1) | 0 : it_3.j2a_1 ? 10 + it_3.i2a_1 | 0 : it_3.z2a_1 ? 1 : 0;
+      var maxValue_1 = !(it_3.g2a_1 == null) ? 10 + this.o2f(it_3.g2a_1) | 0 : it_3.j2a_1 ? 10 + it_3.i2a_1 | 0 : it_3.z2a_1 ? 1 : 0;
       do {
         var e_3 = iterator_2.o();
         // Inline function 'com.mtgtrader.data.Game.use.<anonymous>' call
-        var v_2 = !(e_3.g2a_1 == null) ? 10 + this.l2f(e_3.g2a_1) | 0 : e_3.j2a_1 ? 10 + e_3.i2a_1 | 0 : e_3.z2a_1 ? 1 : 0;
+        var v_2 = !(e_3.g2a_1 == null) ? 10 + this.o2f(e_3.g2a_1) | 0 : e_3.j2a_1 ? 10 + e_3.i2a_1 | 0 : e_3.z2a_1 ? 1 : 0;
         if (compareTo(maxValue_1, v_2) < 0) {
           maxElem_1 = e_3;
           maxValue_1 = v_2;
@@ -21609,12 +21654,12 @@ protoOf(Game).y2m = function (a, user, attackers) {
       // Inline function 'com.mtgtrader.data.Game.use.<anonymous>' call
       var tmp_19;
       if (!(tmp19_safe_receiver.g2a_1 == null)) {
-        tmp_19 = this.g2l(tmp19_safe_receiver.g2a_1, true, true, VOID, minus(tmp19_safe_receiver.m2a_1, tmp19_safe_receiver.g2a_1.m1z_1));
+        tmp_19 = this.k2e(tmp19_safe_receiver.g2a_1, true, true, VOID, minus(tmp19_safe_receiver.m2a_1, tmp19_safe_receiver.g2a_1.m1z_1));
       } else if (tmp19_safe_receiver.j2a_1) {
-        tmp_19 = this.t2k(tmp19_safe_receiver.i2a_1, new TokenKind(tmp19_safe_receiver.i2a_1, tmp19_safe_receiver.m2a_1, tmp19_safe_receiver.n2a_1, tmp19_safe_receiver.c2b_1, tmp19_safe_receiver.d2b_1));
+        tmp_19 = this.w2k(tmp19_safe_receiver.i2a_1, new TokenKind(tmp19_safe_receiver.i2a_1, tmp19_safe_receiver.m2a_1, tmp19_safe_receiver.n2a_1, tmp19_safe_receiver.c2b_1, tmp19_safe_receiver.d2b_1));
       } else {
         var tmp0_elvis_lhs = tmp19_safe_receiver.a2b_1;
-        this.h2k(tmp0_elvis_lhs == null ? 'other' : tmp0_elvis_lhs, 1);
+        this.k2k(tmp0_elvis_lhs == null ? 'other' : tmp0_elvis_lhs, 1);
         tmp_19 = Unit_instance;
       }
     }
@@ -21694,11 +21739,11 @@ protoOf(Game).y2m = function (a, user, attackers) {
       }
       // Inline function 'com.mtgtrader.data.Game.use.<anonymous>' call
       var it_4 = maxElem_2;
-      var maxValue_2 = this.l2f(it_4);
+      var maxValue_2 = this.o2f(it_4);
       do {
         var e_4 = iterator_3.o();
         // Inline function 'com.mtgtrader.data.Game.use.<anonymous>' call
-        var v_3 = this.l2f(e_4);
+        var v_3 = this.o2f(e_4);
         if (compareTo(maxValue_2, v_3) < 0) {
           maxElem_2 = e_4;
           maxValue_2 = v_3;
@@ -21715,10 +21760,10 @@ protoOf(Game).y2m = function (a, user, attackers) {
         var element_18 = tmp0_iterator_16.o();
         // Inline function 'com.mtgtrader.data.Game.use.<anonymous>' call
         this.x2b_1.g2(element_18);
-        this.v2l(element_18, true);
+        this.x2l(element_18, true);
       }
-      this.f2m(listOf_0(target));
-      this.g2l(target, true, true, VOID, setOf_0('Artifact'));
+      this.h2m(listOf_0(target));
+      this.k2e(target, true, true, VOID, setOf_0('Artifact'));
     }
   }
   if (a.q1v_1 > 0) {
@@ -21881,7 +21926,7 @@ protoOf(Game).y2m = function (a, user, attackers) {
         tmp_29 = tmp22_elvis_lhs;
       }
       var i = tmp_29;
-      this.g2l(this.q2b_1.j2(i), true);
+      this.k2e(this.q2b_1.j2(i), true);
     }
   }
   var tmp23_safe_receiver = a.r1v_1;
@@ -21955,20 +22000,20 @@ protoOf(Game).y2m = function (a, user, attackers) {
     }
   }
   this.a2c_1 = this.a2c_1 + a.y1w_1 | 0;
-  this.j2k(a.w1w_1 + a.x1w_1 | 0);
-  this.f2l(a.v1w_1);
+  this.m2k(a.w1w_1 + a.x1w_1 | 0);
+  this.i2l(a.v1w_1);
   if (a.z1w_1 > 0) {
-    var tmp25_safe_receiver = this.i2n(a.z1w_1, a.a1x_1);
+    var tmp25_safe_receiver = this.j2n(a.z1w_1, a.a1x_1);
     if (tmp25_safe_receiver == null)
       null;
     else {
       // Inline function 'kotlin.let' call
       // Inline function 'kotlin.contracts.contract' call
-      this.w2m(tmp25_safe_receiver, a.z1w_1);
+      this.x2m(tmp25_safe_receiver, a.z1w_1);
     }
   }
   if (a.b1x_1 > 0) {
-    this.j2n(a.b1x_1);
+    this.k2n(a.b1x_1);
   }
   if (a.c1x_1 > 0) {
     // Inline function 'kotlin.collections.forEach' call
@@ -21988,17 +22033,17 @@ protoOf(Game).y2m = function (a, user, attackers) {
     while (tmp0_iterator_21.n()) {
       var element_25 = tmp0_iterator_21.o();
       // Inline function 'com.mtgtrader.data.Game.use.<anonymous>' call
-      this.w2m(element_25, a.c1x_1);
+      this.x2m(element_25, a.c1x_1);
     }
-    if (this.k2n()) {
-      this.w2m(null, a.c1x_1);
+    if (this.l2n()) {
+      this.x2m(null, a.c1x_1);
     }
   }
-  if (a.d1x_1 > 0 && this.k2n()) {
-    this.w2m(null, a.d1x_1);
+  if (a.d1x_1 > 0 && this.l2n()) {
+    this.x2m(null, a.d1x_1);
   }
   if (a.e1x_1 > 0) {
-    this.l2n(a.e1x_1);
+    this.m2n(a.e1x_1);
   }
   if (a.n1x_1) {
     var tmp$ret$129;
@@ -22016,7 +22061,7 @@ protoOf(Game).y2m = function (a, user, attackers) {
           inductionVariable_10 = inductionVariable_10 + 1 | 0;
           // Inline function 'com.mtgtrader.data.Game.use.<anonymous>' call
           var it_8 = element_26;
-          if (this.z2d(this.q2b_1.q(it_8), 'artifact') && !this.q2b_1.q(it_8).j2e() && this.q2b_1.q(it_8).z1x_1 <= 1) {
+          if (this.a2e(this.q2b_1.q(it_8), 'artifact') && !this.q2b_1.q(it_8).m2e() && this.q2b_1.q(it_8).z1x_1 <= 1) {
             destination_13.h(element_26);
           }
         }
@@ -22033,11 +22078,11 @@ protoOf(Game).y2m = function (a, user, attackers) {
       }
       // Inline function 'com.mtgtrader.data.Game.use.<anonymous>' call
       var it_9 = maxElem_4;
-      var maxValue_4 = imul(this.q2b_1.q(it_9).x1x_1.z1g_1, 10) + this.l2f(this.q2b_1.q(it_9)) | 0;
+      var maxValue_4 = imul(this.q2b_1.q(it_9).x1x_1.z1g_1, 10) + this.o2f(this.q2b_1.q(it_9)) | 0;
       do {
         var e_7 = iterator_6.o();
         // Inline function 'com.mtgtrader.data.Game.use.<anonymous>' call
-        var v_6 = imul(this.q2b_1.q(e_7).x1x_1.z1g_1, 10) + this.l2f(this.q2b_1.q(e_7)) | 0;
+        var v_6 = imul(this.q2b_1.q(e_7).x1x_1.z1g_1, 10) + this.o2f(this.q2b_1.q(e_7)) | 0;
         if (compareTo(maxValue_4, v_6) < 0) {
           maxElem_4 = e_7;
           maxValue_4 = v_6;
@@ -22053,35 +22098,35 @@ protoOf(Game).y2m = function (a, user, attackers) {
       // Inline function 'kotlin.let' call
       // Inline function 'kotlin.contracts.contract' call
       // Inline function 'com.mtgtrader.data.Game.use.<anonymous>' call
-      this.g2l(this.q2b_1.j2(tmp26_safe_receiver), true);
+      this.k2e(this.q2b_1.j2(tmp26_safe_receiver), true);
     }
   }
   if (a.s1v_1 > 0) {
-    if (this.o2m() == null)
+    if (this.q2m() == null)
       null;
     else {
       // Inline function 'kotlin.let' call
       // Inline function 'kotlin.contracts.contract' call
       // Inline function 'com.mtgtrader.data.Game.use.<anonymous>' call
-      this.t2k(a.s1v_1, new TokenKind(a.s1v_1, Companion_getInstance_6().j29_1, setOf_0('Dragon'), true));
+      this.w2k(a.s1v_1, new TokenKind(a.s1v_1, Companion_getInstance_6().j29_1, setOf_0('Dragon'), true));
     }
   }
   if (a.y1v_1 > 0)
     this.u2c_1 = this.u2c_1 + a.y1v_1 | 0;
 };
-protoOf(Game).f2k = function (a, user, attackers, $super) {
+protoOf(Game).i2k = function (a, user, attackers, $super) {
   user = user === VOID ? null : user;
   attackers = attackers === VOID ? emptyList() : attackers;
   var tmp;
   if ($super === VOID) {
-    this.y2m(a, user, attackers);
+    this.z2m(a, user, attackers);
     tmp = Unit_instance;
   } else {
-    tmp = $super.y2m.call(this, a, user, attackers);
+    tmp = $super.z2m.call(this, a, user, attackers);
   }
   return tmp;
 };
-protoOf(Game).f2l = function (n) {
+protoOf(Game).i2l = function (n) {
   // Inline function 'kotlin.contracts.contract' call
   var inductionVariable = 0;
   var tmp;
@@ -22109,7 +22154,7 @@ protoOf(Game).f2l = function (n) {
         var element_0 = tmp0_iterator_0.o();
         // Inline function 'com.mtgtrader.data.Game.proliferate.<anonymous>.<anonymous>' call
         element_0.k2b_1 = element_0.k2b_1 + 1 | 0;
-        this.j2k(1);
+        this.m2k(1);
       }
       // Inline function 'kotlin.collections.forEach' call
       // Inline function 'kotlin.collections.filter' call
@@ -22128,7 +22173,7 @@ protoOf(Game).f2l = function (n) {
       while (tmp0_iterator_2.n()) {
         var element_2 = tmp0_iterator_2.o();
         // Inline function 'com.mtgtrader.data.Game.proliferate.<anonymous>.<anonymous>' call
-        this.e2k(element_2, 1);
+        this.h2k(element_2, 1);
       }
       var inductionVariable_0 = 0;
       var last = this.y2b_1.length - 1 | 0;
@@ -22139,7 +22184,7 @@ protoOf(Game).f2l = function (n) {
           if (this.y2b_1[i] > 0 && this.z2b_1[i] > 0) {
             var _array__4zh2yp = this.z2b_1;
             _array__4zh2yp[i] = _array__4zh2yp[i] + 1 | 0;
-            this.j2k(1);
+            this.m2k(1);
             if (this.z2b_1[i] >= 10) {
               this.y2b_1[i] = 0;
             }
@@ -22152,26 +22197,26 @@ protoOf(Game).f2l = function (n) {
   }
   return tmp;
 };
-protoOf(Game).k2n = function () {
+protoOf(Game).l2n = function () {
   return this.e2c_1 >= 4;
 };
-protoOf(Game).j2k = function (n) {
-  if (n <= 0 || !this.u2b_1.s2j_1)
+protoOf(Game).m2k = function (n) {
+  if (n <= 0 || !this.u2b_1.v2j_1)
     return Unit_instance;
   var _iterator__ex2g4s = toList(this.x2b_1).m();
   while (_iterator__ex2g4s.n()) {
     var b = _iterator__ex2g4s.o();
     var tmp0_safe_receiver = b.g2a_1;
     if ((tmp0_safe_receiver == null ? null : tmp0_safe_receiver.m27_1) === true) {
-      this.k2k(n, 3);
+      this.n2k(n, 3);
     }
   }
 };
-protoOf(Game).w2m = function (target, n) {
-  if (n <= 0 || this.r2d_1 > 4)
+protoOf(Game).x2m = function (target, n) {
+  if (n <= 0 || this.s2d_1 > 4)
     return Unit_instance;
-  this.r2d_1 = this.r2d_1 + 1 | 0;
-  if (this.u2b_1.r2j_1) {
+  this.s2d_1 = this.s2d_1 + 1 | 0;
+  if (this.u2b_1.u2j_1) {
     var _iterator__ex2g4s = toList(this.x2b_1).m();
     while (_iterator__ex2g4s.n()) {
       var b = _iterator__ex2g4s.o();
@@ -22197,7 +22242,7 @@ protoOf(Game).w2m = function (target, n) {
               var index = inductionVariable;
               inductionVariable = inductionVariable + 1 | 0;
               // Inline function 'com.mtgtrader.data.Game.minus.<anonymous>.<anonymous>.<anonymous>' call
-              this.t2k(tmp0_safe_receiver_0.a2e_1, tmp0_safe_receiver_0);
+              this.w2k(tmp0_safe_receiver_0.b2e_1, tmp0_safe_receiver_0);
             }
              while (inductionVariable < times);
         }
@@ -22208,7 +22253,7 @@ protoOf(Game).w2m = function (target, n) {
           // Inline function 'kotlin.let' call
           // Inline function 'kotlin.contracts.contract' call
           // Inline function 'com.mtgtrader.data.Game.minus.<anonymous>.<anonymous>' call
-          this.t2k(tmp1_safe_receiver.a2e_1, tmp1_safe_receiver);
+          this.w2k(tmp1_safe_receiver.b2e_1, tmp1_safe_receiver);
         }
         var tmp2_safe_receiver = tmp0_safe_receiver.h27_1;
         if (tmp2_safe_receiver == null)
@@ -22226,22 +22271,22 @@ protoOf(Game).w2m = function (target, n) {
               var index_0 = inductionVariable_0;
               inductionVariable_0 = inductionVariable_0 + 1 | 0;
               // Inline function 'com.mtgtrader.data.Game.minus.<anonymous>.<anonymous>.<anonymous>' call
-              this.t2k(tmp2_safe_receiver.a2e_1, tmp2_safe_receiver);
+              this.w2k(tmp2_safe_receiver.b2e_1, tmp2_safe_receiver);
             }
              while (inductionVariable_0 < times_0);
         }
-        this.r2k(tmp0_safe_receiver.g27_1, 3);
+        this.u2k(tmp0_safe_receiver.g27_1, 3);
         if (tmp0_safe_receiver.i27_1) {
           if (!(target == null)) {
-            this.c2k(1);
+            this.f2k(1);
           } else {
-            this.k2k(1, 3);
+            this.n2k(1, 3);
           }
         }
       }
     }
   }
-  this.j2k(n);
+  this.m2k(n);
   if (!(target == null) && this.x2b_1.u(target)) {
     // Inline function 'kotlin.repeat' call
     // Inline function 'kotlin.contracts.contract' call
@@ -22261,12 +22306,12 @@ protoOf(Game).w2m = function (target, n) {
       }
        while (inductionVariable_1 < n);
     if (target.j2a_1 && (target.m2b_1 + target.o2a_1 | 0) <= 0) {
-      this.u2m(target);
+      this.l2e(target);
     }
   }
-  this.r2d_1 = this.r2d_1 - 1 | 0;
+  this.s2d_1 = this.s2d_1 - 1 | 0;
 };
-protoOf(Game).u2m = function (e) {
+protoOf(Game).l2e = function (e) {
   this.x2b_1.g2(e);
   var tmp0_safe_receiver = e.w2a_1;
   if (tmp0_safe_receiver == null)
@@ -22300,9 +22345,9 @@ protoOf(Game).u2m = function (e) {
       this.x2b_1.g2(element_0);
     }
   }
-  this.v2l(e, e.m2a_1.u('Artifact'));
+  this.x2l(e, e.m2a_1.u('Artifact'));
 };
-protoOf(Game).m2n = function () {
+protoOf(Game).n2n = function () {
   var tmp$ret$0;
   $l$block_0: {
     // Inline function 'kotlin.collections.any' call
@@ -22347,8 +22392,8 @@ protoOf(Game).m2n = function () {
   }
   return tmp$ret$0;
 };
-protoOf(Game).i2n = function (n, may) {
-  if (may && !this.m2n())
+protoOf(Game).j2n = function (n, may) {
+  if (may && !this.n2n())
     return null;
   var tmp$ret$3;
   $l$block_0: {
@@ -22492,21 +22537,21 @@ protoOf(Game).i2n = function (n, may) {
   }
   return tmp_0;
 };
-protoOf(Game).j2n = function (n) {
-  if (this.k2n()) {
-    this.w2m(null, n);
+protoOf(Game).k2n = function (n) {
+  if (this.l2n()) {
+    this.x2m(null, n);
   } else {
-    var tmp0_safe_receiver = this.i2n(n, true);
+    var tmp0_safe_receiver = this.j2n(n, true);
     if (tmp0_safe_receiver == null)
       null;
     else {
       // Inline function 'kotlin.let' call
       // Inline function 'kotlin.contracts.contract' call
-      this.w2m(tmp0_safe_receiver, n);
+      this.x2m(tmp0_safe_receiver, n);
     }
   }
 };
-protoOf(Game).l2n = function (n) {
+protoOf(Game).m2n = function (n) {
   var tmp$ret$1;
   $l$block: {
     // Inline function 'kotlin.collections.firstOrNull' call
@@ -22514,7 +22559,7 @@ protoOf(Game).l2n = function (n) {
     while (tmp0_iterator.n()) {
       var element = tmp0_iterator.o();
       // Inline function 'com.mtgtrader.data.Game.amass.<anonymous>' call
-      if (element.j2a_1 && element.i2e('army')) {
+      if (element.j2a_1 && element.j2e('army')) {
         tmp$ret$1 = element;
         break $l$block;
       }
@@ -22522,10 +22567,10 @@ protoOf(Game).l2n = function (n) {
     tmp$ret$1 = null;
   }
   var tmp0_elvis_lhs = tmp$ret$1;
-  var army = tmp0_elvis_lhs == null ? this.t2k(0, new TokenKind(0, Companion_getInstance_6().j29_1, setOf(['Zombie', 'Army']), VOID, VOID, VOID, 0)) : tmp0_elvis_lhs;
-  this.e2k(army, n);
+  var army = tmp0_elvis_lhs == null ? this.w2k(0, new TokenKind(0, Companion_getInstance_6().j29_1, setOf(['Zombie', 'Army']), VOID, VOID, VOID, 0)) : tmp0_elvis_lhs;
+  this.h2k(army, n);
 };
-protoOf(Game).n2n = function (e) {
+protoOf(Game).o2n = function (e) {
   var tmp = coerceAtLeast(e.i2a_1 + e.o2a_1 | 0, 0) + imul(2, e.u2a_1.p()) | 0;
   var tmp0_safe_receiver = e.g2a_1;
   var tmp_0;
@@ -22612,7 +22657,7 @@ protoOf(Game).n2n = function (e) {
   var tmp1_elvis_lhs = tmp_0;
   return tmp + (tmp1_elvis_lhs == null ? 0 : tmp1_elvis_lhs) | 0;
 };
-protoOf(Game).y2d = function (e, each) {
+protoOf(Game).z2d = function (e, each) {
   // Inline function 'kotlin.collections.sumOf' call
   var sum = 0;
   var tmp0_iterator = this.x2b_1.m();
@@ -22633,8 +22678,8 @@ protoOf(Game).y2d = function (e, each) {
         var element_0 = tmp0_iterator_0.o();
         var tmp_1 = sum_0;
         // Inline function 'com.mtgtrader.data.Game.deathDrains.<anonymous>.<anonymous>' call
-        var fires = !(element === e && element_0.u2g_1 && !element_0.t2g_1) && !(element_0.v2g_1 && e.y2a_1) && (element_0.w2g_1 == null || e.i2e(element_0.w2g_1));
-        sum_0 = tmp_1 + (!fires ? 0 : each == null ? imul(2, element_0.s2g_1) : element_0.q2g_1 === each ? element_0.r2g_1 : 0) | 0;
+        var fires = !(element === e && element_0.x2g_1 && !element_0.w2g_1) && !(element_0.y2g_1 && e.y2a_1) && (element_0.z2g_1 == null || e.j2e(element_0.z2g_1));
+        sum_0 = tmp_1 + (!fires ? 0 : each == null ? imul(2, element_0.v2g_1) : element_0.t2g_1 === each ? element_0.u2g_1 : 0) | 0;
       }
       tmp_0 = sum_0;
     }
@@ -22643,7 +22688,7 @@ protoOf(Game).y2d = function (e, each) {
   }
   return sum;
 };
-protoOf(Game).o2n = function () {
+protoOf(Game).p2n = function () {
   // Inline function 'kotlin.repeat' call
   // Inline function 'kotlin.contracts.contract' call
   var inductionVariable = 0;
@@ -22707,7 +22752,7 @@ protoOf(Game).o2n = function () {
       var candidates = destination;
       if (candidates.r())
         return Unit_instance;
-      var outletWorth = ((imul(2, a.i1u_1) + a.o1u_1 | 0) + a.d1w_1 | 0) + (a.b1x_1 > 0 && this.u2b_1.r2j_1 ? 3 : 0) | 0;
+      var outletWorth = ((imul(2, a.i1u_1) + a.o1u_1 | 0) + a.d1w_1 | 0) + (a.b1x_1 > 0 && this.u2b_1.u2j_1 ? 3 : 0) | 0;
       // Inline function 'kotlin.collections.sumOf' call
       var sum = 0;
       var tmp0_iterator_1 = candidates.m();
@@ -22715,7 +22760,7 @@ protoOf(Game).o2n = function () {
         var element_2 = tmp0_iterator_1.o();
         var tmp_0 = sum;
         // Inline function 'com.mtgtrader.data.Game.sacrificeForDeaths.<anonymous>.<anonymous>' call
-        sum = tmp_0 + this.y2d(element_2, true) | 0;
+        sum = tmp_0 + this.z2d(element_2, true) | 0;
       }
       var tmp_1 = sum;
       // Inline function 'kotlin.collections.filter' call
@@ -22744,7 +22789,7 @@ protoOf(Game).o2n = function () {
         while (tmp0_iterator_2.n()) {
           var item = tmp0_iterator_2.o();
           // Inline function 'com.mtgtrader.data.Game.sacrificeForDeaths.<anonymous>.<anonymous>' call
-          var tmp$ret$12 = to(item, sacrificeForDeaths$_anonymous_$deathWorth_n263ku(alive, this, outletWorth, item) - this.n2n(item) | 0);
+          var tmp$ret$12 = to(item, sacrificeForDeaths$_anonymous_$deathWorth_n263ku(alive, this, outletWorth, item) - this.o2n(item) | 0);
           destination_1.h(tmp$ret$12);
         }
         var iterator = destination_1.m();
@@ -22783,12 +22828,12 @@ protoOf(Game).o2n = function () {
       var gain = _destruct__k2r9zo.de();
       if (gain <= 0 && !finish)
         return Unit_instance;
-      this.u2m(pick);
-      this.f2k(a, outlet);
+      this.l2e(pick);
+      this.i2k(a, outlet);
     }
      while (inductionVariable < 30);
 };
-protoOf(Game).p2n = function (x) {
+protoOf(Game).q2n = function (x) {
   if (x <= 0 || this.b2d_1 > 6)
     return Unit_instance;
   // Inline function 'kotlin.comparisons.minOf' call
@@ -22810,7 +22855,7 @@ protoOf(Game).p2n = function (x) {
         inductionVariable = inductionVariable + 1 | 0;
         // Inline function 'com.mtgtrader.data.Game.sunbird.<anonymous>' call
         var it = element;
-        if (!this.q2b_1.q(it).j2e() && this.q2b_1.q(it).z1x_1 <= x && useful(WinOddsCalc_getInstance(), this.q2b_1.q(it), this.l2c_1, this.m2c_1, this.r2c_1)) {
+        if (!this.q2b_1.q(it).m2e() && this.q2b_1.q(it).z1x_1 <= x && useful(WinOddsCalc_getInstance(), this.q2b_1.q(it), this.l2c_1, this.m2c_1, this.r2c_1)) {
           destination.h(element);
         }
       }
@@ -22897,12 +22942,12 @@ protoOf(Game).p2n = function (x) {
     this.b2d_1 = this.b2d_1 + 1 | 0;
     // Inline function 'kotlin.let' call
     // Inline function 'kotlin.contracts.contract' call
-    var it_1 = this.j2l(hit);
+    var it_1 = this.l2l(hit);
     this.u2c_1 = this.u2c_1 + it_1 | 0;
     this.b2d_1 = this.b2d_1 - 1 | 0;
   }
 };
-protoOf(Game).q2n = function () {
+protoOf(Game).r2n = function () {
   // Inline function 'kotlin.collections.map' call
   // Inline function 'kotlin.collections.filter' call
   // Inline function 'kotlin.collections.filterTo' call
@@ -22912,7 +22957,7 @@ protoOf(Game).q2n = function () {
   while (tmp0_iterator.n()) {
     var element = tmp0_iterator.o();
     // Inline function 'com.mtgtrader.data.Game.landNames.<anonymous>' call
-    if (element.i2e('land')) {
+    if (element.j2e('land')) {
       destination.h(element);
     }
   }
@@ -22929,7 +22974,7 @@ protoOf(Game).q2n = function () {
       var tmp_0 = ManaOddsCalc_getInstance();
       // Inline function 'kotlin.collections.orEmpty' call
       var tmp2_safe_receiver = item.w2a_1;
-      var tmp0_elvis_lhs = tmp2_safe_receiver == null ? null : tmp2_safe_receiver.t2h_1;
+      var tmp0_elvis_lhs = tmp2_safe_receiver == null ? null : tmp2_safe_receiver.w2h_1;
       var tmp$ret$3 = tmp0_elvis_lhs == null ? emptySet() : tmp0_elvis_lhs;
       tmp = firstOrNull_0(tmp_0.g1p(tmp$ret$3));
     } else {
@@ -22941,26 +22986,26 @@ protoOf(Game).q2n = function () {
   }
   return toSet(destination_0).p();
 };
-protoOf(Game).a2n = function () {
+protoOf(Game).b2n = function () {
   if (this.d2c_1 >= this.q2b_1.p())
     return Unit_instance;
   var top = this.q2b_1.q(this.d2c_1);
-  if (top.j2e()) {
+  if (top.m2e()) {
     this.q2b_1.j2(this.d2c_1);
-    this.n2m(top, true);
-  } else if (this.b2d_1 <= 6 && top.z1x_1 <= this.q2n()) {
+    this.p2m(top, true);
+  } else if (this.b2d_1 <= 6 && top.z1x_1 <= this.r2n()) {
     this.q2b_1.j2(this.d2c_1);
     this.b2d_1 = this.b2d_1 + 1 | 0;
     // Inline function 'kotlin.let' call
     // Inline function 'kotlin.contracts.contract' call
-    var it = this.j2l(top);
+    var it = this.l2l(top);
     this.u2c_1 = this.u2c_1 + it | 0;
     this.b2d_1 = this.b2d_1 - 1 | 0;
   } else {
-    this.c2k(1);
+    this.f2k(1);
   }
 };
-protoOf(Game).b2n = function (n) {
+protoOf(Game).c2n = function (n) {
   // Inline function 'kotlin.comparisons.minOf' call
   var a = this.d2c_1 + n | 0;
   var b = this.q2b_1.p();
@@ -22977,7 +23022,7 @@ protoOf(Game).b2n = function (n) {
         inductionVariable = inductionVariable + 1 | 0;
         // Inline function 'com.mtgtrader.data.Game.digLand.<anonymous>' call
         var it = element;
-        if (this.q2b_1.q(it).j2e()) {
+        if (this.q2b_1.q(it).m2e()) {
           tmp$ret$2 = element;
           break $l$block;
         }
@@ -22987,12 +23032,12 @@ protoOf(Game).b2n = function (n) {
   }
   var i = tmp$ret$2;
   if (i == null) {
-    this.c2k(1);
+    this.f2k(1);
   } else {
-    this.n2m(this.q2b_1.j2(i), true);
+    this.p2m(this.q2b_1.j2(i), true);
   }
 };
-protoOf(Game).r2n = function (r) {
+protoOf(Game).s2n = function (r) {
   var tmp;
   if (r.p27_1) {
     var tmp_0 = first(r.r26_1).ae_1;
@@ -23016,7 +23061,7 @@ protoOf(Game).r2n = function (r) {
   }
   return tmp;
 };
-protoOf(Game).b2m = function () {
+protoOf(Game).d2m = function () {
   var tmp$ret$0;
   $l$block: {
     // Inline function 'kotlin.collections.count' call
@@ -23105,7 +23150,7 @@ protoOf(Game).b2m = function () {
   }
   return tmp_2 + imul(6, tmp$ret$4) | 0;
 };
-protoOf(Game).s2n = function (c, x) {
+protoOf(Game).t2n = function (c, x) {
   var tmp0_elvis_lhs = c.y26_1;
   var tmp;
   if (tmp0_elvis_lhs == null) {
@@ -23156,11 +23201,11 @@ protoOf(Game).s2n = function (c, x) {
     }
     // Inline function 'com.mtgtrader.data.Game.xCreatureTarget.<anonymous>' call
     var it_0 = maxElem;
-    var maxValue = this.l2f(it_0);
+    var maxValue = this.o2f(it_0);
     do {
       var e = iterator.o();
       // Inline function 'com.mtgtrader.data.Game.xCreatureTarget.<anonymous>' call
-      var v = this.l2f(e);
+      var v = this.o2f(e);
       if (compareTo(maxValue, v) < 0) {
         maxElem = e;
         maxValue = v;
@@ -23171,7 +23216,7 @@ protoOf(Game).s2n = function (c, x) {
   }
   return tmp$ret$6;
 };
-protoOf(Game).d2n = function (done) {
+protoOf(Game).e2n = function (done) {
   var tmp$ret$3;
   $l$block_0: {
     // Inline function 'kotlin.collections.maxByOrNull' call
@@ -23199,11 +23244,11 @@ protoOf(Game).d2n = function (done) {
     }
     // Inline function 'com.mtgtrader.data.Game.flickerBest.<anonymous>' call
     var it = maxElem;
-    var maxValue = this.y2l(ensureNotNull(it.g2a_1));
+    var maxValue = this.a2m(ensureNotNull(it.g2a_1));
     do {
       var e = iterator.o();
       // Inline function 'com.mtgtrader.data.Game.flickerBest.<anonymous>' call
-      var v = this.y2l(ensureNotNull(e.g2a_1));
+      var v = this.a2m(ensureNotNull(e.g2a_1));
       if (compareTo(maxValue, v) < 0) {
         maxElem = e;
         maxValue = v;
@@ -23221,7 +23266,7 @@ protoOf(Game).d2n = function (done) {
     // Inline function 'kotlin.contracts.contract' call
     var tmp_0;
     // Inline function 'com.mtgtrader.data.Game.flickerBest.<anonymous>' call
-    if (this.y2l(ensureNotNull(tmp0_safe_receiver.g2a_1)) > 0) {
+    if (this.a2m(ensureNotNull(tmp0_safe_receiver.g2a_1)) > 0) {
       tmp_0 = tmp0_safe_receiver;
     } else {
       tmp_0 = null;
@@ -23272,13 +23317,13 @@ protoOf(Game).d2n = function (done) {
   // Inline function 'kotlin.collections.plusAssign' call
   var element_2 = ensureNotNull(e_0.g2a_1);
   done.h(element_2);
-  this.g2l(ensureNotNull(e_0.g2a_1), true);
+  this.k2e(ensureNotNull(e_0.g2a_1), true);
 };
-protoOf(Game).t2n = function (c) {
-  var tmp = this.y2l(c) + (c.x1x_1.v1g_1.equals(Kind_ROCK_getInstance()) ? imul(2, c.x1x_1.z1g_1) : 0) | 0;
+protoOf(Game).u2n = function (c) {
+  var tmp = this.a2m(c) + (c.x1x_1.v1g_1.equals(Kind_ROCK_getInstance()) ? imul(2, c.x1x_1.z1g_1) : 0) | 0;
   var tmp_0;
   var tmp_1;
-  if (c.z2g()) {
+  if (c.c2h()) {
     tmp_1 = true;
   } else {
     // Inline function 'kotlin.collections.isNotEmpty' call
@@ -23291,7 +23336,7 @@ protoOf(Game).t2n = function (c) {
   }
   return (tmp + tmp_0 | 0) + 1 | 0;
 };
-protoOf(Game).g2n = function () {
+protoOf(Game).h2n = function () {
   var tmp$ret$3;
   $l$block_0: {
     // Inline function 'kotlin.collections.maxByOrNull' call
@@ -23303,7 +23348,7 @@ protoOf(Game).g2n = function () {
     while (tmp0_iterator.n()) {
       var element = tmp0_iterator.o();
       // Inline function 'com.mtgtrader.data.Game.copyArtifact.<anonymous>' call
-      if (!(element.g2a_1 == null) && element.i2e('artifact') && !element.i2e('land') && !element.g2a_1.w1y_1 && !element.g2a_1.f21_1) {
+      if (!(element.g2a_1 == null) && element.j2e('artifact') && !element.j2e('land') && !element.g2a_1.w1y_1 && !element.g2a_1.f21_1) {
         destination.h(element);
       }
     }
@@ -23319,11 +23364,11 @@ protoOf(Game).g2n = function () {
     }
     // Inline function 'com.mtgtrader.data.Game.copyArtifact.<anonymous>' call
     var it = maxElem;
-    var maxValue = this.t2n(ensureNotNull(it.g2a_1));
+    var maxValue = this.u2n(ensureNotNull(it.g2a_1));
     do {
       var e = iterator.o();
       // Inline function 'com.mtgtrader.data.Game.copyArtifact.<anonymous>' call
-      var v = this.t2n(ensureNotNull(e.g2a_1));
+      var v = this.u2n(ensureNotNull(e.g2a_1));
       if (compareTo(maxValue, v) < 0) {
         maxElem = e;
         maxValue = v;
@@ -23334,17 +23379,17 @@ protoOf(Game).g2n = function () {
   }
   var e_0 = tmp$ret$3;
   if (e_0 == null) {
-    this.t2k(1, new TokenKind(1, setOf(['Artifact', 'Creature']), setOf_0('Soldier')));
+    this.w2k(1, new TokenKind(1, setOf(['Artifact', 'Creature']), setOf_0('Soldier')));
     return Unit_instance;
   }
   // Inline function 'kotlin.also' call
-  var this_1 = this.g2l(ensureNotNull(e_0.g2a_1), true, true);
+  var this_1 = this.k2e(ensureNotNull(e_0.g2a_1), true, true);
   // Inline function 'kotlin.contracts.contract' call
   // Inline function 'com.mtgtrader.data.Game.copyArtifact.<anonymous>' call
   this_1.j2a_1 = true;
   this_1.i2a_1 = 1;
 };
-protoOf(Game).h2n = function () {
+protoOf(Game).i2n = function () {
   var tmp$ret$3;
   $l$block_0: {
     // Inline function 'kotlin.collections.maxByOrNull' call
@@ -23380,10 +23425,10 @@ protoOf(Game).h2n = function () {
       // Inline function 'kotlin.let' call
       // Inline function 'kotlin.contracts.contract' call
       // Inline function 'com.mtgtrader.data.Game.populate.<anonymous>.<anonymous>' call
-      tmp = this.l2f(tmp0_safe_receiver);
+      tmp = this.o2f(tmp0_safe_receiver);
     }
     var tmp1_elvis_lhs = tmp;
-    var maxValue = (tmp1_elvis_lhs == null ? 0 : tmp1_elvis_lhs) + this.m2f(it).ae_1 | 0;
+    var maxValue = (tmp1_elvis_lhs == null ? 0 : tmp1_elvis_lhs) + this.p2f(it).ae_1 | 0;
     do {
       var e = iterator.o();
       // Inline function 'com.mtgtrader.data.Game.populate.<anonymous>' call
@@ -23395,10 +23440,10 @@ protoOf(Game).h2n = function () {
         // Inline function 'kotlin.let' call
         // Inline function 'kotlin.contracts.contract' call
         // Inline function 'com.mtgtrader.data.Game.populate.<anonymous>.<anonymous>' call
-        tmp_0 = this.l2f(tmp0_safe_receiver_0);
+        tmp_0 = this.o2f(tmp0_safe_receiver_0);
       }
       var tmp1_elvis_lhs_0 = tmp_0;
-      var v = (tmp1_elvis_lhs_0 == null ? 0 : tmp1_elvis_lhs_0) + this.m2f(e).ae_1 | 0;
+      var v = (tmp1_elvis_lhs_0 == null ? 0 : tmp1_elvis_lhs_0) + this.p2f(e).ae_1 | 0;
       if (compareTo(maxValue, v) < 0) {
         maxElem = e;
         maxValue = v;
@@ -23416,11 +23461,11 @@ protoOf(Game).h2n = function () {
   }
   var e_0 = tmp_1;
   if (!(e_0.g2a_1 == null))
-    this.g2l(e_0.g2a_1, true, true);
+    this.k2e(e_0.g2a_1, true, true);
   else
-    this.t2k(e_0.i2a_1, new TokenKind(e_0.i2a_1, e_0.m2a_1, e_0.n2a_1, e_0.c2b_1, e_0.d2b_1));
+    this.w2k(e_0.i2a_1, new TokenKind(e_0.i2a_1, e_0.m2a_1, e_0.n2a_1, e_0.c2b_1, e_0.d2b_1));
 };
-protoOf(Game).e2n = function () {
+protoOf(Game).f2n = function () {
   var tmp$ret$3;
   $l$block_0: {
     // Inline function 'kotlin.collections.maxByOrNull' call
@@ -23448,11 +23493,11 @@ protoOf(Game).e2n = function () {
     }
     // Inline function 'com.mtgtrader.data.Game.copyBest.<anonymous>' call
     var it = maxElem;
-    var maxValue = this.l2f(ensureNotNull(it.g2a_1)) - (it.g2a_1.f21_1 ? 4 : 0) | 0;
+    var maxValue = this.o2f(ensureNotNull(it.g2a_1)) - (it.g2a_1.f21_1 ? 4 : 0) | 0;
     do {
       var e = iterator.o();
       // Inline function 'com.mtgtrader.data.Game.copyBest.<anonymous>' call
-      var v = this.l2f(ensureNotNull(e.g2a_1)) - (e.g2a_1.f21_1 ? 4 : 0) | 0;
+      var v = this.o2f(ensureNotNull(e.g2a_1)) - (e.g2a_1.f21_1 ? 4 : 0) | 0;
       if (compareTo(maxValue, v) < 0) {
         maxElem = e;
         maxValue = v;
@@ -23469,9 +23514,9 @@ protoOf(Game).e2n = function () {
     tmp = tmp0_elvis_lhs;
   }
   var e_0 = tmp;
-  this.g2l(ensureNotNull(e_0.g2a_1), true, true);
+  this.k2e(ensureNotNull(e_0.g2a_1), true, true);
 };
-protoOf(Game).f2n = function () {
+protoOf(Game).g2n = function () {
   var tmp$ret$3;
   $l$block_0: {
     // Inline function 'kotlin.collections.maxByOrNull' call
@@ -23499,11 +23544,11 @@ protoOf(Game).f2n = function () {
     }
     // Inline function 'com.mtgtrader.data.Game.sawInHalf.<anonymous>' call
     var it = maxElem;
-    var maxValue = this.y2l(ensureNotNull(it.g2a_1));
+    var maxValue = this.a2m(ensureNotNull(it.g2a_1));
     do {
       var e = iterator.o();
       // Inline function 'com.mtgtrader.data.Game.sawInHalf.<anonymous>' call
-      var v = this.y2l(ensureNotNull(e.g2a_1));
+      var v = this.a2m(ensureNotNull(e.g2a_1));
       if (compareTo(maxValue, v) < 0) {
         maxElem = e;
         maxValue = v;
@@ -23521,13 +23566,13 @@ protoOf(Game).f2n = function () {
   }
   var e_0 = tmp;
   var card = ensureNotNull(e_0.g2a_1);
-  if (this.y2l(card) < 3)
+  if (this.a2m(card) < 3)
     return Unit_instance;
-  this.u2m(e_0);
-  this.g2l(card, true, true);
-  this.g2l(card, true, true);
+  this.l2e(e_0);
+  this.k2e(card, true, true);
+  this.k2e(card, true, true);
 };
-protoOf(Game).c2n = function (colours, tapped) {
+protoOf(Game).d2n = function (colours, tapped) {
   var tmp = ManaOddsCalc_getInstance();
   // Inline function 'kotlin.collections.map' call
   var this_0 = this.w2b_1;
@@ -23537,7 +23582,7 @@ protoOf(Game).c2n = function (colours, tapped) {
   while (tmp0_iterator.n()) {
     var item = tmp0_iterator.o();
     // Inline function 'com.mtgtrader.data.Game.rampLand.<anonymous>' call
-    var tmp$ret$0 = item.t2h_1;
+    var tmp$ret$0 = item.w2h_1;
     destination.h(tmp$ret$0);
   }
   var tmp_0 = tmp.h1p(colours, destination);
@@ -23591,41 +23636,49 @@ protoOf(Game).c2n = function (colours, tapped) {
   var e = this_2;
   // Inline function 'kotlin.collections.plusAssign' call
   this.x2b_1.h(e);
-  this.d2l(e);
+  this.g2l(e);
 };
-protoOf(Game).u2n = function (c, free, x, fromGraveyard, copy) {
+protoOf(Game).v2n = function (c, free, x, fromGraveyard, copy) {
   var fromHand = !copy && !fromGraveyard && !this.v2b_1.u(c) && this.p2b_1.u(c);
-  if (!copy && !this.v2b_1.g2(c))
+  var fromCommand = !copy && this.v2b_1.g2(c);
+  if (fromCommand && this.r2b_1.u(c)) {
+    // Inline function 'kotlin.collections.set' call
+    var this_0 = this.c2d_1;
+    var tmp0_elvis_lhs = this.c2d_1.c2(c);
+    var value = (tmp0_elvis_lhs == null ? 0 : tmp0_elvis_lhs) + 1 | 0;
+    this_0.k2(c, value);
+  }
+  if (!copy && !fromCommand)
     if (!this.p2b_1.g2(c) && fromGraveyard) {
-      this.f2m(listOf_0(c));
+      this.h2m(listOf_0(c));
     }
-  this.w2d_1 = this.w2d_1 + (c.s26_1 + c.t26_1 | 0) | 0;
+  this.x2d_1 = this.x2d_1 + (c.s26_1 + c.t26_1 | 0) | 0;
   if (!free) {
     var _iterator__ex2g4s = this.x2b_1.m();
     while (_iterator__ex2g4s.n()) {
       var b = _iterator__ex2g4s.o();
-      var tmp0_safe_receiver = b.g2a_1;
-      var tmp1_safe_receiver = tmp0_safe_receiver == null ? null : tmp0_safe_receiver.u1y_1;
-      if (tmp1_safe_receiver == null)
+      var tmp1_safe_receiver = b.g2a_1;
+      var tmp2_safe_receiver = tmp1_safe_receiver == null ? null : tmp1_safe_receiver.u1y_1;
+      if (tmp2_safe_receiver == null)
         null;
       else {
         // Inline function 'kotlin.collections.forEach' call
-        var tmp0_iterator = tmp1_safe_receiver.m();
+        var tmp0_iterator = tmp2_safe_receiver.m();
         while (tmp0_iterator.n()) {
           var element = tmp0_iterator.o();
           $l$block_0: {
             // Inline function 'com.mtgtrader.data.Game.cast.<anonymous>' call
-            if (element.u2f_1 && this.f2c_1 > 0) {
+            if (element.x2f_1 && this.f2c_1 > 0) {
               break $l$block_0;
             }
-            if (element.v2f_1.equals(Filter_CREATURE_getInstance()) && !c.c1y_1 || (element.v2f_1.equals(Filter_NONCREATURE_getInstance()) && c.c1y_1)) {
+            if (element.y2f_1.equals(Filter_CREATURE_getInstance()) && !c.c1y_1 || (element.y2f_1.equals(Filter_NONCREATURE_getInstance()) && c.c1y_1)) {
               break $l$block_0;
             }
-            var n = element.x2f_1 === -1 ? c.z1x_1 + x | 0 : element.x2f_1;
-            if (element.w2f_1) {
-              this.r2k(n, 2);
+            var n = element.a2g_1 === -1 ? c.z1x_1 + x | 0 : element.a2g_1;
+            if (element.z2f_1) {
+              this.u2k(n, 2);
             } else {
-              this.k2k(n, 2);
+              this.n2k(n, 2);
             }
           }
         }
@@ -23634,26 +23687,26 @@ protoOf(Game).u2n = function (c, free, x, fromGraveyard, copy) {
   }
   if (!free) {
     this.f2c_1 = this.f2c_1 + 1 | 0;
-    if (this.u2b_1.h2i_1) {
+    if (this.u2b_1.k2i_1) {
       var _iterator__ex2g4s_0 = toList(this.x2b_1).m();
       while (_iterator__ex2g4s_0.n()) {
         var b_0 = _iterator__ex2g4s_0.o();
-        var tmp2_safe_receiver = b_0.g2a_1;
-        if (tmp2_safe_receiver == null)
+        var tmp3_safe_receiver = b_0.g2a_1;
+        if (tmp3_safe_receiver == null)
           null;
         else {
           // Inline function 'kotlin.let' call
           // Inline function 'kotlin.contracts.contract' call
-          if (this.f2c_1 === 2 && tmp2_safe_receiver.o24_1.a29()) {
-            this.f2k(tmp2_safe_receiver.o24_1, b_0);
+          if (this.f2c_1 === 2 && tmp3_safe_receiver.o24_1.a29()) {
+            this.i2k(tmp3_safe_receiver.o24_1, b_0);
           }
-          var _iterator__ex2g4s_1 = tmp2_safe_receiver.p24_1.m();
+          var _iterator__ex2g4s_1 = tmp3_safe_receiver.p24_1.m();
           while (_iterator__ex2g4s_1.n()) {
             var _destruct__k2r9zo = _iterator__ex2g4s_1.o();
             var kind = _destruct__k2r9zo.ce();
             var a = _destruct__k2r9zo.de();
-            if (this.v2n(c, kind) && (!a.m1w_1 || this.i2d_1.h(to(b_0, a)))) {
-              this.f2k(a, b_0);
+            if (this.w2n(c, kind) && (!a.m1w_1 || this.j2d_1.h(to(b_0, a)))) {
+              this.i2k(a, b_0);
             }
           }
         }
@@ -23662,14 +23715,14 @@ protoOf(Game).u2n = function (c, free, x, fromGraveyard, copy) {
     var tmp = c.a26_1;
     var tmp_0;
     var tmp_1;
-    if (this.u2b_1.k2j_1 && this.f2c_1 === 1) {
+    if (this.u2b_1.n2j_1 && this.f2c_1 === 1) {
       var tmp$ret$2;
       $l$block_2: {
         // Inline function 'kotlin.collections.any' call
-        var this_0 = this.x2b_1;
+        var this_1 = this.x2b_1;
         var tmp_2;
-        if (isInterface(this_0, Collection)) {
-          tmp_2 = this_0.r();
+        if (isInterface(this_1, Collection)) {
+          tmp_2 = this_1.r();
         } else {
           tmp_2 = false;
         }
@@ -23677,12 +23730,12 @@ protoOf(Game).u2n = function (c, free, x, fromGraveyard, copy) {
           tmp$ret$2 = false;
           break $l$block_2;
         }
-        var tmp0_iterator_0 = this_0.m();
+        var tmp0_iterator_0 = this_1.m();
         while (tmp0_iterator_0.n()) {
           var element_0 = tmp0_iterator_0.o();
           // Inline function 'com.mtgtrader.data.Game.cast.<anonymous>' call
-          var tmp0_safe_receiver_0 = element_0.g2a_1;
-          if ((tmp0_safe_receiver_0 == null ? null : tmp0_safe_receiver_0.b26_1) === true) {
+          var tmp0_safe_receiver = element_0.g2a_1;
+          if ((tmp0_safe_receiver == null ? null : tmp0_safe_receiver.b26_1) === true) {
             tmp$ret$2 = true;
             break $l$block_2;
           }
@@ -23699,13 +23752,13 @@ protoOf(Game).u2n = function (c, free, x, fromGraveyard, copy) {
       tmp_0 = 0;
     }
     var cascades = tmp + tmp_0 | 0;
-    if (cascades > 0 && this.u2b_1.k2j_1) {
+    if (cascades > 0 && this.u2b_1.n2j_1) {
       // Inline function 'kotlin.takeIf' call
       // Inline function 'kotlin.collections.filter' call
       // Inline function 'kotlin.collections.filterTo' call
-      var this_1 = this.s2c_1;
+      var this_2 = this.s2c_1;
       var destination = ArrayList_init_$Create$();
-      var tmp0_iterator_1 = this_1.m();
+      var tmp0_iterator_1 = this_2.m();
       while (tmp0_iterator_1.n()) {
         var element_1 = tmp0_iterator_1.o();
         // Inline function 'com.mtgtrader.data.Game.cast.<anonymous>' call
@@ -23722,18 +23775,18 @@ protoOf(Game).u2n = function (c, free, x, fromGraveyard, copy) {
       } else {
         tmp_3 = null;
       }
-      var tmp3_safe_receiver = tmp_3;
-      if (tmp3_safe_receiver == null)
+      var tmp4_safe_receiver = tmp_3;
+      if (tmp4_safe_receiver == null)
         null;
       else {
         // Inline function 'kotlin.let' call
         // Inline function 'kotlin.contracts.contract' call
-        this.f2m(tmp3_safe_receiver);
-        var this_2 = this.p2b_1;
-        addAll(this_2, tmp3_safe_receiver);
+        this.h2m(tmp4_safe_receiver);
+        var this_3 = this.p2b_1;
+        addAll(this_3, tmp4_safe_receiver);
       }
     }
-    if (this.u2b_1.k2j_1 && c.c1y_1) {
+    if (this.u2b_1.n2j_1 && c.c1y_1) {
       var _iterator__ex2g4s_2 = toList(this.x2b_1).m();
       while (_iterator__ex2g4s_2.n()) {
         var b_1 = _iterator__ex2g4s_2.o();
@@ -23746,7 +23799,7 @@ protoOf(Game).u2n = function (c, free, x, fromGraveyard, copy) {
           tmp_4 = false;
         }
         if (tmp_4) {
-          this.w2n(c.z1x_1 + x | 0);
+          this.x2n(c.z1x_1 + x | 0);
         }
       }
     }
@@ -23758,18 +23811,18 @@ protoOf(Game).u2n = function (c, free, x, fromGraveyard, copy) {
         var index = inductionVariable;
         inductionVariable = inductionVariable + 1 | 0;
         // Inline function 'com.mtgtrader.data.Game.cast.<anonymous>' call
-        this.w2n((c.z1x_1 + x | 0) - 1 | 0);
+        this.x2n((c.z1x_1 + x | 0) - 1 | 0);
       }
        while (inductionVariable < cascades);
-    if (this.u2b_1.t2j_1 && fromHand) {
+    if (this.u2b_1.w2j_1 && fromHand) {
       // Inline function 'kotlin.repeat' call
       var tmp$ret$11;
       $l$block_3: {
         // Inline function 'kotlin.collections.count' call
-        var this_3 = this.x2b_1;
+        var this_4 = this.x2b_1;
         var tmp_5;
-        if (isInterface(this_3, Collection)) {
-          tmp_5 = this_3.r();
+        if (isInterface(this_4, Collection)) {
+          tmp_5 = this_4.r();
         } else {
           tmp_5 = false;
         }
@@ -23778,12 +23831,12 @@ protoOf(Game).u2n = function (c, free, x, fromGraveyard, copy) {
           break $l$block_3;
         }
         var count = 0;
-        var tmp0_iterator_2 = this_3.m();
+        var tmp0_iterator_2 = this_4.m();
         while (tmp0_iterator_2.n()) {
           var element_2 = tmp0_iterator_2.o();
           // Inline function 'com.mtgtrader.data.Game.cast.<anonymous>' call
-          var tmp0_safe_receiver_1 = element_2.g2a_1;
-          if ((tmp0_safe_receiver_1 == null ? null : tmp0_safe_receiver_1.n27_1) === true) {
+          var tmp0_safe_receiver_0 = element_2.g2a_1;
+          if ((tmp0_safe_receiver_0 == null ? null : tmp0_safe_receiver_0.n27_1) === true) {
             count = count + 1 | 0;
             checkCountOverflow(count);
           }
@@ -23798,16 +23851,16 @@ protoOf(Game).u2n = function (c, free, x, fromGraveyard, copy) {
           var index_0 = inductionVariable_0;
           inductionVariable_0 = inductionVariable_0 + 1 | 0;
           // Inline function 'com.mtgtrader.data.Game.cast.<anonymous>' call
-          this.p2n(c.z1x_1 + x | 0);
+          this.q2n(c.z1x_1 + x | 0);
         }
          while (inductionVariable_0 < times);
     }
   }
   if (c.o27_1 && !copy) {
-    if (this.s2d_1 && fromHand) {
+    if (this.t2d_1 && fromHand) {
       fill(this.y2b_1, 0);
     } else {
-      this.s2d_1 = true;
+      this.t2d_1 = true;
       // Inline function 'kotlin.comparisons.minOf' call
       var a_0 = this.d2c_1 + 6 | 0;
       var b_2 = this.q2b_1.p();
@@ -23826,7 +23879,7 @@ protoOf(Game).u2n = function (c, free, x, fromGraveyard, copy) {
         var index_1 = inductionVariable_1;
         inductionVariable_1 = inductionVariable_1 + 1 | 0;
         // Inline function 'com.mtgtrader.data.Game.cast.<anonymous>' call
-        this.c2l();
+        this.f2l();
       }
        while (inductionVariable_1 < times_0);
     // Inline function 'kotlin.repeat' call
@@ -23838,11 +23891,11 @@ protoOf(Game).u2n = function (c, free, x, fromGraveyard, copy) {
         var index_2 = inductionVariable_2;
         inductionVariable_2 = inductionVariable_2 + 1 | 0;
         // Inline function 'com.mtgtrader.data.Game.cast.<anonymous>' call
-        this.h2l(WinOddsCalc$Game$wantedGate$ref(this));
+        this.j2l(WinOddsCalc$Game$wantedGate$ref(this));
       }
        while (inductionVariable_2 < times_1);
     if (c.m20_1) {
-      this.h2l(WinOddsCalc$Game$cast$lambda(this));
+      this.j2l(WinOddsCalc$Game$cast$lambda(this));
     }
   }
   if (c.x1x_1.v1g_1.equals(Kind_RAMP_getInstance()) && !(this.p2c_1 && c.k20_1 > 0)) {
@@ -23855,11 +23908,11 @@ protoOf(Game).u2n = function (c, free, x, fromGraveyard, copy) {
         var index_3 = inductionVariable_3;
         inductionVariable_3 = inductionVariable_3 + 1 | 0;
         // Inline function 'com.mtgtrader.data.Game.cast.<anonymous>' call
-        this.c2n(c.x1x_1.w1g_1, c.x1x_1.x1g_1);
+        this.d2n(c.x1x_1.w1g_1, c.x1x_1.x1g_1);
       }
        while (inductionVariable_3 < times_2);
     if (c.x1x_1.a1h_1) {
-      this.h2l(WinOddsCalc$Game$cast$lambda_0);
+      this.j2l(WinOddsCalc$Game$cast$lambda_0);
     }
   }
   if (!c.b1y_1) {
@@ -23871,10 +23924,10 @@ protoOf(Game).u2n = function (c, free, x, fromGraveyard, copy) {
       var tmp$ret$14;
       $l$block_5: {
         // Inline function 'kotlin.collections.any' call
-        var this_4 = this.x2b_1;
+        var this_5 = this.x2b_1;
         var tmp_8;
-        if (isInterface(this_4, Collection)) {
-          tmp_8 = this_4.r();
+        if (isInterface(this_5, Collection)) {
+          tmp_8 = this_5.r();
         } else {
           tmp_8 = false;
         }
@@ -23882,12 +23935,12 @@ protoOf(Game).u2n = function (c, free, x, fromGraveyard, copy) {
           tmp$ret$14 = false;
           break $l$block_5;
         }
-        var tmp0_iterator_3 = this_4.m();
+        var tmp0_iterator_3 = this_5.m();
         while (tmp0_iterator_3.n()) {
           var element_3 = tmp0_iterator_3.o();
           // Inline function 'com.mtgtrader.data.Game.cast.<anonymous>' call
-          var tmp0_safe_receiver_2 = element_3.g2a_1;
-          if ((tmp0_safe_receiver_2 == null ? null : tmp0_safe_receiver_2.e21_1) === true) {
+          var tmp0_safe_receiver_1 = element_3.g2a_1;
+          if ((tmp0_safe_receiver_1 == null ? null : tmp0_safe_receiver_1.e21_1) === true) {
             tmp$ret$14 = true;
             break $l$block_5;
           }
@@ -23912,17 +23965,17 @@ protoOf(Game).u2n = function (c, free, x, fromGraveyard, copy) {
         var index_4 = inductionVariable_4;
         inductionVariable_4 = inductionVariable_4 + 1 | 0;
         // Inline function 'com.mtgtrader.data.Game.cast.<anonymous>' call
-        this.r2k(c.m1y_1, 3);
-        this.k2k(c.o1y_1, 3);
+        this.u2k(c.m1y_1, 3);
+        this.n2k(c.o1y_1, 3);
         if (c.d21_1) {
-          this.r2k(x, 3);
+          this.u2k(x, 3);
         }
       }
        while (inductionVariable_4 < copies);
-    this.c2k(c.s1y_1);
-    var tmp4_safe_receiver = c.z1z_1;
+    this.f2k(c.s1y_1);
+    var tmp5_safe_receiver = c.z1z_1;
     var tmp_9;
-    if (tmp4_safe_receiver == null) {
+    if (tmp5_safe_receiver == null) {
       tmp_9 = null;
     } else {
       // Inline function 'kotlin.takeIf' call
@@ -23930,21 +23983,21 @@ protoOf(Game).u2n = function (c, free, x, fromGraveyard, copy) {
       var tmp_10;
       // Inline function 'com.mtgtrader.data.Game.cast.<anonymous>' call
       if (c.b20_1) {
-        tmp_10 = tmp4_safe_receiver;
+        tmp_10 = tmp5_safe_receiver;
       } else {
         tmp_10 = null;
       }
       tmp_9 = tmp_10;
     }
-    var tmp5_safe_receiver = tmp_9;
-    if (tmp5_safe_receiver == null)
+    var tmp6_safe_receiver = tmp_9;
+    if (tmp6_safe_receiver == null)
       null;
     else {
       // Inline function 'kotlin.let' call
       // Inline function 'kotlin.contracts.contract' call
-      this.x2n(tmp5_safe_receiver, c.a20_1);
+      this.y2n(tmp6_safe_receiver, c.a20_1);
     }
-    this.w2k(c.k1y_1, c.i1y_1, c.d20_1);
+    this.z2k(c.k1y_1, c.i1y_1, c.d20_1);
     if (c.i23_1 > 0) {
       // Inline function 'kotlin.repeat' call
       // Inline function 'kotlin.comparisons.minOf' call
@@ -23956,21 +24009,21 @@ protoOf(Game).u2n = function (c, free, x, fromGraveyard, copy) {
           var index_5 = inductionVariable_5;
           inductionVariable_5 = inductionVariable_5 + 1 | 0;
           // Inline function 'com.mtgtrader.data.Game.cast.<anonymous>' call
-          this.t2k(c.i23_1, c.j23_1);
+          this.w2k(c.i23_1, c.j23_1);
         }
          while (inductionVariable_5 < times_3);
     }
-    this.q2k(c.d24_1);
+    this.t2k(c.d24_1);
     // Inline function 'kotlin.collections.forEach' call
     // Inline function 'kotlin.collections.filter' call
     // Inline function 'kotlin.collections.filterTo' call
-    var this_5 = c.e20_1;
+    var this_6 = c.e20_1;
     var destination_0 = ArrayList_init_$Create$();
-    var tmp0_iterator_4 = this_5.m();
+    var tmp0_iterator_4 = this_6.m();
     while (tmp0_iterator_4.n()) {
       var element_4 = tmp0_iterator_4.o();
       // Inline function 'com.mtgtrader.data.Game.cast.<anonymous>' call
-      if (!element_4.e2g_1) {
+      if (!element_4.h2g_1) {
         destination_0.h(element_4);
       }
     }
@@ -23978,7 +24031,7 @@ protoOf(Game).u2n = function (c, free, x, fromGraveyard, copy) {
     while (tmp0_iterator_5.n()) {
       var element_5 = tmp0_iterator_5.o();
       // Inline function 'com.mtgtrader.data.Game.cast.<anonymous>' call
-      this.b2l(element_5);
+      this.e2l(element_5);
     }
     if (c.f22_1) {
       var tmp_11 = this;
@@ -23986,10 +24039,10 @@ protoOf(Game).u2n = function (c, free, x, fromGraveyard, copy) {
       var tmp$ret$23;
       $l$block_6: {
         // Inline function 'kotlin.collections.count' call
-        var this_6 = this.x2b_1;
+        var this_7 = this.x2b_1;
         var tmp_13;
-        if (isInterface(this_6, Collection)) {
-          tmp_13 = this_6.r();
+        if (isInterface(this_7, Collection)) {
+          tmp_13 = this_7.r();
         } else {
           tmp_13 = false;
         }
@@ -23998,7 +24051,7 @@ protoOf(Game).u2n = function (c, free, x, fromGraveyard, copy) {
           break $l$block_6;
         }
         var count_0 = 0;
-        var tmp0_iterator_6 = this_6.m();
+        var tmp0_iterator_6 = this_7.m();
         while (tmp0_iterator_6.n()) {
           var element_6 = tmp0_iterator_6.o();
           // Inline function 'com.mtgtrader.data.Game.cast.<anonymous>' call
@@ -24031,7 +24084,7 @@ protoOf(Game).u2n = function (c, free, x, fromGraveyard, copy) {
       while (tmp0_iterator_7.n()) {
         var element_7 = tmp0_iterator_7.o();
         // Inline function 'com.mtgtrader.data.Game.cast.<anonymous>' call
-        if (!element_7.j2e()) {
+        if (!element_7.m2e()) {
           destination_1.h(element_7);
         }
       }
@@ -24041,7 +24094,7 @@ protoOf(Game).u2n = function (c, free, x, fromGraveyard, copy) {
         // Inline function 'com.mtgtrader.data.Game.cast.<anonymous>' call
         // Inline function 'kotlin.let' call
         // Inline function 'kotlin.contracts.contract' call
-        var o = this.j2l(element_8);
+        var o = this.l2l(element_8);
         this.u2c_1 = this.u2c_1 + o | 0;
       }
       this.b2d_1 = this.b2d_1 - 1 | 0;
@@ -24052,13 +24105,13 @@ protoOf(Game).u2n = function (c, free, x, fromGraveyard, copy) {
         // Inline function 'kotlin.collections.maxByOrNull' call
         // Inline function 'kotlin.collections.filter' call
         // Inline function 'kotlin.collections.filterTo' call
-        var this_7 = this.x2b_1;
+        var this_8 = this.x2b_1;
         var destination_2 = ArrayList_init_$Create$();
-        var tmp0_iterator_9 = this_7.m();
+        var tmp0_iterator_9 = this_8.m();
         while (tmp0_iterator_9.n()) {
           var element_9 = tmp0_iterator_9.o();
           // Inline function 'com.mtgtrader.data.Game.cast.<anonymous>' call
-          if (element_9.i2e('artifact') && !element_9.j2a_1 && !element_9.i2e('land')) {
+          if (element_9.j2e('artifact') && !element_9.j2a_1 && !element_9.j2e('land')) {
             destination_2.h(element_9);
           }
         }
@@ -24086,28 +24139,28 @@ protoOf(Game).u2n = function (c, free, x, fromGraveyard, copy) {
          while (iterator.n());
         tmp$ret$33 = maxElem;
       }
-      var tmp6_safe_receiver = tmp$ret$33;
-      if (tmp6_safe_receiver == null)
+      var tmp7_safe_receiver = tmp$ret$33;
+      if (tmp7_safe_receiver == null)
         null;
       else {
         // Inline function 'kotlin.let' call
         // Inline function 'kotlin.contracts.contract' call
-        tmp6_safe_receiver.j2a_1 = true;
-        tmp6_safe_receiver.i2a_1 = 0;
-        this.e2k(tmp6_safe_receiver, c.z25_1);
+        tmp7_safe_receiver.j2a_1 = true;
+        tmp7_safe_receiver.i2a_1 = 0;
+        this.h2k(tmp7_safe_receiver, c.z25_1);
       }
     }
-    this.f2k(c.s21_1);
+    this.i2k(c.s21_1);
     if (c.h26_1) {
       var tmp_14;
       if (!copy) {
         var tmp$ret$37;
         $l$block_10: {
           // Inline function 'kotlin.collections.none' call
-          var this_8 = this.c2d_1;
+          var this_9 = this.d2d_1;
           var tmp_15;
-          if (isInterface(this_8, Collection)) {
-            tmp_15 = this_8.r();
+          if (isInterface(this_9, Collection)) {
+            tmp_15 = this_9.r();
           } else {
             tmp_15 = false;
           }
@@ -24115,7 +24168,7 @@ protoOf(Game).u2n = function (c, free, x, fromGraveyard, copy) {
             tmp$ret$37 = true;
             break $l$block_10;
           }
-          var tmp0_iterator_10 = this_8.m();
+          var tmp0_iterator_10 = this_9.m();
           while (tmp0_iterator_10.n()) {
             var element_10 = tmp0_iterator_10.o();
             // Inline function 'com.mtgtrader.data.Game.cast.<anonymous>' call
@@ -24132,7 +24185,7 @@ protoOf(Game).u2n = function (c, free, x, fromGraveyard, copy) {
       }
       if (tmp_14) {
         // Inline function 'kotlin.collections.plusAssign' call
-        this.c2d_1.h(c);
+        this.d2d_1.h(c);
       }
     } else if (!fromGraveyard && !copy) {
       // Inline function 'kotlin.collections.plusAssign' call
@@ -24140,17 +24193,17 @@ protoOf(Game).u2n = function (c, free, x, fromGraveyard, copy) {
     }
     return c.r1y_1;
   }
-  this.g2l(c, free);
+  this.k2e(c, free);
   return 0;
 };
-protoOf(Game).j2l = function (c, free, x, fromGraveyard, copy, $super) {
+protoOf(Game).l2l = function (c, free, x, fromGraveyard, copy, $super) {
   free = free === VOID ? false : free;
   x = x === VOID ? 0 : x;
   fromGraveyard = fromGraveyard === VOID ? false : fromGraveyard;
   copy = copy === VOID ? false : copy;
-  return $super === VOID ? this.u2n(c, free, x, fromGraveyard, copy) : $super.u2n.call(this, c, free, x, fromGraveyard, copy);
+  return $super === VOID ? this.v2n(c, free, x, fromGraveyard, copy) : $super.v2n.call(this, c, free, x, fromGraveyard, copy);
 };
-protoOf(Game).y2n = function (c, cheated, token, haste, extraTypes) {
+protoOf(Game).z2n = function (c, cheated, token, haste, extraTypes) {
   var tmp;
   if (c.v23_1 && !token) {
     var tmp$ret$3;
@@ -24180,11 +24233,11 @@ protoOf(Game).y2n = function (c, cheated, token, haste, extraTypes) {
       }
       // Inline function 'com.mtgtrader.data.Game.enter.<anonymous>' call
       var it = maxElem;
-      var maxValue = this.l2f(ensureNotNull(it.g2a_1)) - (it.g2a_1.f21_1 ? 4 : 0) | 0;
+      var maxValue = this.o2f(ensureNotNull(it.g2a_1)) - (it.g2a_1.f21_1 ? 4 : 0) | 0;
       do {
         var e = iterator.o();
         // Inline function 'com.mtgtrader.data.Game.enter.<anonymous>' call
-        var v = this.l2f(ensureNotNull(e.g2a_1)) - (e.g2a_1.f21_1 ? 4 : 0) | 0;
+        var v = this.o2f(ensureNotNull(e.g2a_1)) - (e.g2a_1.f21_1 ? 4 : 0) | 0;
         if (compareTo(maxValue, v) < 0) {
           maxElem = e;
           maxValue = v;
@@ -24228,19 +24281,19 @@ protoOf(Game).y2n = function (c, cheated, token, haste, extraTypes) {
   e_0.w2a_1 = source;
   // Inline function 'kotlin.collections.plusAssign' call
   this.x2b_1.h(e_0);
-  this.e2k(e_0, card.w20_1 + card.t25_1 | 0);
+  this.h2k(e_0, card.w20_1 + card.t25_1 | 0);
   if (card.x1y_1 && card.u25_1 > 0) {
-    var tmp4_safe_receiver = this.p2l();
+    var tmp4_safe_receiver = this.r2l();
     if (tmp4_safe_receiver == null)
       null;
     else {
       // Inline function 'kotlin.let' call
       // Inline function 'kotlin.contracts.contract' call
-      this.e2k(tmp4_safe_receiver, card.u25_1);
+      this.h2k(tmp4_safe_receiver, card.u25_1);
     }
   }
   if (card.y25_1 > 0)
-    this.l2d_1 = card.y25_1;
+    this.m2d_1 = card.y25_1;
   // Inline function 'kotlin.collections.isNotEmpty' call
   if (!card.u1y_1.r())
     this.l2c_1 = true;
@@ -24262,7 +24315,7 @@ protoOf(Game).y2n = function (c, cheated, token, haste, extraTypes) {
     while (tmp0_iterator_0.n()) {
       var element_0 = tmp0_iterator_0.o();
       // Inline function 'com.mtgtrader.data.Game.enter.<anonymous>' call
-      if (element_0.u2f_1) {
+      if (element_0.x2f_1) {
         tmp$ret$9 = true;
         break $l$block_2;
       }
@@ -24289,7 +24342,7 @@ protoOf(Game).y2n = function (c, cheated, token, haste, extraTypes) {
     while (tmp0_iterator_1.n()) {
       var element_1 = tmp0_iterator_1.o();
       // Inline function 'com.mtgtrader.data.Game.enter.<anonymous>' call
-      if (!element_1.y2f_1) {
+      if (!element_1.b2g_1) {
         tmp$ret$11 = true;
         break $l$block_4;
       }
@@ -24302,9 +24355,9 @@ protoOf(Game).y2n = function (c, cheated, token, haste, extraTypes) {
     return e_0;
   this.a2d_1 = this.a2d_1 + 1 | 0;
   if (token) {
-    this.o2k(1, card.m1z_1.u('Artifact'));
+    this.r2k(1, card.m1z_1.u('Artifact'));
   }
-  var times = this.m2k(card.c1y_1 || card.m1z_1.u('Artifact'));
+  var times = this.p2k(card.c1y_1 || card.m1z_1.u('Artifact'));
   // Inline function 'kotlin.repeat' call
   // Inline function 'kotlin.contracts.contract' call
   var inductionVariable = 0;
@@ -24314,13 +24367,13 @@ protoOf(Game).y2n = function (c, cheated, token, haste, extraTypes) {
       inductionVariable = inductionVariable + 1 | 0;
       // Inline function 'com.mtgtrader.data.Game.enter.<anonymous>' call
       if (token && card.c1y_1) {
-        this.p2k(e_0);
+        this.s2k(e_0);
       }
       if (card.c1y_1) {
-        this.s2k(e_0, false);
-        this.u2k(e_0);
+        this.v2k(e_0, false);
+        this.x2k(e_0);
       }
-      this.n2k(e_0);
+      this.q2k(e_0);
     }
      while (inductionVariable < times);
   // Inline function 'kotlin.repeat' call
@@ -24353,14 +24406,14 @@ protoOf(Game).y2n = function (c, cheated, token, haste, extraTypes) {
       else {
         // Inline function 'kotlin.let' call
         // Inline function 'kotlin.contracts.contract' call
-        this.i2l(tmp1_safe_receiver);
+        this.k2l(tmp1_safe_receiver);
       }
     }
      while (inductionVariable_0 < times);
   var germ = card.e1z_1;
   if (card.w1y_1 && !(germ == null)) {
     // Inline function 'kotlin.also' call
-    var this_3 = this.v2k(germ);
+    var this_3 = this.y2k(germ);
     // Inline function 'kotlin.contracts.contract' call
     // Inline function 'com.mtgtrader.data.Game.enter.<anonymous>' call
     // Inline function 'kotlin.collections.plusAssign' call
@@ -24368,7 +24421,7 @@ protoOf(Game).y2n = function (c, cheated, token, haste, extraTypes) {
     e_0.v2a_1 = this_3;
   } else {
     if (card.x1y_1) {
-      var tmp5_safe_receiver = this.p2l();
+      var tmp5_safe_receiver = this.r2l();
       if (tmp5_safe_receiver == null)
         null;
       else {
@@ -24412,7 +24465,7 @@ protoOf(Game).y2n = function (c, cheated, token, haste, extraTypes) {
         tmp_4 = false;
       }
       if (tmp_4) {
-        var tmp6_safe_receiver = this.p2l();
+        var tmp6_safe_receiver = this.r2l();
         if (tmp6_safe_receiver == null)
           null;
         else {
@@ -24507,25 +24560,25 @@ protoOf(Game).y2n = function (c, cheated, token, haste, extraTypes) {
       var index_1 = inductionVariable_1;
       inductionVariable_1 = inductionVariable_1 + 1 | 0;
       // Inline function 'com.mtgtrader.data.Game.enter.<anonymous>' call
-      this.z2n(card, e_0);
+      this.a2o(card, e_0);
     }
      while (inductionVariable_1 < times);
   // Inline function 'kotlin.collections.isNotEmpty' call
   if (!card.u27_1.r()) {
-    this.t2m(e_0, 0);
+    this.v2m(e_0, 0);
   }
   this.a2d_1 = this.a2d_1 - 1 | 0;
   return e_0;
 };
-protoOf(Game).g2l = function (c, cheated, token, haste, extraTypes, $super) {
+protoOf(Game).k2e = function (c, cheated, token, haste, extraTypes, $super) {
   token = token === VOID ? false : token;
   haste = haste === VOID ? false : haste;
   extraTypes = extraTypes === VOID ? emptySet() : extraTypes;
-  return $super === VOID ? this.y2n(c, cheated, token, haste, extraTypes) : $super.y2n.call(this, c, cheated, token, haste, extraTypes);
+  return $super === VOID ? this.z2n(c, cheated, token, haste, extraTypes) : $super.z2n.call(this, c, cheated, token, haste, extraTypes);
 };
-protoOf(Game).m2k = function (artifactOrCreature) {
+protoOf(Game).p2k = function (artifactOrCreature) {
   var tmp;
-  if (this.u2b_1.x2j_1 && artifactOrCreature) {
+  if (this.u2b_1.a2k_1 && artifactOrCreature) {
     var tmp$ret$0;
     $l$block: {
       // Inline function 'kotlin.collections.count' call
@@ -24559,9 +24612,9 @@ protoOf(Game).m2k = function (artifactOrCreature) {
   }
   return 1 + tmp | 0;
 };
-protoOf(Game).z2n = function (card, e) {
-  this.r2k(card.m1y_1, 3);
-  this.k2k(card.o1y_1, 3);
+protoOf(Game).a2o = function (card, e) {
+  this.u2k(card.m1y_1, 3);
+  this.n2k(card.o1y_1, 3);
   var tmp0_safe_receiver = card.o22_1;
   var tmp = tmp0_safe_receiver;
   if ((tmp == null ? null : new Char(tmp)) == null)
@@ -24616,9 +24669,9 @@ protoOf(Game).z2n = function (card, e) {
       sum = tmp_1 + (tmp3_elvis_lhs == null ? 0 : tmp3_elvis_lhs) | 0;
     }
     var tmp$ret$3 = sum;
-    this.r2k(tmp$ret$3, 3);
+    this.u2k(tmp$ret$3, 3);
   }
-  this.c2k(card.s1y_1);
+  this.f2k(card.s1y_1);
   var tmp1_safe_receiver_0 = card.z1z_1;
   var tmp_4;
   if (tmp1_safe_receiver_0 == null) {
@@ -24641,11 +24694,11 @@ protoOf(Game).z2n = function (card, e) {
   else {
     // Inline function 'kotlin.let' call
     // Inline function 'kotlin.contracts.contract' call
-    this.x2n(tmp2_safe_receiver_0, card.a20_1);
+    this.y2n(tmp2_safe_receiver_0, card.a20_1);
   }
-  this.w2k(card.k1y_1, card.i1y_1, card.d20_1);
-  this.q2k(card.d24_1);
-  this.a2o(card.n21_1);
+  this.z2k(card.k1y_1, card.i1y_1, card.d20_1);
+  this.t2k(card.d24_1);
+  this.b2o(card.n21_1);
   // Inline function 'kotlin.collections.forEach' call
   // Inline function 'kotlin.collections.filter' call
   // Inline function 'kotlin.collections.filterTo' call
@@ -24655,7 +24708,7 @@ protoOf(Game).z2n = function (card, e) {
   while (tmp0_iterator_1.n()) {
     var element_1 = tmp0_iterator_1.o();
     // Inline function 'com.mtgtrader.data.Game.enterEffects.<anonymous>' call
-    if (!element_1.e2g_1) {
+    if (!element_1.h2g_1) {
       destination.h(element_1);
     }
   }
@@ -24663,7 +24716,7 @@ protoOf(Game).z2n = function (card, e) {
   while (tmp0_iterator_2.n()) {
     var element_2 = tmp0_iterator_2.o();
     // Inline function 'com.mtgtrader.data.Game.enterEffects.<anonymous>' call
-    this.b2l(element_2);
+    this.e2l(element_2);
   }
   this.u2c_1 = this.u2c_1 + card.r1y_1 | 0;
   if (card.f22_1) {
@@ -24697,7 +24750,7 @@ protoOf(Game).z2n = function (card, e) {
     }
     tmp_6.u2c_1 = tmp_7 + tmp$ret$11 | 0;
   }
-  this.f2k(card.s21_1, e);
+  this.i2k(card.s21_1, e);
   if (card.g26_1 > 0) {
     // Inline function 'kotlin.collections.forEach' call
     // Inline function 'kotlin.collections.filter' call
@@ -24716,17 +24769,17 @@ protoOf(Game).z2n = function (card, e) {
     while (tmp0_iterator_5.n()) {
       var element_5 = tmp0_iterator_5.o();
       // Inline function 'com.mtgtrader.data.Game.enterEffects.<anonymous>' call
-      this.e2k(element_5, card.g26_1);
+      this.h2k(element_5, card.g26_1);
     }
   }
   if (card.l27_1 > 0) {
-    this.w2m(e, card.l27_1);
+    this.x2m(e, card.l27_1);
   }
   if (card.c26_1 > 0) {
-    this.w2n(card.c26_1);
+    this.x2n(card.c26_1);
   }
 };
-protoOf(Game).b2o = function (t) {
+protoOf(Game).c2o = function (t) {
   var tmp$ret$1;
   $l$block: {
     // Inline function 'kotlin.collections.firstOrNull' call
@@ -24755,7 +24808,7 @@ protoOf(Game).b2o = function (t) {
         tmp_0 = false;
       }
       if (tmp_0) {
-        tmp = element.h2a_1 < t || this.x2d(element);
+        tmp = element.h2a_1 < t || this.y2d(element);
       } else {
         tmp = false;
       }
@@ -24787,7 +24840,7 @@ protoOf(Game).b2o = function (t) {
     }
   }
   var shards = destination;
-  if (shards.r() || !this.t2l(this.r2f(), new Cost(2, emptyList())))
+  if (shards.r() || !this.v2l(this.u2f(), new Cost(2, emptyList())))
     return 0;
   var tmp$ret$5;
   $l$block_0: {
@@ -24972,7 +25025,7 @@ protoOf(Game).b2o = function (t) {
   }
   best.u2a_1.h2();
   // Inline function 'kotlin.collections.plusAssign' call
-  this.t2d_1.h(c_1);
+  this.u2d_1.h(c_1);
   var _iterator__ex2g4s = shards.m();
   while (_iterator__ex2g4s.n()) {
     var s = _iterator__ex2g4s.o();
@@ -24990,7 +25043,7 @@ protoOf(Game).b2o = function (t) {
   }
   return 2;
 };
-protoOf(Game).c2o = function () {
+protoOf(Game).d2o = function () {
   // Inline function 'kotlin.collections.filter' call
   // Inline function 'kotlin.collections.filterTo' call
   var this_0 = this.x2b_1;
@@ -25017,17 +25070,17 @@ protoOf(Game).c2o = function () {
     this_2.o2a_1 = e.o2a_1;
     this_1.h(this_2);
   }
-  var back = toList(this.t2d_1);
-  this.t2d_1.h2();
+  var back = toList(this.u2d_1);
+  this.u2d_1.h2();
   // Inline function 'kotlin.collections.forEach' call
   var tmp0_iterator_0 = back.m();
   while (tmp0_iterator_0.n()) {
     var element_0 = tmp0_iterator_0.o();
     // Inline function 'com.mtgtrader.data.Game.endShardCopies.<anonymous>' call
-    this.g2l(element_0, true);
+    this.k2e(element_0, true);
   }
 };
-protoOf(Game).a2o = function (n) {
+protoOf(Game).b2o = function (n) {
   if (n <= 0)
     return Unit_instance;
   // Inline function 'kotlin.repeat' call
@@ -25046,12 +25099,12 @@ protoOf(Game).a2o = function (n) {
       var s = this_0;
       // Inline function 'kotlin.collections.plusAssign' call
       this.x2b_1.h(s);
-      this.n2k(s);
+      this.q2k(s);
     }
      while (inductionVariable < n);
-  this.x2k(n);
+  this.a2l(n);
 };
-protoOf(Game).w2n = function (most) {
+protoOf(Game).x2n = function (most) {
   if (this.b2d_1 > 6)
     return Unit_instance;
   var tmp$ret$1;
@@ -25066,7 +25119,7 @@ protoOf(Game).w2n = function (most) {
         inductionVariable = inductionVariable + 1 | 0;
         // Inline function 'com.mtgtrader.data.Game.reveal.<anonymous>' call
         var it = element;
-        if (!this.q2b_1.q(it).j2e() && this.q2b_1.q(it).z1x_1 <= most) {
+        if (!this.q2b_1.q(it).m2e() && this.q2b_1.q(it).z1x_1 <= most) {
           tmp$ret$1 = element;
           break $l$block;
         }
@@ -25092,11 +25145,11 @@ protoOf(Game).w2n = function (most) {
   this.b2d_1 = this.b2d_1 + 1 | 0;
   // Inline function 'kotlin.let' call
   // Inline function 'kotlin.contracts.contract' call
-  var it_0 = this.j2l(hit);
+  var it_0 = this.l2l(hit);
   this.u2c_1 = this.u2c_1 + it_0 | 0;
   this.b2d_1 = this.b2d_1 - 1 | 0;
 };
-protoOf(Game).r2f = function () {
+protoOf(Game).u2f = function () {
   // Inline function 'kotlin.collections.map' call
   // Inline function 'kotlin.collections.filter' call
   // Inline function 'kotlin.collections.filterTo' call
@@ -25106,7 +25159,7 @@ protoOf(Game).r2f = function () {
   while (tmp0_iterator.n()) {
     var element = tmp0_iterator.o();
     // Inline function 'com.mtgtrader.data.Game.pool.<anonymous>' call
-    if (element.v2h_1 <= this.e2c_1 && this.e2c_1 <= element.x2h_1 && !element.w2h_1) {
+    if (element.y2h_1 <= this.e2c_1 && this.e2c_1 <= element.a2i_1 && !element.z2h_1) {
       destination.h(element);
     }
   }
@@ -25116,11 +25169,11 @@ protoOf(Game).r2f = function () {
   while (tmp0_iterator_0.n()) {
     var item = tmp0_iterator_0.o();
     // Inline function 'com.mtgtrader.data.Game.pool.<anonymous>' call
-    var tmp$ret$3 = to(item.t2h_1, item.u2h_1);
+    var tmp$ret$3 = to(item.w2h_1, item.x2h_1);
     destination_0.h(tmp$ret$3);
   }
   var base = toMutableList(destination_0);
-  if (!this.u2b_1.l2i_1)
+  if (!this.u2b_1.o2i_1)
     return base;
   var _iterator__ex2g4s = this.x2b_1.m();
   $l$loop_3: while (_iterator__ex2g4s.n()) {
@@ -25146,12 +25199,12 @@ protoOf(Game).r2f = function () {
     if (b.h2a_1 >= this.e2c_1 && c.x1x_1.v1g_1.equals(Kind_ROCK_getInstance()))
       continue $l$loop_3;
     var dork = c.x1x_1.v1g_1.equals(Kind_CREATURE_getInstance()) && b.j2a_1;
-    if (dork && b.h2a_1 >= this.e2c_1 && !this.x2d(b))
+    if (dork && b.h2a_1 >= this.e2c_1 && !this.y2d(b))
       continue $l$loop_3;
     var tmp_1;
-    if (c.j2e()) {
+    if (c.m2e()) {
       var tmp2_safe_receiver = b.w2a_1;
-      var tmp3_elvis_lhs = tmp2_safe_receiver == null ? null : tmp2_safe_receiver.v2h_1;
+      var tmp3_elvis_lhs = tmp2_safe_receiver == null ? null : tmp2_safe_receiver.y2h_1;
       tmp_1 = (tmp3_elvis_lhs == null ? 2147483647 : tmp3_elvis_lhs) > this.e2c_1;
     } else {
       tmp_1 = false;
@@ -25238,7 +25291,7 @@ protoOf(Game).r2f = function () {
         while (tmp0_iterator_3.n()) {
           var element_2 = tmp0_iterator_3.o();
           // Inline function 'com.mtgtrader.data.Game.pool.<anonymous>' call
-          if (element_2.y2a_1 && !element_2.j2a_1 && !this.r2l(element_2)) {
+          if (element_2.y2a_1 && !element_2.j2a_1 && !this.t2l(element_2)) {
             count_0 = count_0 + 1 | 0;
             checkCountOverflow(count_0);
           }
@@ -25247,7 +25300,7 @@ protoOf(Game).r2f = function () {
       }
       tmp_2 = tmp$ret$10;
     } else if (kind === 'artifact') {
-      tmp_2 = this.d2o();
+      tmp_2 = this.e2o();
     } else {
       var tmp$ret$12;
       $l$block_3: {
@@ -25268,7 +25321,7 @@ protoOf(Game).r2f = function () {
         while (tmp0_iterator_4.n()) {
           var element_3 = tmp0_iterator_4.o();
           // Inline function 'com.mtgtrader.data.Game.pool.<anonymous>' call
-          if (element_3.i2e(kind)) {
+          if (element_3.j2e(kind)) {
             count_1 = count_1 + 1 | 0;
             checkCountOverflow(count_1);
           }
@@ -25277,7 +25330,7 @@ protoOf(Game).r2f = function () {
       }
       tmp_2 = tmp$ret$12;
     }
-    var n = (tmp_2 - (c.x1x_1.v1g_1.equals(Kind_ROCK_getInstance()) || c.j2e() || dork ? c.x1x_1.z1g_1 : 0) | 0) - c.v26_1 | 0;
+    var n = (tmp_2 - (c.x1x_1.v1g_1.equals(Kind_ROCK_getInstance()) || c.m2e() || dork ? c.x1x_1.z1g_1 : 0) | 0) - c.v26_1 | 0;
     if (n > 0) {
       // Inline function 'kotlin.collections.plusAssign' call
       var element_4 = to(setOf_0(new Char(colour)), n);
@@ -25312,7 +25365,7 @@ protoOf(Game).r2f = function () {
   }
   if (tmp$ret$14) {
     // Inline function 'kotlin.takeIf' call
-    var this_6 = this.d2o();
+    var this_6 = this.e2o();
     // Inline function 'kotlin.contracts.contract' call
     var tmp_9;
     // Inline function 'com.mtgtrader.data.Game.pool.<anonymous>' call
@@ -25333,7 +25386,7 @@ protoOf(Game).r2f = function () {
   }
   return base;
 };
-protoOf(Game).d2o = function () {
+protoOf(Game).e2o = function () {
   var tmp$ret$0;
   $l$block: {
     // Inline function 'kotlin.collections.count' call
@@ -25353,7 +25406,7 @@ protoOf(Game).d2o = function () {
     while (tmp0_iterator.n()) {
       var element = tmp0_iterator.o();
       // Inline function 'com.mtgtrader.data.Game.spareArtifacts.<anonymous>' call
-      if (element.i2e('artifact') && !element.j2a_1 && element.w2a_1 == null && !this.r2l(element)) {
+      if (element.j2e('artifact') && !element.j2a_1 && element.w2a_1 == null && !this.t2l(element)) {
         count = count + 1 | 0;
         checkCountOverflow(count);
       }
@@ -25362,19 +25415,19 @@ protoOf(Game).d2o = function () {
   }
   return tmp$ret$0;
 };
-protoOf(Game).v2n = function (c, kind) {
+protoOf(Game).w2n = function (c, kind) {
   switch (kind) {
     case null:
       return true;
     case 'historic':
-      return this.z2d(c, 'artifact') || c.f21_1 || this.z2d(c, 'saga');
+      return this.a2e(c, 'artifact') || c.f21_1 || this.a2e(c, 'saga');
     case 'noncreature':
       return !c.c1y_1;
     default:
-      return this.z2d(c, kind);
+      return this.a2e(c, kind);
   }
 };
-protoOf(Game).n2m = function (l, tapped) {
+protoOf(Game).p2m = function (l, tapped) {
   var tmp;
   var tmp_0;
   if (tapped) {
@@ -25424,9 +25477,9 @@ protoOf(Game).n2m = function (l, tapped) {
   var e = this_1;
   // Inline function 'kotlin.collections.plusAssign' call
   this.x2b_1.h(e);
-  this.d2l(e);
+  this.g2l(e);
 };
-protoOf(Game).m2f = function (b) {
+protoOf(Game).p2f = function (b) {
   var tmp = b.i2a_1 + b.o2a_1 | 0;
   var tmp0_safe_receiver = b.g2a_1;
   var tmp1_safe_receiver = tmp0_safe_receiver == null ? null : tmp0_safe_receiver.g20_1;
@@ -25437,7 +25490,7 @@ protoOf(Game).m2f = function (b) {
     // Inline function 'kotlin.let' call
     // Inline function 'kotlin.contracts.contract' call
     // Inline function 'com.mtgtrader.data.Game.gearPower.<anonymous>' call
-    tmp_0 = this.y2k(tmp1_safe_receiver);
+    tmp_0 = this.b2l(tmp1_safe_receiver);
   }
   var tmp2_elvis_lhs = tmp_0;
   var tmp_1 = tmp + (tmp2_elvis_lhs == null ? 0 : tmp2_elvis_lhs) | 0;
@@ -25449,7 +25502,7 @@ protoOf(Game).m2f = function (b) {
     // Inline function 'kotlin.let' call
     // Inline function 'kotlin.contracts.contract' call
     // Inline function 'com.mtgtrader.data.Game.gearPower.<anonymous>' call
-    tmp_2 = this.y2k(tmp3_safe_receiver);
+    tmp_2 = this.b2l(tmp3_safe_receiver);
   }
   var tmp4_elvis_lhs = tmp_2;
   var base = tmp_1 + (tmp4_elvis_lhs == null ? 0 : tmp4_elvis_lhs) | 0;
@@ -25504,7 +25557,7 @@ protoOf(Game).m2f = function (b) {
             if ((tmp0_safe_receiver_0 == null ? null : tmp0_safe_receiver_0.d1y_1) === true) {
               tmp_6 = true;
             } else {
-              tmp_6 = (element.i2e('artifact') && !element.j2a_1);
+              tmp_6 = (element.j2e('artifact') && !element.j2a_1);
             }
             if (tmp_6) {
               count = count + 1 | 0;
@@ -25560,12 +25613,12 @@ protoOf(Game).m2f = function (b) {
     plus = tmp_3 + tmp_4 | 0;
     double = double || g.b1z_1;
   }
-  return to(((base + plus | 0) + this.e2o(b) | 0) + this.a2c_1 | 0, double);
+  return to(((base + plus | 0) + this.f2o(b) | 0) + this.a2c_1 | 0, double);
 };
-protoOf(Game).e2o = function (b) {
-  var tmp = this.f2o(b);
+protoOf(Game).f2o = function (b) {
+  var tmp = this.g2o(b);
   var tmp_0;
-  if (!this.u2b_1.z2h_1) {
+  if (!this.u2b_1.c2i_1) {
     tmp_0 = 0;
   } else {
     // Inline function 'kotlin.collections.sumOf' call
@@ -25589,13 +25642,13 @@ protoOf(Game).e2o = function (b) {
           var tmp_3 = sum_0;
           // Inline function 'com.mtgtrader.data.Game.lordBonus.<anonymous>.<anonymous>' call
           var tmp_4;
-          if (element_0.j2g_1 == null) {
+          if (element_0.m2g_1 == null) {
             tmp_4 = true;
           } else {
             var tmp$ret$0;
             $l$block_0: {
               // Inline function 'kotlin.collections.any' call
-              var this_0 = split_0(element_0.j2g_1, charArrayOf([_Char___init__impl__6a9atx(124)]));
+              var this_0 = split_0(element_0.m2g_1, charArrayOf([_Char___init__impl__6a9atx(124)]));
               var tmp_5;
               if (isInterface(this_0, Collection)) {
                 tmp_5 = this_0.r();
@@ -25618,7 +25671,7 @@ protoOf(Game).e2o = function (b) {
                     tmp$ret$1 = (contains_1(this.r2b_1, b.g2a_1) && !b.y2a_1);
                     break;
                   default:
-                    tmp$ret$1 = b.i2e(element_1);
+                    tmp$ret$1 = b.j2e(element_1);
                     break;
                 }
                 if (tmp$ret$1) {
@@ -25631,7 +25684,7 @@ protoOf(Game).e2o = function (b) {
             tmp_4 = tmp$ret$0;
           }
           var fits = tmp_4;
-          sum_0 = tmp_3 + (fits && !(element_0.l2g_1 && element === b) && (!element_0.m2g_1 || this.g2o()) ? element_0.k2g_1 : 0) | 0;
+          sum_0 = tmp_3 + (fits && !(element_0.o2g_1 && element === b) && (!element_0.p2g_1 || this.h2o()) ? element_0.n2g_1 : 0) | 0;
         }
         tmp_2 = sum_0;
       }
@@ -25642,16 +25695,16 @@ protoOf(Game).e2o = function (b) {
   }
   return tmp + tmp_0 | 0;
 };
-protoOf(Game).h2o = function () {
+protoOf(Game).i2o = function () {
   // Inline function 'kotlin.getValue' call
-  var this_0 = this.u2d_1;
+  var this_0 = this.v2d_1;
   chosenType$factory();
   return this_0.z1();
 };
-protoOf(Game).f2o = function (b) {
-  if (!this.u2b_1.u2j_1)
+protoOf(Game).g2o = function (b) {
+  if (!this.u2b_1.x2j_1)
     return 0;
-  var tmp0_elvis_lhs = this.h2o();
+  var tmp0_elvis_lhs = this.i2o();
   var tmp;
   if (tmp0_elvis_lhs == null) {
     return 0;
@@ -25660,7 +25713,7 @@ protoOf(Game).f2o = function (b) {
   }
   var kind = tmp;
   var tmp_0;
-  if (b.j2a_1 && b.i2e(kind)) {
+  if (b.j2a_1 && b.j2e(kind)) {
     // Inline function 'kotlin.collections.sumOf' call
     var sum = 0;
     var tmp0_iterator = this.x2b_1.m();
@@ -25678,8 +25731,8 @@ protoOf(Game).f2o = function (b) {
   }
   return tmp_0;
 };
-protoOf(Game).i2o = function (t) {
-  var tmp0_elvis_lhs = this.h2o();
+protoOf(Game).j2o = function (t) {
+  var tmp0_elvis_lhs = this.i2o();
   var tmp;
   if (tmp0_elvis_lhs == null) {
     return Unit_instance;
@@ -25731,7 +25784,7 @@ protoOf(Game).i2o = function (t) {
       while (tmp0_iterator_0.n()) {
         var element_0 = tmp0_iterator_0.o();
         // Inline function 'com.mtgtrader.data.Game.copyNewTokens.<anonymous>.<anonymous>' call
-        if (element_0.y2a_1 && element_0.j2a_1 && element_0.h2a_1 === t && element_0.i2e(kind)) {
+        if (element_0.y2a_1 && element_0.j2a_1 && element_0.h2a_1 === t && element_0.j2e(kind)) {
           destination.h(element_0);
         }
       }
@@ -25741,17 +25794,17 @@ protoOf(Game).i2o = function (t) {
         // Inline function 'kotlin.also' call
         // Inline function 'kotlin.contracts.contract' call
         // Inline function 'com.mtgtrader.data.Game.copyNewTokens.<anonymous>.<anonymous>' call
-        this.t2k(e.i2a_1, new TokenKind(e.i2a_1, e.m2a_1, e.n2a_1, e.c2b_1, e.d2b_1, VOID, e.m2b_1, e.r2a_1)).t2a_1 = e.t2a_1;
+        this.w2k(e.i2a_1, new TokenKind(e.i2a_1, e.m2a_1, e.n2a_1, e.c2b_1, e.d2b_1, VOID, e.m2b_1, e.r2a_1)).t2a_1 = e.t2a_1;
       }
     }
      while (inductionVariable < times);
 };
-protoOf(Game).g2o = function () {
-  if (!this.v2d_1 && this.x2b_1.p() >= 10)
-    this.v2d_1 = true;
-  return this.v2d_1;
+protoOf(Game).h2o = function () {
+  if (!this.w2d_1 && this.x2b_1.p() >= 10)
+    this.w2d_1 = true;
+  return this.w2d_1;
 };
-protoOf(Game).x2d = function (b) {
+protoOf(Game).y2d = function (b) {
   var tmp;
   var tmp_0;
   if (b.k2a_1 || b.f2b_1) {
@@ -25788,7 +25841,7 @@ protoOf(Game).x2d = function (b) {
     tmp = true;
   } else {
     var tmp_2;
-    if (this.u2b_1.a2i_1) {
+    if (this.u2b_1.d2i_1) {
       var tmp$ret$2;
       $l$block_2: {
         // Inline function 'kotlin.collections.any' call
@@ -25826,7 +25879,7 @@ protoOf(Game).x2d = function (b) {
               tmp$ret$3 = b.e2b_1;
               break;
             default:
-              tmp$ret$3 = b.i2e(k);
+              tmp$ret$3 = b.j2e(k);
               break;
           }
           if (tmp$ret$3) {
@@ -25844,7 +25897,7 @@ protoOf(Game).x2d = function (b) {
   }
   return tmp;
 };
-protoOf(Game).l2h = function (turns) {
+protoOf(Game).o2h = function (turns) {
   var inductionVariable = 1;
   if (inductionVariable <= turns)
     do {
@@ -25857,22 +25910,22 @@ protoOf(Game).l2h = function (turns) {
       this.w2c_1 = 0;
       this.x2c_1 = false;
       this.y2c_1 = 0;
-      this.o2d_1.h2();
-      this.p2d_1 = false;
+      this.p2d_1.h2();
+      this.q2d_1 = false;
       this.z2c_1 = false;
-      this.k2d_1 = false;
-      this.l2d_1 = 0;
+      this.l2d_1 = false;
+      this.m2d_1 = 0;
       this.g2c_1 = 0;
       // Inline function 'kotlin.collections.forEach' call
-      var tmp0_iterator = this.m2d_1.m();
+      var tmp0_iterator = this.n2d_1.m();
       while (tmp0_iterator.n()) {
         var element = tmp0_iterator.o();
         // Inline function 'com.mtgtrader.data.Game.play.<anonymous>' call
         element.j2a_1 = false;
         element.i2a_1 = 0;
       }
-      this.m2d_1.h2();
-      this.b2k();
+      this.n2d_1.h2();
+      this.e2k();
       // Inline function 'kotlin.collections.forEach' call
       var tmp0_iterator_0 = this.x2b_1.m();
       while (tmp0_iterator_0.n()) {
@@ -25921,7 +25974,7 @@ protoOf(Game).l2h = function (turns) {
           // Inline function 'kotlin.let' call
           // Inline function 'kotlin.contracts.contract' call
           // Inline function 'com.mtgtrader.data.Game.play.<anonymous>.<anonymous>' call
-          tmp_1 = tmp0_safe_receiver_0.x2h_1 < t;
+          tmp_1 = tmp0_safe_receiver_0.a2i_1 < t;
         }
         if (tmp_1 === true) {
           destination.h(element_1);
@@ -25931,7 +25984,7 @@ protoOf(Game).l2h = function (turns) {
       while (tmp0_iterator_2.n()) {
         var element_2 = tmp0_iterator_2.o();
         // Inline function 'com.mtgtrader.data.Game.play.<anonymous>' call
-        this.u2m(element_2);
+        this.l2e(element_2);
       }
       // Inline function 'kotlin.collections.forEach' call
       // Inline function 'kotlin.collections.filter' call
@@ -25953,7 +26006,7 @@ protoOf(Game).l2h = function (turns) {
         element_4.p2a_1 = element_4.p2a_1 - 1 | 0;
         element_4.q2a_1 = t;
       }
-      if (this.u2b_1.t2i_1) {
+      if (this.u2b_1.w2i_1) {
         // Inline function 'kotlin.collections.filter' call
         // Inline function 'kotlin.collections.filterTo' call
         var this_2 = this.x2b_1;
@@ -26022,7 +26075,7 @@ protoOf(Game).l2h = function (turns) {
             tmp_2 = tmp1_elvis_lhs;
           }
           var kind = tmp_2;
-          this.h2k(kind, 1);
+          this.k2k(kind, 1);
           var tmp$ret$22;
           $l$block_1: {
             // Inline function 'kotlin.collections.count' call
@@ -26055,7 +26108,7 @@ protoOf(Game).l2h = function (turns) {
           }
         }
       }
-      if (this.u2b_1.t2i_1) {
+      if (this.u2b_1.w2i_1) {
         // Inline function 'kotlin.collections.mapNotNull' call
         // Inline function 'kotlin.collections.mapNotNullTo' call
         var this_6 = this.x2b_1;
@@ -26098,7 +26151,7 @@ protoOf(Game).l2h = function (turns) {
         else {
           // Inline function 'kotlin.let' call
           // Inline function 'kotlin.contracts.contract' call
-          if (this.y2k('artifact') >= tmp2_safe_receiver_0) {
+          if (this.b2l('artifact') >= tmp2_safe_receiver_0) {
             this.h2c_1 = true;
             return t;
           }
@@ -26141,7 +26194,7 @@ protoOf(Game).l2h = function (turns) {
         else {
           // Inline function 'kotlin.let' call
           // Inline function 'kotlin.contracts.contract' call
-          this.c2k(tmp3_safe_receiver);
+          this.f2k(tmp3_safe_receiver);
         }
         // Inline function 'kotlin.collections.forEach' call
         var tmp0_iterator_11 = toList(this.x2b_1).m();
@@ -26155,12 +26208,12 @@ protoOf(Game).l2h = function (turns) {
             // Inline function 'kotlin.let' call
             // Inline function 'kotlin.contracts.contract' call
             if (tmp0_safe_receiver_6.n24_1.a29()) {
-              this.f2k(tmp0_safe_receiver_6.n24_1, element_11);
+              this.i2k(tmp0_safe_receiver_6.n24_1, element_11);
             }
           }
         }
       }
-      this.e2d_1 = true;
+      this.f2d_1 = true;
       // Inline function 'kotlin.collections.sumOf' call
       var sum_0 = 0;
       var tmp0_iterator_12 = this.x2b_1.m();
@@ -26176,8 +26229,8 @@ protoOf(Game).l2h = function (turns) {
         sum_0 = tmp_8 + (tmp_9 + (tmp3_elvis_lhs == null ? 0 : tmp3_elvis_lhs) | 0) | 0;
       }
       var tmp$ret$41 = sum_0;
-      this.c2k(1 + tmp$ret$41 | 0);
-      this.e2d_1 = false;
+      this.f2k(1 + tmp$ret$41 | 0);
+      this.f2d_1 = false;
       // Inline function 'kotlin.collections.forEach' call
       var tmp0_iterator_13 = toList(this.x2b_1).m();
       while (tmp0_iterator_13.n()) {
@@ -26198,7 +26251,7 @@ protoOf(Game).l2h = function (turns) {
           while (tmp0_iterator_14.n()) {
             var element_14 = tmp0_iterator_14.o();
             // Inline function 'com.mtgtrader.data.Game.play.<anonymous>.<anonymous>.<anonymous>' call
-            if (element_14.e2g_1 && element_14.d2g_1.equals(Effect_DRAW_getInstance())) {
+            if (element_14.h2g_1 && element_14.g2g_1.equals(Effect_DRAW_getInstance())) {
               destination_5.h(element_14);
             }
           }
@@ -26206,7 +26259,7 @@ protoOf(Game).l2h = function (turns) {
           while (tmp0_iterator_15.n()) {
             var element_15 = tmp0_iterator_15.o();
             // Inline function 'com.mtgtrader.data.Game.play.<anonymous>.<anonymous>.<anonymous>' call
-            this.b2l(element_15);
+            this.e2l(element_15);
           }
         }
       }
@@ -26238,7 +26291,7 @@ protoOf(Game).l2h = function (turns) {
         else {
           // Inline function 'kotlin.let' call
           // Inline function 'kotlin.contracts.contract' call
-          this.i2l(tmp2_safe_receiver_2);
+          this.k2l(tmp2_safe_receiver_2);
         }
       }
       // Inline function 'kotlin.collections.filter' call
@@ -26271,10 +26324,10 @@ protoOf(Game).l2h = function (turns) {
       var _iterator__ex2g4s_0 = toList(destination_6).m();
       while (_iterator__ex2g4s_0.n()) {
         var e_0 = _iterator__ex2g4s_0.o();
-        this.t2m(e_0, t - e_0.h2a_1 | 0);
+        this.v2m(e_0, t - e_0.h2a_1 | 0);
       }
-      var shardSpent = this.u2b_1.w2j_1 ? this.b2o(t) : 0;
-      if (this.u2b_1.u2i_1) {
+      var shardSpent = this.u2b_1.z2j_1 ? this.c2o(t) : 0;
+      if (this.u2b_1.x2i_1) {
         // Inline function 'kotlin.collections.forEach' call
         var tmp0_iterator_18 = toList(this.x2b_1).m();
         while (tmp0_iterator_18.n()) {
@@ -26287,22 +26340,22 @@ protoOf(Game).l2h = function (turns) {
             // Inline function 'kotlin.let' call
             // Inline function 'kotlin.contracts.contract' call
             if (tmp0_safe_receiver_11.t21_1.a29()) {
-              this.f2k(tmp0_safe_receiver_11.t21_1, element_18);
+              this.i2k(tmp0_safe_receiver_11.t21_1, element_18);
             }
           }
         }
       }
-      var _iterator__ex2g4s_1 = toList(this.c2d_1).m();
+      var _iterator__ex2g4s_1 = toList(this.d2d_1).m();
       while (_iterator__ex2g4s_1.n()) {
         var c = _iterator__ex2g4s_1.o();
         // Inline function 'kotlin.let' call
         // Inline function 'kotlin.contracts.contract' call
-        var it = this.j2l(c, VOID, VOID, VOID, true);
+        var it = this.l2l(c, VOID, VOID, VOID, true);
         this.u2c_1 = this.u2c_1 + it | 0;
       }
       var mazeSpent = 0;
       if (this.p2c_1) {
-        if (this.o2l(this.r2f()) == null)
+        if (this.q2l(this.u2f()) == null)
           null;
         else {
           // Inline function 'kotlin.let' call
@@ -26362,9 +26415,9 @@ protoOf(Game).l2h = function (turns) {
         }
         tmp$ret$58 = count_0;
       }
-      tmp_14.w2d_1 = tmp_16 + tmp$ret$58 | 0;
-      this.j2o();
-      var pool = plus_0(this.k2o(this.r2f()), this.i2c_1);
+      tmp_14.x2d_1 = tmp_16 + tmp$ret$58 | 0;
+      this.k2o();
+      var pool = plus_0(this.l2o(this.u2f()), this.i2c_1);
       this.i2c_1.h2();
       var _iterator__ex2g4s_2 = this.j2c_1.m();
       while (_iterator__ex2g4s_2.n()) {
@@ -26379,7 +26432,7 @@ protoOf(Game).l2h = function (turns) {
             // Inline function 'kotlin.let' call
             // Inline function 'kotlin.contracts.contract' call
             pool = tmp5_safe_receiver;
-            this.f2k(a, e_1);
+            this.i2k(a, e_1);
           }
         }
       }
@@ -26393,7 +26446,7 @@ protoOf(Game).l2h = function (turns) {
         pool = tmp7_elvis_lhs == null ? emptyList() : tmp7_elvis_lhs;
       }
       if (this.p2c_1 && mazeSpent > 0) {
-        var tmp8_safe_receiver = this.o2l(pool);
+        var tmp8_safe_receiver = this.q2l(pool);
         if (tmp8_safe_receiver == null)
           null;
         else {
@@ -26405,7 +26458,7 @@ protoOf(Game).l2h = function (turns) {
       if (this.o2c_1)
         return t;
       this.q2c_1 = 0;
-      var bigX = this.n2c_1 ? this.n2l(pool) : null;
+      var bigX = this.n2c_1 ? this.p2l(pool) : null;
       var tmp_19;
       if (bigX == null) {
         tmp_19 = 0;
@@ -26421,7 +26474,7 @@ protoOf(Game).l2h = function (turns) {
           while (tmp0_iterator_21.n()) {
             var element_21 = tmp0_iterator_21.o();
             // Inline function 'com.mtgtrader.data.Game.play.<anonymous>' call
-            if (!element_21.j2e() && this.t2l(pool, this.m2l(element_21)) && !element_21.d21_1) {
+            if (!element_21.m2e() && this.v2l(pool, this.o2l(element_21)) && !element_21.d21_1) {
               destination_7.h(element_21);
             }
           }
@@ -26446,7 +26499,7 @@ protoOf(Game).l2h = function (turns) {
       }
       var biggest = tmp_19;
       if (!(bigX == null) && bigX.be_1 >= 2 && (bigX.ae_1.z1x_1 + bigX.be_1 | 0) > biggest) {
-        this.w2l(pool, this.m2l(bigX.ae_1));
+        this.y2l(pool, this.o2l(bigX.ae_1));
         // Inline function 'kotlin.collections.forEach' call
         // Inline function 'kotlin.collections.filter' call
         // Inline function 'kotlin.collections.filterTo' call
@@ -26456,7 +26509,7 @@ protoOf(Game).l2h = function (turns) {
         while (tmp0_iterator_22.n()) {
           var element_22 = tmp0_iterator_22.o();
           // Inline function 'com.mtgtrader.data.Game.play.<anonymous>' call
-          if (this.r2l(element_22)) {
+          if (this.t2l(element_22)) {
             destination_8.h(element_22);
           }
         }
@@ -26465,9 +26518,9 @@ protoOf(Game).l2h = function (turns) {
           var element_23 = tmp0_iterator_23.o();
           // Inline function 'com.mtgtrader.data.Game.play.<anonymous>' call
           this.x2b_1.g2(element_23);
-          this.v2l(element_23, true);
+          this.x2l(element_23, true);
         }
-        this.j2l(bigX.ae_1, VOID, bigX.be_1);
+        this.l2l(bigX.ae_1, VOID, bigX.be_1);
         pool = emptyList();
         var tmp$ret$74;
         $l$block_4: {
@@ -26498,7 +26551,7 @@ protoOf(Game).l2h = function (turns) {
         while (tmp0_iterator_24.n()) {
           var element_25 = tmp0_iterator_24.o();
           // Inline function 'com.mtgtrader.data.Game.play.<anonymous>' call
-          if (!element_25.j2e() && !element_25.d21_1) {
+          if (!element_25.m2e() && !element_25.d21_1) {
             destination_9.h(element_25);
           }
         }
@@ -26508,7 +26561,7 @@ protoOf(Game).l2h = function (turns) {
         var _iterator__ex2g4s_3 = sortedWith(destination_9, tmp$ret$78).m();
         $l$loop_0: while (_iterator__ex2g4s_3.n()) {
           var c_0 = _iterator__ex2g4s_3.o();
-          var tmp10_elvis_lhs = this.u2l(pool, this.m2l(c_0), c_0.z1x_1);
+          var tmp10_elvis_lhs = this.w2l(pool, this.o2l(c_0), c_0.z1x_1);
           var tmp_21;
           if (tmp10_elvis_lhs == null) {
             continue $l$loop_0;
@@ -26519,7 +26572,7 @@ protoOf(Game).l2h = function (turns) {
           pool = left;
           // Inline function 'kotlin.let' call
           // Inline function 'kotlin.contracts.contract' call
-          var it_0 = this.j2l(c_0);
+          var it_0 = this.l2l(c_0);
           this.u2c_1 = this.u2c_1 + it_0 | 0;
           break $l$loop_0;
         }
@@ -26533,7 +26586,7 @@ protoOf(Game).l2h = function (turns) {
       while (tmp0_iterator_25.n()) {
         var element_26 = tmp0_iterator_25.o();
         // Inline function 'com.mtgtrader.data.Game.play.<anonymous>' call
-        if (Companion_getInstance_6().c29_1.u(element_26.x1x_1.v1g_1) && !this.a2k(element_26)) {
+        if (Companion_getInstance_6().c29_1.u(element_26.x1x_1.v1g_1) && !this.d2k(element_26)) {
           destination_10.h(element_26);
         }
       }
@@ -26545,7 +26598,7 @@ protoOf(Game).l2h = function (turns) {
         var c_1 = _iterator__ex2g4s_4.o();
         if (!this.p2b_1.u(c_1))
           continue $l$loop_2;
-        var tmp11_elvis_lhs = this.u2l(pool, this.m2l(c_1), c_1.z1x_1);
+        var tmp11_elvis_lhs = this.w2l(pool, this.o2l(c_1), c_1.z1x_1);
         var tmp_23;
         if (tmp11_elvis_lhs == null) {
           continue $l$loop_2;
@@ -26554,9 +26607,9 @@ protoOf(Game).l2h = function (turns) {
         }
         var left_0 = tmp_23;
         pool = left_0;
-        this.j2l(c_1);
+        this.l2l(c_1);
       }
-      var tmp12_subject = this.l2o(this.x2l(pool));
+      var tmp12_subject = this.m2o(this.z2l(pool));
       switch (tmp12_subject == null ? -1 : tmp12_subject.o2_1) {
         case 0:
         case 1:
@@ -26571,7 +26624,7 @@ protoOf(Game).l2h = function (turns) {
           noWhenBranchMatchedException();
           break;
       }
-      var tmp13_safe_receiver = this.n2l(pool);
+      var tmp13_safe_receiver = this.p2l(pool);
       if (tmp13_safe_receiver == null)
         null;
       else {
@@ -26644,7 +26697,7 @@ protoOf(Game).l2h = function (turns) {
           while (tmp0_iterator_27.n()) {
             var element_29 = tmp0_iterator_27.o();
             // Inline function 'com.mtgtrader.data.Game.play.<anonymous>.<anonymous>' call
-            if (this.r2l(element_29)) {
+            if (this.t2l(element_29)) {
               destination_12.h(element_29);
             }
           }
@@ -26653,9 +26706,9 @@ protoOf(Game).l2h = function (turns) {
             var element_30 = tmp0_iterator_28.o();
             // Inline function 'com.mtgtrader.data.Game.play.<anonymous>.<anonymous>' call
             this.x2b_1.g2(element_30);
-            this.v2l(element_30, true);
+            this.x2l(element_30, true);
           }
-          this.j2l(c_2, VOID, x);
+          this.l2l(c_2, VOID, x);
           pool = emptyList();
           var tmp$ret$95;
           $l$block_7: {
@@ -26678,23 +26731,23 @@ protoOf(Game).l2h = function (turns) {
             return t;
         }
       }
-      if (this.u2b_1.m2j_1) {
-        this.m2o(pool);
+      if (this.u2b_1.p2j_1) {
+        this.n2o(pool);
       }
-      var options = this.y2j();
+      var options = this.b2k();
       var i = 0;
       $l$loop_3: while (i < options.p()) {
         var c_3 = options.q(i);
-        var left_1 = this.p2b_1.u(c_3) || this.v2b_1.u(c_3) ? this.u2l(pool, this.m2l(c_3), c_3.z1x_1) : null;
-        if (left_1 == null && this.u2b_1.l2j_1 && (this.p2b_1.u(c_3) || this.v2b_1.u(c_3))) {
-          var tmp14_safe_receiver = this.n2o(pool, c_3);
+        var left_1 = this.p2b_1.u(c_3) || this.v2b_1.u(c_3) ? this.w2l(pool, this.o2l(c_3), c_3.z1x_1) : null;
+        if (left_1 == null && this.u2b_1.o2j_1 && (this.p2b_1.u(c_3) || this.v2b_1.u(c_3))) {
+          var tmp14_safe_receiver = this.o2o(pool, c_3);
           if (tmp14_safe_receiver == null)
             null;
           else {
             // Inline function 'kotlin.let' call
             // Inline function 'kotlin.contracts.contract' call
             pool = tmp14_safe_receiver;
-            left_1 = this.u2l(tmp14_safe_receiver, this.m2l(c_3), c_3.z1x_1);
+            left_1 = this.w2l(tmp14_safe_receiver, this.o2l(c_3), c_3.z1x_1);
           }
         }
         if (left_1 == null) {
@@ -26706,19 +26759,19 @@ protoOf(Game).l2h = function (turns) {
         var triggers = to(this.l2c_1, this.m2c_1);
         // Inline function 'kotlin.let' call
         // Inline function 'kotlin.contracts.contract' call
-        var it_1 = this.j2l(c_3);
+        var it_1 = this.l2l(c_3);
         this.u2c_1 = this.u2c_1 + it_1 | 0;
-        pool = this.k2o(pool);
+        pool = this.l2o(pool);
         if (this.p2b_1.p() >= before || !triggers.equals(to(this.l2c_1, this.m2c_1))) {
-          options = this.y2j();
+          options = this.b2k();
           i = 0;
         } else {
           i = i + 1 | 0;
         }
       }
-      if (this.u2b_1.e2j_1)
-        pool = this.o2o(pool);
-      pool = this.v2m(pool);
+      if (this.u2b_1.h2j_1)
+        pool = this.p2o(pool);
+      pool = this.w2m(pool);
       var tmp$ret$100;
       $l$block_8: {
         // Inline function 'kotlin.collections.all' call
@@ -26738,7 +26791,7 @@ protoOf(Game).l2h = function (turns) {
       }
       if (tmp$ret$100)
         return t;
-      pool = this.x2m(pool);
+      pool = this.y2m(pool);
       var tmp$ret$102;
       $l$block_9: {
         // Inline function 'kotlin.collections.all' call
@@ -26758,7 +26811,7 @@ protoOf(Game).l2h = function (turns) {
       }
       if (tmp$ret$102)
         return t;
-      if (this.u2b_1.l2j_1 && this.l2c_1) {
+      if (this.u2b_1.o2j_1 && this.l2c_1) {
         // Inline function 'kotlin.collections.filter' call
         // Inline function 'kotlin.collections.filterTo' call
         var this_19 = this.p2b_1;
@@ -26772,7 +26825,7 @@ protoOf(Game).l2h = function (turns) {
           if (!element_34.r26_1.r()) {
             // Inline function 'kotlin.collections.sumOf' call
             var sum_2 = 0;
-            var tmp0_iterator_30 = this.r2n(element_34).m();
+            var tmp0_iterator_30 = this.s2n(element_34).m();
             while (tmp0_iterator_30.n()) {
               var element_35 = tmp0_iterator_30.o();
               var tmp_29 = sum_2;
@@ -26790,19 +26843,19 @@ protoOf(Game).l2h = function (turns) {
         var _iterator__ex2g4s_5 = toList(destination_13).m();
         $l$loop_4: while (_iterator__ex2g4s_5.n()) {
           var r = _iterator__ex2g4s_5.o();
-          var tmp15_elvis_lhs = this.u2l(pool, this.m2l(r), r.z1x_1);
+          var tmp15_elvis_lhs = this.w2l(pool, this.o2l(r), r.z1x_1);
           var tmp_30;
           if (tmp15_elvis_lhs == null) {
             continue $l$loop_4;
           } else {
             tmp_30 = tmp15_elvis_lhs;
           }
-          pool = plus_0(tmp_30, this.r2n(r));
-          this.j2l(r);
+          pool = plus_0(tmp_30, this.s2n(r));
+          this.l2l(r);
         }
       }
-      pool = this.k2o(pool);
-      if (this.u2b_1.n2j_1) {
+      pool = this.l2o(pool);
+      if (this.u2b_1.q2j_1) {
         var tmp$ret$110;
         $l$block_10: {
           // Inline function 'kotlin.collections.firstOrNull' call
@@ -26825,7 +26878,7 @@ protoOf(Game).l2h = function (turns) {
           // Inline function 'kotlin.contracts.contract' call
           $l$block_12: {
             // Inline function 'com.mtgtrader.data.Game.play.<anonymous>' call
-            var tmp0_elvis_lhs_0 = ManaOddsCalc_getInstance().m1p(plus_0(pool, this.l2l()), this.m2l(tmp16_safe_receiver));
+            var tmp0_elvis_lhs_0 = ManaOddsCalc_getInstance().m1p(plus_0(pool, this.n2l()), this.o2l(tmp16_safe_receiver));
             var tmp_31;
             if (tmp0_elvis_lhs_0 == null) {
               break $l$block_12;
@@ -26843,7 +26896,7 @@ protoOf(Game).l2h = function (turns) {
               sum_3 = tmp_32 + element_37.be_1 | 0;
             }
             var x_0 = sum_3;
-            var tmp1_safe_receiver_4 = this.s2n(tmp16_safe_receiver, x_0);
+            var tmp1_safe_receiver_4 = this.t2n(tmp16_safe_receiver, x_0);
             var tmp_33;
             if (tmp1_safe_receiver_4 == null) {
               tmp_33 = null;
@@ -26852,7 +26905,7 @@ protoOf(Game).l2h = function (turns) {
               // Inline function 'kotlin.contracts.contract' call
               var tmp_34;
               // Inline function 'com.mtgtrader.data.Game.play.<anonymous>.<anonymous>' call
-              if (this.l2f(tmp1_safe_receiver_4) >= 4) {
+              if (this.o2f(tmp1_safe_receiver_4) >= 4) {
                 tmp_34 = tmp1_safe_receiver_4;
               } else {
                 tmp_34 = null;
@@ -26876,7 +26929,7 @@ protoOf(Game).l2h = function (turns) {
             while (tmp0_iterator_33.n()) {
               var element_38 = tmp0_iterator_33.o();
               // Inline function 'com.mtgtrader.data.Game.play.<anonymous>.<anonymous>' call
-              if (this.r2l(element_38)) {
+              if (this.t2l(element_38)) {
                 destination_14.h(element_38);
               }
             }
@@ -26885,12 +26938,12 @@ protoOf(Game).l2h = function (turns) {
               var element_39 = tmp0_iterator_34.o();
               // Inline function 'com.mtgtrader.data.Game.play.<anonymous>.<anonymous>' call
               this.x2b_1.g2(element_39);
-              this.v2l(element_39, true);
+              this.x2l(element_39, true);
             }
-            this.j2l(tmp16_safe_receiver, VOID, x_0);
+            this.l2l(tmp16_safe_receiver, VOID, x_0);
             pool = emptyList();
             if (this.s2c_1.u(found)) {
-              this.f2m(listOf_0(found));
+              this.h2m(listOf_0(found));
             } else {
               var tmp$ret$120;
               $l$block_13: {
@@ -26914,14 +26967,14 @@ protoOf(Game).l2h = function (turns) {
               }
               this.q2b_1.j2(tmp$ret$120);
             }
-            this.g2l(found, true);
+            this.k2e(found, true);
           }
         }
       }
-      var _iterator__ex2g4s_6 = (this.u2b_1.i2j_1 ? listOf([false, true]) : listOf_0(false)).m();
+      var _iterator__ex2g4s_6 = (this.u2b_1.l2j_1 ? listOf([false, true]) : listOf_0(false)).m();
       while (_iterator__ex2g4s_6.n()) {
         var tokens = _iterator__ex2g4s_6.o();
-        var tmp17_safe_receiver = this.k2l(pool, tokens);
+        var tmp17_safe_receiver = this.m2l(pool, tokens);
         var tmp_36;
         if (tmp17_safe_receiver == null) {
           tmp_36 = null;
@@ -26954,7 +27007,7 @@ protoOf(Game).l2h = function (turns) {
           while (tmp0_iterator_35.n()) {
             var element_41 = tmp0_iterator_35.o();
             // Inline function 'com.mtgtrader.data.Game.play.<anonymous>.<anonymous>' call
-            if (this.r2l(element_41)) {
+            if (this.t2l(element_41)) {
               destination_15.h(element_41);
             }
           }
@@ -26963,9 +27016,9 @@ protoOf(Game).l2h = function (turns) {
             var element_42 = tmp0_iterator_36.o();
             // Inline function 'com.mtgtrader.data.Game.play.<anonymous>.<anonymous>' call
             this.x2b_1.g2(element_42);
-            this.v2l(element_42, true);
+            this.x2l(element_42, true);
           }
-          this.j2l(c_4, VOID, x_1);
+          this.l2l(c_4, VOID, x_1);
           pool = emptyList();
           var tmp$ret$128;
           $l$block_14: {
@@ -26988,13 +27041,13 @@ protoOf(Game).l2h = function (turns) {
             return t;
         }
       }
-      if (this.u2b_1.f2j_1)
-        pool = this.p2o(pool);
-      if (this.u2b_1.g2j_1)
+      if (this.u2b_1.i2j_1)
         pool = this.q2o(pool);
-      if (this.u2b_1.h2j_1)
+      if (this.u2b_1.j2j_1)
         pool = this.r2o(pool);
-      pool = this.s2o(pool);
+      if (this.u2b_1.k2j_1)
+        pool = this.s2o(pool);
+      pool = this.t2o(pool);
       var tmp$ret$131;
       $l$block_15: {
         // Inline function 'kotlin.collections.all' call
@@ -27014,6 +27067,21 @@ protoOf(Game).l2h = function (turns) {
       }
       if (tmp$ret$131)
         return t;
+      var tmp19_subject = this.m2o(this.z2l(pool));
+      switch (tmp19_subject == null ? -1 : tmp19_subject.o2_1) {
+        case 0:
+        case 1:
+          this.h2c_1 = true;
+          return t;
+        case 2:
+          this.h2c_1 = true;
+          return t < turns ? t + 1 | 0 : 0;
+        case -1:
+          break;
+        default:
+          noWhenBranchMatchedException();
+          break;
+      }
       // Inline function 'kotlin.collections.filter' call
       // Inline function 'kotlin.collections.filterTo' call
       var this_22 = this.x2b_1;
@@ -27022,7 +27090,7 @@ protoOf(Game).l2h = function (turns) {
       while (tmp0_iterator_37.n()) {
         var element_45 = tmp0_iterator_37.o();
         // Inline function 'com.mtgtrader.data.Game.play.<anonymous>' call
-        if (!(element_45.g2a_1 == null) && !element_45.g2a_1.j2e()) {
+        if (!(element_45.g2a_1 == null) && !element_45.g2a_1.m2e()) {
           destination_16.h(element_45);
         }
       }
@@ -27030,24 +27098,24 @@ protoOf(Game).l2h = function (turns) {
       var _iterator__ex2g4s_7 = live.m();
       $l$loop_6: while (_iterator__ex2g4s_7.n()) {
         var b = _iterator__ex2g4s_7.o();
-        var tmp19_elvis_lhs = b.g2a_1;
+        var tmp20_elvis_lhs = b.g2a_1;
         var tmp_38;
-        if (tmp19_elvis_lhs == null) {
+        if (tmp20_elvis_lhs == null) {
           continue $l$loop_6;
         } else {
-          tmp_38 = tmp19_elvis_lhs;
+          tmp_38 = tmp20_elvis_lhs;
         }
         var c_5 = tmp_38;
         if (b.h2a_1 === t && c_5.n26_1 && !c_5.o26_1 && !c_5.p26_1)
           continue $l$loop_6;
         if (b.h2a_1 === t && c_5.o26_1 && !c_5.n26_1) {
           if (c_5.t21_1.a29()) {
-            this.f2k(c_5.t21_1, b);
+            this.i2k(c_5.t21_1, b);
           }
-          this.c2k(c_5.q26_1);
+          this.f2k(c_5.q26_1);
         }
-        this.r2k(c_5.n1y_1, 3);
-        this.k2k(c_5.p1y_1, 3);
+        this.u2k(c_5.n1y_1, 3);
+        this.n2k(c_5.p1y_1, 3);
         var need = c_5.n23_1;
         var tmp_39;
         if (c_5.j1y_1 > 0) {
@@ -27074,7 +27142,7 @@ protoOf(Game).l2h = function (turns) {
               while (tmp0_iterator_38.n()) {
                 var element_46 = tmp0_iterator_38.o();
                 // Inline function 'com.mtgtrader.data.Game.play.<anonymous>' call
-                if (!element_46.b1y_1 || (!element_46.c1y_1 && !element_46.j2e())) {
+                if (!element_46.b1y_1 || (!element_46.c1y_1 && !element_46.m2e())) {
                   tmp$ret$135 = true;
                   break $l$block_17;
                 }
@@ -27092,14 +27160,14 @@ protoOf(Game).l2h = function (turns) {
                 while (tmp0_iterator_39.n()) {
                   var element_47 = tmp0_iterator_39.o();
                   // Inline function 'com.mtgtrader.data.Game.play.<anonymous>.<anonymous>' call
-                  if (!element_47.c1y_1 && !element_47.j2e()) {
+                  if (!element_47.c1y_1 && !element_47.m2e()) {
                     tmp$ret$138 = element_47;
                     break $l$block_18;
                   }
                 }
                 throw NoSuchElementException_init_$Create$_0('Collection contains no element matching the predicate.');
               }
-              this.f2m(listOf_0(tmp$ret$138));
+              this.h2m(listOf_0(tmp$ret$138));
             }
             tmp_40 = this_24;
           }
@@ -27108,9 +27176,9 @@ protoOf(Game).l2h = function (turns) {
           tmp_39 = false;
         }
         if (tmp_39) {
-          this.w2k(c_5.l1y_1, c_5.j1y_1, c_5.d20_1);
+          this.z2k(c_5.l1y_1, c_5.j1y_1, c_5.d20_1);
         }
-        this.q2k(c_5.e24_1);
+        this.t2k(c_5.e24_1);
         // Inline function 'kotlin.collections.forEach' call
         // Inline function 'kotlin.collections.filter' call
         // Inline function 'kotlin.collections.filterTo' call
@@ -27120,7 +27188,7 @@ protoOf(Game).l2h = function (turns) {
         while (tmp0_iterator_40.n()) {
           var element_48 = tmp0_iterator_40.o();
           // Inline function 'com.mtgtrader.data.Game.play.<anonymous>' call
-          if (element_48.e2g_1 && !element_48.d2g_1.equals(Effect_DRAW_getInstance())) {
+          if (element_48.h2g_1 && !element_48.g2g_1.equals(Effect_DRAW_getInstance())) {
             destination_17.h(element_48);
           }
         }
@@ -27128,7 +27196,7 @@ protoOf(Game).l2h = function (turns) {
         while (tmp0_iterator_41.n()) {
           var element_49 = tmp0_iterator_41.o();
           // Inline function 'com.mtgtrader.data.Game.play.<anonymous>' call
-          this.b2l(element_49);
+          this.e2l(element_49);
         }
       }
       var tmp_42;
@@ -27165,7 +27233,7 @@ protoOf(Game).l2h = function (turns) {
       }
       if (tmp_42) {
         // Inline function 'kotlin.comparisons.minOf' call
-        var a_0 = this.y2k('gate');
+        var a_0 = this.b2l('gate');
         // Inline function 'kotlin.collections.sumOf' call
         var sum_4 = 0;
         var tmp0_iterator_43 = pool.m();
@@ -27177,20 +27245,20 @@ protoOf(Game).l2h = function (turns) {
         }
         var b_0 = sum_4;
         var n = Math.min(a_0, b_0);
-        this.r2k(n, 2);
-        var tmp20_elvis_lhs = ManaOddsCalc_getInstance().m1p(pool, new Cost(n, emptyList()));
-        pool = tmp20_elvis_lhs == null ? pool : tmp20_elvis_lhs;
+        this.u2k(n, 2);
+        var tmp21_elvis_lhs = ManaOddsCalc_getInstance().m1p(pool, new Cost(n, emptyList()));
+        pool = tmp21_elvis_lhs == null ? pool : tmp21_elvis_lhs;
       }
-      if (this.u2b_1.f2i_1)
-        pool = this.t2o(pool);
-      if (this.u2b_1.b2j_1)
+      if (this.u2b_1.i2i_1)
         pool = this.u2o(pool);
-      if (this.u2b_1.a2j_1)
+      if (this.u2b_1.e2j_1)
         pool = this.v2o(pool);
-      if (this.u2b_1.z2i_1)
+      if (this.u2b_1.d2j_1)
         pool = this.w2o(pool);
+      if (this.u2b_1.c2j_1)
+        pool = this.x2o(pool);
       var tmp_45;
-      if (this.u2b_1.c2j_1) {
+      if (this.u2b_1.f2j_1) {
         var tmp$ret$148;
         $l$block_22: {
           // Inline function 'kotlin.collections.any' call
@@ -27223,13 +27291,13 @@ protoOf(Game).l2h = function (turns) {
       }
       if (tmp_45) {
         // Inline function 'kotlin.comparisons.minOf' call
-        var b_1 = this.d2o() / 2 | 0;
+        var b_1 = this.e2o() / 2 | 0;
         var tmp$ret$150 = Math.min(4, b_1);
-        this.c2k(tmp$ret$150);
+        this.f2k(tmp$ret$150);
       }
-      this.x2o(t);
+      this.y2o(t);
       var tmp_47;
-      if (!this.u2b_1.v2i_1) {
+      if (!this.u2b_1.y2i_1) {
         tmp_47 = 0;
       } else {
         // Inline function 'kotlin.collections.mapNotNull' call
@@ -27268,12 +27336,12 @@ protoOf(Game).l2h = function (turns) {
             destination_18.h(tmp0_safe_receiver_18);
           }
         }
-        var tmp21_elvis_lhs = maxOrNull(destination_18);
-        tmp_47 = tmp21_elvis_lhs == null ? 0 : tmp21_elvis_lhs;
+        var tmp22_elvis_lhs = maxOrNull(destination_18);
+        tmp_47 = tmp22_elvis_lhs == null ? 0 : tmp22_elvis_lhs;
       }
       var kelp = tmp_47;
       var tmp_50;
-      if (!this.u2b_1.v2i_1) {
+      if (!this.u2b_1.y2i_1) {
         tmp_50 = emptyList();
       } else {
         // Inline function 'kotlin.collections.filter' call
@@ -27284,7 +27352,7 @@ protoOf(Game).l2h = function (turns) {
         while (tmp0_iterator_46.n()) {
           var element_54 = tmp0_iterator_46.o();
           // Inline function 'com.mtgtrader.data.Game.play.<anonymous>' call
-          if (!element_54.j2a_1 && element_54.i2e('artifact') && !element_54.i2e('land') && element_54.h2a_1 < t && (kelp > 0 && element_54.a2b_1 === 'clue' || (this.l2d_1 > 0 && element_54.w2a_1 == null && !this.r2l(element_54)))) {
+          if (!element_54.j2a_1 && element_54.j2e('artifact') && !element_54.j2e('land') && element_54.h2a_1 < t && (kelp > 0 && element_54.a2b_1 === 'clue' || (this.m2d_1 > 0 && element_54.w2a_1 == null && !this.t2l(element_54)))) {
             destination_19.h(element_54);
           }
         }
@@ -27297,7 +27365,7 @@ protoOf(Game).l2h = function (turns) {
         var element_55 = tmp0_iterator_47.o();
         // Inline function 'com.mtgtrader.data.Game.play.<anonymous>' call
         element_55.j2a_1 = true;
-        element_55.i2a_1 = kelp > 0 && element_55.a2b_1 === 'clue' ? kelp : this.l2d_1;
+        element_55.i2a_1 = kelp > 0 && element_55.a2b_1 === 'clue' ? kelp : this.m2d_1;
       }
       // Inline function 'kotlin.collections.filter' call
       // Inline function 'kotlin.collections.filterTo' call
@@ -27330,21 +27398,21 @@ protoOf(Game).l2h = function (turns) {
         var _destruct__k2r9zo_0 = ensureNotNull(ensureNotNull(e_2.g2a_1).y22_1);
         var cost = _destruct__k2r9zo_0.ce();
         var power = _destruct__k2r9zo_0.de();
-        var tmp22_elvis_lhs = ManaOddsCalc_getInstance().m1p(pool, new Cost(cost.s1g_1 + 1 | 0, cost.t1g_1));
+        var tmp23_elvis_lhs = ManaOddsCalc_getInstance().m1p(pool, new Cost(cost.s1g_1 + 1 | 0, cost.t1g_1));
         var tmp_53;
-        if (tmp22_elvis_lhs == null) {
+        if (tmp23_elvis_lhs == null) {
           continue $l$loop_7;
         } else {
-          tmp_53 = tmp22_elvis_lhs;
+          tmp_53 = tmp23_elvis_lhs;
         }
         pool = tmp_53;
         e_2.j2a_1 = true;
         e_2.i2a_1 = power;
         // Inline function 'kotlin.collections.plusAssign' call
-        this.m2d_1.h(e_2);
+        this.n2d_1.h(e_2);
       }
-      this.r2m(t);
-      var crewed = this.s2m(t);
+      this.t2m(t);
+      var crewed = this.u2m(t);
       // Inline function 'kotlin.collections.forEach' call
       var tmp0_iterator_49 = this.x2b_1.m();
       while (tmp0_iterator_49.n()) {
@@ -27384,7 +27452,7 @@ protoOf(Game).l2h = function (turns) {
       while (tmp0_iterator_50.n()) {
         var element_58 = tmp0_iterator_50.o();
         // Inline function 'com.mtgtrader.data.Game.play.<anonymous>' call
-        if (element_58.j2a_1 && !(element_58.x2a_1 === t) && element_58.p2a_1 === 0 && !(element_58.q2a_1 === t) && (element_58.h2a_1 < t || this.x2d(element_58))) {
+        if (element_58.j2a_1 && !(element_58.x2a_1 === t) && element_58.p2a_1 === 0 && !(element_58.q2a_1 === t) && (element_58.h2a_1 < t || this.y2d(element_58))) {
           destination_21.h(element_58);
         }
       }
@@ -27511,11 +27579,11 @@ protoOf(Game).l2h = function (turns) {
           }
           // Inline function 'com.mtgtrader.data.Game.play.<anonymous>' call
           var it_3 = maxElem_0;
-          var maxValue_1 = this.m2f(it_3).ae_1;
+          var maxValue_1 = this.p2f(it_3).ae_1;
           do {
             var e_3 = iterator_1.o();
             // Inline function 'com.mtgtrader.data.Game.play.<anonymous>' call
-            var v_1 = this.m2f(e_3).ae_1;
+            var v_1 = this.p2f(e_3).ae_1;
             if (compareTo(maxValue_1, v_1) < 0) {
               maxElem_0 = e_3;
               maxValue_1 = v_1;
@@ -27524,26 +27592,26 @@ protoOf(Game).l2h = function (turns) {
            while (iterator_1.n());
           tmp$ret$179 = maxElem_0;
         }
-        var tmp23_elvis_lhs = tmp$ret$179;
+        var tmp24_elvis_lhs = tmp$ret$179;
         var tmp_62;
-        if (tmp23_elvis_lhs == null) {
+        if (tmp24_elvis_lhs == null) {
           continue $l$loop_8;
         } else {
-          tmp_62 = tmp23_elvis_lhs;
+          tmp_62 = tmp24_elvis_lhs;
         }
         var best = tmp_62;
         // Inline function 'kotlin.collections.set' call
-        var tmp24_elvis_lhs = extra.c2(g);
-        var value = (((tmp24_elvis_lhs == null ? 0 : tmp24_elvis_lhs) + this.m2f(best).ae_1 | 0) - this.m2f(g).ae_1 | 0) + 2 | 0;
+        var tmp25_elvis_lhs = extra.c2(g);
+        var value = (((tmp25_elvis_lhs == null ? 0 : tmp25_elvis_lhs) + this.p2f(best).ae_1 | 0) - this.p2f(g).ae_1 | 0) + 2 | 0;
         extra.k2(g, value);
         // Inline function 'kotlin.collections.set' call
-        var tmp25_elvis_lhs = extra.c2(best);
-        var value_0 = (tmp25_elvis_lhs == null ? 0 : tmp25_elvis_lhs) + 2 | 0;
+        var tmp26_elvis_lhs = extra.c2(best);
+        var value_0 = (tmp26_elvis_lhs == null ? 0 : tmp26_elvis_lhs) + 2 | 0;
         extra.k2(best, value_0);
       }
       // Inline function 'kotlin.collections.isNotEmpty' call
       if (!attackers.r()) {
-        var carrier = this.p2l();
+        var carrier = this.r2l();
         var tmp_63;
         if (carrier == null) {
           tmp_63 = null;
@@ -27559,9 +27627,9 @@ protoOf(Game).l2h = function (turns) {
           }
           tmp_63 = tmp_64;
         }
-        var tmp27_elvis_lhs = tmp_63;
+        var tmp28_elvis_lhs = tmp_63;
         var tmp_65;
-        if (tmp27_elvis_lhs == null) {
+        if (tmp28_elvis_lhs == null) {
           var tmp$ret$185;
           $l$block_29: {
             // Inline function 'kotlin.collections.maxBy' call
@@ -27590,11 +27658,11 @@ protoOf(Game).l2h = function (turns) {
           }
           tmp_65 = tmp$ret$185;
         } else {
-          tmp_65 = tmp27_elvis_lhs;
+          tmp_65 = tmp28_elvis_lhs;
         }
         var hit = tmp_65;
         var tmp_66;
-        if (this.u2b_1.d2j_1) {
+        if (this.u2b_1.g2j_1) {
           var tmp$ret$188;
           $l$block_31: {
             // Inline function 'kotlin.collections.any' call
@@ -27629,7 +27697,7 @@ protoOf(Game).l2h = function (turns) {
           doubled.h(hit);
         }
         var tmp_68;
-        if (this.u2b_1.d2j_1) {
+        if (this.u2b_1.g2j_1) {
           // Inline function 'kotlin.collections.sumOf' call
           var sum_5 = 0;
           var tmp0_iterator_56 = live.m();
@@ -27679,15 +27747,15 @@ protoOf(Game).l2h = function (turns) {
           tmp_70 = false;
         }
         if (tmp_70) {
-          var tmp28_safe_receiver = ManaOddsCalc_getInstance().m1p(pool, new Cost(3, emptyList()));
-          if (tmp28_safe_receiver == null)
+          var tmp29_safe_receiver = ManaOddsCalc_getInstance().m1p(pool, new Cost(3, emptyList()));
+          if (tmp29_safe_receiver == null)
             null;
           else {
             // Inline function 'kotlin.let' call
             // Inline function 'kotlin.contracts.contract' call
-            pool = tmp28_safe_receiver;
+            pool = tmp29_safe_receiver;
             var tmp0_elvis_lhs_1 = extra.c2(hit);
-            var value_1 = (tmp0_elvis_lhs_1 == null ? 0 : tmp0_elvis_lhs_1) + this.y2k('gate') | 0;
+            var value_1 = (tmp0_elvis_lhs_1 == null ? 0 : tmp0_elvis_lhs_1) + this.b2l('gate') | 0;
             extra.k2(hit, value_1);
           }
         }
@@ -27699,7 +27767,7 @@ protoOf(Game).l2h = function (turns) {
         while (tmp0_iterator_58.n()) {
           var element_66 = tmp0_iterator_58.o();
           // Inline function 'com.mtgtrader.data.Game.play.<anonymous>' call
-          if (element_66.b2h()) {
+          if (element_66.e2h()) {
             destination_24.h(element_66);
           }
         }
@@ -27726,7 +27794,7 @@ protoOf(Game).l2h = function (turns) {
                 var element_67 = tmp0_iterator_59.o();
                 var tmp_77 = sum_6;
                 // Inline function 'com.mtgtrader.data.Game.play.<anonymous>' call
-                sum_6 = tmp_77 + this.m2f(element_67).ae_1 | 0;
+                sum_6 = tmp_77 + this.p2f(element_67).ae_1 | 0;
               }
               tmp_76 = sum_6 < 6;
             }
@@ -27736,12 +27804,12 @@ protoOf(Game).l2h = function (turns) {
           }
           if (tmp_75)
             continue $l$loop_10;
-          var tmp29_elvis_lhs = this.w2l(pool, this.m2l(c_6));
+          var tmp30_elvis_lhs = this.y2l(pool, this.o2l(c_6));
           var tmp_78;
-          if (tmp29_elvis_lhs == null) {
+          if (tmp30_elvis_lhs == null) {
             continue $l$loop_10;
           } else {
-            tmp_78 = tmp29_elvis_lhs;
+            tmp_78 = tmp30_elvis_lhs;
           }
           var left_3 = tmp_78;
           var tmp_79;
@@ -27766,10 +27834,10 @@ protoOf(Game).l2h = function (turns) {
           }
           var x_2 = tmp_79;
           pool = left_3;
-          this.j2l(c_6);
+          this.l2l(c_6);
           // Inline function 'kotlin.collections.set' call
-          var tmp30_elvis_lhs = extra.c2(hit);
-          var value_2 = (((tmp30_elvis_lhs == null ? 0 : tmp30_elvis_lhs) + c_6.f1z_1 | 0) + x_2 | 0) + targeted | 0;
+          var tmp31_elvis_lhs = extra.c2(hit);
+          var value_2 = (((tmp31_elvis_lhs == null ? 0 : tmp31_elvis_lhs) + c_6.f1z_1 | 0) + x_2 | 0) + targeted | 0;
           extra.k2(hit, value_2);
           if (c_6.h1z_1) {
             // Inline function 'kotlin.collections.plusAssign' call
@@ -27782,26 +27850,26 @@ protoOf(Game).l2h = function (turns) {
             this_36.h(element_69);
           }
         }
-        if (this.u2b_1.w2i_1)
-          pool = this.y2o(pool, attackers, extra);
-        if (this.u2b_1.x2i_1) {
+        if (this.u2b_1.z2i_1)
+          pool = this.z2o(pool, attackers, extra);
+        if (this.u2b_1.a2j_1) {
           var _iterator__ex2g4s_11 = attackers.m();
           while (_iterator__ex2g4s_11.n()) {
             var b_2 = _iterator__ex2g4s_11.o();
-            var tmp31_safe_receiver = b_2.g2a_1;
-            if (tmp31_safe_receiver == null)
+            var tmp32_safe_receiver = b_2.g2a_1;
+            if (tmp32_safe_receiver == null)
               null;
             else {
               // Inline function 'kotlin.let' call
               // Inline function 'kotlin.contracts.contract' call
-              if (!tmp31_safe_receiver.v21_1) {
-                this.y2m(tmp31_safe_receiver.u21_1, b_2, attackers);
+              if (!tmp32_safe_receiver.v21_1) {
+                this.z2m(tmp32_safe_receiver.u21_1, b_2, attackers);
               }
-              this.u2c_1 = this.u2c_1 + tmp31_safe_receiver.e22_1 | 0;
+              this.u2c_1 = this.u2c_1 + tmp32_safe_receiver.e22_1 | 0;
               var tmp_81;
-              if (tmp31_safe_receiver.u21_1.x1v_1 > 0) {
+              if (tmp32_safe_receiver.u21_1.x1v_1 > 0) {
                 var tmp_82;
-                if (tmp31_safe_receiver.u21_1.z1v_1 === 0) {
+                if (tmp32_safe_receiver.u21_1.z1v_1 === 0) {
                   tmp_82 = true;
                 } else {
                   var tmp$ret$205;
@@ -27822,7 +27890,7 @@ protoOf(Game).l2h = function (turns) {
                     while (tmp0_iterator_61.n()) {
                       var element_70 = tmp0_iterator_61.o();
                       // Inline function 'com.mtgtrader.data.Game.play.<anonymous>.<anonymous>' call
-                      if (element_70.j2a_1 && this.m2f(element_70).ae_1 >= tmp31_safe_receiver.u21_1.z1v_1) {
+                      if (element_70.j2a_1 && this.p2f(element_70).ae_1 >= tmp32_safe_receiver.u21_1.z1v_1) {
                         tmp$ret$205 = true;
                         break $l$block_35;
                       }
@@ -27838,7 +27906,7 @@ protoOf(Game).l2h = function (turns) {
               if (tmp_81) {
                 // Inline function 'kotlin.collections.set' call
                 var tmp0_elvis_lhs_2 = extra.c2(b_2);
-                var value_3 = (tmp0_elvis_lhs_2 == null ? 0 : tmp0_elvis_lhs_2) + tmp31_safe_receiver.u21_1.x1v_1 | 0;
+                var value_3 = (tmp0_elvis_lhs_2 == null ? 0 : tmp0_elvis_lhs_2) + tmp32_safe_receiver.u21_1.x1v_1 | 0;
                 extra.k2(b_2, value_3);
               }
             }
@@ -27859,25 +27927,25 @@ protoOf(Game).l2h = function (turns) {
             while (tmp0_iterator_63.n()) {
               var element_72 = tmp0_iterator_63.o();
               // Inline function 'com.mtgtrader.data.Game.play.<anonymous>' call
-              this.y2m(element_72.u21_1, b_2, attackers);
+              this.z2m(element_72.u21_1, b_2, attackers);
             }
           }
         }
-        if (this.u2b_1.x2i_1) {
+        if (this.u2b_1.a2j_1) {
           var _iterator__ex2g4s_12 = live.m();
           while (_iterator__ex2g4s_12.n()) {
             var s = _iterator__ex2g4s_12.o();
-            var tmp32_safe_receiver = s.g2a_1;
-            if (tmp32_safe_receiver == null)
+            var tmp33_safe_receiver = s.g2a_1;
+            if (tmp33_safe_receiver == null)
               null;
             else {
               // Inline function 'kotlin.let' call
               // Inline function 'kotlin.contracts.contract' call
               // Inline function 'com.mtgtrader.data.Game.play.<anonymous>' call
               var tmp_84;
-              if (tmp32_safe_receiver.w21_1.a29()) {
+              if (tmp33_safe_receiver.w21_1.a29()) {
                 var tmp_85;
-                if (tmp32_safe_receiver.w21_1.v1v_1 == null) {
+                if (tmp33_safe_receiver.w21_1.v1v_1 == null) {
                   tmp_85 = true;
                 } else {
                   var tmp$ret$211;
@@ -27897,7 +27965,7 @@ protoOf(Game).l2h = function (turns) {
                     while (tmp0_iterator_64.n()) {
                       var element_73 = tmp0_iterator_64.o();
                       // Inline function 'com.mtgtrader.data.Game.play.<anonymous>.<anonymous>' call
-                      if (element_73.i2e(ensureNotNull(tmp32_safe_receiver.w21_1.v1v_1))) {
+                      if (element_73.j2e(ensureNotNull(tmp33_safe_receiver.w21_1.v1v_1))) {
                         tmp$ret$211 = true;
                         break $l$block_37;
                       }
@@ -27911,9 +27979,9 @@ protoOf(Game).l2h = function (turns) {
                 tmp_84 = false;
               }
               if (tmp_84) {
-                this.y2m(tmp32_safe_receiver.w21_1, s, attackers);
+                this.z2m(tmp33_safe_receiver.w21_1, s, attackers);
               }
-              var tmp0_safe_receiver_28 = tmp32_safe_receiver.x21_1;
+              var tmp0_safe_receiver_28 = tmp33_safe_receiver.x21_1;
               var tmp_87;
               if (tmp0_safe_receiver_28 == null) {
                 tmp_87 = null;
@@ -27928,7 +27996,7 @@ protoOf(Game).l2h = function (turns) {
                 while (tmp0_iterator_65.n()) {
                   var element_74 = tmp0_iterator_65.o();
                   // Inline function 'com.mtgtrader.data.Game.play.<anonymous>.<anonymous>.<anonymous>' call
-                  if (element_74.i2e(tmp0_safe_receiver_28)) {
+                  if (element_74.j2e(tmp0_safe_receiver_28)) {
                     destination_26.h(element_74);
                   }
                 }
@@ -27936,7 +28004,7 @@ protoOf(Game).l2h = function (turns) {
                 while (tmp0_iterator_66.n()) {
                   var element_75 = tmp0_iterator_66.o();
                   // Inline function 'com.mtgtrader.data.Game.play.<anonymous>.<anonymous>.<anonymous>' call
-                  this.y2m(tmp32_safe_receiver.y21_1, s, attackers);
+                  this.z2m(tmp33_safe_receiver.y21_1, s, attackers);
                 }
                 tmp_87 = Unit_instance;
               }
@@ -27959,14 +28027,14 @@ protoOf(Game).l2h = function (turns) {
       var fighters = plus_0(attackers, destination_27);
       var tmp_88;
       var tmp_89;
-      if (this.u2b_1.c2j_1) {
+      if (this.u2b_1.f2j_1) {
         // Inline function 'kotlin.collections.isNotEmpty' call
         tmp_89 = !fighters.r();
       } else {
         tmp_89 = false;
       }
       if (tmp_89) {
-        tmp_88 = this.d2d_1 > 1;
+        tmp_88 = this.e2d_1 > 1;
       } else {
         tmp_88 = false;
       }
@@ -27989,18 +28057,18 @@ protoOf(Game).l2h = function (turns) {
         while (tmp0_iterator_69.n()) {
           var element_78 = tmp0_iterator_69.o();
           // Inline function 'com.mtgtrader.data.Game.play.<anonymous>' call
-          var tmp0_safe_receiver_30 = this.l2k();
+          var tmp0_safe_receiver_30 = this.o2k();
           if (tmp0_safe_receiver_30 == null)
             null;
           else {
             // Inline function 'kotlin.let' call
             // Inline function 'kotlin.contracts.contract' call
-            this.e2k(tmp0_safe_receiver_30, this.d2d_1 - 1 | 0);
+            this.h2k(tmp0_safe_receiver_30, this.e2d_1 - 1 | 0);
           }
         }
       }
       var tmp_90;
-      if (this.u2b_1.c2j_1) {
+      if (this.u2b_1.f2j_1) {
         var tmp$ret$227;
         $l$block_38: {
           // Inline function 'kotlin.collections.count' call
@@ -28027,13 +28095,13 @@ protoOf(Game).l2h = function (turns) {
           }
           tmp$ret$227 = count_1;
         }
-        tmp_90 = imul(tmp$ret$227, this.d2d_1);
+        tmp_90 = imul(tmp$ret$227, this.e2d_1);
       } else {
         tmp_90 = 0;
       }
       var drawnBonus = tmp_90;
       var tmp_92;
-      if (this.u2b_1.d2j_1) {
+      if (this.u2b_1.g2j_1) {
         var tmp$ret$229;
         $l$block_40: {
           // Inline function 'kotlin.collections.any' call
@@ -28065,7 +28133,7 @@ protoOf(Game).l2h = function (turns) {
       }
       var allDouble = tmp_92;
       var tmp_94;
-      if (this.u2b_1.d2j_1) {
+      if (this.u2b_1.g2j_1) {
         var tmp$ret$231;
         $l$block_42: {
           // Inline function 'kotlin.collections.any' call
@@ -28129,19 +28197,20 @@ protoOf(Game).l2h = function (turns) {
         }
         tmp$ret$236 = null;
       }
-      var tmp33_safe_receiver = tmp$ret$236;
-      if (tmp33_safe_receiver == null)
+      var tmp34_safe_receiver = tmp$ret$236;
+      if (tmp34_safe_receiver == null)
         null;
       else {
         // Inline function 'kotlin.let' call
         // Inline function 'kotlin.contracts.contract' call
-        var element_83 = to(imul(this.y2k(tmp33_safe_receiver.f2g_1), tmp33_safe_receiver.g2g_1), 0);
+        var element_83 = to(imul(this.b2l(tmp34_safe_receiver.i2g_1), tmp34_safe_receiver.j2g_1), 0);
         hits.h(element_83);
       }
       var draws = 0;
       var fromCommanders = new Int32Array(this.r2b_1.p());
+      var fromCommandersToxic = new Int32Array(this.r2b_1.p());
       var tmp_98;
-      if (this.u2b_1.d2j_1) {
+      if (this.u2b_1.g2j_1) {
         // Inline function 'kotlin.collections.sumOf' call
         var sum_8 = 0;
         var tmp0_iterator_74 = live.m();
@@ -28187,7 +28256,7 @@ protoOf(Game).l2h = function (turns) {
       }
       var pumpedTypes = tmp_100;
       var tmp_101;
-      if (this.u2b_1.y2h_1) {
+      if (this.u2b_1.b2i_1) {
         // Inline function 'kotlin.collections.mapNotNull' call
         // Inline function 'kotlin.collections.mapNotNullTo' call
         var destination_31 = ArrayList_init_$Create$();
@@ -28216,7 +28285,7 @@ protoOf(Game).l2h = function (turns) {
       var meleeX = 0;
       var battleCries = 0;
       var tmp_102;
-      if (this.u2b_1.v2j_1) {
+      if (this.u2b_1.y2j_1) {
         // Inline function 'kotlin.collections.isNotEmpty' call
         tmp_102 = !attackers.r();
       } else {
@@ -28367,7 +28436,7 @@ protoOf(Game).l2h = function (turns) {
       var _iterator__ex2g4s_13 = fighters.m();
       while (_iterator__ex2g4s_13.n()) {
         var b_4 = _iterator__ex2g4s_13.o();
-        var _destruct__k2r9zo_1 = this.m2f(b_4);
+        var _destruct__k2r9zo_1 = this.p2f(b_4);
         var power_0 = _destruct__k2r9zo_1.ce();
         var double = _destruct__k2r9zo_1.de();
         var tmp_110;
@@ -28431,7 +28500,7 @@ protoOf(Game).l2h = function (turns) {
             while (tmp0_iterator_83.n()) {
               var element_94 = tmp0_iterator_83.o();
               // Inline function 'com.mtgtrader.data.Game.play.<anonymous>' call
-              if (element_94 === 'creature' || b_4.i2e(element_94)) {
+              if (element_94 === 'creature' || b_4.j2e(element_94)) {
                 tmp$ret$265 = true;
                 break $l$block_53;
               }
@@ -28447,8 +28516,8 @@ protoOf(Game).l2h = function (turns) {
           tmp_115 = 0;
         } else {
           var tmp_116;
-          var tmp34_safe_receiver = b_4.g2a_1;
-          if ((tmp34_safe_receiver == null ? null : tmp34_safe_receiver.j21_1) === true) {
+          var tmp35_safe_receiver = b_4.g2a_1;
+          if ((tmp35_safe_receiver == null ? null : tmp35_safe_receiver.j21_1) === true) {
             tmp_116 = 1;
           } else {
             tmp_116 = 0;
@@ -28458,8 +28527,8 @@ protoOf(Game).l2h = function (turns) {
           var tmp_119;
           var tmp_120;
           var tmp_121;
-          var tmp35_safe_receiver = b_4.g2a_1;
-          if ((tmp35_safe_receiver == null ? null : tmp35_safe_receiver.k21_1) === true) {
+          var tmp36_safe_receiver = b_4.g2a_1;
+          if ((tmp36_safe_receiver == null ? null : tmp36_safe_receiver.k21_1) === true) {
             tmp_121 = b_4.j2a_1;
           } else {
             tmp_121 = false;
@@ -28517,8 +28586,8 @@ protoOf(Game).l2h = function (turns) {
         var tmp_125;
         var tmp_126;
         if (attacked) {
-          var tmp36_safe_receiver = b_4.g2a_1;
-          tmp_126 = (tmp36_safe_receiver == null ? null : tmp36_safe_receiver.m21_1) === true;
+          var tmp37_safe_receiver = b_4.g2a_1;
+          tmp_126 = (tmp37_safe_receiver == null ? null : tmp37_safe_receiver.m21_1) === true;
         } else {
           tmp_126 = false;
         }
@@ -28529,21 +28598,20 @@ protoOf(Game).l2h = function (turns) {
         }
         var cry = tmp_124 - tmp_125 | 0;
         var once = play$hit(power_0, this, bg, drawnBonus, cry, extra, b_4, ds, counteredDouble, melee);
-        var p = imul(once, this.k2d_1 ? 2 : 1);
-        var myriad = play$hasMyriad(myriadKinds, b_4);
-        var tmp37_safe_receiver = b_4.g2a_1;
+        var p = imul(once, this.l2d_1 ? 2 : 1);
+        var tmp38_safe_receiver = b_4.g2a_1;
         var tmp_127;
-        if (tmp37_safe_receiver == null) {
+        if (tmp38_safe_receiver == null) {
           tmp_127 = null;
         } else {
           // Inline function 'kotlin.let' call
           // Inline function 'kotlin.contracts.contract' call
           // Inline function 'com.mtgtrader.data.Game.play.<anonymous>' call
-          tmp_127 = this.r2b_1.x(tmp37_safe_receiver);
+          tmp_127 = this.r2b_1.x(tmp38_safe_receiver);
         }
-        var tmp38_safe_receiver = tmp_127;
+        var tmp39_safe_receiver = tmp_127;
         var tmp_128;
-        if (tmp38_safe_receiver == null) {
+        if (tmp39_safe_receiver == null) {
           tmp_128 = null;
         } else {
           // Inline function 'kotlin.takeIf' call
@@ -28551,85 +28619,114 @@ protoOf(Game).l2h = function (turns) {
           var tmp_129;
           // Inline function 'com.mtgtrader.data.Game.play.<anonymous>' call
           if (!b_4.y2a_1) {
-            tmp_129 = tmp38_safe_receiver;
+            tmp_129 = tmp39_safe_receiver;
           } else {
             tmp_129 = null;
           }
           tmp_128 = tmp_129;
         }
-        var tmp39_elvis_lhs = tmp_128;
-        var k = tmp39_elvis_lhs == null ? -1 : tmp39_elvis_lhs;
+        var tmp40_elvis_lhs = tmp_128;
+        var k = tmp40_elvis_lhs == null ? -1 : tmp40_elvis_lhs;
         if (k >= 0) {
           fromCommanders[k] = fromCommanders[k] + p | 0;
-        } else if (myriad) {
-          var copy = imul(play$hit(power_0, this, bg, drawnBonus, cry, extra, b_4, ds, counteredDouble, 0), this.k2d_1 ? 2 : 1);
-          // Inline function 'kotlin.collections.forEachIndexed' call
-          // Inline function 'kotlin.collections.filter' call
-          // Inline function 'kotlin.collections.filterTo' call
-          var this_46 = get_indices_0(this.y2b_1);
-          var destination_32 = ArrayList_init_$Create$();
-          var inductionVariable_9 = this_46.a1_1;
-          var last_8 = this_46.b1_1;
-          if (inductionVariable_9 <= last_8)
-            do {
-              var element_96 = inductionVariable_9;
-              inductionVariable_9 = inductionVariable_9 + 1 | 0;
+          fromCommandersToxic[k] = fromCommandersToxic[k] + imul(this.s2m(b_4), this.l2d_1 ? 2 : 1) | 0;
+          if (play$hasMyriad(myriadKinds, b_4)) {
+            play$legendaryMyriadCopies(this, b_4);
+          }
+        } else if (play$hasMyriad(myriadKinds, b_4)) {
+          var tmp41_safe_receiver = b_4.g2a_1;
+          if ((tmp41_safe_receiver == null ? null : tmp41_safe_receiver.f21_1) === true) {
+            play$legendaryMyriadCopies(this, b_4);
+            if (this.l2d_1) {
+              // Inline function 'kotlin.collections.plusAssign' call
+              var element_96 = to(once, this.s2m(b_4));
+              hits.h(element_96);
+              // Inline function 'kotlin.collections.plusAssign' call
+              var element_97 = to(once, this.s2m(b_4));
+              hits.h(element_97);
+            } else {
+              // Inline function 'kotlin.collections.plusAssign' call
+              var element_98 = to(p, this.s2m(b_4));
+              hits.h(element_98);
+            }
+          } else {
+            var copy = imul(play$hit(power_0, this, bg, drawnBonus, cry, extra, b_4, ds, counteredDouble, 0), this.l2d_1 ? 2 : 1);
+            var tx = imul(this.s2m(b_4), this.l2d_1 ? 2 : 1);
+            // Inline function 'kotlin.collections.forEachIndexed' call
+            // Inline function 'kotlin.collections.filter' call
+            // Inline function 'kotlin.collections.filterTo' call
+            var this_46 = get_indices_0(this.y2b_1);
+            var destination_32 = ArrayList_init_$Create$();
+            var inductionVariable_9 = this_46.a1_1;
+            var last_8 = this_46.b1_1;
+            if (inductionVariable_9 <= last_8)
+              do {
+                var element_99 = inductionVariable_9;
+                inductionVariable_9 = inductionVariable_9 + 1 | 0;
+                // Inline function 'com.mtgtrader.data.Game.play.<anonymous>' call
+                var it_5 = element_99;
+                if (this.y2b_1[it_5] > 0) {
+                  destination_32.h(element_99);
+                }
+              }
+               while (!(element_99 === last_8));
+            var index = 0;
+            var tmp0_iterator_85 = destination_32.m();
+            while (tmp0_iterator_85.n()) {
+              var item = tmp0_iterator_85.o();
               // Inline function 'com.mtgtrader.data.Game.play.<anonymous>' call
-              var it_5 = element_96;
-              if (this.y2b_1[it_5] > 0) {
-                destination_32.h(element_96);
+              var tmp1 = index;
+              index = tmp1 + 1 | 0;
+              var d = checkIndexOverflow(tmp1) === 0 ? p : copy;
+              var _array__4zh2yp = this.y2b_1;
+              _array__4zh2yp[item] = _array__4zh2yp[item] - d | 0;
+              var _array__4zh2yp_0 = this.c2c_1;
+              _array__4zh2yp_0[0] = _array__4zh2yp_0[0].g(toLong(d));
+              if (tx > 0 && this.y2b_1[item] > 0) {
+                var _array__4zh2yp_1 = this.z2b_1;
+                _array__4zh2yp_1[item] = _array__4zh2yp_1[item] + tx | 0;
+                if (this.z2b_1[item] >= 10) {
+                  this.y2b_1[item] = 0;
+                }
               }
             }
-             while (!(element_96 === last_8));
-          var index = 0;
-          var tmp0_iterator_85 = destination_32.m();
-          while (tmp0_iterator_85.n()) {
-            var item = tmp0_iterator_85.o();
-            // Inline function 'com.mtgtrader.data.Game.play.<anonymous>' call
-            var tmp1 = index;
-            index = tmp1 + 1 | 0;
-            var d = checkIndexOverflow(tmp1) === 0 ? p : copy;
-            var _array__4zh2yp = this.y2b_1;
-            _array__4zh2yp[item] = _array__4zh2yp[item] - d | 0;
-            var _array__4zh2yp_0 = this.c2c_1;
-            _array__4zh2yp_0[0] = _array__4zh2yp_0[0].g(toLong(d));
           }
-        } else if (this.k2d_1) {
+        } else if (this.l2d_1) {
           // Inline function 'kotlin.collections.plusAssign' call
-          var element_97 = to(once, this.q2m(b_4));
-          hits.h(element_97);
+          var element_100 = to(once, this.s2m(b_4));
+          hits.h(element_100);
           // Inline function 'kotlin.collections.plusAssign' call
-          var element_98 = to(once, this.q2m(b_4));
-          hits.h(element_98);
+          var element_101 = to(once, this.s2m(b_4));
+          hits.h(element_101);
         } else {
           // Inline function 'kotlin.collections.plusAssign' call
-          var element_99 = to(p, this.q2m(b_4));
-          hits.h(element_99);
+          var element_102 = to(p, this.s2m(b_4));
+          hits.h(element_102);
         }
-        var tmp40_safe_receiver = b_4.g2a_1;
-        var tmp41_safe_receiver = tmp40_safe_receiver == null ? null : tmp40_safe_receiver.k1z_1;
+        var tmp42_safe_receiver = b_4.g2a_1;
+        var tmp43_safe_receiver = tmp42_safe_receiver == null ? null : tmp42_safe_receiver.k1z_1;
         var tmp_130;
-        if (tmp41_safe_receiver == null) {
+        if (tmp43_safe_receiver == null) {
           tmp_130 = null;
         } else {
           // Inline function 'kotlin.takeIf' call
           // Inline function 'kotlin.contracts.contract' call
           var tmp_131;
           // Inline function 'com.mtgtrader.data.Game.play.<anonymous>' call
-          if (!(tmp41_safe_receiver === 0) && p > 0) {
-            tmp_131 = tmp41_safe_receiver;
+          if (!(tmp43_safe_receiver === 0) && p > 0) {
+            tmp_131 = tmp43_safe_receiver;
           } else {
             tmp_131 = null;
           }
           tmp_130 = tmp_131;
         }
-        var tmp42_safe_receiver = tmp_130;
-        if (tmp42_safe_receiver == null)
+        var tmp44_safe_receiver = tmp_130;
+        if (tmp44_safe_receiver == null)
           null;
         else {
           // Inline function 'kotlin.let' call
           // Inline function 'kotlin.contracts.contract' call
-          draws = draws + (tmp42_safe_receiver === -1 ? p : tmp42_safe_receiver) | 0;
+          draws = draws + (tmp44_safe_receiver === -1 ? p : tmp44_safe_receiver) | 0;
         }
       }
       // Inline function 'kotlin.collections.forEachIndexed' call
@@ -28657,15 +28754,15 @@ protoOf(Game).l2h = function (turns) {
             var last_10 = this_47.b1_1;
             if (inductionVariable_11 <= last_10)
               do {
-                var element_100 = inductionVariable_11;
+                var element_103 = inductionVariable_11;
                 inductionVariable_11 = inductionVariable_11 + 1 | 0;
                 // Inline function 'com.mtgtrader.data.Game.play.<anonymous>.<anonymous>' call
-                var it_6 = element_100;
+                var it_6 = element_103;
                 if (this.y2b_1[it_6] > 0) {
-                  destination_33.h(element_100);
+                  destination_33.h(element_103);
                 }
               }
-               while (!(element_100 === last_10));
+               while (!(element_103 === last_10));
             var iterator_3 = destination_33.m();
             if (!iterator_3.n()) {
               tmp$ret$283 = null;
@@ -28699,12 +28796,19 @@ protoOf(Game).l2h = function (turns) {
             tmp_132 = tmp0_elvis_lhs_3;
           }
           var i_0 = tmp_132;
-          var _array__4zh2yp_1 = this.y2b_1;
-          _array__4zh2yp_1[i_0] = _array__4zh2yp_1[i_0] - item_0 | 0;
-          var _array__4zh2yp_2 = this.b2c_1[tmp1_0];
-          _array__4zh2yp_2[i_0] = _array__4zh2yp_2[i_0] + item_0 | 0;
-          var _array__4zh2yp_3 = this.c2c_1;
-          _array__4zh2yp_3[1] = _array__4zh2yp_3[1].g(toLong(item_0));
+          var _array__4zh2yp_2 = this.y2b_1;
+          _array__4zh2yp_2[i_0] = _array__4zh2yp_2[i_0] - item_0 | 0;
+          var _array__4zh2yp_3 = this.b2c_1[tmp1_0];
+          _array__4zh2yp_3[i_0] = _array__4zh2yp_3[i_0] + item_0 | 0;
+          var _array__4zh2yp_4 = this.c2c_1;
+          _array__4zh2yp_4[1] = _array__4zh2yp_4[1].g(toLong(item_0));
+          if (fromCommandersToxic[tmp1_0] > 0 && this.y2b_1[i_0] > 0) {
+            var _array__4zh2yp_5 = this.z2b_1;
+            _array__4zh2yp_5[i_0] = _array__4zh2yp_5[i_0] + fromCommandersToxic[tmp1_0] | 0;
+            if (this.z2b_1[i_0] >= 10) {
+              this.y2b_1[i_0] = 0;
+            }
+          }
           if (this.b2c_1[tmp1_0][i_0] >= 21) {
             this.y2b_1[i_0] = 0;
             this.k2c_1 = true;
@@ -28730,15 +28834,15 @@ protoOf(Game).l2h = function (turns) {
         var last_11 = this_48.b1_1;
         if (inductionVariable_12 <= last_11)
           do {
-            var element_101 = inductionVariable_12;
+            var element_104 = inductionVariable_12;
             inductionVariable_12 = inductionVariable_12 + 1 | 0;
             // Inline function 'com.mtgtrader.data.Game.play.<anonymous>' call
-            var it_8 = element_101;
+            var it_8 = element_104;
             if (this.y2b_1[it_8] > 0) {
-              destination_34.h(element_101);
+              destination_34.h(element_104);
             }
           }
-           while (!(element_101 === last_11));
+           while (!(element_104 === last_11));
         var open_0 = destination_34;
         if (open_0.r())
           break $l$loop_12;
@@ -28750,10 +28854,10 @@ protoOf(Game).l2h = function (turns) {
           var destination_35 = ArrayList_init_$Create$();
           var tmp0_iterator_86 = open_0.m();
           while (tmp0_iterator_86.n()) {
-            var element_102 = tmp0_iterator_86.o();
+            var element_105 = tmp0_iterator_86.o();
             // Inline function 'com.mtgtrader.data.Game.play.<anonymous>' call
-            if (this.y2b_1[element_102] <= p_0) {
-              destination_35.h(element_102);
+            if (this.y2b_1[element_105] <= p_0) {
+              destination_35.h(element_105);
             }
           }
           var iterator_4 = destination_35.m();
@@ -28781,9 +28885,9 @@ protoOf(Game).l2h = function (turns) {
            while (iterator_4.n());
           tmp$ret$294 = maxElem_3;
         }
-        var tmp43_elvis_lhs = tmp$ret$294;
+        var tmp45_elvis_lhs = tmp$ret$294;
         var tmp_134;
-        if (tmp43_elvis_lhs == null) {
+        if (tmp45_elvis_lhs == null) {
           var tmp$ret$297;
           $l$block_62: {
             // Inline function 'kotlin.collections.minBy' call
@@ -28812,16 +28916,16 @@ protoOf(Game).l2h = function (turns) {
           }
           tmp_134 = tmp$ret$297;
         } else {
-          tmp_134 = tmp43_elvis_lhs;
+          tmp_134 = tmp45_elvis_lhs;
         }
         var i_1 = tmp_134;
-        var _array__4zh2yp_4 = this.y2b_1;
-        _array__4zh2yp_4[i_1] = _array__4zh2yp_4[i_1] - p_0 | 0;
-        var _array__4zh2yp_5 = this.c2c_1;
-        _array__4zh2yp_5[0] = _array__4zh2yp_5[0].g(toLong(p_0));
+        var _array__4zh2yp_6 = this.y2b_1;
+        _array__4zh2yp_6[i_1] = _array__4zh2yp_6[i_1] - p_0 | 0;
+        var _array__4zh2yp_7 = this.c2c_1;
+        _array__4zh2yp_7[0] = _array__4zh2yp_7[0].g(toLong(p_0));
         if (toxic > 0 && this.y2b_1[i_1] > 0) {
-          var _array__4zh2yp_6 = this.z2b_1;
-          _array__4zh2yp_6[i_1] = _array__4zh2yp_6[i_1] + toxic | 0;
+          var _array__4zh2yp_8 = this.z2b_1;
+          _array__4zh2yp_8[i_1] = _array__4zh2yp_8[i_1] + toxic | 0;
           if (this.z2b_1[i_1] >= 10) {
             this.y2b_1[i_1] = 0;
           }
@@ -28830,17 +28934,17 @@ protoOf(Game).l2h = function (turns) {
       // Inline function 'kotlin.collections.forEach' call
       var tmp0_iterator_87 = animated.m();
       while (tmp0_iterator_87.n()) {
-        var element_103 = tmp0_iterator_87.o();
+        var element_106 = tmp0_iterator_87.o();
         // Inline function 'com.mtgtrader.data.Game.play.<anonymous>' call
-        element_103.j2a_1 = false;
-        element_103.i2a_1 = 0;
+        element_106.j2a_1 = false;
+        element_106.i2a_1 = 0;
       }
       // Inline function 'kotlin.collections.forEach' call
       var tmp0_iterator_88 = crewed.m();
       while (tmp0_iterator_88.n()) {
-        var element_104 = tmp0_iterator_88.o();
+        var element_107 = tmp0_iterator_88.o();
         // Inline function 'com.mtgtrader.data.Game.play.<anonymous>' call
-        element_104.j2a_1 = false;
+        element_107.j2a_1 = false;
       }
       // Inline function 'kotlin.collections.forEach' call
       // Inline function 'kotlin.collections.filter' call
@@ -28848,17 +28952,17 @@ protoOf(Game).l2h = function (turns) {
       var destination_36 = ArrayList_init_$Create$();
       var tmp0_iterator_89 = fighters.m();
       while (tmp0_iterator_89.n()) {
-        var element_105 = tmp0_iterator_89.o();
+        var element_108 = tmp0_iterator_89.o();
         // Inline function 'com.mtgtrader.data.Game.play.<anonymous>' call
-        if (element_105.t2a_1 && this.x2b_1.u(element_105)) {
-          destination_36.h(element_105);
+        if (element_108.t2a_1 && this.x2b_1.u(element_108)) {
+          destination_36.h(element_108);
         }
       }
       var tmp0_iterator_90 = destination_36.m();
       while (tmp0_iterator_90.n()) {
-        var element_106 = tmp0_iterator_90.o();
+        var element_109 = tmp0_iterator_90.o();
         // Inline function 'com.mtgtrader.data.Game.play.<anonymous>' call
-        this.u2m(element_106);
+        this.l2e(element_109);
       }
       var tmp$ret$304;
       $l$block_63: {
@@ -28867,10 +28971,10 @@ protoOf(Game).l2h = function (turns) {
         var inductionVariable_13 = 0;
         var last_12 = indexedObject_6.length;
         while (inductionVariable_13 < last_12) {
-          var element_107 = indexedObject_6[inductionVariable_13];
+          var element_110 = indexedObject_6[inductionVariable_13];
           inductionVariable_13 = inductionVariable_13 + 1 | 0;
           // Inline function 'com.mtgtrader.data.Game.play.<anonymous>' call
-          if (!(element_107 <= 0)) {
+          if (!(element_110 <= 0)) {
             tmp$ret$304 = false;
             break $l$block_63;
           }
@@ -28880,7 +28984,7 @@ protoOf(Game).l2h = function (turns) {
       if (tmp$ret$304)
         return t;
       var tmp_135;
-      if (this.u2b_1.y2i_1) {
+      if (this.u2b_1.b2j_1) {
         // Inline function 'kotlin.collections.isNotEmpty' call
         tmp_135 = !fighters.r();
       } else {
@@ -28890,21 +28994,21 @@ protoOf(Game).l2h = function (turns) {
         var _iterator__ex2g4s_15 = live.m();
         while (_iterator__ex2g4s_15.n()) {
           var s_0 = _iterator__ex2g4s_15.o();
-          var tmp44_safe_receiver = s_0.g2a_1;
-          if (tmp44_safe_receiver == null)
+          var tmp46_safe_receiver = s_0.g2a_1;
+          if (tmp46_safe_receiver == null)
             null;
           else {
             // Inline function 'kotlin.let' call
             // Inline function 'kotlin.contracts.contract' call
-            if (tmp44_safe_receiver.t24_1.a29()) {
+            if (tmp46_safe_receiver.t24_1.a29()) {
               // Inline function 'kotlin.collections.filter' call
               // Inline function 'kotlin.collections.filterTo' call
               var destination_37 = ArrayList_init_$Create$();
               var tmp0_iterator_91 = fighters.m();
               while (tmp0_iterator_91.n()) {
-                var element_108 = tmp0_iterator_91.o();
+                var element_111 = tmp0_iterator_91.o();
                 // Inline function 'com.mtgtrader.data.Game.play.<anonymous>.<anonymous>' call
-                var tmp0_safe_receiver_40 = tmp44_safe_receiver.t24_1.h1w_1;
+                var tmp0_safe_receiver_40 = tmp46_safe_receiver.t24_1.h1w_1;
                 var tmp1_safe_receiver_8 = tmp0_safe_receiver_40 == null ? null : split_0(tmp0_safe_receiver_40, charArrayOf([_Char___init__impl__6a9atx(124)]));
                 var tmp_136;
                 if (tmp1_safe_receiver_8 == null) {
@@ -28925,9 +29029,9 @@ protoOf(Game).l2h = function (turns) {
                     }
                     var tmp0_iterator_92 = tmp1_safe_receiver_8.m();
                     while (tmp0_iterator_92.n()) {
-                      var element_109 = tmp0_iterator_92.o();
+                      var element_112 = tmp0_iterator_92.o();
                       // Inline function 'com.mtgtrader.data.Game.play.<anonymous>.<anonymous>.<anonymous>' call
-                      if (element_108.i2e(element_109)) {
+                      if (element_111.j2e(element_112)) {
                         tmp$ret$306 = true;
                         break $l$block_65;
                       }
@@ -28938,36 +29042,36 @@ protoOf(Game).l2h = function (turns) {
                 }
                 var tmp2_elvis_lhs_0 = tmp_136;
                 if (tmp2_elvis_lhs_0 == null ? true : tmp2_elvis_lhs_0) {
-                  destination_37.h(element_108);
+                  destination_37.h(element_111);
                 }
               }
               var hitters = destination_37;
               // Inline function 'kotlin.collections.isNotEmpty' call
               if (!hitters.r()) {
-                this.y2m(tmp44_safe_receiver.t24_1, s_0, fighters);
-                if (tmp44_safe_receiver.t24_1.g1w_1 > 0) {
+                this.z2m(tmp46_safe_receiver.t24_1, s_0, fighters);
+                if (tmp46_safe_receiver.t24_1.g1w_1 > 0) {
                   // Inline function 'kotlin.collections.forEach' call
                   // Inline function 'kotlin.collections.filter' call
                   // Inline function 'kotlin.collections.filterTo' call
                   var destination_38 = ArrayList_init_$Create$();
                   var tmp0_iterator_93 = hitters.m();
                   while (tmp0_iterator_93.n()) {
-                    var element_110 = tmp0_iterator_93.o();
+                    var element_113 = tmp0_iterator_93.o();
                     // Inline function 'com.mtgtrader.data.Game.play.<anonymous>.<anonymous>' call
-                    if (this.x2b_1.u(element_110)) {
-                      destination_38.h(element_110);
+                    if (this.x2b_1.u(element_113)) {
+                      destination_38.h(element_113);
                     }
                   }
                   var tmp0_iterator_94 = destination_38.m();
                   while (tmp0_iterator_94.n()) {
-                    var element_111 = tmp0_iterator_94.o();
+                    var element_114 = tmp0_iterator_94.o();
                     // Inline function 'com.mtgtrader.data.Game.play.<anonymous>.<anonymous>' call
-                    this.e2k(element_111, tmp44_safe_receiver.t24_1.g1w_1);
+                    this.h2k(element_114, tmp46_safe_receiver.t24_1.g1w_1);
                   }
                 }
               }
             }
-            if (tmp44_safe_receiver.v25_1) {
+            if (tmp46_safe_receiver.v25_1) {
               var tmp_138 = draws;
               var tmp$ret$315;
               $l$block_66: {
@@ -28985,9 +29089,9 @@ protoOf(Game).l2h = function (turns) {
                 var count_5 = 0;
                 var tmp0_iterator_95 = fighters.m();
                 while (tmp0_iterator_95.n()) {
-                  var element_112 = tmp0_iterator_95.o();
+                  var element_115 = tmp0_iterator_95.o();
                   // Inline function 'com.mtgtrader.data.Game.play.<anonymous>.<anonymous>' call
-                  if (element_112.o2a_1 > 0) {
+                  if (element_115.o2a_1 > 0) {
                     count_5 = count_5 + 1 | 0;
                     checkCountOverflow(count_5);
                   }
@@ -29002,27 +29106,27 @@ protoOf(Game).l2h = function (turns) {
       // Inline function 'kotlin.comparisons.minOf' call
       var a_1 = draws;
       var tmp$ret$318 = Math.min(a_1, 10);
-      this.c2k(tmp$ret$318);
-      if (this.u2b_1.y2i_1) {
+      this.f2k(tmp$ret$318);
+      if (this.u2b_1.b2j_1) {
         var _iterator__ex2g4s_16 = attackers.m();
         while (_iterator__ex2g4s_16.n()) {
           var b_5 = _iterator__ex2g4s_16.o();
-          var tmp45_safe_receiver = b_5.g2a_1;
-          if (tmp45_safe_receiver == null)
+          var tmp47_safe_receiver = b_5.g2a_1;
+          if (tmp47_safe_receiver == null)
             null;
           else {
             // Inline function 'kotlin.let' call
             // Inline function 'kotlin.contracts.contract' call
             $l$block_69: {
               // Inline function 'com.mtgtrader.data.Game.play.<anonymous>' call
-              if (!tmp45_safe_receiver.z21_1.a29()) {
+              if (!tmp47_safe_receiver.z21_1.a29()) {
                 break $l$block_69;
               }
-              if (tmp45_safe_receiver.z21_1.e1v_1 > 0) {
-                if (tmp45_safe_receiver.z21_1.w1u_1 > 0 && this.e2m(tmp45_safe_receiver.z21_1, b_5) <= 0) {
+              if (tmp47_safe_receiver.z21_1.e1v_1 > 0) {
+                if (tmp47_safe_receiver.z21_1.w1u_1 > 0 && this.g2m(tmp47_safe_receiver.z21_1, b_5) <= 0) {
                   break $l$block_69;
                 }
-                var tmp0_elvis_lhs_4 = ManaOddsCalc_getInstance().m1p(pool, new Cost(tmp45_safe_receiver.z21_1.e1v_1, emptyList()));
+                var tmp0_elvis_lhs_4 = ManaOddsCalc_getInstance().m1p(pool, new Cost(tmp47_safe_receiver.z21_1.e1v_1, emptyList()));
                 var tmp_140;
                 if (tmp0_elvis_lhs_4 == null) {
                   break $l$block_69;
@@ -29031,23 +29135,23 @@ protoOf(Game).l2h = function (turns) {
                 }
                 pool = tmp_140;
               }
-              this.y2m(tmp45_safe_receiver.z21_1, b_5, attackers);
+              this.z2m(tmp47_safe_receiver.z21_1, b_5, attackers);
             }
           }
         }
         var _iterator__ex2g4s_17 = live.m();
         while (_iterator__ex2g4s_17.n()) {
           var b_6 = _iterator__ex2g4s_17.o();
-          var tmp46_safe_receiver = b_6.g2a_1;
-          if (tmp46_safe_receiver == null)
+          var tmp48_safe_receiver = b_6.g2a_1;
+          if (tmp48_safe_receiver == null)
             null;
           else {
             // Inline function 'kotlin.let' call
             // Inline function 'kotlin.contracts.contract' call
             var tmp_141;
-            if (tmp46_safe_receiver.v24_1.a29()) {
+            if (tmp48_safe_receiver.v24_1.a29()) {
               var tmp_142;
-              if (!tmp46_safe_receiver.w24_1) {
+              if (!tmp48_safe_receiver.w24_1) {
                 tmp_142 = true;
               } else {
                 // Inline function 'kotlin.collections.isNotEmpty' call
@@ -29058,7 +29162,7 @@ protoOf(Game).l2h = function (turns) {
               tmp_141 = false;
             }
             if (tmp_141) {
-              this.f2k(tmp46_safe_receiver.v24_1, b_6);
+              this.i2k(tmp48_safe_receiver.v24_1, b_6);
             }
           }
         }
@@ -29069,18 +29173,18 @@ protoOf(Game).l2h = function (turns) {
         var destination_39 = ArrayList_init_$Create$();
         var tmp0_iterator_96 = this_49.m();
         while (tmp0_iterator_96.n()) {
-          var element_113 = tmp0_iterator_96.o();
+          var element_116 = tmp0_iterator_96.o();
           // Inline function 'com.mtgtrader.data.Game.play.<anonymous>' call
-          if (element_113.g2b_1) {
-            destination_39.h(element_113);
+          if (element_116.g2b_1) {
+            destination_39.h(element_116);
           }
         }
         var tmp0_iterator_97 = destination_39.m();
         while (tmp0_iterator_97.n()) {
-          var element_114 = tmp0_iterator_97.o();
+          var element_117 = tmp0_iterator_97.o();
           // Inline function 'com.mtgtrader.data.Game.play.<anonymous>' call
-          this.x2b_1.g2(element_114);
-          var tmp0_safe_receiver_41 = element_114.w2a_1;
+          this.x2b_1.g2(element_117);
+          var tmp0_safe_receiver_41 = element_117.w2a_1;
           if (tmp0_safe_receiver_41 == null)
             null;
           else {
@@ -29089,7 +29193,7 @@ protoOf(Game).l2h = function (turns) {
             // Inline function 'com.mtgtrader.data.Game.play.<anonymous>.<anonymous>' call
             this.w2b_1.g2(tmp0_safe_receiver_41);
           }
-          this.v2l(element_114, element_114.m2a_1.u('Artifact'));
+          this.x2l(element_117, element_117.m2a_1.u('Artifact'));
         }
         // Inline function 'kotlin.collections.forEach' call
         // Inline function 'kotlin.collections.filter' call
@@ -29098,18 +29202,18 @@ protoOf(Game).l2h = function (turns) {
         var destination_40 = ArrayList_init_$Create$();
         var tmp0_iterator_98 = this_50.m();
         while (tmp0_iterator_98.n()) {
-          var element_115 = tmp0_iterator_98.o();
+          var element_118 = tmp0_iterator_98.o();
           // Inline function 'com.mtgtrader.data.Game.play.<anonymous>' call
-          if (element_115.i2b_1) {
-            destination_40.h(element_115);
+          if (element_118.i2b_1) {
+            destination_40.h(element_118);
           }
         }
         var tmp0_iterator_99 = destination_40.m();
         while (tmp0_iterator_99.n()) {
-          var element_116 = tmp0_iterator_99.o();
+          var element_119 = tmp0_iterator_99.o();
           // Inline function 'com.mtgtrader.data.Game.play.<anonymous>' call
-          this.x2b_1.g2(element_116);
-          var tmp0_safe_receiver_42 = element_116.w2a_1;
+          this.x2b_1.g2(element_119);
+          var tmp0_safe_receiver_42 = element_119.w2a_1;
           if (tmp0_safe_receiver_42 == null)
             null;
           else {
@@ -29118,7 +29222,7 @@ protoOf(Game).l2h = function (turns) {
             // Inline function 'com.mtgtrader.data.Game.play.<anonymous>.<anonymous>' call
             this.w2b_1.g2(tmp0_safe_receiver_42);
           }
-          var tmp1_safe_receiver_9 = element_116.l2b_1;
+          var tmp1_safe_receiver_9 = element_119.l2b_1;
           if (tmp1_safe_receiver_9 == null)
             null;
           else {
@@ -29126,9 +29230,9 @@ protoOf(Game).l2h = function (turns) {
             // Inline function 'kotlin.contracts.contract' call
             this.q2b_1.h(tmp1_safe_receiver_9);
           }
-          this.c2k(1);
+          this.f2k(1);
         }
-        if (this.h2d_1) {
+        if (this.i2d_1) {
           var tmp$ret$334;
           $l$block_70: {
             // Inline function 'kotlin.collections.count' call
@@ -29145,9 +29249,9 @@ protoOf(Game).l2h = function (turns) {
             var count_6 = 0;
             var tmp0_iterator_100 = live.m();
             while (tmp0_iterator_100.n()) {
-              var element_117 = tmp0_iterator_100.o();
+              var element_120 = tmp0_iterator_100.o();
               // Inline function 'com.mtgtrader.data.Game.play.<anonymous>' call
-              var tmp0_safe_receiver_43 = element_117.g2a_1;
+              var tmp0_safe_receiver_43 = element_120.g2a_1;
               if ((tmp0_safe_receiver_43 == null ? null : tmp0_safe_receiver_43.l25_1) === true) {
                 count_6 = count_6 + 1 | 0;
                 checkCountOverflow(count_6);
@@ -29155,7 +29259,7 @@ protoOf(Game).l2h = function (turns) {
             }
             tmp$ret$334 = count_6;
           }
-          this.c2k(tmp$ret$334);
+          this.f2k(tmp$ret$334);
         }
         var tmp$ret$336;
         $l$block_72: {
@@ -29172,9 +29276,9 @@ protoOf(Game).l2h = function (turns) {
           }
           var tmp0_iterator_101 = live.m();
           while (tmp0_iterator_101.n()) {
-            var element_118 = tmp0_iterator_101.o();
+            var element_121 = tmp0_iterator_101.o();
             // Inline function 'com.mtgtrader.data.Game.play.<anonymous>' call
-            var tmp0_safe_receiver_44 = element_118.g2a_1;
+            var tmp0_safe_receiver_44 = element_121.g2a_1;
             if ((tmp0_safe_receiver_44 == null ? null : tmp0_safe_receiver_44.x25_1) === true) {
               tmp$ret$336 = true;
               break $l$block_72;
@@ -29183,10 +29287,10 @@ protoOf(Game).l2h = function (turns) {
           tmp$ret$336 = false;
         }
         if (tmp$ret$336) {
-          this.c2k(1);
+          this.f2k(1);
         }
       }
-      if (this.p2d_1) {
+      if (this.q2d_1) {
         // Inline function 'kotlin.collections.forEach' call
         // Inline function 'kotlin.collections.filter' call
         // Inline function 'kotlin.collections.filterTo' call
@@ -29194,18 +29298,18 @@ protoOf(Game).l2h = function (turns) {
         var destination_41 = ArrayList_init_$Create$();
         var tmp0_iterator_102 = this_51.m();
         while (tmp0_iterator_102.n()) {
-          var element_119 = tmp0_iterator_102.o();
+          var element_122 = tmp0_iterator_102.o();
           // Inline function 'com.mtgtrader.data.Game.play.<anonymous>' call
-          var tmp0_safe_receiver_45 = element_119.g2a_1;
+          var tmp0_safe_receiver_45 = element_122.g2a_1;
           if ((tmp0_safe_receiver_45 == null ? null : tmp0_safe_receiver_45.y23_1) === true) {
-            destination_41.h(element_119);
+            destination_41.h(element_122);
           }
         }
         var tmp0_iterator_103 = destination_41.m();
         while (tmp0_iterator_103.n()) {
-          var element_120 = tmp0_iterator_103.o();
+          var element_123 = tmp0_iterator_103.o();
           // Inline function 'com.mtgtrader.data.Game.play.<anonymous>' call
-          this.r2k(this.m2f(element_120).ae_1, 3);
+          this.u2k(this.p2f(element_123).ae_1, 3);
         }
       }
       // Inline function 'kotlin.collections.filter' call
@@ -29214,11 +29318,11 @@ protoOf(Game).l2h = function (turns) {
       var destination_42 = ArrayList_init_$Create$();
       var tmp0_iterator_104 = this_52.m();
       while (tmp0_iterator_104.n()) {
-        var element_121 = tmp0_iterator_104.o();
+        var element_124 = tmp0_iterator_104.o();
         // Inline function 'com.mtgtrader.data.Game.play.<anonymous>' call
-        var tmp0_safe_receiver_46 = element_121.g2a_1;
+        var tmp0_safe_receiver_46 = element_124.g2a_1;
         if ((tmp0_safe_receiver_46 == null ? null : tmp0_safe_receiver_46.z23_1) === true) {
-          destination_42.h(element_121);
+          destination_42.h(element_124);
         }
       }
       var _iterator__ex2g4s_18 = destination_42.m();
@@ -29233,10 +29337,10 @@ protoOf(Game).l2h = function (turns) {
           var destination_43 = ArrayList_init_$Create$();
           var tmp0_iterator_105 = this_53.m();
           while (tmp0_iterator_105.n()) {
-            var element_122 = tmp0_iterator_105.o();
+            var element_125 = tmp0_iterator_105.o();
             // Inline function 'com.mtgtrader.data.Game.play.<anonymous>' call
-            if (element_122.y2a_1 && !contains_1(this.r2b_1, element_122.g2a_1)) {
-              destination_43.h(element_122);
+            if (element_125.y2a_1 && !contains_1(this.r2b_1, element_125.g2a_1)) {
+              destination_43.h(element_125);
             }
           }
           var iterator_6 = destination_43.m();
@@ -29251,11 +29355,11 @@ protoOf(Game).l2h = function (turns) {
           }
           // Inline function 'com.mtgtrader.data.Game.play.<anonymous>' call
           var it_11 = minElem_0;
-          var minValue_0 = this.z2m(it_11);
+          var minValue_0 = this.a2n(it_11);
           do {
             var e_8 = iterator_6.o();
             // Inline function 'com.mtgtrader.data.Game.play.<anonymous>' call
-            var v_6 = this.z2m(e_8);
+            var v_6 = this.a2n(e_8);
             if (compareTo(minValue_0, v_6) > 0) {
               minElem_0 = e_8;
               minValue_0 = v_6;
@@ -29264,9 +29368,9 @@ protoOf(Game).l2h = function (turns) {
            while (iterator_6.n());
           tmp$ret$347 = minElem_0;
         }
-        var tmp47_elvis_lhs = tmp$ret$347;
+        var tmp49_elvis_lhs = tmp$ret$347;
         var tmp_145;
-        if (tmp47_elvis_lhs == null) {
+        if (tmp49_elvis_lhs == null) {
           // Inline function 'kotlin.takeIf' call
           // Inline function 'kotlin.collections.filter' call
           // Inline function 'kotlin.collections.filterTo' call
@@ -29274,10 +29378,10 @@ protoOf(Game).l2h = function (turns) {
           var destination_44 = ArrayList_init_$Create$();
           var tmp0_iterator_106 = this_54.m();
           while (tmp0_iterator_106.n()) {
-            var element_123 = tmp0_iterator_106.o();
+            var element_126 = tmp0_iterator_106.o();
             // Inline function 'com.mtgtrader.data.Game.play.<anonymous>' call
-            if (element_123.i2e('land')) {
-              destination_44.h(element_123);
+            if (element_126.j2e('land')) {
+              destination_44.h(element_126);
             }
           }
           // Inline function 'kotlin.contracts.contract' call
@@ -29288,22 +29392,22 @@ protoOf(Game).l2h = function (turns) {
           } else {
             tmp_146 = null;
           }
-          var tmp48_safe_receiver = tmp_146;
+          var tmp50_safe_receiver = tmp_146;
           var tmp_147;
-          if (tmp48_safe_receiver == null) {
+          if (tmp50_safe_receiver == null) {
             tmp_147 = null;
           } else {
             var tmp$ret$356;
             $l$block_75: {
               // Inline function 'kotlin.collections.firstOrNull' call
-              var tmp0_iterator_107 = tmp48_safe_receiver.m();
+              var tmp0_iterator_107 = tmp50_safe_receiver.m();
               while (tmp0_iterator_107.n()) {
-                var element_124 = tmp0_iterator_107.o();
+                var element_127 = tmp0_iterator_107.o();
                 // Inline function 'com.mtgtrader.data.Game.play.<anonymous>' call
-                var tmp0_safe_receiver_47 = element_124.w2a_1;
-                var tmp1_safe_receiver_10 = tmp0_safe_receiver_47 == null ? null : tmp0_safe_receiver_47.t2h_1;
+                var tmp0_safe_receiver_47 = element_127.w2a_1;
+                var tmp1_safe_receiver_10 = tmp0_safe_receiver_47 == null ? null : tmp0_safe_receiver_47.w2h_1;
                 if ((tmp1_safe_receiver_10 == null ? null : tmp1_safe_receiver_10.p()) === 1) {
-                  tmp$ret$356 = element_124;
+                  tmp$ret$356 = element_127;
                   break $l$block_75;
                 }
               }
@@ -29313,33 +29417,33 @@ protoOf(Game).l2h = function (turns) {
           }
           tmp_145 = tmp_147;
         } else {
-          tmp_145 = tmp47_elvis_lhs;
+          tmp_145 = tmp49_elvis_lhs;
         }
-        var tmp49_elvis_lhs = tmp_145;
+        var tmp51_elvis_lhs = tmp_145;
         var tmp_148;
-        if (tmp49_elvis_lhs == null) {
+        if (tmp51_elvis_lhs == null) {
           break $l$loop_13;
         } else {
-          tmp_148 = tmp49_elvis_lhs;
+          tmp_148 = tmp51_elvis_lhs;
         }
         var spare = tmp_148;
-        this.u2m(spare);
+        this.l2e(spare);
         // Inline function 'kotlin.collections.count' call
         var count_7 = 0;
         var indexedObject_7 = this.y2b_1;
         var inductionVariable_14 = 0;
         var last_13 = indexedObject_7.length;
         while (inductionVariable_14 < last_13) {
-          var element_125 = indexedObject_7[inductionVariable_14];
+          var element_128 = indexedObject_7[inductionVariable_14];
           inductionVariable_14 = inductionVariable_14 + 1 | 0;
           // Inline function 'com.mtgtrader.data.Game.play.<anonymous>' call
-          if (element_125 > 0) {
+          if (element_128 > 0) {
             count_7 = count_7 + 1 | 0;
           }
         }
         var open_1 = count_7;
-        this.r2k(2, 3);
-        this.c2k(open_1);
+        this.u2k(2, 3);
+        this.f2k(open_1);
       }
       var tmp$ret$360;
       $l$block_76: {
@@ -29348,10 +29452,10 @@ protoOf(Game).l2h = function (turns) {
         var inductionVariable_15 = 0;
         var last_14 = indexedObject_8.length;
         while (inductionVariable_15 < last_14) {
-          var element_126 = indexedObject_8[inductionVariable_15];
+          var element_129 = indexedObject_8[inductionVariable_15];
           inductionVariable_15 = inductionVariable_15 + 1 | 0;
           // Inline function 'com.mtgtrader.data.Game.play.<anonymous>' call
-          if (!(element_126 <= 0)) {
+          if (!(element_129 <= 0)) {
             tmp$ret$360 = false;
             break $l$block_76;
           }
@@ -29362,7 +29466,7 @@ protoOf(Game).l2h = function (turns) {
         return t;
       var tmp_149;
       // Inline function 'kotlin.collections.isNotEmpty' call
-      if (!this.t2d_1.r()) {
+      if (!this.u2d_1.r()) {
         tmp_149 = true;
       } else {
         var tmp$ret$362;
@@ -29381,9 +29485,9 @@ protoOf(Game).l2h = function (turns) {
           }
           var tmp0_iterator_108 = this_55.m();
           while (tmp0_iterator_108.n()) {
-            var element_127 = tmp0_iterator_108.o();
+            var element_130 = tmp0_iterator_108.o();
             // Inline function 'com.mtgtrader.data.Game.play.<anonymous>' call
-            if (element_127.o2b_1 && !(element_127.g2a_1 == null)) {
+            if (element_130.o2b_1 && !(element_130.g2a_1 == null)) {
               tmp$ret$362 = true;
               break $l$block_78;
             }
@@ -29393,7 +29497,7 @@ protoOf(Game).l2h = function (turns) {
         tmp_149 = tmp$ret$362;
       }
       if (tmp_149) {
-        this.c2o();
+        this.d2o();
       }
       var tmp$ret$364;
       $l$block_80: {
@@ -29411,9 +29515,9 @@ protoOf(Game).l2h = function (turns) {
         }
         var tmp0_iterator_109 = this_56.m();
         while (tmp0_iterator_109.n()) {
-          var element_128 = tmp0_iterator_109.o();
+          var element_131 = tmp0_iterator_109.o();
           // Inline function 'com.mtgtrader.data.Game.play.<anonymous>' call
-          var tmp0_safe_receiver_48 = element_128.g2a_1;
+          var tmp0_safe_receiver_48 = element_131.g2a_1;
           if ((tmp0_safe_receiver_48 == null ? null : tmp0_safe_receiver_48.a28_1) === true) {
             tmp$ret$364 = true;
             break $l$block_80;
@@ -29422,7 +29526,7 @@ protoOf(Game).l2h = function (turns) {
         tmp$ret$364 = false;
       }
       if (tmp$ret$364) {
-        this.i2o(t);
+        this.j2o(t);
       }
       var tmp$ret$366;
       $l$block_82: {
@@ -29440,9 +29544,9 @@ protoOf(Game).l2h = function (turns) {
         }
         var tmp0_iterator_110 = this_57.m();
         while (tmp0_iterator_110.n()) {
-          var element_129 = tmp0_iterator_110.o();
+          var element_132 = tmp0_iterator_110.o();
           // Inline function 'com.mtgtrader.data.Game.play.<anonymous>' call
-          var tmp0_safe_receiver_49 = element_129.g2a_1;
+          var tmp0_safe_receiver_49 = element_132.g2a_1;
           if ((tmp0_safe_receiver_49 == null ? null : tmp0_safe_receiver_49.h28_1) === true) {
             tmp$ret$366 = true;
             break $l$block_82;
@@ -29459,10 +29563,10 @@ protoOf(Game).l2h = function (turns) {
         var destination_45 = ArrayList_init_$Create$();
         var tmp0_iterator_111 = this_58.m();
         while (tmp0_iterator_111.n()) {
-          var element_130 = tmp0_iterator_111.o();
+          var element_133 = tmp0_iterator_111.o();
           // Inline function 'com.mtgtrader.data.Game.play.<anonymous>' call
-          if (element_130.i2e('land')) {
-            destination_45.h(element_130);
+          if (element_133.j2e('land')) {
+            destination_45.h(element_133);
           }
         }
         // Inline function 'kotlin.collections.mapNotNullTo' call
@@ -29470,10 +29574,10 @@ protoOf(Game).l2h = function (turns) {
         // Inline function 'kotlin.collections.forEach' call
         var tmp0_iterator_112 = destination_45.m();
         while (tmp0_iterator_112.n()) {
-          var element_131 = tmp0_iterator_112.o();
+          var element_134 = tmp0_iterator_112.o();
           // Inline function 'kotlin.collections.mapNotNullTo.<anonymous>' call
           // Inline function 'com.mtgtrader.data.Game.play.<anonymous>' call
-          var tmp0_safe_receiver_50 = element_131.w2a_1;
+          var tmp0_safe_receiver_50 = element_134.w2a_1;
           var tmp_153;
           if (tmp0_safe_receiver_50 == null) {
             tmp_153 = null;
@@ -29482,7 +29586,7 @@ protoOf(Game).l2h = function (turns) {
             // Inline function 'kotlin.contracts.contract' call
             var tmp_154;
             // Inline function 'com.mtgtrader.data.Game.play.<anonymous>.<anonymous>' call
-            if (tmp0_safe_receiver_50.v2h_1 <= t && t <= tmp0_safe_receiver_50.x2h_1) {
+            if (tmp0_safe_receiver_50.y2h_1 <= t && t <= tmp0_safe_receiver_50.a2i_1) {
               tmp_154 = tmp0_safe_receiver_50;
             } else {
               tmp_154 = null;
@@ -29504,18 +29608,18 @@ protoOf(Game).l2h = function (turns) {
         while (tmp0_iterator_113.n()) {
           var item_1 = tmp0_iterator_113.o();
           // Inline function 'com.mtgtrader.data.Game.play.<anonymous>' call
-          var tmp$ret$377 = to(item_1.t2h_1, item_1.u2h_1);
+          var tmp$ret$377 = to(item_1.w2h_1, item_1.x2h_1);
           destination_47.h(tmp$ret$377);
         }
         var lands = destination_47;
-        if (this.u2b_1.z2i_1)
-          lands = this.w2o(lands);
-        if (this.u2b_1.g2j_1) {
-          this.z2o(lands, false);
+        if (this.u2b_1.c2j_1)
+          lands = this.x2o(lands);
+        if (this.u2b_1.j2j_1) {
+          this.a2p(lands, false);
         }
       }
-      if (this.u2b_1.q2j_1) {
-        this.o2n();
+      if (this.u2b_1.t2j_1) {
+        this.p2n();
       }
       var tmp$ret$381;
       $l$block_83: {
@@ -29524,10 +29628,10 @@ protoOf(Game).l2h = function (turns) {
         var inductionVariable_16 = 0;
         var last_15 = indexedObject_9.length;
         while (inductionVariable_16 < last_15) {
-          var element_132 = indexedObject_9[inductionVariable_16];
+          var element_135 = indexedObject_9[inductionVariable_16];
           inductionVariable_16 = inductionVariable_16 + 1 | 0;
           // Inline function 'com.mtgtrader.data.Game.play.<anonymous>' call
-          if (!(element_132 <= 0)) {
+          if (!(element_135 <= 0)) {
             tmp$ret$381 = false;
             break $l$block_83;
           }
@@ -29537,7 +29641,7 @@ protoOf(Game).l2h = function (turns) {
       if (tmp$ret$381)
         return t;
       if (t < turns) {
-        this.i2k();
+        this.l2k();
       }
       var tmp$ret$383;
       $l$block_84: {
@@ -29546,10 +29650,10 @@ protoOf(Game).l2h = function (turns) {
         var inductionVariable_17 = 0;
         var last_16 = indexedObject_10.length;
         while (inductionVariable_17 < last_16) {
-          var element_133 = indexedObject_10[inductionVariable_17];
+          var element_136 = indexedObject_10[inductionVariable_17];
           inductionVariable_17 = inductionVariable_17 + 1 | 0;
           // Inline function 'com.mtgtrader.data.Game.play.<anonymous>' call
-          if (!(element_133 <= 0)) {
+          if (!(element_136 <= 0)) {
             tmp$ret$383 = false;
             break $l$block_84;
           }
@@ -29562,7 +29666,7 @@ protoOf(Game).l2h = function (turns) {
      while (!(t === turns));
   return 0;
 };
-protoOf(Game).t2o = function (start) {
+protoOf(Game).u2o = function (start) {
   var pool = start;
   var tmp$ret$0;
   $l$block_0: {
@@ -29583,7 +29687,7 @@ protoOf(Game).t2o = function (start) {
       var element = tmp0_iterator.o();
       // Inline function 'com.mtgtrader.data.Game.sacrificeForPayoffs.<anonymous>' call
       var tmp0_safe_receiver = element.g2a_1;
-      if ((tmp0_safe_receiver == null ? null : tmp0_safe_receiver.z2g()) === true) {
+      if ((tmp0_safe_receiver == null ? null : tmp0_safe_receiver.c2h()) === true) {
         tmp$ret$0 = false;
         break $l$block_0;
       }
@@ -29635,7 +29739,7 @@ protoOf(Game).t2o = function (start) {
   while (_iterator__ex2g4s.n()) {
     var e = _iterator__ex2g4s.o();
     this.x2b_1.g2(e);
-    this.v2l(e, true);
+    this.x2l(e, true);
     var tmp_1 = pool;
     // Inline function 'kotlin.collections.ifEmpty' call
     var this_3 = this.s2b_1;
@@ -29708,9 +29812,9 @@ protoOf(Game).t2o = function (start) {
             var element_3 = tmp0_iterator_3.o();
             // Inline function 'com.mtgtrader.data.Game.sacrificeForPayoffs.<anonymous>.<anonymous>' call
             this.x2b_1.g2(element_3);
-            this.v2l(element_3, true);
+            this.x2l(element_3, true);
           }
-          this.c2k(1);
+          this.f2k(1);
         }
       }
        while (inductionVariable < 10);
@@ -29723,7 +29827,7 @@ protoOf(Game).t2o = function (start) {
   while (tmp0_iterator_4.n()) {
     var element_4 = tmp0_iterator_4.o();
     // Inline function 'com.mtgtrader.data.Game.sacrificeForPayoffs.<anonymous>' call
-    if (element_4.a2b_1 === 'food' && !this.r2l(element_4)) {
+    if (element_4.a2b_1 === 'food' && !this.t2l(element_4)) {
       destination_1.h(element_4);
     }
   }
@@ -29739,7 +29843,7 @@ protoOf(Game).t2o = function (start) {
     }
     pool = tmp_6;
     this.x2b_1.g2(e_0);
-    this.v2l(e_0, true);
+    this.x2l(e_0, true);
     var before = toHashSet(this.x2b_1);
     var tmp$ret$18;
     $l$block_5: {
@@ -29768,7 +29872,7 @@ protoOf(Game).t2o = function (start) {
       }
       tmp$ret$18 = count;
     }
-    this.a2l(tmp$ret$18);
+    this.d2l(tmp$ret$18);
     // Inline function 'kotlin.collections.forEach' call
     // Inline function 'kotlin.collections.filter' call
     // Inline function 'kotlin.collections.filterTo' call
@@ -29813,11 +29917,11 @@ protoOf(Game).t2o = function (start) {
     }
     pool = tmp_8;
     this.x2b_1.g2(e_1);
-    this.v2l(e_1, true);
+    this.x2l(e_1, true);
   }
   return pool;
 };
-protoOf(Game).v2o = function (start) {
+protoOf(Game).w2o = function (start) {
   var pool = start;
   var tmp$ret$0;
   $l$block_0: {
@@ -29862,7 +29966,7 @@ protoOf(Game).v2o = function (start) {
   var _iterator__ex2g4s = toList(destination).m();
   $l$loop_0: while (_iterator__ex2g4s.n()) {
     var e = _iterator__ex2g4s.o();
-    var tmp0_elvis_lhs = this.l2k();
+    var tmp0_elvis_lhs = this.o2k();
     var tmp_0;
     if (tmp0_elvis_lhs == null) {
       break $l$loop_0;
@@ -29881,12 +29985,12 @@ protoOf(Game).v2o = function (start) {
       pool = tmp_1;
     }
     this.x2b_1.g2(e);
-    this.v2l(e, true);
-    this.e2k(target, 1);
+    this.x2l(e, true);
+    this.h2k(target, 1);
   }
   return pool;
 };
-protoOf(Game).u2o = function (start) {
+protoOf(Game).v2o = function (start) {
   var pool = start;
   // Inline function 'kotlin.collections.filter' call
   // Inline function 'kotlin.collections.filterTo' call
@@ -29912,12 +30016,12 @@ protoOf(Game).u2o = function (start) {
     }
     pool = tmp;
     this.x2b_1.g2(e);
-    this.v2l(e, true);
-    this.c2n(this.s2b_1, true);
+    this.x2l(e, true);
+    this.d2n(this.s2b_1, true);
   }
   return pool;
 };
-protoOf(Game).w2o = function (start) {
+protoOf(Game).x2o = function (start) {
   var pool = start;
   var tmp$ret$0;
   $l$block_0: {
@@ -29979,7 +30083,7 @@ protoOf(Game).w2o = function (start) {
     }
     pool = tmp_1;
     this.x2b_1.g2(e);
-    this.v2l(e, true);
+    this.x2l(e, true);
     var _iterator__ex2g4s_0 = toList(this.x2b_1).m();
     while (_iterator__ex2g4s_0.n()) {
       var b = _iterator__ex2g4s_0.o();
@@ -29990,15 +30094,15 @@ protoOf(Game).w2o = function (start) {
         // Inline function 'kotlin.let' call
         // Inline function 'kotlin.contracts.contract' call
         if (tmp1_safe_receiver.u24_1.a29()) {
-          this.f2k(tmp1_safe_receiver.u24_1, b);
+          this.i2k(tmp1_safe_receiver.u24_1, b);
         }
       }
     }
-    this.c2k(1);
+    this.f2k(1);
   }
   return pool;
 };
-protoOf(Game).o2o = function (start) {
+protoOf(Game).p2o = function (start) {
   var pool = start;
   // Inline function 'kotlin.collections.mapNotNull' call
   // Inline function 'kotlin.collections.mapNotNullTo' call
@@ -30055,7 +30159,7 @@ protoOf(Game).o2o = function (start) {
       while (tmp0_iterator_1.n()) {
         var element_1 = tmp0_iterator_1.o();
         // Inline function 'com.mtgtrader.data.Game.fromGraveyard.<anonymous>' call
-        if (element_1.w1u_1 > 0 && this.z2l(element_1) >= 5) {
+        if (element_1.w1u_1 > 0 && this.b2m(element_1) >= 5) {
           tmp$ret$7 = true;
           break $l$block_0;
         }
@@ -30070,7 +30174,7 @@ protoOf(Game).o2o = function (start) {
     var worthIt = tmp;
     if (!worthIt)
       continue $l$loop_0;
-    var tmp0_elvis_lhs = this.w2l(pool, ensureNotNull(c.q23_1));
+    var tmp0_elvis_lhs = this.y2l(pool, ensureNotNull(c.q23_1));
     var tmp_1;
     if (tmp0_elvis_lhs == null) {
       continue $l$loop_0;
@@ -30078,14 +30182,14 @@ protoOf(Game).o2o = function (start) {
       tmp_1 = tmp0_elvis_lhs;
     }
     pool = tmp_1;
-    this.f2m(listOf_0(c));
+    this.h2m(listOf_0(c));
     // Inline function 'kotlin.also' call
-    var this_3 = this.g2l(c, true, VOID, true);
+    var this_3 = this.k2e(c, true, VOID, true);
     // Inline function 'kotlin.contracts.contract' call
     // Inline function 'com.mtgtrader.data.Game.fromGraveyard.<anonymous>' call
     this_3.g2b_1 = true;
     this_3.h2b_1 = true;
-    this.p2m(listOf_0(this_3));
+    this.r2m(listOf_0(this_3));
   }
   // Inline function 'kotlin.collections.sortedByDescending' call
   var this_4 = this.s2c_1;
@@ -30153,7 +30257,7 @@ protoOf(Game).o2o = function (start) {
         while (tmp0_iterator_3.n()) {
           var element_3 = tmp0_iterator_3.o();
           // Inline function 'com.mtgtrader.data.Game.fromGraveyard.<anonymous>.<anonymous>' call
-          if (element_3.i2e(tmp1_safe_receiver)) {
+          if (element_3.j2e(tmp1_safe_receiver)) {
             tmp$ret$14 = true;
             break $l$block_4;
           }
@@ -30166,8 +30270,8 @@ protoOf(Game).o2o = function (start) {
     var flash = c_0.r23_1;
     var tmp_7;
     if (viaPermission || self_0) {
-      tmp_7 = this.q2l(c_0, true);
-    } else if (!(flash == null) && this.z2j(c_0) && useful(WinOddsCalc_getInstance(), c_0, this.l2c_1, this.m2c_1, this.r2c_1)) {
+      tmp_7 = this.s2l(c_0, true);
+    } else if (!(flash == null) && this.c2k(c_0) && useful(WinOddsCalc_getInstance(), c_0, this.l2c_1, this.m2c_1, this.r2c_1)) {
       tmp_7 = flash;
     } else {
       continue $l$loop_3;
@@ -30175,7 +30279,7 @@ protoOf(Game).o2o = function (start) {
     var cost = tmp_7;
     if (!useful(WinOddsCalc_getInstance(), c_0, this.l2c_1, this.m2c_1, this.r2c_1) && !self_0)
       continue $l$loop_3;
-    var tmp2_elvis_lhs = this.u2l(pool, cost, c_0.z1x_1);
+    var tmp2_elvis_lhs = this.w2l(pool, cost, c_0.z1x_1);
     var tmp_8;
     if (tmp2_elvis_lhs == null) {
       continue $l$loop_3;
@@ -30188,10 +30292,10 @@ protoOf(Game).o2o = function (start) {
       this.y2c_1 = this.y2c_1 + 1 | 0;
     }
     if (!(flash == null) && !viaPermission && !self_0 && c_0.r23_1 === c_0.y1x_1) {
-      this.k2m(1);
+      this.m2m(1);
     }
     var before = toSet(this.x2b_1);
-    this.j2l(c_0, VOID, VOID, true);
+    this.l2l(c_0, VOID, VOID, true);
     if (c_0.c1y_1) {
       // Inline function 'kotlin.collections.filter' call
       // Inline function 'kotlin.collections.filterTo' call
@@ -30205,12 +30309,12 @@ protoOf(Game).o2o = function (start) {
           destination_1.h(element_4);
         }
       }
-      this.p2m(destination_1);
+      this.r2m(destination_1);
     }
   }
   return pool;
 };
-protoOf(Game).p2o = function (pool) {
+protoOf(Game).q2o = function (pool) {
   // Inline function 'kotlin.collections.filter' call
   // Inline function 'kotlin.collections.filterTo' call
   var this_0 = this.x2b_1;
@@ -30244,7 +30348,7 @@ protoOf(Game).p2o = function (pool) {
       // Inline function 'com.mtgtrader.data.Game.loyalty.<anonymous>' call
       var cost = element_0.ce();
       var a = element_0.de();
-      if ((pw.k2b_1 + cost | 0) >= 0 && this.a2p(a, pw)) {
+      if ((pw.k2b_1 + cost | 0) >= 0 && this.b2p(a, pw)) {
         destination_0.h(element_0);
       }
     }
@@ -30275,11 +30379,11 @@ protoOf(Game).p2o = function (pool) {
       }
       // Inline function 'com.mtgtrader.data.Game.loyalty.<anonymous>' call
       var it = maxElem;
-      var maxValue = this.b2p(it.be_1);
+      var maxValue = this.c2p(it.be_1);
       do {
         var e = iterator.o();
         // Inline function 'com.mtgtrader.data.Game.loyalty.<anonymous>' call
-        var v = this.b2p(e.be_1);
+        var v = this.c2p(e.be_1);
         if (compareTo(maxValue, v) < 0) {
           maxElem = e;
           maxValue = v;
@@ -30315,11 +30419,11 @@ protoOf(Game).p2o = function (pool) {
       }
       // Inline function 'com.mtgtrader.data.Game.loyalty.<anonymous>' call
       var it_0 = maxElem_0;
-      var maxValue_0 = this.b2p(it_0.be_1);
+      var maxValue_0 = this.c2p(it_0.be_1);
       do {
         var e_0 = iterator_0.o();
         // Inline function 'com.mtgtrader.data.Game.loyalty.<anonymous>' call
-        var v_0 = this.b2p(e_0.be_1);
+        var v_0 = this.c2p(e_0.be_1);
         if (compareTo(maxValue_0, v_0) < 0) {
           maxElem_0 = e_0;
           maxValue_0 = v_0;
@@ -30330,7 +30434,7 @@ protoOf(Game).p2o = function (pool) {
     }
     var minus = tmp$ret$16;
     var tmp_0;
-    if (!(minus == null) && (plus == null || this.b2p(minus.be_1) >= (this.b2p(plus.be_1) + 3 | 0))) {
+    if (!(minus == null) && (plus == null || this.c2p(minus.be_1) >= (this.c2p(plus.be_1) + 3 | 0))) {
       tmp_0 = minus;
     } else {
       var tmp_1;
@@ -30343,18 +30447,14 @@ protoOf(Game).p2o = function (pool) {
     }
     var pick = tmp_0;
     pw.k2b_1 = pw.k2b_1 + pick.ae_1 | 0;
-    this.f2k(pick.be_1, pw);
+    this.i2k(pick.be_1, pw);
     if (pw.k2b_1 <= 0) {
-      this.x2b_1.g2(pw);
-      // Inline function 'kotlin.collections.plusAssign' call
-      var this_2 = this.s2c_1;
-      var element_3 = pw.g2a_1;
-      this_2.h(element_3);
+      this.l2e(pw);
     }
   }
   return pool;
 };
-protoOf(Game).a2p = function (a, user) {
+protoOf(Game).b2p = function (a, user) {
   var tmp;
   if (a.q1v_1 > 0) {
     var tmp_0;
@@ -30441,7 +30541,7 @@ protoOf(Game).a2p = function (a, user) {
         while (tmp0_iterator_1.n()) {
           var element_1 = tmp0_iterator_1.o();
           // Inline function 'com.mtgtrader.data.Game.abilityReady.<anonymous>' call
-          if (element_1.j2e()) {
+          if (element_1.m2e()) {
             tmp$ret$4 = true;
             break $l$block_4;
           }
@@ -30450,7 +30550,7 @@ protoOf(Game).a2p = function (a, user) {
       }
       tmp_4 = tmp$ret$4;
     } else {
-      tmp_4 = this.e2m(a, user) >= 4;
+      tmp_4 = this.g2m(a, user) >= 4;
     }
     tmp = tmp_4;
   } else if (a.o1v_1) {
@@ -30549,7 +30649,7 @@ protoOf(Game).a2p = function (a, user) {
     while (tmp0_iterator_5.n()) {
       var element_5 = tmp0_iterator_5.o();
       // Inline function 'com.mtgtrader.data.Game.abilityReady.<anonymous>' call
-      if (element_5.j2a_1 && element_5.i2e(ensureNotNull(a.r1v_1)) && (element_5.h2a_1 < this.e2c_1 || this.x2d(element_5))) {
+      if (element_5.j2a_1 && element_5.j2e(ensureNotNull(a.r1v_1)) && (element_5.h2a_1 < this.e2c_1 || this.y2d(element_5))) {
         destination.h(element_5);
       }
     }
@@ -30559,7 +30659,7 @@ protoOf(Game).a2p = function (a, user) {
       var element_6 = tmp0_iterator_6.o();
       var tmp_10 = sum;
       // Inline function 'com.mtgtrader.data.Game.abilityReady.<anonymous>' call
-      sum = tmp_10 + this.m2f(element_6).ae_1 | 0;
+      sum = tmp_10 + this.p2f(element_6).ae_1 | 0;
     }
     tmp = sum >= 6;
   } else if (a.o1x_1) {
@@ -30668,7 +30768,7 @@ protoOf(Game).a2p = function (a, user) {
             // Inline function 'kotlin.let' call
             // Inline function 'kotlin.contracts.contract' call
             // Inline function 'com.mtgtrader.data.Game.abilityReady.<anonymous>.<anonymous>' call
-            tmp_18 = this.y2l(tmp0_safe_receiver_0) > 0;
+            tmp_18 = this.a2m(tmp0_safe_receiver_0) > 0;
           }
           tmp_17 = tmp_18 === true;
         } else {
@@ -30738,7 +30838,7 @@ protoOf(Game).a2p = function (a, user) {
             // Inline function 'kotlin.let' call
             // Inline function 'kotlin.contracts.contract' call
             // Inline function 'com.mtgtrader.data.Game.abilityReady.<anonymous>.<anonymous>' call
-            tmp_22 = this.y2l(tmp0_safe_receiver_1) >= 3;
+            tmp_22 = this.a2m(tmp0_safe_receiver_1) >= 3;
           }
           tmp_21 = tmp_22 === true;
         } else {
@@ -30771,7 +30871,7 @@ protoOf(Game).a2p = function (a, user) {
       while (tmp0_iterator_12.n()) {
         var element_12 = tmp0_iterator_12.o();
         // Inline function 'com.mtgtrader.data.Game.abilityReady.<anonymous>' call
-        if (element_12.i2e('artifact') && !element_12.i2e('land')) {
+        if (element_12.j2e('artifact') && !element_12.j2e('land')) {
           tmp$ret$32 = true;
           break $l$block_21;
         }
@@ -30784,15 +30884,15 @@ protoOf(Game).a2p = function (a, user) {
   }
   return tmp;
 };
-protoOf(Game).b2p = function (a) {
+protoOf(Game).c2p = function (a) {
   var tmp = (imul(2, a.i1u_1) + imul(3, a.j1u_1) | 0) + a.k1u_1 | 0;
   var tmp_0 = a.l1u_1;
   // Inline function 'kotlin.comparisons.maxOf' call
   var tmp0_safe_receiver = a.m1u_1;
-  var tmp1_elvis_lhs = tmp0_safe_receiver == null ? null : tmp0_safe_receiver.a2e_1;
+  var tmp1_elvis_lhs = tmp0_safe_receiver == null ? null : tmp0_safe_receiver.b2e_1;
   var b = tmp1_elvis_lhs == null ? 1 : tmp1_elvis_lhs;
   var tmp$ret$0 = Math.max(1, b);
-  var tmp_1 = ((((((tmp + imul(tmp_0, tmp$ret$0) | 0) + a.o1u_1 | 0) + a.n1u_1 | 0) + a.r1u_1 | 0) + (a.p1u_1 / 2 | 0) | 0) + (a.w1u_1 > 0 ? this.z2l(a) : 0) | 0) + imul(a.j1v_1, 2) | 0;
+  var tmp_1 = ((((((tmp + imul(tmp_0, tmp$ret$0) | 0) + a.o1u_1 | 0) + a.n1u_1 | 0) + a.r1u_1 | 0) + (a.p1u_1 / 2 | 0) | 0) + (a.w1u_1 > 0 ? this.b2m(a) : 0) | 0) + imul(a.j1v_1, 2) | 0;
   var tmp_2;
   if (a.o1v_1) {
     var tmp$ret$4;
@@ -30817,11 +30917,11 @@ protoOf(Game).b2p = function (a) {
       }
       // Inline function 'com.mtgtrader.data.Game.value.<anonymous>' call
       var it = iterator.o();
-      var maxValue = this.l2f(it);
+      var maxValue = this.o2f(it);
       while (iterator.n()) {
         // Inline function 'com.mtgtrader.data.Game.value.<anonymous>' call
         var it_0 = iterator.o();
-        var v = this.l2f(it_0);
+        var v = this.o2f(it_0);
         if (compareTo(maxValue, v) < 0) {
           maxValue = v;
         }
@@ -30845,7 +30945,7 @@ protoOf(Game).b2p = function (a) {
     while (tmp0_iterator_0.n()) {
       var element_0 = tmp0_iterator_0.o();
       // Inline function 'com.mtgtrader.data.Game.value.<anonymous>' call
-      if (element_0.j2a_1 && element_0.i2e(ensureNotNull(a.r1v_1))) {
+      if (element_0.j2a_1 && element_0.j2e(ensureNotNull(a.r1v_1))) {
         destination_0.h(element_0);
       }
     }
@@ -30855,7 +30955,7 @@ protoOf(Game).b2p = function (a) {
       var element_1 = tmp0_iterator_1.o();
       var tmp_5 = sum;
       // Inline function 'com.mtgtrader.data.Game.value.<anonymous>' call
-      sum = tmp_5 + this.m2f(element_1).ae_1 | 0;
+      sum = tmp_5 + this.p2f(element_1).ae_1 | 0;
     }
     tmp_4 = sum;
   } else {
@@ -30909,7 +31009,7 @@ protoOf(Game).b2p = function (a) {
       while (tmp0_iterator_3.n()) {
         var element_3 = tmp0_iterator_3.o();
         // Inline function 'com.mtgtrader.data.Game.value.<anonymous>' call
-        if (!(element_3.g2a_1 == null) && element_3.i2e('artifact')) {
+        if (!(element_3.g2a_1 == null) && element_3.j2e('artifact')) {
           destination_1.h(element_3);
         }
       }
@@ -30920,11 +31020,11 @@ protoOf(Game).b2p = function (a) {
       }
       // Inline function 'com.mtgtrader.data.Game.value.<anonymous>' call
       var it_1 = iterator_0.o();
-      var maxValue_0 = this.t2n(ensureNotNull(it_1.g2a_1));
+      var maxValue_0 = this.u2n(ensureNotNull(it_1.g2a_1));
       while (iterator_0.n()) {
         // Inline function 'com.mtgtrader.data.Game.value.<anonymous>' call
         var it_2 = iterator_0.o();
-        var v_0 = this.t2n(ensureNotNull(it_2.g2a_1));
+        var v_0 = this.u2n(ensureNotNull(it_2.g2a_1));
         if (compareTo(maxValue_0, v_0) < 0) {
           maxValue_0 = v_0;
         }
@@ -30936,7 +31036,7 @@ protoOf(Game).b2p = function (a) {
   } else {
     tmp_11 = 0;
   }
-  var tmp_12 = (((tmp_10 + tmp_11 | 0) + imul(a.u1w_1, 2) | 0) + imul(a.v1w_1, this.b2m()) | 0) + ((a.w1w_1 + a.x1w_1 | 0) > 0 ? this.u2b_1.o2j_1 ? 15 : 3 : 0) | 0;
+  var tmp_12 = (((tmp_10 + tmp_11 | 0) + imul(a.u1w_1, 2) | 0) + imul(a.v1w_1, this.d2m()) | 0) + ((a.w1w_1 + a.x1w_1 | 0) > 0 ? this.u2b_1.r2j_1 ? 15 : 3 : 0) | 0;
   var tmp_13 = imul(a.y1w_1, 2);
   var tmp$ret$20;
   $l$block_3: {
@@ -30966,7 +31066,7 @@ protoOf(Game).b2p = function (a) {
   }
   return (tmp_12 + imul(tmp_13, tmp$ret$20) | 0) + (a.k1x_1 ? 6 : 0) | 0;
 };
-protoOf(Game).z2o = function (start, taps) {
+protoOf(Game).a2p = function (start, taps) {
   var pool = start;
   var tmp$ret$0;
   $l$block_0: {
@@ -31022,7 +31122,7 @@ protoOf(Game).z2o = function (start, taps) {
       }
       if (tmp_1) {
         var tmp2_safe_receiver = element_0.w2a_1;
-        var tmp3_elvis_lhs = tmp2_safe_receiver == null ? null : tmp2_safe_receiver.v2h_1;
+        var tmp3_elvis_lhs = tmp2_safe_receiver == null ? null : tmp2_safe_receiver.y2h_1;
         tmp_0 = (tmp3_elvis_lhs == null ? 2147483647 : tmp3_elvis_lhs) <= this.e2c_1;
       } else {
         tmp_0 = false;
@@ -31047,11 +31147,11 @@ protoOf(Game).z2o = function (start, taps) {
         }
         // Inline function 'com.mtgtrader.data.Game.abilities.<anonymous>' call
         var it = maxElem;
-        var maxValue = this.b2p(it);
+        var maxValue = this.c2p(it);
         do {
           var e = iterator.o();
           // Inline function 'com.mtgtrader.data.Game.abilities.<anonymous>' call
-          var v = this.b2p(e);
+          var v = this.c2p(e);
           if (compareTo(maxValue, v) < 0) {
             maxElem = e;
             maxValue = v;
@@ -31070,7 +31170,7 @@ protoOf(Game).z2o = function (start, taps) {
       }
       pool = tmp_3;
       b.x2a_1 = this.e2c_1;
-      this.f2k(a, b);
+      this.i2k(a, b);
     }
   }
   if (taps) {
@@ -31087,9 +31187,9 @@ protoOf(Game).z2o = function (start, taps) {
       var c = tmp_4;
       if (!this.x2b_1.u(b_0) || c.a22_1.r() || b_0.x2a_1 === this.e2c_1)
         continue $l$loop_5;
-      if (b_0.j2a_1 && b_0.h2a_1 >= this.e2c_1 && !this.x2d(b_0) && !hasteAbilities)
+      if (b_0.j2a_1 && b_0.h2a_1 >= this.e2c_1 && !this.y2d(b_0) && !hasteAbilities)
         continue $l$loop_5;
-      var attack = b_0.j2a_1 ? this.m2f(b_0).ae_1 : 0;
+      var attack = b_0.j2a_1 ? this.p2f(b_0).ae_1 : 0;
       var tmp$ret$14;
       $l$block_3: {
         // Inline function 'kotlin.collections.maxByOrNull' call
@@ -31102,7 +31202,7 @@ protoOf(Game).z2o = function (start, taps) {
           var element_1 = tmp0_iterator_1.o();
           // Inline function 'com.mtgtrader.data.Game.abilities.<anonymous>' call
           var tmp_5;
-          if (this.a2p(element_1, b_0) && (element_1.b1w_1 === 0 || !(this.l2m() == null)) && this.t2l(pool, element_1.h1u_1) && this.c2p(element_1, b_0, false) && (!element_1.g1v_1 || !this.q2d_1.u(to(b_0, element_1)))) {
+          if (this.b2p(element_1, b_0) && (element_1.b1w_1 === 0 || !(this.n2m() == null)) && this.v2l(pool, element_1.h1u_1) && this.d2p(element_1, b_0, false) && (!element_1.g1v_1 || !this.r2d_1.u(to(b_0, element_1)))) {
             var tmp_6;
             if (!element_1.k1x_1) {
               tmp_6 = true;
@@ -31138,11 +31238,11 @@ protoOf(Game).z2o = function (start, taps) {
         }
         // Inline function 'com.mtgtrader.data.Game.abilities.<anonymous>' call
         var it_0 = maxElem_0;
-        var maxValue_0 = this.b2p(it_0);
+        var maxValue_0 = this.c2p(it_0);
         do {
           var e_0 = iterator_0.o();
           // Inline function 'com.mtgtrader.data.Game.abilities.<anonymous>' call
-          var v_0 = this.b2p(e_0);
+          var v_0 = this.c2p(e_0);
           if (compareTo(maxValue_0, v_0) < 0) {
             maxElem_0 = e_0;
             maxValue_0 = v_0;
@@ -31159,9 +31259,9 @@ protoOf(Game).z2o = function (start, taps) {
         tmp_8 = tmp2_elvis_lhs;
       }
       var pick = tmp_8;
-      if (b_0.j2a_1 && attack > 2 && this.b2p(pick) < attack)
+      if (b_0.j2a_1 && attack > 2 && this.c2p(pick) < attack)
         continue $l$loop_5;
-      var tmp3_elvis_lhs_0 = this.w2l(pool, pick.h1u_1);
+      var tmp3_elvis_lhs_0 = this.y2l(pool, pick.h1u_1);
       var tmp_9;
       if (tmp3_elvis_lhs_0 == null) {
         continue $l$loop_5;
@@ -31170,20 +31270,20 @@ protoOf(Game).z2o = function (start, taps) {
       }
       pool = tmp_9;
       if (pick.b1w_1 > 0) {
-        this.k2m(pick.b1w_1);
+        this.m2m(pick.b1w_1);
       }
-      this.c2p(pick, b_0, true);
+      this.d2p(pick, b_0, true);
       b_0.x2a_1 = this.e2c_1;
-      pool = this.d2p(pick, pool);
+      pool = this.e2p(pick, pool);
       if (pick.g1v_1) {
         // Inline function 'kotlin.collections.plusAssign' call
-        var this_3 = this.q2d_1;
+        var this_3 = this.r2d_1;
         var element_3 = to(b_0, pick);
         this_3.h(element_3);
       }
-      this.f2k(pick, b_0);
+      this.i2k(pick, b_0);
       if (pick.f1v_1 && this.x2b_1.u(b_0)) {
-        this.u2m(b_0);
+        this.l2e(b_0);
       }
     }
   }
@@ -31210,19 +31310,19 @@ protoOf(Game).z2o = function (start, taps) {
           inductionVariable = inductionVariable + 1 | 0;
           $l$block_8: {
             // Inline function 'com.mtgtrader.data.Game.abilities.<anonymous>' call
-            if (!this.x2b_1.u(b_1) || !this.a2p(a_0, b_1) || (a_0.b1w_1 > 0 && this.l2m() == null)) {
+            if (!this.x2b_1.u(b_1) || !this.b2p(a_0, b_1) || (a_0.b1w_1 > 0 && this.n2m() == null)) {
               break $l$block_8;
             }
-            if (a_0.g1v_1 && this.q2d_1.u(to(b_1, a_0))) {
+            if (a_0.g1v_1 && this.r2d_1.u(to(b_1, a_0))) {
               break $l$block_8;
             }
             if (a_0.p1v_1 > 0 && this.s2c_1.p() < a_0.p1v_1) {
               break $l$block_8;
             }
-            if (!this.t2l(pool, a_0.h1u_1) || !this.c2p(a_0, b_1, false)) {
+            if (!this.v2l(pool, a_0.h1u_1) || !this.d2p(a_0, b_1, false)) {
               break $l$block_8;
             }
-            var tmp0_elvis_lhs_0 = this.w2l(pool, a_0.h1u_1);
+            var tmp0_elvis_lhs_0 = this.y2l(pool, a_0.h1u_1);
             var tmp_11;
             if (tmp0_elvis_lhs_0 == null) {
               break $l$block_8;
@@ -31231,12 +31331,12 @@ protoOf(Game).z2o = function (start, taps) {
             }
             pool = tmp_11;
             if (a_0.b1w_1 > 0) {
-              this.k2m(a_0.b1w_1);
+              this.m2m(a_0.b1w_1);
             }
-            this.c2p(a_0, b_1, true);
+            this.d2p(a_0, b_1, true);
             if (a_0.g1v_1) {
               // Inline function 'kotlin.collections.plusAssign' call
-              var this_4 = this.q2d_1;
+              var this_4 = this.r2d_1;
               var element_4 = to(b_1, a_0);
               this_4.h(element_4);
             }
@@ -31247,7 +31347,7 @@ protoOf(Game).z2o = function (start, taps) {
               var tmp_12 = WinOddsCalc$Game$abilities$lambda(this);
               var tmp$ret$18 = new sam$kotlin_Comparator$0_16(tmp_12);
               var tmp$ret$19 = sortedWith(this_5, tmp$ret$18);
-              this.f2m(take(tmp$ret$19, a_0.p1v_1));
+              this.h2m(take(tmp$ret$19, a_0.p1v_1));
             }
             // Inline function 'kotlin.also' call
             var this_6 = new Ability();
@@ -31261,7 +31361,7 @@ protoOf(Game).z2o = function (start, taps) {
             this_6.o1u_1 = a_0.o1u_1;
             this_6.n1u_1 = a_0.n1u_1;
             var copy = this_6;
-            this.f2k(a_0.p1v_1 > 0 ? copy : a_0, b_1);
+            this.i2k(a_0.p1v_1 > 0 ? copy : a_0, b_1);
           }
         }
          while (inductionVariable < 3);
@@ -31269,13 +31369,13 @@ protoOf(Game).z2o = function (start, taps) {
   }
   return pool;
 };
-protoOf(Game).q2o = function (start, taps, $super) {
+protoOf(Game).r2o = function (start, taps, $super) {
   taps = taps === VOID ? true : taps;
-  return $super === VOID ? this.z2o(start, taps) : $super.z2o.call(this, start, taps);
+  return $super === VOID ? this.a2p(start, taps) : $super.a2p.call(this, start, taps);
 };
-protoOf(Game).c2p = function (a, user, pay) {
-  var gain = this.b2p(a);
-  if (a.f1v_1 && this.z2m(user) >= gain)
+protoOf(Game).d2p = function (a, user, pay) {
+  var gain = this.c2p(a);
+  if (a.f1v_1 && this.a2n(user) >= gain)
     return false;
   var tmp0_safe_receiver = a.g1x_1;
   if (tmp0_safe_receiver == null)
@@ -31294,7 +31394,7 @@ protoOf(Game).c2p = function (a, user, pay) {
       while (tmp0_iterator.n()) {
         var element = tmp0_iterator.o();
         // Inline function 'com.mtgtrader.data.Game.costPaid.<anonymous>.<anonymous>' call
-        if (!(element === user) && !contains_1(this.r2b_1, element.g2a_1) && this.e2p(element, tmp0_safe_receiver)) {
+        if (!(element === user) && !contains_1(this.r2b_1, element.g2a_1) && this.f2p(element, tmp0_safe_receiver)) {
           destination.h(element);
         }
       }
@@ -31310,11 +31410,11 @@ protoOf(Game).c2p = function (a, user, pay) {
       }
       // Inline function 'com.mtgtrader.data.Game.costPaid.<anonymous>.<anonymous>' call
       var it = minElem;
-      var minValue = this.z2m(it);
+      var minValue = this.a2n(it);
       do {
         var e = iterator.o();
         // Inline function 'com.mtgtrader.data.Game.costPaid.<anonymous>.<anonymous>' call
-        var v = this.z2m(e);
+        var v = this.a2n(e);
         if (compareTo(minValue, v) > 0) {
           minElem = e;
           minValue = v;
@@ -31331,14 +31431,14 @@ protoOf(Game).c2p = function (a, user, pay) {
       tmp = tmp0_elvis_lhs;
     }
     var victim = tmp;
-    if (this.z2m(victim) >= gain)
+    if (this.a2n(victim) >= gain)
       return false;
     if (pay) {
-      this.u2m(victim);
+      this.l2e(victim);
     }
   }
   if (a.i1x_1 > 0) {
-    var tmp1_elvis_lhs = this.i2n(a.i1x_1, false);
+    var tmp1_elvis_lhs = this.j2n(a.i1x_1, false);
     var tmp_0;
     if (tmp1_elvis_lhs == null) {
       return false;
@@ -31349,11 +31449,11 @@ protoOf(Game).c2p = function (a, user, pay) {
     // Inline function 'kotlin.comparisons.minOf' call
     var a_0 = a.i1x_1;
     var b = coerceAtLeast(target.i2a_1 + target.o2a_1 | 0, 0);
-    var loss = Math.min(a_0, b) - (this.m2n() ? imul(2, a.i1x_1) : 0) | 0;
+    var loss = Math.min(a_0, b) - (this.n2n() ? imul(2, a.i1x_1) : 0) | 0;
     if (loss >= gain)
       return false;
     if (pay) {
-      this.w2m(target, a.i1x_1);
+      this.x2m(target, a.i1x_1);
     }
   }
   if (a.j1x_1 > 0) {
@@ -31411,30 +31511,30 @@ protoOf(Game).c2p = function (a, user, pay) {
   }
   return true;
 };
-protoOf(Game).e2p = function (e, kind) {
+protoOf(Game).f2p = function (e, kind) {
   switch (kind) {
     case 'creature':
       return e.j2a_1;
     case 'artifact':
-      return e.i2e('artifact') && !e.i2e('land') && !e.j2a_1 && e.v2a_1 == null;
+      return e.j2e('artifact') && !e.j2e('land') && !e.j2a_1 && e.v2a_1 == null;
     default:
       return e.a2b_1 === kind;
   }
 };
-protoOf(Game).z2m = function (e) {
+protoOf(Game).a2n = function (e) {
   var tmp;
   if (e.j2a_1) {
-    tmp = this.n2n(e) - (this.y2d(e, true) > 0 ? 2 : 0) | 0;
+    tmp = this.o2n(e) - (this.z2d(e, true) > 0 ? 2 : 0) | 0;
   } else if (e.y2a_1) {
-    tmp = this.r2l(e) || e.a2b_1 === 'clue' ? 1 : 0;
+    tmp = this.t2l(e) || e.a2b_1 === 'clue' ? 1 : 0;
   } else {
     var tmp0_safe_receiver = e.w2a_1;
-    var tmp1_elvis_lhs = tmp0_safe_receiver == null ? null : tmp0_safe_receiver.u2h_1;
+    var tmp1_elvis_lhs = tmp0_safe_receiver == null ? null : tmp0_safe_receiver.x2h_1;
     tmp = 3 + imul(2, tmp1_elvis_lhs == null ? 0 : tmp1_elvis_lhs) | 0;
   }
   return tmp;
 };
-protoOf(Game).d2p = function (a, pool) {
+protoOf(Game).e2p = function (a, pool) {
   if (!a.k1x_1)
     return pool;
   // Inline function 'kotlin.comparisons.minOf' call
@@ -31449,11 +31549,11 @@ protoOf(Game).d2p = function (a, pool) {
   }
   var b = sum;
   var x = Math.min(5, b);
-  this.c2k(x);
+  this.f2k(x);
   var tmp0_elvis_lhs = ManaOddsCalc_getInstance().m1p(pool, new Cost(x, emptyList()));
   return tmp0_elvis_lhs == null ? emptyList() : tmp0_elvis_lhs;
 };
-protoOf(Game).r2o = function (start) {
+protoOf(Game).s2o = function (start) {
   var pool = start;
   var tmp$ret$1;
   $l$block: {
@@ -31488,7 +31588,7 @@ protoOf(Game).r2o = function (start) {
   while (tmp0_iterator_0.n()) {
     var element_0 = tmp0_iterator_0.o();
     // Inline function 'com.mtgtrader.data.Game.sneakAttack.<anonymous>' call
-    if (element_0.c1y_1 && (element_0.f1y_1 >= 3 || this.y2l(element_0) >= 3)) {
+    if (element_0.c1y_1 && (element_0.f1y_1 >= 3 || this.a2m(element_0) >= 3)) {
       destination.h(element_0);
     }
   }
@@ -31498,7 +31598,7 @@ protoOf(Game).r2o = function (start) {
   var _iterator__ex2g4s = sortedWith(destination, tmp$ret$5).m();
   $l$loop: while (_iterator__ex2g4s.n()) {
     var c = _iterator__ex2g4s.o();
-    var tmp1_elvis_lhs = this.w2l(pool, cost);
+    var tmp1_elvis_lhs = this.y2l(pool, cost);
     var tmp_1;
     if (tmp1_elvis_lhs == null) {
       break $l$loop;
@@ -31507,11 +31607,11 @@ protoOf(Game).r2o = function (start) {
     }
     pool = tmp_1;
     this.p2b_1.g2(c);
-    this.g2l(c, true, VOID, true).g2b_1 = true;
+    this.k2e(c, true, VOID, true).g2b_1 = true;
   }
   return pool;
 };
-protoOf(Game).y2o = function (start, attackers, extra) {
+protoOf(Game).z2o = function (start, attackers, extra) {
   var pool = start;
   // Inline function 'kotlin.collections.flatMap' call
   // Inline function 'kotlin.collections.flatMapTo' call
@@ -31563,8 +31663,8 @@ protoOf(Game).y2o = function (start, attackers, extra) {
           var b = item_0.ce();
           var p = item_0.de();
           var tmp;
-          if (p.o2g_1 == null) {
-            tmp = attackers.u(b) ? p.p2g_1 : 0;
+          if (p.r2g_1 == null) {
+            tmp = attackers.u(b) ? p.s2g_1 : 0;
           } else {
             var tmp$ret$7;
             $l$block: {
@@ -31584,14 +31684,14 @@ protoOf(Game).y2o = function (start, attackers, extra) {
               while (tmp0_iterator_2.n()) {
                 var element_0 = tmp0_iterator_2.o();
                 // Inline function 'com.mtgtrader.data.Game.activatedPumps.<anonymous>.<anonymous>.<anonymous>' call
-                if (element_0.i2e(p.o2g_1)) {
+                if (element_0.j2e(p.r2g_1)) {
                   count = count + 1 | 0;
                   checkCountOverflow(count);
                 }
               }
               tmp$ret$7 = count;
             }
-            tmp = imul(p.p2g_1, tmp$ret$7);
+            tmp = imul(p.s2g_1, tmp$ret$7);
           }
           var gain = tmp;
           var tmp$ret$9 = new Triple(b, p, gain);
@@ -31603,7 +31703,7 @@ protoOf(Game).y2o = function (start, attackers, extra) {
         while (tmp0_iterator_3.n()) {
           var element_1 = tmp0_iterator_3.o();
           // Inline function 'com.mtgtrader.data.Game.activatedPumps.<anonymous>.<anonymous>' call
-          if (element_1.ai_1 > 0 && this.t2l(pool, element_1.zh_1.n2g_1)) {
+          if (element_1.ai_1 > 0 && this.v2l(pool, element_1.zh_1.q2g_1)) {
             destination_2.h(element_1);
           }
         }
@@ -31621,14 +31721,14 @@ protoOf(Game).y2o = function (start, attackers, extra) {
         var it = maxElem;
         var tmp_1 = imul(it.ai_1, 10);
         // Inline function 'kotlin.comparisons.maxOf' call
-        var b_0 = it.zh_1.n2g_1.u1g();
+        var b_0 = it.zh_1.q2g_1.u1g();
         var maxValue = tmp_1 / Math.max(1, b_0) | 0;
         do {
           var e = iterator.o();
           // Inline function 'com.mtgtrader.data.Game.activatedPumps.<anonymous>.<anonymous>' call
           var tmp_2 = imul(e.ai_1, 10);
           // Inline function 'kotlin.comparisons.maxOf' call
-          var b_1 = e.zh_1.n2g_1.u1g();
+          var b_1 = e.zh_1.q2g_1.u1g();
           var v = tmp_2 / Math.max(1, b_1) | 0;
           if (compareTo(maxValue, v) < 0) {
             maxElem = e;
@@ -31646,7 +31746,7 @@ protoOf(Game).y2o = function (start, attackers, extra) {
         tmp_3 = tmp0_elvis_lhs_0;
       }
       var best = tmp_3;
-      var tmp1_elvis_lhs = this.w2l(pool, best.zh_1.n2g_1);
+      var tmp1_elvis_lhs = this.y2l(pool, best.zh_1.q2g_1);
       var tmp_4;
       if (tmp1_elvis_lhs == null) {
         return pool;
@@ -31656,10 +31756,10 @@ protoOf(Game).y2o = function (start, attackers, extra) {
       pool = tmp_4;
       var b_2 = best.ce();
       var p_0 = best.de();
-      if (p_0.o2g_1 == null) {
+      if (p_0.r2g_1 == null) {
         // Inline function 'kotlin.collections.set' call
         var tmp2_elvis_lhs = extra.c2(b_2);
-        var value = (tmp2_elvis_lhs == null ? 0 : tmp2_elvis_lhs) + p_0.p2g_1 | 0;
+        var value = (tmp2_elvis_lhs == null ? 0 : tmp2_elvis_lhs) + p_0.s2g_1 | 0;
         extra.k2(b_2, value);
       } else {
         // Inline function 'kotlin.collections.forEach' call
@@ -31670,7 +31770,7 @@ protoOf(Game).y2o = function (start, attackers, extra) {
         while (tmp0_iterator_4.n()) {
           var element_2 = tmp0_iterator_4.o();
           // Inline function 'com.mtgtrader.data.Game.activatedPumps.<anonymous>.<anonymous>' call
-          if (element_2.i2e(p_0.o2g_1)) {
+          if (element_2.j2e(p_0.r2g_1)) {
             destination_3.h(element_2);
           }
         }
@@ -31680,7 +31780,7 @@ protoOf(Game).y2o = function (start, attackers, extra) {
           // Inline function 'com.mtgtrader.data.Game.activatedPumps.<anonymous>.<anonymous>' call
           // Inline function 'kotlin.collections.set' call
           var tmp0_elvis_lhs_1 = extra.c2(element_3);
-          var value_0 = (tmp0_elvis_lhs_1 == null ? 0 : tmp0_elvis_lhs_1) + p_0.p2g_1 | 0;
+          var value_0 = (tmp0_elvis_lhs_1 == null ? 0 : tmp0_elvis_lhs_1) + p_0.s2g_1 | 0;
           extra.k2(element_3, value_0);
         }
       }
@@ -31688,7 +31788,7 @@ protoOf(Game).y2o = function (start, attackers, extra) {
      while (inductionVariable < 20);
   return pool;
 };
-protoOf(Game).x2o = function (t) {
+protoOf(Game).y2o = function (t) {
   var tmp$ret$0;
   $l$block_0: {
     // Inline function 'kotlin.collections.any' call
@@ -31896,7 +31996,7 @@ protoOf(Game).x2o = function (t) {
     }
     var uses = 1 + tmp_9 | 0;
     $l$loop_1: while (uses > 0) {
-      var tmp4_elvis_lhs = this.f2p(user, ability, liquimetal > 0);
+      var tmp4_elvis_lhs = this.g2p(user, ability, liquimetal > 0);
       var tmp_11;
       if (tmp4_elvis_lhs == null) {
         break $l$loop_1;
@@ -31915,7 +32015,7 @@ protoOf(Game).x2o = function (t) {
     }
   }
 };
-protoOf(Game).f2p = function (user, ability, liquimetal) {
+protoOf(Game).g2p = function (user, ability, liquimetal) {
   var t = this.e2c_1;
   var tmp$ret$0;
   $l$block: {
@@ -32012,7 +32112,7 @@ protoOf(Game).f2p = function (user, ability, liquimetal) {
     accumulator_0 = accumulator_0 | element_2;
   }
   var tmp$ret$12 = accumulator_0;
-  if (tmp_8.k2e(tmp$ret$12) < ability.m2e_1)
+  if (tmp_8.n2e(tmp$ret$12) < ability.p2e_1)
     return null;
   var tmp_9 = 0;
   var tmp_10 = candidates.p();
@@ -32029,7 +32129,7 @@ protoOf(Game).f2p = function (user, ability, liquimetal) {
   sacrificeOnce$search(bestCost, free, ability, best, bestMask, candidates, masks, costs, 0, 0, 0, 0, 0);
   if (bestCost._v === 2147483647)
     return null;
-  var usedLiquimetal = liquimetal && Integer_instance.k2e(bestMask._v) < ability.m2e_1;
+  var usedLiquimetal = liquimetal && Integer_instance.n2e(bestMask._v) < ability.p2e_1;
   // Inline function 'kotlin.collections.filterIndexed' call
   // Inline function 'kotlin.collections.filterIndexedTo' call
   var destination_0 = ArrayList_init_$Create$();
@@ -32084,14 +32184,14 @@ protoOf(Game).f2p = function (user, ability, liquimetal) {
         this.x2b_1.g2(element_4);
       }
     }
-    this.v2l(e, e.m2a_1.u('Artifact') || (usedLiquimetal && e === first(chosen)));
+    this.x2l(e, e.m2a_1.u('Artifact') || (usedLiquimetal && e === first(chosen)));
   }
   user.x2a_1 = t;
-  this.r2k(ability.n2e_1, 3);
-  this.c2k(ability.o2e_1);
+  this.u2k(ability.q2e_1, 3);
+  this.f2k(ability.r2e_1);
   return usedLiquimetal;
 };
-protoOf(Game).v2l = function (e, artifact) {
+protoOf(Game).x2l = function (e, artifact) {
   var land = e.m2a_1.u('Land');
   var _iterator__ex2g4s = toList(this.x2b_1).m();
   $l$loop: while (_iterator__ex2g4s.n()) {
@@ -32105,13 +32205,13 @@ protoOf(Game).v2l = function (e, artifact) {
     }
     var c = tmp;
     if (artifact && c.v20_1) {
-      this.k2k(b.i2a_1 + b.o2a_1 | 0, 3);
+      this.n2k(b.i2a_1 + b.o2a_1 | 0, 3);
     }
     if (land && c.x20_1 > 0) {
-      this.v2k(c.x20_1);
+      this.y2k(c.x20_1);
     }
     if (land && c.y20_1 > 0) {
-      this.v2k(c.y20_1);
+      this.y2k(c.y20_1);
       if (b.p2a_1 > 0) {
         b.p2a_1 = b.p2a_1 - 1 | 0;
         b.q2a_1 = this.e2c_1;
@@ -32135,14 +32235,14 @@ protoOf(Game).v2l = function (e, artifact) {
       while (tmp0_iterator_0.n()) {
         var element_0 = tmp0_iterator_0.o();
         // Inline function 'com.mtgtrader.data.Game.left.<anonymous>' call
-        this.e2k(element_0, 1);
+        this.h2k(element_0, 1);
       }
     }
     if (e.y2a_1) {
-      this.r2k(c.z22_1, 3);
+      this.u2k(c.z22_1, 3);
     }
     if ((e.j2a_1 || artifact) && !(b === e)) {
-      this.r2k(c.b23_1, 3);
+      this.u2k(c.b23_1, 3);
     }
   }
   var tmp1_safe_receiver = e.g2a_1;
@@ -32169,9 +32269,9 @@ protoOf(Game).v2l = function (e, artifact) {
     // Inline function 'kotlin.let' call
     // Inline function 'kotlin.contracts.contract' call
     // Inline function 'com.mtgtrader.data.Game.left.<anonymous>' call
-    this.v2k(tmp3_safe_receiver);
+    this.y2k(tmp3_safe_receiver);
   }
-  if (this.u2b_1.p2j_1 && e.j2a_1) {
+  if (this.u2b_1.s2j_1 && e.j2a_1) {
     var tmp4_safe_receiver = e.g2a_1;
     if (tmp4_safe_receiver == null)
       null;
@@ -32179,10 +32279,10 @@ protoOf(Game).v2l = function (e, artifact) {
       // Inline function 'kotlin.let' call
       // Inline function 'kotlin.contracts.contract' call
       if (tmp4_safe_receiver.c28_1.a29()) {
-        this.f2k(tmp4_safe_receiver.c28_1, e);
+        this.i2k(tmp4_safe_receiver.c28_1, e);
       }
       if (tmp4_safe_receiver.d28_1 && !e.y2a_1) {
-        this.g2l(tmp4_safe_receiver, true, true);
+        this.k2e(tmp4_safe_receiver, true, true);
       }
     }
     if (!e.t2a_1) {
@@ -32198,11 +32298,11 @@ protoOf(Game).v2l = function (e, artifact) {
           // Inline function 'kotlin.contracts.contract' call
           var kind = tmp6_safe_receiver.ce();
           var k = tmp6_safe_receiver.de();
-          if (!(b_0 === e) && (kind == null || e.i2e(kind))) {
+          if (!(b_0 === e) && (kind == null || e.j2e(kind))) {
             // Inline function 'kotlin.also' call
             // Inline function 'kotlin.contracts.contract' call
             // Inline function 'com.mtgtrader.data.Game.left.<anonymous>.<anonymous>' call
-            this.t2k(k.a2e_1, k).t2a_1 = b_0.g2a_1.f28_1;
+            this.w2k(k.b2e_1, k).t2a_1 = b_0.g2a_1.f28_1;
           }
         }
       }
@@ -32225,9 +32325,9 @@ protoOf(Game).v2l = function (e, artifact) {
       tmp$ret$11 = false;
     }
     if (tmp$ret$11) {
-      this.r2k(this.y2d(e, true), 3);
-      this.k2k(this.y2d(e, false), 3);
-      this.c2k(this.y2d(e, null) / 2 | 0);
+      this.u2k(this.z2d(e, true), 3);
+      this.n2k(this.z2d(e, false), 3);
+      this.f2k(this.z2d(e, null) / 2 | 0);
       var tmp7_safe_receiver = e.g2a_1;
       var tmp8_safe_receiver = tmp7_safe_receiver == null ? null : tmp7_safe_receiver.b27_1;
       if (tmp8_safe_receiver == null)
@@ -32238,13 +32338,13 @@ protoOf(Game).v2l = function (e, artifact) {
         while (tmp0_iterator_1.n()) {
           var element_2 = tmp0_iterator_1.o();
           // Inline function 'com.mtgtrader.data.Game.left.<anonymous>' call
-          if (element_2.t2g_1 || !element_2.u2g_1) {
-            if (element_2.q2g_1) {
-              this.r2k(element_2.r2g_1, 3);
+          if (element_2.w2g_1 || !element_2.x2g_1) {
+            if (element_2.t2g_1) {
+              this.u2k(element_2.u2g_1, 3);
             } else {
-              this.k2k(element_2.r2g_1, 3);
+              this.n2k(element_2.u2g_1, 3);
             }
-            this.c2k(element_2.s2g_1);
+            this.f2k(element_2.v2g_1);
           }
         }
       }
@@ -32260,10 +32360,10 @@ protoOf(Game).v2l = function (e, artifact) {
           // Inline function 'kotlin.let' call
           // Inline function 'kotlin.contracts.contract' call
           if (tmp9_safe_receiver.k27_1) {
-            this.c2k(1);
+            this.f2k(1);
           }
           if (tmp9_safe_receiver.j27_1) {
-            this.j2n(1);
+            this.k2n(1);
           }
         }
       }
@@ -32286,11 +32386,11 @@ protoOf(Game).v2l = function (e, artifact) {
     }
   }
 };
-protoOf(Game).k2o = function (start) {
+protoOf(Game).l2o = function (start) {
   var pool = start;
   $l$loop_0: while (true) {
     var tmp;
-    if (this.w2d_1 > 0) {
+    if (this.x2d_1 > 0) {
       var tmp_0;
       var tmp$ret$0;
       $l$block_0: {
@@ -32310,7 +32410,7 @@ protoOf(Game).k2o = function (start) {
         while (tmp0_iterator.n()) {
           var element = tmp0_iterator.o();
           // Inline function 'com.mtgtrader.data.Game.extraLands.<anonymous>' call
-          if (element.j2e()) {
+          if (element.m2e()) {
             tmp$ret$0 = true;
             break $l$block_0;
           }
@@ -32366,7 +32466,7 @@ protoOf(Game).k2o = function (start) {
             while (tmp0_iterator_1.n()) {
               var element_1 = tmp0_iterator_1.o();
               // Inline function 'com.mtgtrader.data.Game.extraLands.<anonymous>' call
-              if (element_1.j2e()) {
+              if (element_1.m2e()) {
                 tmp$ret$4 = true;
                 break $l$block_4;
               }
@@ -32386,7 +32486,7 @@ protoOf(Game).k2o = function (start) {
     if (!tmp) {
       break $l$loop_0;
     }
-    var tmp0_elvis_lhs = this.j2o();
+    var tmp0_elvis_lhs = this.k2o();
     var tmp_5;
     if (tmp0_elvis_lhs == null) {
       break $l$loop_0;
@@ -32394,8 +32494,8 @@ protoOf(Game).k2o = function (start) {
       tmp_5 = tmp0_elvis_lhs;
     }
     var s = tmp_5;
-    if (s.v2h_1 <= this.e2c_1)
-      pool = plus(pool, to(s.t2h_1, s.u2h_1));
+    if (s.y2h_1 <= this.e2c_1)
+      pool = plus(pool, to(s.w2h_1, s.x2h_1));
   }
   if (this.g2c_1 > 0) {
     var tmp_6 = pool;
@@ -32415,7 +32515,7 @@ protoOf(Game).k2o = function (start) {
   }
   return pool;
 };
-protoOf(Game).n2o = function (pool, c) {
+protoOf(Game).o2o = function (pool, c) {
   // Inline function 'kotlin.collections.sortedBy' call
   // Inline function 'kotlin.collections.filter' call
   // Inline function 'kotlin.collections.filterTo' call
@@ -32436,7 +32536,7 @@ protoOf(Game).n2o = function (pool, c) {
     if (tmp_0) {
       // Inline function 'kotlin.collections.sumOf' call
       var sum = 0;
-      var tmp0_iterator_0 = this.r2n(element).m();
+      var tmp0_iterator_0 = this.s2n(element).m();
       while (tmp0_iterator_0.n()) {
         var element_0 = tmp0_iterator_0.o();
         var tmp_1 = sum;
@@ -32457,8 +32557,8 @@ protoOf(Game).n2o = function (pool, c) {
   var _iterator__ex2g4s = sortedWith(destination, tmp$ret$6).m();
   $l$loop_1: while (_iterator__ex2g4s.n()) {
     var r = _iterator__ex2g4s.o();
-    var mana = this.r2n(r);
-    var tmp0_elvis_lhs = ManaOddsCalc_getInstance().m1p(this.x2l(pool), this.m2l(r));
+    var mana = this.s2n(r);
+    var tmp0_elvis_lhs = ManaOddsCalc_getInstance().m1p(this.z2l(pool), this.o2l(r));
     var tmp_3;
     if (tmp0_elvis_lhs == null) {
       continue $l$loop_1;
@@ -32466,9 +32566,9 @@ protoOf(Game).n2o = function (pool, c) {
       tmp_3 = tmp0_elvis_lhs;
     }
     var test = tmp_3;
-    if (ManaOddsCalc_getInstance().m1p(plus_0(test, mana), this.m2l(c)) == null)
+    if (ManaOddsCalc_getInstance().m1p(plus_0(test, mana), this.o2l(c)) == null)
       continue $l$loop_1;
-    var tmp1_elvis_lhs = this.u2l(pool, this.m2l(r), r.z1x_1);
+    var tmp1_elvis_lhs = this.w2l(pool, this.o2l(r), r.z1x_1);
     var tmp_4;
     if (tmp1_elvis_lhs == null) {
       continue $l$loop_1;
@@ -32476,12 +32576,12 @@ protoOf(Game).n2o = function (pool, c) {
       tmp_4 = tmp1_elvis_lhs;
     }
     var left = tmp_4;
-    this.j2l(r);
+    this.l2l(r);
     return plus_0(left, mana);
   }
   return null;
 };
-protoOf(Game).m2o = function (pool) {
+protoOf(Game).n2o = function (pool) {
   var tmp$ret$0;
   $l$block: {
     // Inline function 'kotlin.collections.count' call
@@ -32501,7 +32601,7 @@ protoOf(Game).m2o = function (pool) {
     while (tmp0_iterator.n()) {
       var element = tmp0_iterator.o();
       // Inline function 'com.mtgtrader.data.Game.spellSides.<anonymous>' call
-      if (element.i2e('land')) {
+      if (element.j2e('land')) {
         count = count + 1 | 0;
         checkCountOverflow(count);
       }
@@ -32546,7 +32646,7 @@ protoOf(Game).m2o = function (pool) {
       while (tmp0_iterator_1.n()) {
         var element_1 = tmp0_iterator_1.o();
         // Inline function 'com.mtgtrader.data.Game.spellSides.<anonymous>' call
-        if (element_1.j2e() && element_1.w26_1 == null) {
+        if (element_1.m2e() && element_1.w26_1 == null) {
           count_0 = count_0 + 1 | 0;
           checkCountOverflow(count_0);
         }
@@ -32555,14 +32655,14 @@ protoOf(Game).m2o = function (pool) {
     }
     if ((onBoard + tmp$ret$5 | 0) < 5)
       return Unit_instance;
-    if (!useful(WinOddsCalc_getInstance(), side, this.l2c_1, this.m2c_1, this.r2c_1) || !this.z2j(side) || !this.t2l(pool, this.m2l(side)))
+    if (!useful(WinOddsCalc_getInstance(), side, this.l2c_1, this.m2c_1, this.r2c_1) || !this.c2k(side) || !this.v2l(pool, this.o2l(side)))
       continue $l$loop;
     this.p2b_1.g2(l);
     // Inline function 'kotlin.collections.plusAssign' call
     this.p2b_1.h(side);
   }
 };
-protoOf(Game).j2o = function () {
+protoOf(Game).k2o = function () {
   var have = HashSet_init_$Create$();
   // Inline function 'kotlin.collections.forEach' call
   var tmp0_iterator = this.w2b_1.m();
@@ -32570,7 +32670,7 @@ protoOf(Game).j2o = function () {
     var element = tmp0_iterator.o();
     // Inline function 'com.mtgtrader.data.Game.playLand.<anonymous>' call
     // Inline function 'kotlin.collections.plusAssign' call
-    var elements = element.t2h_1;
+    var elements = element.w2h_1;
     addAll(have, elements);
   }
   var tmp;
@@ -32592,7 +32692,7 @@ protoOf(Game).j2o = function () {
     while (tmp0_iterator_0.n()) {
       var element_0 = tmp0_iterator_0.o();
       // Inline function 'com.mtgtrader.data.Game.playLand.<anonymous>' call
-      if (element_0.j2e() && element_0.x1x_1.d1h_1 > 0) {
+      if (element_0.m2e() && element_0.x1x_1.d1h_1 > 0) {
         tmp$ret$0 = true;
         break $l$block_0;
       }
@@ -32620,9 +32720,9 @@ protoOf(Game).j2o = function () {
         var element_1 = tmp0_iterator_1.o();
         // Inline function 'com.mtgtrader.data.Game.playLand.<anonymous>' call
         var tmp_2;
-        if (element_1.i2e('land')) {
+        if (element_1.j2e('land')) {
           var tmp0_safe_receiver = element_1.w2a_1;
-          var tmp1_elvis_lhs = tmp0_safe_receiver == null ? null : tmp0_safe_receiver.x2h_1;
+          var tmp1_elvis_lhs = tmp0_safe_receiver == null ? null : tmp0_safe_receiver.a2i_1;
           tmp_2 = (tmp1_elvis_lhs == null ? 0 : tmp1_elvis_lhs) > this.e2c_1;
         } else {
           tmp_2 = false;
@@ -32647,12 +32747,12 @@ protoOf(Game).j2o = function () {
   while (tmp0_iterator_2.n()) {
     var element_2 = tmp0_iterator_2.o();
     // Inline function 'com.mtgtrader.data.Game.playLand.<anonymous>' call
-    if (element_2.j2e() && landsOnBoard >= element_2.x1x_1.d1h_1) {
+    if (element_2.m2e() && landsOnBoard >= element_2.x1x_1.d1h_1) {
       destination.h(element_2);
     }
   }
   var lands = destination;
-  var names = this.p2c_1 ? this.z2k() : emptySet();
+  var names = this.p2c_1 ? this.c2l() : emptySet();
   var tmp_3;
   var tmp_4;
   if (lands.r()) {
@@ -32694,7 +32794,7 @@ protoOf(Game).j2o = function () {
       while (tmp0_iterator_4.n()) {
         var element_4 = tmp0_iterator_4.o();
         // Inline function 'com.mtgtrader.data.Game.playLand.<anonymous>' call
-        if (element_4.j2e()) {
+        if (element_4.m2e()) {
           tmp$ret$10 = element_4;
           break $l$block_4;
         }
@@ -32779,7 +32879,7 @@ protoOf(Game).j2o = function () {
       while (tmp0_iterator_7.n()) {
         var element_7 = tmp0_iterator_7.o();
         // Inline function 'com.mtgtrader.data.Game.playLand.<anonymous>.<anonymous>' call
-        if (!element_7.j2e()) {
+        if (!element_7.m2e()) {
           destination_0.h(element_7);
         }
       }
@@ -32816,10 +32916,10 @@ protoOf(Game).j2o = function () {
   var land = tmp_17;
   var up = playLand$untappedNow(this, out$delegate, land);
   if (land === fromYard) {
-    this.f2m(listOf_0(land));
+    this.h2m(listOf_0(land));
   } else
     this.p2b_1.g2(land);
-  this.w2d_1 = this.w2d_1 - 1 | 0;
+  this.x2d_1 = this.x2d_1 - 1 | 0;
   // Inline function 'kotlin.repeat' call
   var times = land.x1x_1.d1h_1;
   // Inline function 'kotlin.contracts.contract' call
@@ -32841,9 +32941,9 @@ protoOf(Game).j2o = function () {
           var element_8 = tmp0_iterator_9.o();
           // Inline function 'com.mtgtrader.data.Game.playLand.<anonymous>.<anonymous>' call
           var tmp_18;
-          if (element_8.i2e('land')) {
+          if (element_8.j2e('land')) {
             var tmp0_safe_receiver_1 = element_8.w2a_1;
-            var tmp1_elvis_lhs_1 = tmp0_safe_receiver_1 == null ? null : tmp0_safe_receiver_1.x2h_1;
+            var tmp1_elvis_lhs_1 = tmp0_safe_receiver_1 == null ? null : tmp0_safe_receiver_1.a2i_1;
             tmp_18 = (tmp1_elvis_lhs_1 == null ? 0 : tmp1_elvis_lhs_1) > this.e2c_1;
           } else {
             tmp_18 = false;
@@ -32864,11 +32964,11 @@ protoOf(Game).j2o = function () {
         }
         // Inline function 'com.mtgtrader.data.Game.playLand.<anonymous>.<anonymous>' call
         var it = minElem;
-        var minValue = imul(ensureNotNull(it.w2a_1).t2h_1.p(), 10) + ensureNotNull(it.w2a_1).u2h_1 | 0;
+        var minValue = imul(ensureNotNull(it.w2a_1).w2h_1.p(), 10) + ensureNotNull(it.w2a_1).x2h_1 | 0;
         do {
           var e = iterator.o();
           // Inline function 'com.mtgtrader.data.Game.playLand.<anonymous>.<anonymous>' call
-          var v = imul(ensureNotNull(e.w2a_1).t2h_1.p(), 10) + ensureNotNull(e.w2a_1).u2h_1 | 0;
+          var v = imul(ensureNotNull(e.w2a_1).w2h_1.p(), 10) + ensureNotNull(e.w2a_1).x2h_1 | 0;
           if (compareTo(minValue, v) > 0) {
             minElem = e;
             minValue = v;
@@ -32883,7 +32983,7 @@ protoOf(Game).j2o = function () {
       else {
         // Inline function 'kotlin.let' call
         // Inline function 'kotlin.contracts.contract' call
-        ensureNotNull(tmp0_safe_receiver_2.w2a_1).x2h_1 = this.e2c_1;
+        ensureNotNull(tmp0_safe_receiver_2.w2a_1).a2i_1 = this.e2c_1;
       }
     }
      while (inductionVariable < times);
@@ -32899,18 +32999,18 @@ protoOf(Game).j2o = function () {
   var e_0 = this_7;
   // Inline function 'kotlin.collections.plusAssign' call
   this.x2b_1.h(e_0);
-  this.q2k(land.d24_1);
-  this.d2l(e_0);
+  this.t2k(land.d24_1);
+  this.g2l(e_0);
   // Inline function 'kotlin.collections.isNotEmpty' call
   if (!land.u27_1.r()) {
-    this.t2m(e_0, 0);
+    this.v2m(e_0, 0);
   }
   if (land.u26_1) {
-    this.d2l(e_0);
+    this.g2l(e_0);
   }
   return source;
 };
-protoOf(Game).l2o = function (pool) {
+protoOf(Game).m2o = function (pool) {
   if (this.t2b_1.r())
     return null;
   // Inline function 'kotlin.collections.mapNotNull' call
@@ -32995,7 +33095,7 @@ protoOf(Game).l2o = function (pool) {
     var tmp$ret$16;
     $l$block_0: {
       // Inline function 'kotlin.collections.all' call
-      var this_5 = combo.d2f_1;
+      var this_5 = combo.g2f_1;
       var tmp;
       if (isInterface(this_5, Collection)) {
         tmp = this_5.r();
@@ -33010,7 +33110,7 @@ protoOf(Game).l2o = function (pool) {
       while (tmp0_iterator_3.n()) {
         var element_1 = tmp0_iterator_3.o();
         // Inline function 'com.mtgtrader.data.Game.comboReady.<anonymous>' call
-        var z = combo.x2e_1.c2(element_1);
+        var z = combo.a2f_1.c2(element_1);
         var tmp_0;
         if (z == null) {
           var tmp_1;
@@ -33039,8 +33139,8 @@ protoOf(Game).l2o = function (pool) {
               tmp_3 = true;
             } else {
               var tmp_4;
-              if (combo.z2e_1.u(element_1)) {
-                var tmp1_safe_receiver = this.g2p(element_1);
+              if (combo.c2f_1.u(element_1)) {
+                var tmp1_safe_receiver = this.h2p(element_1);
                 var tmp_5;
                 if (tmp1_safe_receiver == null) {
                   tmp_5 = null;
@@ -33081,7 +33181,7 @@ protoOf(Game).l2o = function (pool) {
                   tmp_0 = true;
                 } else {
                   if (contains(z, _Char___init__impl__6a9atx(69))) {
-                    var tmp2_safe_receiver = combo.a2f_1.c2(element_1);
+                    var tmp2_safe_receiver = combo.d2f_1.c2(element_1);
                     var tmp_7;
                     if (tmp2_safe_receiver == null) {
                       tmp_7 = null;
@@ -33089,7 +33189,7 @@ protoOf(Game).l2o = function (pool) {
                       // Inline function 'kotlin.let' call
                       // Inline function 'kotlin.contracts.contract' call
                       // Inline function 'com.mtgtrader.data.Game.comboReady.<anonymous>.<anonymous>' call
-                      tmp_7 = (inHand.u(element_1) && combo.d2f_1.u(tmp2_safe_receiver) && !there.u(tmp2_safe_receiver));
+                      tmp_7 = (inHand.u(element_1) && combo.g2f_1.u(tmp2_safe_receiver) && !there.u(tmp2_safe_receiver));
                     }
                     tmp_0 = tmp_7 === true;
                   } else {
@@ -33129,21 +33229,21 @@ protoOf(Game).l2o = function (pool) {
       while (tmp0_iterator_4.n()) {
         var element_3 = tmp0_iterator_4.o();
         // Inline function 'com.mtgtrader.data.Game.comboReady.<anonymous>' call
-        if (!combo.d2f_1.u(element_3.a1y_1)) {
+        if (!combo.g2f_1.u(element_3.a1y_1)) {
           count = count + 1 | 0;
           checkCountOverflow(count);
         }
       }
       tmp$ret$24 = count;
     }
-    if (tmp$ret$24 < combo.b2f_1)
+    if (tmp$ret$24 < combo.e2f_1)
       continue $l$loop_7;
-    if (combo.v2e_1 && this.e2c_1 < 4)
+    if (combo.y2e_1 && this.e2c_1 < 4)
       continue $l$loop_7;
     var tmp$ret$26;
     $l$block_3: {
       // Inline function 'kotlin.collections.any' call
-      var this_7 = combo.d2f_1;
+      var this_7 = combo.g2f_1;
       var tmp_9;
       if (isInterface(this_7, Collection)) {
         tmp_9 = this_7.r();
@@ -33202,7 +33302,7 @@ protoOf(Game).l2o = function (pool) {
           // Inline function 'kotlin.let' call
           // Inline function 'kotlin.contracts.contract' call
           // Inline function 'com.mtgtrader.data.Game.comboReady.<anonymous>.<anonymous>' call
-          tmp_14 = (combo.d2f_1.u(tmp0_safe_receiver_3.a1y_1) && tmp0_safe_receiver_3.y1z_1);
+          tmp_14 = (combo.g2f_1.u(tmp0_safe_receiver_3.a1y_1) && tmp0_safe_receiver_3.y1z_1);
         }
         if (tmp_14 === true) {
           tmp_13 = element_5.h2a_1 >= this.e2c_1;
@@ -33245,7 +33345,7 @@ protoOf(Game).l2o = function (pool) {
         var tmp_16;
         if (element_6.j2a_1) {
           var tmp0_safe_receiver_4 = element_6.g2a_1;
-          tmp_16 = !contains_1(combo.d2f_1, tmp0_safe_receiver_4 == null ? null : tmp0_safe_receiver_4.a1y_1);
+          tmp_16 = !contains_1(combo.g2f_1, tmp0_safe_receiver_4 == null ? null : tmp0_safe_receiver_4.a1y_1);
         } else {
           tmp_16 = false;
         }
@@ -33256,12 +33356,12 @@ protoOf(Game).l2o = function (pool) {
       }
       tmp$ret$32 = count_0;
     }
-    if (tmp$ret$32 < combo.u2e_1)
+    if (tmp$ret$32 < combo.x2e_1)
       continue $l$loop_7;
     var tmp$ret$34;
     $l$block_12: {
       // Inline function 'kotlin.collections.any' call
-      var this_10 = combo.w2e_1;
+      var this_10 = combo.z2e_1;
       var tmp_17;
       if (isInterface(this_10, Collection)) {
         tmp_17 = this_10.r();
@@ -33303,7 +33403,7 @@ protoOf(Game).l2o = function (pool) {
               // Inline function 'kotlin.contracts.contract' call
               // Inline function 'com.mtgtrader.data.Game.comboReady.<anonymous>.<anonymous>.<anonymous>' call
               var tmp_20;
-              if (!combo.d2f_1.u(tmp0_safe_receiver_5.a1y_1) && !tmp0_safe_receiver_5.j2e()) {
+              if (!combo.g2f_1.u(tmp0_safe_receiver_5.a1y_1) && !tmp0_safe_receiver_5.m2e()) {
                 var tmp$ret$36;
                 $l$block_10: {
                   // Inline function 'kotlin.collections.any' call
@@ -33352,11 +33452,11 @@ protoOf(Game).l2o = function (pool) {
       continue $l$loop_7;
     var tmp_22;
     var tmp_23;
-    if (combo.e2f_1.equals(ComboKind_LOOP_getInstance())) {
+    if (combo.h2f_1.equals(ComboKind_LOOP_getInstance())) {
       var tmp$ret$42;
       $l$block_14: {
         // Inline function 'kotlin.collections.none' call
-        var this_12 = combo.d2f_1;
+        var this_12 = combo.g2f_1;
         var tmp_24;
         if (isInterface(this_12, Collection)) {
           tmp_24 = this_12.r();
@@ -33371,7 +33471,7 @@ protoOf(Game).l2o = function (pool) {
         while (tmp0_iterator_11.n()) {
           var element_10 = tmp0_iterator_11.o();
           // Inline function 'com.mtgtrader.data.Game.comboReady.<anonymous>' call
-          if (combo.f2f_1.u(element_10)) {
+          if (combo.i2f_1.u(element_10)) {
             tmp$ret$42 = false;
             break $l$block_14;
           }
@@ -33386,7 +33486,7 @@ protoOf(Game).l2o = function (pool) {
       var tmp$ret$44;
       $l$block_16: {
         // Inline function 'kotlin.collections.none' call
-        var this_13 = combo.f2f_1;
+        var this_13 = combo.i2f_1;
         var tmp_25;
         if (isInterface(this_13, Collection)) {
           tmp_25 = this_13.r();
@@ -33425,7 +33525,7 @@ protoOf(Game).l2o = function (pool) {
         while (tmp0_iterator_13.n()) {
           var element_12 = tmp0_iterator_13.o();
           // Inline function 'com.mtgtrader.data.Game.comboReady.<anonymous>' call
-          if (combo.f2f_1.u(element_12.a1y_1)) {
+          if (combo.i2f_1.u(element_12.a1y_1)) {
             destination_4.h(element_12);
           }
         }
@@ -33480,18 +33580,18 @@ protoOf(Game).l2o = function (pool) {
         // Inline function 'kotlin.let' call
         // Inline function 'kotlin.contracts.contract' call
         // Inline function 'com.mtgtrader.data.Game.comboReady.<anonymous>' call
-        tmp_28 = ManaOddsCalc_getInstance().m1p(tmp1_safe_receiver_0, this.m2l(c));
+        tmp_28 = ManaOddsCalc_getInstance().m1p(tmp1_safe_receiver_0, this.o2l(c));
       }
       p = tmp_28;
     }
-    if (!(p == null) && !(combo.y2e_1 == null) && ManaOddsCalc_getInstance().m1p(pool, combo.y2e_1) == null)
+    if (!(p == null) && !(combo.b2f_1 == null) && ManaOddsCalc_getInstance().m1p(pool, combo.b2f_1) == null)
       continue $l$loop_7;
     if (!(p == null))
-      return combo.e2f_1;
+      return combo.h2f_1;
   }
   return null;
 };
-protoOf(Game).g2p = function (key) {
+protoOf(Game).h2p = function (key) {
   var tmp$ret$1;
   $l$block: {
     // Inline function 'kotlin.collections.firstOrNull' call
@@ -33618,7 +33718,7 @@ protoOf(Game).g2p = function (key) {
   }
   return tmp_4;
 };
-protoOf(Game).a2k = function (c) {
+protoOf(Game).d2k = function (c) {
   if (!c.l1z_1)
     return false;
   // Inline function 'kotlin.collections.mapNotNull' call
@@ -33686,11 +33786,11 @@ protoOf(Game).a2k = function (c) {
       // Inline function 'com.mtgtrader.data.Game.holding.<anonymous>' call
       var tmp_1;
       var tmp_2;
-      if (element_0.c2f_1.u(c.a1y_1) && !out.u(c.a1y_1)) {
+      if (element_0.f2f_1.u(c.a1y_1) && !out.u(c.a1y_1)) {
         var tmp$ret$11;
         $l$block_1: {
           // Inline function 'kotlin.collections.all' call
-          var this_4 = element_0.d2f_1;
+          var this_4 = element_0.g2f_1;
           var tmp_3;
           if (isInterface(this_4, Collection)) {
             tmp_3 = this_4.r();
@@ -33705,7 +33805,7 @@ protoOf(Game).a2k = function (c) {
           while (tmp0_iterator_3.n()) {
             var element_1 = tmp0_iterator_3.o();
             // Inline function 'com.mtgtrader.data.Game.holding.<anonymous>.<anonymous>' call
-            if (!(sight.u(element_1) || element_0.t2f(element_1))) {
+            if (!(sight.u(element_1) || element_0.w2f(element_1))) {
               tmp$ret$11 = false;
               break $l$block_1;
             }
@@ -33720,7 +33820,7 @@ protoOf(Game).a2k = function (c) {
         var tmp$ret$13;
         $l$block_3: {
           // Inline function 'kotlin.collections.none' call
-          var this_5 = element_0.c2f_1;
+          var this_5 = element_0.f2f_1;
           var tmp_4;
           if (isInterface(this_5, Collection)) {
             tmp_4 = this_5.r();
@@ -33735,7 +33835,7 @@ protoOf(Game).a2k = function (c) {
           while (tmp0_iterator_4.n()) {
             var element_2 = tmp0_iterator_4.o();
             // Inline function 'com.mtgtrader.data.Game.holding.<anonymous>.<anonymous>' call
-            if (out.u(element_2) && !element_0.z2e_1.u(element_2)) {
+            if (out.u(element_2) && !element_0.c2f_1.u(element_2)) {
               tmp$ret$13 = false;
               break $l$block_3;
             }
@@ -33755,7 +33855,7 @@ protoOf(Game).a2k = function (c) {
   }
   return tmp$ret$10;
 };
-protoOf(Game).x2n = function (types, toTop) {
+protoOf(Game).y2n = function (types, toTop) {
   // Inline function 'kotlin.collections.mapNotNull' call
   // Inline function 'kotlin.collections.mapNotNullTo' call
   var this_0 = this.x2b_1;
@@ -33822,7 +33922,7 @@ protoOf(Game).x2n = function (types, toTop) {
     var tmp$ret$11;
     $l$block_0: {
       // Inline function 'kotlin.collections.none' call
-      var this_3 = element_1.c2f_1;
+      var this_3 = element_1.f2f_1;
       var tmp;
       if (isInterface(this_3, Collection)) {
         tmp = this_3.r();
@@ -33837,7 +33937,7 @@ protoOf(Game).x2n = function (types, toTop) {
       while (tmp0_iterator_3.n()) {
         var element_2 = tmp0_iterator_3.o();
         // Inline function 'com.mtgtrader.data.Game.tutor.<anonymous>.<anonymous>' call
-        if (out.u(element_2) && !element_1.z2e_1.u(element_2)) {
+        if (out.u(element_2) && !element_1.c2f_1.u(element_2)) {
           tmp$ret$11 = false;
           break $l$block_0;
         }
@@ -33856,23 +33956,23 @@ protoOf(Game).x2n = function (types, toTop) {
     // Inline function 'com.mtgtrader.data.Game.tutor.<anonymous>' call
     // Inline function 'kotlin.collections.filterNot' call
     // Inline function 'kotlin.collections.filterNotTo' call
-    var this_4 = minus(item_0.d2f_1, haveKeys);
+    var this_4 = minus(item_0.g2f_1, haveKeys);
     var destination_4 = ArrayList_init_$Create$();
     var tmp0_iterator_5 = this_4.m();
     while (tmp0_iterator_5.n()) {
       var element_3 = tmp0_iterator_5.o();
-      if (!item_0.t2f(element_3)) {
+      if (!item_0.w2f(element_3)) {
         destination_4.h(element_3);
       }
     }
     var missing = toMutableSet(destination_4);
     var tmp_0;
     var tmp_1;
-    if (item_0.e2f_1.equals(ComboKind_LOOP_getInstance())) {
+    if (item_0.h2f_1.equals(ComboKind_LOOP_getInstance())) {
       var tmp$ret$19;
       $l$block_2: {
         // Inline function 'kotlin.collections.none' call
-        var this_5 = item_0.d2f_1;
+        var this_5 = item_0.g2f_1;
         var tmp_2;
         if (isInterface(this_5, Collection)) {
           tmp_2 = this_5.r();
@@ -33887,7 +33987,7 @@ protoOf(Game).x2n = function (types, toTop) {
         while (tmp0_iterator_6.n()) {
           var element_4 = tmp0_iterator_6.o();
           // Inline function 'com.mtgtrader.data.Game.tutor.<anonymous>.<anonymous>' call
-          if (item_0.f2f_1.u(element_4)) {
+          if (item_0.i2f_1.u(element_4)) {
             tmp$ret$19 = false;
             break $l$block_2;
           }
@@ -33916,7 +34016,7 @@ protoOf(Game).x2n = function (types, toTop) {
         while (tmp0_iterator_7.n()) {
           var element_5 = tmp0_iterator_7.o();
           // Inline function 'com.mtgtrader.data.Game.tutor.<anonymous>.<anonymous>' call
-          if (item_0.f2f_1.u(element_5)) {
+          if (item_0.i2f_1.u(element_5)) {
             tmp$ret$21 = false;
             break $l$block_4;
           }
@@ -34031,9 +34131,9 @@ protoOf(Game).x2n = function (types, toTop) {
     return Unit_instance;
   }
 };
-protoOf(Game).s2o = function (start) {
+protoOf(Game).t2o = function (start) {
   var pool = start;
-  var tmp0_elvis_lhs = this.p2l();
+  var tmp0_elvis_lhs = this.r2l();
   var tmp;
   if (tmp0_elvis_lhs == null) {
     return pool;
@@ -34059,7 +34159,7 @@ protoOf(Game).s2o = function (start) {
       // Inline function 'kotlin.let' call
       // Inline function 'kotlin.contracts.contract' call
       // Inline function 'com.mtgtrader.data.Game.equip.<anonymous>.<anonymous>' call
-      tmp_1 = (tmp0_safe_receiver.w1y_1 && tmp0_safe_receiver.a2h() && !(tmp0_safe_receiver.d1z_1 == null));
+      tmp_1 = (tmp0_safe_receiver.w1y_1 && tmp0_safe_receiver.d2h() && !(tmp0_safe_receiver.d1z_1 == null));
     }
     if (tmp_1 === true) {
       tmp_0 = !(element.v2a_1 === target);
@@ -34121,7 +34221,7 @@ protoOf(Game).s2o = function (start) {
       while (tmp0_iterator_1.n()) {
         var element_1 = tmp0_iterator_1.o();
         // Inline function 'com.mtgtrader.data.Game.equip.<anonymous>' call
-        if (element_1.i2e('artifact')) {
+        if (element_1.j2e('artifact')) {
           count = count + 1 | 0;
           checkCountOverflow(count);
         }
@@ -34216,7 +34316,7 @@ protoOf(Game).s2o = function (start) {
       this.z2c_1 = true;
     }
     if (cost > 0) {
-      var tmp3_elvis_lhs = this.w2l(pool, new Cost(cost, emptyList()));
+      var tmp3_elvis_lhs = this.y2l(pool, new Cost(cost, emptyList()));
       var tmp_12;
       if (tmp3_elvis_lhs == null) {
         continue $l$loop_1;
@@ -34238,16 +34338,16 @@ protoOf(Game).s2o = function (start) {
   return pool;
 };
 function sam$kotlin_Comparator$0_23(function_0) {
-  this.h2p_1 = function_0;
+  this.i2p_1 = function_0;
 }
 protoOf(sam$kotlin_Comparator$0_23).sc = function (a, b) {
-  return this.h2p_1(a, b);
+  return this.i2p_1(a, b);
 };
 protoOf(sam$kotlin_Comparator$0_23).compare = function (a, b) {
   return this.sc(a, b);
 };
 protoOf(sam$kotlin_Comparator$0_23).j3 = function () {
-  return this.h2p_1;
+  return this.i2p_1;
 };
 protoOf(sam$kotlin_Comparator$0_23).equals = function (other) {
   var tmp;
@@ -34325,7 +34425,7 @@ function calculate$cumulative($turns, $games, counts) {
       inductionVariable = inductionVariable + 1 | 0;
       // Inline function 'com.mtgtrader.data.WinOddsCalc.calculate.cumulative.<anonymous>' call
       sum = sum + counts[item] | 0;
-      var p = Math_instance.i2p(100.0 * sum / $games).g1();
+      var p = Math_instance.j2p(100.0 * sum / $games).g1();
       var tmp$ret$0 = p === 100 && sum < $games ? 99 : p;
       destination.h(tmp$ret$0);
     }
@@ -34339,18 +34439,18 @@ function WinOddsCalc$read62$lambda(it) {
   return new Char(charSequenceGet(tmp$ret$1, 0));
 }
 function _no_name_provided__qut3iv_4($this) {
-  this.j2p_1 = $this;
+  this.k2p_1 = $this;
 }
 protoOf(_no_name_provided__qut3iv_4).z3 = function () {
-  return this.j2p_1.m();
+  return this.k2p_1.m();
 };
-protoOf(_no_name_provided__qut3iv_4).h2f = function (element) {
+protoOf(_no_name_provided__qut3iv_4).k2f = function (element) {
   // Inline function 'com.mtgtrader.data.WinOddsCalc.read62.<anonymous>.<anonymous>' call
   var it = element.k1_1;
   return new Char(it);
 };
 protoOf(_no_name_provided__qut3iv_4).a4 = function (element) {
-  return this.h2f((element == null ? true : !(element == null)) ? element : THROW_CCE());
+  return this.k2f((element == null ? true : !(element == null)) ? element : THROW_CCE());
 };
 function WinOddsCalc$readChapters$lambda(it) {
   // Inline function 'kotlin.text.uppercase' call
@@ -34359,26 +34459,26 @@ function WinOddsCalc$readChapters$lambda(it) {
   return new Char(charSequenceGet(tmp$ret$1, 0));
 }
 function _no_name_provided__qut3iv_5($this) {
-  this.k2p_1 = $this;
+  this.l2p_1 = $this;
 }
 protoOf(_no_name_provided__qut3iv_5).z3 = function () {
-  return this.k2p_1.m();
+  return this.l2p_1.m();
 };
-protoOf(_no_name_provided__qut3iv_5).h2f = function (element) {
+protoOf(_no_name_provided__qut3iv_5).k2f = function (element) {
   // Inline function 'com.mtgtrader.data.WinOddsCalc.readChapters.<anonymous>' call
   var it = element.k1_1;
   return new Char(it);
 };
 protoOf(_no_name_provided__qut3iv_5).a4 = function (element) {
-  return this.h2f((element == null ? true : !(element == null)) ? element : THROW_CCE());
+  return this.k2f((element == null ? true : !(element == null)) ? element : THROW_CCE());
 };
 function WinOddsCalc$chooseModes$lambda($c, $own, $lands, $comboKeys, $lines, $i, $end) {
   return function (a, b) {
     // Inline function 'kotlin.comparisons.compareValuesBy' call
     // Inline function 'com.mtgtrader.data.WinOddsCalc.chooseModes.<anonymous>' call
-    var tmp = modeScore(WinOddsCalc_getInstance(), WinOddsCalc_getInstance().h2h($c.i1f(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, chooseModes$with($lines, $i, $end, listOf_0(b))), $own, $lands, $comboKeys));
+    var tmp = modeScore(WinOddsCalc_getInstance(), WinOddsCalc_getInstance().k2h($c.i1f(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, chooseModes$with($lines, $i, $end, listOf_0(b))), $own, $lands, $comboKeys));
     // Inline function 'com.mtgtrader.data.WinOddsCalc.chooseModes.<anonymous>' call
-    var tmp$ret$1 = modeScore(WinOddsCalc_getInstance(), WinOddsCalc_getInstance().h2h($c.i1f(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, chooseModes$with($lines, $i, $end, listOf_0(a))), $own, $lands, $comboKeys));
+    var tmp$ret$1 = modeScore(WinOddsCalc_getInstance(), WinOddsCalc_getInstance().k2h($c.i1f(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, chooseModes$with($lines, $i, $end, listOf_0(a))), $own, $lands, $comboKeys));
     return compareValues(tmp, tmp$ret$1);
   };
 }
@@ -34477,7 +34577,7 @@ function WinOddsCalc() {
   WinOddsCalc_instance = this;
   this.f1i_1 = 10000;
   this.g1i_1 = 15;
-  this.h1i_1 = 19;
+  this.h1i_1 = 20;
   this.i1i_1 = 3;
   this.j1i_1 = 40;
   this.k1i_1 = 21;
@@ -34669,7 +34769,7 @@ protoOf(WinOddsCalc).c1t = function (key) {
       return key;
   }
 };
-protoOf(WinOddsCalc).l2p = function (combo) {
+protoOf(WinOddsCalc).m2p = function (combo) {
   var tmp$ret$0;
   $l$block_0: {
     // Inline function 'kotlin.collections.any' call
@@ -34938,8 +35038,8 @@ protoOf(WinOddsCalc).l2p = function (combo) {
   }
   return new ComboPlan(combo.a1r_1, wins, loops, tokens, tmp_12, tmp_13, enablers, zones, mana, toSet(destination_3), exiledBy, graveyard);
 };
-protoOf(WinOddsCalc).m2p = function (p, cards) {
-  if (p.r2e_1)
+protoOf(WinOddsCalc).n2p = function (p, cards) {
+  if (p.u2e_1)
     return true;
   // Inline function 'kotlin.collections.filter' call
   // Inline function 'kotlin.collections.filterTo' call
@@ -34948,7 +35048,7 @@ protoOf(WinOddsCalc).m2p = function (p, cards) {
   while (tmp0_iterator.n()) {
     var element = tmp0_iterator.o();
     // Inline function 'com.mtgtrader.data.WinOddsCalc.settle.<anonymous>' call
-    if (p.d2f_1.u(element.a1y_1)) {
+    if (p.g2f_1.u(element.a1y_1)) {
       destination.h(element);
     }
   }
@@ -34985,7 +35085,7 @@ protoOf(WinOddsCalc).m2p = function (p, cards) {
   var tmp_1;
   var tmp_2;
   // Inline function 'kotlin.collections.isNotEmpty' call
-  if (!p.s2e_1.r()) {
+  if (!p.v2e_1.r()) {
     tmp_2 = own;
   } else {
     tmp_2 = false;
@@ -34995,7 +35095,7 @@ protoOf(WinOddsCalc).m2p = function (p, cards) {
   } else {
     tmp_1 = emptySet();
   }
-  var loops = plus_1(p.s2e_1, tmp_1);
+  var loops = plus_1(p.v2e_1, tmp_1);
   var tmp_3 = p;
   // Inline function 'kotlin.collections.map' call
   // Inline function 'kotlin.collections.filter' call
@@ -35018,20 +35118,20 @@ protoOf(WinOddsCalc).m2p = function (p, cards) {
     var tmp$ret$10 = item.a1y_1;
     destination_1.h(tmp$ret$10);
   }
-  tmp_3.f2f_1 = toSet(destination_1);
+  tmp_3.i2f_1 = toSet(destination_1);
   var tmp_4 = p;
   var tmp_5;
   // Inline function 'kotlin.collections.isNotEmpty' call
-  if (!p.f2f_1.r()) {
+  if (!p.i2f_1.r()) {
     tmp_5 = ComboKind_LOOP_getInstance();
   } else {
-    if (p.t2e_1) {
+    if (p.w2e_1) {
       tmp_5 = ComboKind_TOKENS_getInstance();
     } else {
       return false;
     }
   }
-  tmp_4.e2f_1 = tmp_5;
+  tmp_4.h2f_1 = tmp_5;
   return true;
 };
 protoOf(WinOddsCalc).e1p = function (s) {
@@ -35057,14 +35157,14 @@ protoOf(WinOddsCalc).e1p = function (s) {
   var tmp2_elvis_lhs = tmp_0;
   return tmp2_elvis_lhs == null ? 0 : tmp2_elvis_lhs;
 };
-protoOf(WinOddsCalc).h2h = function (c, own, lands, comboKeys) {
+protoOf(WinOddsCalc).k2h = function (c, own, lands, comboKeys) {
   var tmp0_safe_receiver = spree(this, c, own, lands, comboKeys);
   if (tmp0_safe_receiver == null)
     null;
   else {
     // Inline function 'kotlin.let' call
     // Inline function 'kotlin.contracts.contract' call
-    return WinOddsCalc_getInstance().h2h(tmp0_safe_receiver, own, lands, comboKeys);
+    return WinOddsCalc_getInstance().k2h(tmp0_safe_receiver, own, lands, comboKeys);
   }
   var mana = ManaOddsCalc_getInstance().i1p(c, own, lands);
   var w = new WinCard(c.q1e_1, mana, ManaOddsCalc_getInstance().f1p(c.x1e_1), numberToInt(c.t1e_1));
@@ -35126,7 +35226,7 @@ protoOf(WinOddsCalc).h2h = function (c, own, lands, comboKeys) {
   // Inline function 'kotlin.js.asDynamic' call
   var lower = front.toLowerCase();
   w.q20_1 = contains_0(lower, 'lands you control enter untapped') || contains_0(lower, 'whenever a permanent you control enters tapped, untap it') || contains_0(lower, 'whenever a land you control enters tapped') ? 1 : contains_0(lower, 'gates you control enter untapped') ? 2 : 0;
-  if (w.j2e()) {
+  if (w.m2e()) {
     var tmp_3;
     if (spellFace(this, c)) {
       // Inline function 'kotlin.text.orEmpty' call
@@ -35265,7 +35365,7 @@ protoOf(WinOddsCalc).h2h = function (c, own, lands, comboKeys) {
       var tmp14_safe_receiver = c.x1e_1;
       var tmp16_manaCost = tmp14_safe_receiver == null ? null : substringBefore(tmp14_safe_receiver, ' // ');
       var spell = c.i1f(VOID, VOID, VOID, VOID, tmp15_types, VOID, type0, tmp16_manaCost, '', front);
-      w.w26_1 = this.h2h(spell, own, lands, comboKeys);
+      w.w26_1 = this.k2h(spell, own, lands, comboKeys);
       var landType = first(c.e1f()).ae_1;
       var tmp_13 = w;
       // Inline function 'kotlin.collections.filter' call
@@ -35461,7 +35561,7 @@ protoOf(WinOddsCalc).h2h = function (c, own, lands, comboKeys) {
       while (tmp0_iterator_4.n()) {
         var element_4 = tmp0_iterator_4.o();
         // Inline function 'com.mtgtrader.data.WinOddsCalc.classify.<anonymous>' call
-        if (!element_4.y2f_1) {
+        if (!element_4.b2g_1) {
           tmp$ret$57 = true;
           break $l$block_0;
         }
@@ -35666,15 +35766,15 @@ protoOf(WinOddsCalc).h2h = function (c, own, lands, comboKeys) {
   if (w.r27_1)
     w.s21_1.z1w_1 = 0;
   // Inline function 'kotlin.collections.forEach' call
-  var tmp0_iterator_9 = w.p2f().m();
+  var tmp0_iterator_9 = w.s2f().m();
   while (tmp0_iterator_9.n()) {
     var element_8 = tmp0_iterator_9.o();
     // Inline function 'com.mtgtrader.data.WinOddsCalc.classify.<anonymous>' call
-    element_8.x2g();
+    element_8.a2h();
   }
   return w;
 };
-protoOf(WinOddsCalc).n2p = function (cards, identity, combos, games, turns, random, stop) {
+protoOf(WinOddsCalc).o2p = function (cards, identity, combos, games, turns, random, stop) {
   // Inline function 'kotlin.collections.filter' call
   // Inline function 'kotlin.collections.filterTo' call
   var destination = ArrayList_init_$Create$();
@@ -35754,7 +35854,7 @@ protoOf(WinOddsCalc).n2p = function (cards, identity, combos, games, turns, rand
   while (tmp0_iterator_3.n()) {
     var element_4 = tmp0_iterator_3.o();
     // Inline function 'kotlin.collections.mapNotNullTo.<anonymous>' call
-    var tmp0_safe_receiver = this.l2p(element_4);
+    var tmp0_safe_receiver = this.m2p(element_4);
     if (tmp0_safe_receiver == null)
       null;
     else {
@@ -35771,7 +35871,7 @@ protoOf(WinOddsCalc).n2p = function (cards, identity, combos, games, turns, rand
   while (tmp0_iterator_4.n()) {
     var element_5 = tmp0_iterator_4.o();
     // Inline function 'com.mtgtrader.data.WinOddsCalc.calculate.<anonymous>' call
-    var list = element_5.d2f_1;
+    var list = element_5.g2f_1;
     addAll(destination_4, list);
   }
   var comboKeys = toSet(destination_4);
@@ -35780,7 +35880,7 @@ protoOf(WinOddsCalc).n2p = function (cards, identity, combos, games, turns, rand
   var _iterator__ex2g4s = library.m();
   while (_iterator__ex2g4s.n()) {
     var c = _iterator__ex2g4s.o();
-    var w = this.h2h(c, own, lands, comboKeys);
+    var w = this.k2h(c, own, lands, comboKeys);
     // Inline function 'kotlin.collections.plusAssign' call
     kinds.h(w);
     // Inline function 'kotlin.repeat' call
@@ -35804,7 +35904,7 @@ protoOf(WinOddsCalc).n2p = function (cards, identity, combos, games, turns, rand
   while (tmp0_iterator_5.n()) {
     var item = tmp0_iterator_5.o();
     // Inline function 'com.mtgtrader.data.WinOddsCalc.calculate.<anonymous>' call
-    var tmp$ret$21 = WinOddsCalc_getInstance().h2h(item, own, lands, comboKeys);
+    var tmp$ret$21 = WinOddsCalc_getInstance().k2h(item, own, lands, comboKeys);
     destination_5.h(tmp$ret$21);
   }
   var leaders = destination_5;
@@ -35856,15 +35956,15 @@ protoOf(WinOddsCalc).n2p = function (cards, identity, combos, games, turns, rand
           var l = element_7.ce();
           var lord = element_7.de();
           var tmp_3;
-          if (!(l === c_0) && lord.k2g_1 > 0) {
+          if (!(l === c_0) && lord.n2g_1 > 0) {
             var tmp_4;
-            if (lord.j2g_1 == null) {
+            if (lord.m2g_1 == null) {
               tmp_4 = true;
             } else {
               var tmp$ret$31;
               $l$block_5: {
                 // Inline function 'kotlin.collections.any' call
-                var this_2 = split_0(lord.j2g_1, charArrayOf([_Char___init__impl__6a9atx(124)]));
+                var this_2 = split_0(lord.m2g_1, charArrayOf([_Char___init__impl__6a9atx(124)]));
                 var tmp_5;
                 if (isInterface(this_2, Collection)) {
                   tmp_5 = this_2.r();
@@ -35965,7 +36065,7 @@ protoOf(WinOddsCalc).n2p = function (cards, identity, combos, games, turns, rand
   while (tmp0_iterator_12.n()) {
     var element_11 = tmp0_iterator_12.o();
     // Inline function 'com.mtgtrader.data.WinOddsCalc.calculate.<anonymous>' call
-    if (WinOddsCalc_getInstance().m2p(element_11, plus_0(kinds, leaders))) {
+    if (WinOddsCalc_getInstance().n2p(element_11, plus_0(kinds, leaders))) {
       destination_8.h(element_11);
     }
   }
@@ -35978,7 +36078,7 @@ protoOf(WinOddsCalc).n2p = function (cards, identity, combos, games, turns, rand
   while (tmp0_iterator_13.n()) {
     var element_12 = tmp0_iterator_13.o();
     // Inline function 'com.mtgtrader.data.WinOddsCalc.calculate.<anonymous>' call
-    if (element_12.e2f_1.equals(ComboKind_LOOP_getInstance())) {
+    if (element_12.h2f_1.equals(ComboKind_LOOP_getInstance())) {
       destination_9.h(element_12);
     }
   }
@@ -35988,7 +36088,7 @@ protoOf(WinOddsCalc).n2p = function (cards, identity, combos, games, turns, rand
   while (tmp0_iterator_14.n()) {
     var element_13 = tmp0_iterator_14.o();
     // Inline function 'com.mtgtrader.data.WinOddsCalc.calculate.<anonymous>' call
-    var list_1 = element_13.f2f_1;
+    var list_1 = element_13.i2f_1;
     addAll(destination_10, list_1);
   }
   var payoffKeys = toSet(destination_10);
@@ -36075,7 +36175,7 @@ protoOf(WinOddsCalc).n2p = function (cards, identity, combos, games, turns, rand
       // Inline function 'kotlin.contracts.contract' call
       var $this$run = WinOddsCalc_getInstance();
       try {
-        var tmp0_elvis_lhs = WebBatches_instance.q2p(b, turns);
+        var tmp0_elvis_lhs = WebBatches_instance.r2p(b, turns);
         results[b] = tmp0_elvis_lhs == null ? playBatch($this$run, (games / batches | 0) + (b < (games % batches | 0) ? 1 : 0) | 0, Random(seeds.q(b)), deck, leaders, own, plans, features, turns, stop) : tmp0_elvis_lhs;
       } catch ($p) {
         if ($p instanceof Error) {
@@ -36124,16 +36224,16 @@ protoOf(WinOddsCalc).n2p = function (cards, identity, combos, games, turns, rand
         var t = inductionVariable_4;
         inductionVariable_4 = inductionVariable_4 + 1 | 0;
         var _index_0__fvwizt = t;
-        won[_index_0__fvwizt] = won[_index_0__fvwizt] + r.m2h_1[t] | 0;
+        won[_index_0__fvwizt] = won[_index_0__fvwizt] + r.p2h_1[t] | 0;
         var _index_0__fvwizt_0 = t;
-        byCombo[_index_0__fvwizt_0] = byCombo[_index_0__fvwizt_0] + r.n2h_1[t] | 0;
+        byCombo[_index_0__fvwizt_0] = byCombo[_index_0__fvwizt_0] + r.q2h_1[t] | 0;
         var _index_0__fvwizt_1 = t;
-        byMaze[_index_0__fvwizt_1] = byMaze[_index_0__fvwizt_1] + r.o2h_1[t] | 0;
+        byMaze[_index_0__fvwizt_1] = byMaze[_index_0__fvwizt_1] + r.r2h_1[t] | 0;
       }
        while (!(t === turns));
     // Inline function 'kotlin.collections.forEachIndexed' call
     var index_2 = 0;
-    var indexedObject = r.p2h_1;
+    var indexedObject = r.s2h_1;
     var inductionVariable_5 = 0;
     var last_2 = indexedObject.length;
     while (inductionVariable_5 < last_2) {
@@ -36144,8 +36244,8 @@ protoOf(WinOddsCalc).n2p = function (cards, identity, combos, games, turns, rand
       index_2 = tmp1 + 1 | 0;
       dealt[tmp1] = dealt[tmp1].g(item_2);
     }
-    wins = wins + r.q2h_1 | 0;
-    knockouts = knockouts + r.r2h_1 | 0;
+    wins = wins + r.t2h_1 | 0;
+    knockouts = knockouts + r.u2h_1 | 0;
   }
   var total = coerceAtLeast_0(sum_0(dealt), new Long(1, 0));
   var all = plus_0(kinds, leaders);
@@ -36164,7 +36264,7 @@ protoOf(WinOddsCalc).n2p = function (cards, identity, combos, games, turns, rand
     var tmp1_0 = index_3;
     index_3 = tmp1_0 + 1 | 0;
     var i = checkIndexOverflow(tmp1_0);
-    var tmp$ret$64 = to(item_3, Math_instance.i2p(100.0 * dealt[i].i3() / total.i3()).g1());
+    var tmp$ret$64 = to(item_3, Math_instance.j2p(100.0 * dealt[i].i3() / total.i3()).g1());
     destination_13.h(tmp$ret$64);
   }
   // Inline function 'kotlin.collections.filterTo' call
@@ -36178,7 +36278,7 @@ protoOf(WinOddsCalc).n2p = function (cards, identity, combos, games, turns, rand
     }
   }
   var tmp_12 = toMap(destination_14);
-  var tmp_13 = wins === 0 ? 0 : Math_instance.i2p(100.0 * knockouts / wins).g1();
+  var tmp_13 = wins === 0 ? 0 : Math_instance.j2p(100.0 * knockouts / wins).g1();
   var tmp$ret$70;
   $l$block_8: {
     // Inline function 'kotlin.collections.count' call
@@ -36309,7 +36409,7 @@ protoOf(WinOddsCalc).n2p = function (cards, identity, combos, games, turns, rand
     while (tmp0_iterator_24.n()) {
       var element_23 = tmp0_iterator_24.o();
       // Inline function 'com.mtgtrader.data.WinOddsCalc.calculate.<anonymous>' call
-      if (element_23.c2h()) {
+      if (element_23.f2h()) {
         count_3 = count_3 + 1 | 0;
         checkCountOverflow(count_3);
       }
@@ -36335,7 +36435,7 @@ protoOf(WinOddsCalc).n2p = function (cards, identity, combos, games, turns, rand
     while (tmp0_iterator_25.n()) {
       var element_24 = tmp0_iterator_25.o();
       // Inline function 'com.mtgtrader.data.WinOddsCalc.calculate.<anonymous>' call
-      if ((element_24.w1y_1 || element_24.x1y_1) && element_24.a2h()) {
+      if ((element_24.w1y_1 || element_24.x1y_1) && element_24.d2h()) {
         count_4 = count_4 + 1 | 0;
         checkCountOverflow(count_4);
       }
@@ -36363,7 +36463,7 @@ protoOf(WinOddsCalc).n2p = function (cards, identity, combos, games, turns, rand
       // Inline function 'com.mtgtrader.data.WinOddsCalc.calculate.<anonymous>' call
       var tmp_28;
       var tmp_29;
-      if (element_25.b2h() || (element_25.r1y_1 + element_25.e22_1 | 0) > 0 || element_25.f22_1) {
+      if (element_25.e2h() || (element_25.r1y_1 + element_25.e22_1 | 0) > 0 || element_25.f22_1) {
         tmp_29 = true;
       } else {
         // Inline function 'kotlin.collections.isNotEmpty' call
@@ -36389,9 +36489,9 @@ protoOf(WinOddsCalc).n2p = function (cards, identity, combos, games, turns, rand
   while (tmp0_iterator_27.n()) {
     var item_4 = tmp0_iterator_27.o();
     // Inline function 'com.mtgtrader.data.WinOddsCalc.calculate.<anonymous>' call
-    var tmp_31 = joinToString(item_4.q2e_1, ' + ');
+    var tmp_31 = joinToString(item_4.t2e_1, ' + ');
     var tmp_32;
-    switch (item_4.e2f_1.o2_1) {
+    switch (item_4.h2f_1.o2_1) {
       case 0:
         tmp_32 = '';
         break;
@@ -36413,7 +36513,7 @@ protoOf(WinOddsCalc).n2p = function (cards, identity, combos, games, turns, rand
         while (tmp0_iterator_28.n()) {
           var element_26 = tmp0_iterator_28.o();
           // Inline function 'com.mtgtrader.data.WinOddsCalc.calculate.<anonymous>.<anonymous>' call
-          if (item_4.f2f_1.u(element_26.a1y_1) && !item_4.d2f_1.u(element_26.a1y_1)) {
+          if (item_4.i2f_1.u(element_26.a1y_1) && !item_4.g2f_1.u(element_26.a1y_1)) {
             destination_16.h(element_26);
           }
         }
@@ -36442,7 +36542,7 @@ protoOf(WinOddsCalc).n2p = function (cards, identity, combos, games, turns, rand
           var tmp$ret$94;
           $l$block_16: {
             // Inline function 'kotlin.collections.none' call
-            var this_9 = item_4.d2f_1;
+            var this_9 = item_4.g2f_1;
             var tmp_35;
             if (isInterface(this_9, Collection)) {
               tmp_35 = this_9.r();
@@ -36457,7 +36557,7 @@ protoOf(WinOddsCalc).n2p = function (cards, identity, combos, games, turns, rand
             while (tmp0_iterator_30.n()) {
               var element_27 = tmp0_iterator_30.o();
               // Inline function 'com.mtgtrader.data.WinOddsCalc.calculate.<anonymous>.<anonymous>.<anonymous>' call
-              if (item_4.f2f_1.u(element_27)) {
+              if (item_4.i2f_1.u(element_27)) {
                 tmp$ret$94 = false;
                 break $l$block_16;
               }
@@ -36682,7 +36782,7 @@ protoOf(WinOddsCalc).n2p = function (cards, identity, combos, games, turns, rand
     while (tmp0_iterator_37.n()) {
       var element_34 = tmp0_iterator_37.o();
       // Inline function 'com.mtgtrader.data.WinOddsCalc.calculate.<anonymous>' call
-      if (element_34.f2h()) {
+      if (element_34.i2h()) {
         count_10 = count_10 + 1 | 0;
         checkCountOverflow(count_10);
       }
@@ -36708,7 +36808,7 @@ protoOf(WinOddsCalc).n2p = function (cards, identity, combos, games, turns, rand
     while (tmp0_iterator_38.n()) {
       var element_35 = tmp0_iterator_38.o();
       // Inline function 'com.mtgtrader.data.WinOddsCalc.calculate.<anonymous>' call
-      if (element_35.g2h()) {
+      if (element_35.j2h()) {
         count_11 = count_11 + 1 | 0;
         checkCountOverflow(count_11);
       }
@@ -36799,7 +36899,7 @@ protoOf(WinOddsCalc).n2p = function (cards, identity, combos, games, turns, rand
   }
   return new WinOdds(games, tmp_10, tmp_11, tmp_12, tmp_13, tmp_59, tmp_60);
 };
-protoOf(WinOddsCalc).r2p = function (cards, identity, combos, games, turns, random, stop, $super) {
+protoOf(WinOddsCalc).s2p = function (cards, identity, combos, games, turns, random, stop, $super) {
   games = games === VOID ? 10000 : games;
   turns = turns === VOID ? 15 : turns;
   random = random === VOID ? Random_0(52) : random;
@@ -36810,7 +36910,7 @@ protoOf(WinOddsCalc).r2p = function (cards, identity, combos, games, turns, rand
     tmp = stop;
   }
   stop = tmp;
-  return $super === VOID ? this.n2p(cards, identity, combos, games, turns, random, stop) : $super.n2p.call(this, cards, identity, combos, games, turns, random, stop);
+  return $super === VOID ? this.o2p(cards, identity, combos, games, turns, random, stop) : $super.o2p.call(this, cards, identity, combos, games, turns, random, stop);
 };
 var WinOddsCalc_instance;
 function WinOddsCalc_getInstance() {
@@ -36820,17 +36920,17 @@ function WinOddsCalc_getInstance() {
 }
 function newUse$factory() {
   return getPropertyCallableRef('newUse', 1, KProperty1, function (receiver) {
-    return receiver.d2h();
+    return receiver.g2h();
   }, null);
 }
 function use55$factory() {
   return getPropertyCallableRef('use55', 1, KProperty1, function (receiver) {
-    return receiver.e2h();
+    return receiver.h2h();
   }, null);
 }
 function chosenType$factory() {
   return getPropertyCallableRef('chosenType', 1, KProperty1, function (receiver) {
-    return receiver.h2o();
+    return receiver.i2o();
   }, null);
 }
 function get_json() {
@@ -36857,7 +36957,7 @@ function winOddsJson(cardsJson, identity, saltCard, games, onProgress) {
   while (tmp0_iterator.n()) {
     var item = tmp0_iterator.o();
     // Inline function 'com.mtgtrader.data.winOddsJson.<anonymous>' call
-    var tmp$ret$3 = item.f2q();
+    var tmp$ret$3 = item.g2q();
     destination.h(tmp$ret$3);
   }
   var cards = destination;
@@ -36873,16 +36973,16 @@ function winOddsJson(cardsJson, identity, saltCard, games, onProgress) {
     // Inline function 'com.mtgtrader.data.winOddsJson.<anonymous>' call
     tmp_0 = winOddsJson$lambda(started, onProgress);
   }
-  tmp.i2h_1 = tmp_0;
+  tmp.l2h_1 = tmp_0;
   var tmp_1;
   try {
     var tmp_2 = WinOddsCalc_getInstance();
     // Inline function 'kotlin.collections.orEmpty' call
     var tmp0_elvis_lhs = salt == null ? null : salt.p1r();
     var tmp_3 = tmp0_elvis_lhs == null ? emptyList() : tmp0_elvis_lhs;
-    tmp_1 = tmp_2.r2p(cards, identity, tmp_3, games == null ? 10000 : games);
+    tmp_1 = tmp_2.s2p(cards, identity, tmp_3, games == null ? 10000 : games);
   }finally {
-    WebProgress_instance.i2h_1 = null;
+    WebProgress_instance.l2h_1 = null;
   }
   var tmp_4;
   if (tmp_1 == null) {
@@ -36914,7 +37014,7 @@ function winBatchJson(cardsJson, identity, saltCard, batch, games, snapshotAt, o
   while (tmp0_iterator.n()) {
     var item = tmp0_iterator.o();
     // Inline function 'com.mtgtrader.data.winBatchJson.<anonymous>' call
-    var tmp$ret$3 = item.f2q();
+    var tmp$ret$3 = item.g2q();
     destination.h(tmp$ret$3);
   }
   var cards = destination;
@@ -36922,22 +37022,22 @@ function winBatchJson(cardsJson, identity, saltCard, batch, games, snapshotAt, o
   var started = {_v: 0};
   var played = {_v: 0};
   var finished = {_v: null};
-  WebBatches_instance.o2p_1 = batch;
+  WebBatches_instance.p2p_1 = batch;
   var tmp = WebProgress_instance;
-  tmp.i2h_1 = winBatchJson$lambda(played, snapshotAt, onSnapshot, started, onProgress);
+  tmp.l2h_1 = winBatchJson$lambda(played, snapshotAt, onSnapshot, started, onProgress);
   var tmp_0 = WebProgress_instance;
-  tmp_0.j2h_1 = winBatchJson$lambda_0(finished, played);
+  tmp_0.m2h_1 = winBatchJson$lambda_0(finished, played);
   try {
     var tmp_1 = WinOddsCalc_getInstance();
     // Inline function 'kotlin.collections.orEmpty' call
     var tmp0_elvis_lhs = salt == null ? null : salt.p1r();
     var tmp_2 = tmp0_elvis_lhs == null ? emptyList() : tmp0_elvis_lhs;
-    if (tmp_1.r2p(cards, identity, tmp_2, games == null ? 10000 : games) == null)
+    if (tmp_1.s2p(cards, identity, tmp_2, games == null ? 10000 : games) == null)
       return 'null';
   }finally {
-    WebBatches_instance.o2p_1 = null;
-    WebProgress_instance.i2h_1 = null;
-    WebProgress_instance.j2h_1 = null;
+    WebBatches_instance.p2p_1 = null;
+    WebProgress_instance.l2h_1 = null;
+    WebProgress_instance.m2h_1 = null;
   }
   var tmp3_safe_receiver = finished._v;
   var tmp_3;
@@ -36969,7 +37069,7 @@ function winMergeJson(cardsJson, identity, saltCard, talliesJson) {
   while (tmp0_iterator.n()) {
     var item = tmp0_iterator.o();
     // Inline function 'com.mtgtrader.data.winMergeJson.<anonymous>' call
-    var tmp$ret$3 = item.f2q();
+    var tmp$ret$3 = item.g2q();
     destination.h(tmp$ret$3);
   }
   var cards = destination;
@@ -36990,10 +37090,10 @@ function winMergeJson(cardsJson, identity, saltCard, talliesJson) {
   while (tmp0_iterator_0.n()) {
     var item_0 = tmp0_iterator_0.o();
     // Inline function 'com.mtgtrader.data.winMergeJson.<anonymous>' call
-    var tmp$ret$9 = item_0.o2q();
+    var tmp$ret$9 = item_0.p2q();
     destination_0.h(tmp$ret$9);
   }
-  tmp.p2p_1 = destination_0;
+  tmp.q2p_1 = destination_0;
   var tmp_0;
   try {
     var tmp_1 = WinOddsCalc_getInstance();
@@ -37007,12 +37107,12 @@ function winMergeJson(cardsJson, identity, saltCard, talliesJson) {
       var element = tmp0_iterator_1.o();
       var tmp_3 = sum;
       // Inline function 'com.mtgtrader.data.winMergeJson.<anonymous>' call
-      sum = tmp_3 + element.h2q_1 | 0;
+      sum = tmp_3 + element.i2q_1 | 0;
     }
     var tmp$ret$14 = sum;
-    tmp_0 = tmp_1.r2p(cards, identity, tmp_2, tmp$ret$14);
+    tmp_0 = tmp_1.s2p(cards, identity, tmp_2, tmp$ret$14);
   }finally {
-    WebBatches_instance.p2p_1 = null;
+    WebBatches_instance.q2p_1 = null;
   }
   var tmp_4;
   if (tmp_0 == null) {
@@ -37056,7 +37156,7 @@ function saltCardJson(body) {
 }
 function Math_0() {
 }
-protoOf(Math_0).i2p = function (x) {
+protoOf(Math_0).j2p = function (x) {
   // Inline function 'kotlin.math.floor' call
   var x_0 = x + 0.5;
   var tmp$ret$0 = Math.floor(x_0);
@@ -37068,7 +37168,7 @@ function Math_getInstance() {
 }
 function Integer() {
 }
-protoOf(Integer).k2e = function (i) {
+protoOf(Integer).n2e = function (i) {
   return countOneBits(i);
 };
 var Integer_instance;
@@ -37081,23 +37181,23 @@ function sortedSetOf() {
 }
 function SortedSet() {
   AbstractMutableSet.call(this);
-  this.p2q_1 = ArrayList_init_$Create$();
+  this.q2q_1 = ArrayList_init_$Create$();
 }
 protoOf(SortedSet).p = function () {
-  return this.p2q_1.p();
+  return this.q2q_1.p();
 };
 protoOf(SortedSet).m = function () {
-  return this.p2q_1.m();
+  return this.q2q_1.m();
 };
-protoOf(SortedSet).q2q = function (element) {
-  var i = binarySearch(this.p2q_1, element);
+protoOf(SortedSet).r2q = function (element) {
+  var i = binarySearch(this.q2q_1, element);
   if (i >= 0)
     return false;
-  this.p2q_1.i2((-i | 0) - 1 | 0, element);
+  this.q2q_1.i2((-i | 0) - 1 | 0, element);
   return true;
 };
 protoOf(SortedSet).h = function (element) {
-  return this.q2q((!(element == null) ? isComparable(element) : false) ? element : THROW_CCE());
+  return this.r2q((!(element == null) ? isComparable(element) : false) ? element : THROW_CCE());
 };
 function Companion_6() {
 }
@@ -37121,45 +37221,45 @@ function $serializer_5() {
   tmp0_serialDesc.ku('tokens', true);
   tmp0_serialDesc.ku('powerToughness', true);
   tmp0_serialDesc.ku('loyalty', true);
-  this.r2q_1 = tmp0_serialDesc;
+  this.s2q_1 = tmp0_serialDesc;
 }
-protoOf($serializer_5).s2q = function (encoder, value) {
-  var tmp0_desc = this.r2q_1;
+protoOf($serializer_5).t2q = function (encoder, value) {
+  var tmp0_desc = this.s2q_1;
   var tmp1_output = encoder.dn(tmp0_desc);
-  tmp1_output.ro(tmp0_desc, 0, value.s2p_1);
-  tmp1_output.ro(tmp0_desc, 1, value.t2p_1);
-  tmp1_output.mo(tmp0_desc, 2, value.u2p_1);
-  tmp1_output.po(tmp0_desc, 3, value.v2p_1);
-  tmp1_output.ro(tmp0_desc, 4, value.w2p_1);
-  tmp1_output.jo(tmp0_desc, 5, value.x2p_1);
-  if (tmp1_output.zo(tmp0_desc, 6) ? true : !(value.y2p_1 == null)) {
-    tmp1_output.vo(tmp0_desc, 6, StringSerializer_getInstance(), value.y2p_1);
+  tmp1_output.ro(tmp0_desc, 0, value.t2p_1);
+  tmp1_output.ro(tmp0_desc, 1, value.u2p_1);
+  tmp1_output.mo(tmp0_desc, 2, value.v2p_1);
+  tmp1_output.po(tmp0_desc, 3, value.w2p_1);
+  tmp1_output.ro(tmp0_desc, 4, value.x2p_1);
+  tmp1_output.jo(tmp0_desc, 5, value.y2p_1);
+  if (tmp1_output.zo(tmp0_desc, 6) ? true : !(value.z2p_1 == null)) {
+    tmp1_output.vo(tmp0_desc, 6, StringSerializer_getInstance(), value.z2p_1);
   }
-  if (tmp1_output.zo(tmp0_desc, 7) ? true : !(value.z2p_1 == null)) {
-    tmp1_output.vo(tmp0_desc, 7, StringSerializer_getInstance(), value.z2p_1);
+  if (tmp1_output.zo(tmp0_desc, 7) ? true : !(value.a2q_1 == null)) {
+    tmp1_output.vo(tmp0_desc, 7, StringSerializer_getInstance(), value.a2q_1);
   }
-  if (tmp1_output.zo(tmp0_desc, 8) ? true : !(value.a2q_1 == null)) {
-    tmp1_output.vo(tmp0_desc, 8, StringSerializer_getInstance(), value.a2q_1);
+  if (tmp1_output.zo(tmp0_desc, 8) ? true : !(value.b2q_1 == null)) {
+    tmp1_output.vo(tmp0_desc, 8, StringSerializer_getInstance(), value.b2q_1);
   }
-  if (tmp1_output.zo(tmp0_desc, 9) ? true : !(value.b2q_1 == null)) {
-    tmp1_output.vo(tmp0_desc, 9, StringSerializer_getInstance(), value.b2q_1);
+  if (tmp1_output.zo(tmp0_desc, 9) ? true : !(value.c2q_1 == null)) {
+    tmp1_output.vo(tmp0_desc, 9, StringSerializer_getInstance(), value.c2q_1);
   }
-  if (tmp1_output.zo(tmp0_desc, 10) ? true : !(value.c2q_1 == null)) {
-    tmp1_output.vo(tmp0_desc, 10, StringSerializer_getInstance(), value.c2q_1);
+  if (tmp1_output.zo(tmp0_desc, 10) ? true : !(value.d2q_1 == null)) {
+    tmp1_output.vo(tmp0_desc, 10, StringSerializer_getInstance(), value.d2q_1);
   }
-  if (tmp1_output.zo(tmp0_desc, 11) ? true : !(value.d2q_1 == null)) {
-    tmp1_output.vo(tmp0_desc, 11, StringSerializer_getInstance(), value.d2q_1);
+  if (tmp1_output.zo(tmp0_desc, 11) ? true : !(value.e2q_1 == null)) {
+    tmp1_output.vo(tmp0_desc, 11, StringSerializer_getInstance(), value.e2q_1);
   }
-  if (tmp1_output.zo(tmp0_desc, 12) ? true : !(value.e2q_1 == null)) {
-    tmp1_output.vo(tmp0_desc, 12, StringSerializer_getInstance(), value.e2q_1);
+  if (tmp1_output.zo(tmp0_desc, 12) ? true : !(value.f2q_1 == null)) {
+    tmp1_output.vo(tmp0_desc, 12, StringSerializer_getInstance(), value.f2q_1);
   }
   tmp1_output.en(tmp0_desc);
 };
 protoOf($serializer_5).hk = function (encoder, value) {
-  return this.s2q(encoder, value instanceof WebCard ? value : THROW_CCE());
+  return this.t2q(encoder, value instanceof WebCard ? value : THROW_CCE());
 };
 protoOf($serializer_5).ik = function (decoder) {
-  var tmp0_desc = this.r2q_1;
+  var tmp0_desc = this.s2q_1;
   var tmp1_flag = true;
   var tmp2_index = 0;
   var tmp3_bitMask0 = 0;
@@ -37271,7 +37371,7 @@ protoOf($serializer_5).ik = function (decoder) {
   return WebCard_init_$Create$(tmp3_bitMask0, tmp4_local0, tmp5_local1, tmp6_local2, tmp7_local3, tmp8_local4, tmp9_local5, tmp10_local6, tmp11_local7, tmp12_local8, tmp13_local9, tmp14_local10, tmp15_local11, tmp16_local12, null);
 };
 protoOf($serializer_5).gk = function () {
-  return this.r2q_1;
+  return this.s2q_1;
 };
 protoOf($serializer_5).mu = function () {
   // Inline function 'kotlin.arrayOf' call
@@ -37287,42 +37387,42 @@ function $serializer_getInstance_5() {
 }
 function WebCard_init_$Init$(seen0, name, scryfallId, quantity, cmc, types, commander, typeLine, manaCost, producedMana, oracleText, tokens, powerToughness, loyalty, serializationConstructorMarker, $this) {
   if (!(63 === (63 & seen0))) {
-    throwMissingFieldException(seen0, 63, $serializer_getInstance_5().r2q_1);
+    throwMissingFieldException(seen0, 63, $serializer_getInstance_5().s2q_1);
   }
-  $this.s2p_1 = name;
-  $this.t2p_1 = scryfallId;
-  $this.u2p_1 = quantity;
-  $this.v2p_1 = cmc;
-  $this.w2p_1 = types;
-  $this.x2p_1 = commander;
+  $this.t2p_1 = name;
+  $this.u2p_1 = scryfallId;
+  $this.v2p_1 = quantity;
+  $this.w2p_1 = cmc;
+  $this.x2p_1 = types;
+  $this.y2p_1 = commander;
   if (0 === (seen0 & 64))
-    $this.y2p_1 = null;
-  else
-    $this.y2p_1 = typeLine;
-  if (0 === (seen0 & 128))
     $this.z2p_1 = null;
   else
-    $this.z2p_1 = manaCost;
-  if (0 === (seen0 & 256))
+    $this.z2p_1 = typeLine;
+  if (0 === (seen0 & 128))
     $this.a2q_1 = null;
   else
-    $this.a2q_1 = producedMana;
-  if (0 === (seen0 & 512))
+    $this.a2q_1 = manaCost;
+  if (0 === (seen0 & 256))
     $this.b2q_1 = null;
   else
-    $this.b2q_1 = oracleText;
-  if (0 === (seen0 & 1024))
+    $this.b2q_1 = producedMana;
+  if (0 === (seen0 & 512))
     $this.c2q_1 = null;
   else
-    $this.c2q_1 = tokens;
-  if (0 === (seen0 & 2048))
+    $this.c2q_1 = oracleText;
+  if (0 === (seen0 & 1024))
     $this.d2q_1 = null;
   else
-    $this.d2q_1 = powerToughness;
-  if (0 === (seen0 & 4096))
+    $this.d2q_1 = tokens;
+  if (0 === (seen0 & 2048))
     $this.e2q_1 = null;
   else
-    $this.e2q_1 = loyalty;
+    $this.e2q_1 = powerToughness;
+  if (0 === (seen0 & 4096))
+    $this.f2q_1 = null;
+  else
+    $this.f2q_1 = loyalty;
   return $this;
 }
 function WebCard_init_$Create$(seen0, name, scryfallId, quantity, cmc, types, commander, typeLine, manaCost, producedMana, oracleText, tokens, powerToughness, loyalty, serializationConstructorMarker) {
@@ -37336,22 +37436,22 @@ function WebCard(name, scryfallId, quantity, cmc, types, commander, typeLine, ma
   tokens = tokens === VOID ? null : tokens;
   powerToughness = powerToughness === VOID ? null : powerToughness;
   loyalty = loyalty === VOID ? null : loyalty;
-  this.s2p_1 = name;
-  this.t2p_1 = scryfallId;
-  this.u2p_1 = quantity;
-  this.v2p_1 = cmc;
-  this.w2p_1 = types;
-  this.x2p_1 = commander;
-  this.y2p_1 = typeLine;
-  this.z2p_1 = manaCost;
-  this.a2q_1 = producedMana;
-  this.b2q_1 = oracleText;
-  this.c2q_1 = tokens;
-  this.d2q_1 = powerToughness;
-  this.e2q_1 = loyalty;
+  this.t2p_1 = name;
+  this.u2p_1 = scryfallId;
+  this.v2p_1 = quantity;
+  this.w2p_1 = cmc;
+  this.x2p_1 = types;
+  this.y2p_1 = commander;
+  this.z2p_1 = typeLine;
+  this.a2q_1 = manaCost;
+  this.b2q_1 = producedMana;
+  this.c2q_1 = oracleText;
+  this.d2q_1 = tokens;
+  this.e2q_1 = powerToughness;
+  this.f2q_1 = loyalty;
 }
-protoOf(WebCard).f2q = function () {
-  return new StatsCard(this.s2p_1, this.t2p_1, this.u2p_1, this.v2p_1, this.w2p_1, this.x2p_1, this.y2p_1, this.z2p_1, this.a2q_1, this.b2q_1, this.c2q_1, this.d2q_1, this.e2q_1);
+protoOf(WebCard).g2q = function () {
+  return new StatsCard(this.t2p_1, this.u2p_1, this.v2p_1, this.w2p_1, this.x2p_1, this.y2p_1, this.z2p_1, this.a2q_1, this.b2q_1, this.c2q_1, this.d2q_1, this.e2q_1, this.f2q_1);
 };
 function Companion_7() {
 }
@@ -37376,29 +37476,29 @@ function $serializer_6() {
   tmp0_serialDesc.ku('damageText', false);
   tmp0_serialDesc.ku('comboShare', false);
   tmp0_serialDesc.ku('mazeShare', false);
-  this.t2q_1 = tmp0_serialDesc;
+  this.u2q_1 = tmp0_serialDesc;
 }
-protoOf($serializer_6).u2q = function (encoder, value) {
-  var tmp0_desc = this.t2q_1;
+protoOf($serializer_6).v2q = function (encoder, value) {
+  var tmp0_desc = this.u2q_1;
   var tmp1_output = encoder.dn(tmp0_desc);
-  tmp1_output.to(tmp0_desc, 0, $serializer_getInstance_3(), value.v2q_1);
-  tmp1_output.ro(tmp0_desc, 1, value.w2q_1);
-  tmp1_output.vo(tmp0_desc, 2, IntSerializer_getInstance(), value.x2q_1);
-  tmp1_output.vo(tmp0_desc, 3, IntSerializer_getInstance(), value.y2q_1);
-  tmp1_output.vo(tmp0_desc, 4, IntSerializer_getInstance(), value.z2q_1);
-  tmp1_output.vo(tmp0_desc, 5, IntSerializer_getInstance(), value.a2r_1);
-  tmp1_output.mo(tmp0_desc, 6, value.b2r_1);
-  tmp1_output.mo(tmp0_desc, 7, value.c2r_1);
-  tmp1_output.ro(tmp0_desc, 8, value.d2r_1);
-  tmp1_output.mo(tmp0_desc, 9, value.e2r_1);
-  tmp1_output.mo(tmp0_desc, 10, value.f2r_1);
+  tmp1_output.to(tmp0_desc, 0, $serializer_getInstance_3(), value.w2q_1);
+  tmp1_output.ro(tmp0_desc, 1, value.x2q_1);
+  tmp1_output.vo(tmp0_desc, 2, IntSerializer_getInstance(), value.y2q_1);
+  tmp1_output.vo(tmp0_desc, 3, IntSerializer_getInstance(), value.z2q_1);
+  tmp1_output.vo(tmp0_desc, 4, IntSerializer_getInstance(), value.a2r_1);
+  tmp1_output.vo(tmp0_desc, 5, IntSerializer_getInstance(), value.b2r_1);
+  tmp1_output.mo(tmp0_desc, 6, value.c2r_1);
+  tmp1_output.mo(tmp0_desc, 7, value.d2r_1);
+  tmp1_output.ro(tmp0_desc, 8, value.e2r_1);
+  tmp1_output.mo(tmp0_desc, 9, value.f2r_1);
+  tmp1_output.mo(tmp0_desc, 10, value.g2r_1);
   tmp1_output.en(tmp0_desc);
 };
 protoOf($serializer_6).hk = function (encoder, value) {
-  return this.u2q(encoder, value instanceof WebWinOdds ? value : THROW_CCE());
+  return this.v2q(encoder, value instanceof WebWinOdds ? value : THROW_CCE());
 };
 protoOf($serializer_6).ik = function (decoder) {
-  var tmp0_desc = this.t2q_1;
+  var tmp0_desc = this.u2q_1;
   var tmp1_flag = true;
   var tmp2_index = 0;
   var tmp3_bitMask0 = 0;
@@ -37496,7 +37596,7 @@ protoOf($serializer_6).ik = function (decoder) {
   return WebWinOdds_init_$Create$(tmp3_bitMask0, tmp4_local0, tmp5_local1, tmp6_local2, tmp7_local3, tmp8_local4, tmp9_local5, tmp10_local6, tmp11_local7, tmp12_local8, tmp13_local9, tmp14_local10, null);
 };
 protoOf($serializer_6).gk = function () {
-  return this.t2q_1;
+  return this.u2q_1;
 };
 protoOf($serializer_6).mu = function () {
   // Inline function 'kotlin.arrayOf' call
@@ -37512,50 +37612,50 @@ function $serializer_getInstance_6() {
 }
 function WebWinOdds_init_$Init$(seen0, odds, label, fourInTen, usual, nineInTen, firstWin, windowStart, windowEnd, damageText, comboShare, mazeShare, serializationConstructorMarker, $this) {
   if (!(2047 === (2047 & seen0))) {
-    throwMissingFieldException(seen0, 2047, $serializer_getInstance_6().t2q_1);
+    throwMissingFieldException(seen0, 2047, $serializer_getInstance_6().u2q_1);
   }
-  $this.v2q_1 = odds;
-  $this.w2q_1 = label;
-  $this.x2q_1 = fourInTen;
-  $this.y2q_1 = usual;
-  $this.z2q_1 = nineInTen;
-  $this.a2r_1 = firstWin;
-  $this.b2r_1 = windowStart;
-  $this.c2r_1 = windowEnd;
-  $this.d2r_1 = damageText;
-  $this.e2r_1 = comboShare;
-  $this.f2r_1 = mazeShare;
+  $this.w2q_1 = odds;
+  $this.x2q_1 = label;
+  $this.y2q_1 = fourInTen;
+  $this.z2q_1 = usual;
+  $this.a2r_1 = nineInTen;
+  $this.b2r_1 = firstWin;
+  $this.c2r_1 = windowStart;
+  $this.d2r_1 = windowEnd;
+  $this.e2r_1 = damageText;
+  $this.f2r_1 = comboShare;
+  $this.g2r_1 = mazeShare;
   return $this;
 }
 function WebWinOdds_init_$Create$(seen0, odds, label, fourInTen, usual, nineInTen, firstWin, windowStart, windowEnd, damageText, comboShare, mazeShare, serializationConstructorMarker) {
   return WebWinOdds_init_$Init$(seen0, odds, label, fourInTen, usual, nineInTen, firstWin, windowStart, windowEnd, damageText, comboShare, mazeShare, serializationConstructorMarker, objectCreate(protoOf(WebWinOdds)));
 }
 function WebWinOdds(odds, label, fourInTen, usual, nineInTen, firstWin, windowStart, windowEnd, damageText, comboShare, mazeShare) {
-  this.v2q_1 = odds;
-  this.w2q_1 = label;
-  this.x2q_1 = fourInTen;
-  this.y2q_1 = usual;
-  this.z2q_1 = nineInTen;
-  this.a2r_1 = firstWin;
-  this.b2r_1 = windowStart;
-  this.c2r_1 = windowEnd;
-  this.d2r_1 = damageText;
-  this.e2r_1 = comboShare;
-  this.f2r_1 = mazeShare;
+  this.w2q_1 = odds;
+  this.x2q_1 = label;
+  this.y2q_1 = fourInTen;
+  this.z2q_1 = usual;
+  this.a2r_1 = nineInTen;
+  this.b2r_1 = firstWin;
+  this.c2r_1 = windowStart;
+  this.d2r_1 = windowEnd;
+  this.e2r_1 = damageText;
+  this.f2r_1 = comboShare;
+  this.g2r_1 = mazeShare;
 }
 function WebProgress() {
-  this.i2h_1 = null;
-  this.j2h_1 = null;
+  this.l2h_1 = null;
+  this.m2h_1 = null;
 }
-protoOf(WebProgress).k2h = function (r) {
-  var tmp0_safe_receiver = this.i2h_1;
+protoOf(WebProgress).n2h = function (r) {
+  var tmp0_safe_receiver = this.l2h_1;
   if (tmp0_safe_receiver == null)
     null;
   else
     tmp0_safe_receiver(r);
 };
-protoOf(WebProgress).s2h = function (r) {
-  var tmp0_safe_receiver = this.j2h_1;
+protoOf(WebProgress).v2h = function (r) {
+  var tmp0_safe_receiver = this.m2h_1;
   if (tmp0_safe_receiver == null)
     null;
   else
@@ -37571,10 +37671,10 @@ function Companion_8() {
   // Inline function 'kotlin.arrayOf' call
   // Inline function 'kotlin.js.unsafeCast' call
   // Inline function 'kotlin.js.asDynamic' call
-  tmp.g2q_1 = [null, new ArrayListSerializer(IntSerializer_getInstance()), new ArrayListSerializer(IntSerializer_getInstance()), new ArrayListSerializer(IntSerializer_getInstance()), new ArrayListSerializer(LongSerializer_getInstance()), null, null];
+  tmp.h2q_1 = [null, new ArrayListSerializer(IntSerializer_getInstance()), new ArrayListSerializer(IntSerializer_getInstance()), new ArrayListSerializer(IntSerializer_getInstance()), new ArrayListSerializer(LongSerializer_getInstance()), null, null];
 }
-protoOf(Companion_8).g2r = function (batch, games) {
-  return new WebTally(games, toList_0(batch.m2h_1), toList_0(batch.n2h_1), toList_0(batch.o2h_1), toList_1(batch.p2h_1), batch.q2h_1, batch.r2h_1);
+protoOf(Companion_8).h2r = function (batch, games) {
+  return new WebTally(games, toList_0(batch.p2h_1), toList_0(batch.q2h_1), toList_0(batch.r2h_1), toList_1(batch.s2h_1), batch.t2h_1, batch.u2h_1);
 };
 protoOf(Companion_8).x15 = function () {
   return $serializer_getInstance_7();
@@ -37595,26 +37695,26 @@ function $serializer_7() {
   tmp0_serialDesc.ku('dealt', false);
   tmp0_serialDesc.ku('wins', false);
   tmp0_serialDesc.ku('knockouts', false);
-  this.h2r_1 = tmp0_serialDesc;
+  this.i2r_1 = tmp0_serialDesc;
 }
-protoOf($serializer_7).i2r = function (encoder, value) {
-  var tmp0_desc = this.h2r_1;
+protoOf($serializer_7).j2r = function (encoder, value) {
+  var tmp0_desc = this.i2r_1;
   var tmp1_output = encoder.dn(tmp0_desc);
-  var tmp2_cached = Companion_getInstance_9().g2q_1;
-  tmp1_output.mo(tmp0_desc, 0, value.h2q_1);
-  tmp1_output.to(tmp0_desc, 1, tmp2_cached[1], value.i2q_1);
-  tmp1_output.to(tmp0_desc, 2, tmp2_cached[2], value.j2q_1);
-  tmp1_output.to(tmp0_desc, 3, tmp2_cached[3], value.k2q_1);
-  tmp1_output.to(tmp0_desc, 4, tmp2_cached[4], value.l2q_1);
-  tmp1_output.mo(tmp0_desc, 5, value.m2q_1);
-  tmp1_output.mo(tmp0_desc, 6, value.n2q_1);
+  var tmp2_cached = Companion_getInstance_9().h2q_1;
+  tmp1_output.mo(tmp0_desc, 0, value.i2q_1);
+  tmp1_output.to(tmp0_desc, 1, tmp2_cached[1], value.j2q_1);
+  tmp1_output.to(tmp0_desc, 2, tmp2_cached[2], value.k2q_1);
+  tmp1_output.to(tmp0_desc, 3, tmp2_cached[3], value.l2q_1);
+  tmp1_output.to(tmp0_desc, 4, tmp2_cached[4], value.m2q_1);
+  tmp1_output.mo(tmp0_desc, 5, value.n2q_1);
+  tmp1_output.mo(tmp0_desc, 6, value.o2q_1);
   tmp1_output.en(tmp0_desc);
 };
 protoOf($serializer_7).hk = function (encoder, value) {
-  return this.i2r(encoder, value instanceof WebTally ? value : THROW_CCE());
+  return this.j2r(encoder, value instanceof WebTally ? value : THROW_CCE());
 };
 protoOf($serializer_7).ik = function (decoder) {
-  var tmp0_desc = this.h2r_1;
+  var tmp0_desc = this.i2r_1;
   var tmp1_flag = true;
   var tmp2_index = 0;
   var tmp3_bitMask0 = 0;
@@ -37626,7 +37726,7 @@ protoOf($serializer_7).ik = function (decoder) {
   var tmp9_local5 = 0;
   var tmp10_local6 = 0;
   var tmp11_input = decoder.dn(tmp0_desc);
-  var tmp12_cached = Companion_getInstance_9().g2q_1;
+  var tmp12_cached = Companion_getInstance_9().h2q_1;
   if (tmp11_input.tn()) {
     tmp4_local0 = tmp11_input.in(tmp0_desc, 0);
     tmp3_bitMask0 = tmp3_bitMask0 | 1;
@@ -37685,10 +37785,10 @@ protoOf($serializer_7).ik = function (decoder) {
   return WebTally_init_$Create$(tmp3_bitMask0, tmp4_local0, tmp5_local1, tmp6_local2, tmp7_local3, tmp8_local4, tmp9_local5, tmp10_local6, null);
 };
 protoOf($serializer_7).gk = function () {
-  return this.h2r_1;
+  return this.i2r_1;
 };
 protoOf($serializer_7).mu = function () {
-  var tmp0_cached = Companion_getInstance_9().g2q_1;
+  var tmp0_cached = Companion_getInstance_9().h2q_1;
   // Inline function 'kotlin.arrayOf' call
   // Inline function 'kotlin.js.unsafeCast' call
   // Inline function 'kotlin.js.asDynamic' call
@@ -37702,15 +37802,15 @@ function $serializer_getInstance_7() {
 }
 function WebTally_init_$Init$(seen0, games, won, byCombo, byMaze, dealt, wins, knockouts, serializationConstructorMarker, $this) {
   if (!(127 === (127 & seen0))) {
-    throwMissingFieldException(seen0, 127, $serializer_getInstance_7().h2r_1);
+    throwMissingFieldException(seen0, 127, $serializer_getInstance_7().i2r_1);
   }
-  $this.h2q_1 = games;
-  $this.i2q_1 = won;
-  $this.j2q_1 = byCombo;
-  $this.k2q_1 = byMaze;
-  $this.l2q_1 = dealt;
-  $this.m2q_1 = wins;
-  $this.n2q_1 = knockouts;
+  $this.i2q_1 = games;
+  $this.j2q_1 = won;
+  $this.k2q_1 = byCombo;
+  $this.l2q_1 = byMaze;
+  $this.m2q_1 = dealt;
+  $this.n2q_1 = wins;
+  $this.o2q_1 = knockouts;
   return $this;
 }
 function WebTally_init_$Create$(seen0, games, won, byCombo, byMaze, dealt, wins, knockouts, serializationConstructorMarker) {
@@ -37718,78 +37818,78 @@ function WebTally_init_$Create$(seen0, games, won, byCombo, byMaze, dealt, wins,
 }
 function WebTally(games, won, byCombo, byMaze, dealt, wins, knockouts) {
   Companion_getInstance_9();
-  this.h2q_1 = games;
-  this.i2q_1 = won;
-  this.j2q_1 = byCombo;
-  this.k2q_1 = byMaze;
-  this.l2q_1 = dealt;
-  this.m2q_1 = wins;
-  this.n2q_1 = knockouts;
+  this.i2q_1 = games;
+  this.j2q_1 = won;
+  this.k2q_1 = byCombo;
+  this.l2q_1 = byMaze;
+  this.m2q_1 = dealt;
+  this.n2q_1 = wins;
+  this.o2q_1 = knockouts;
 }
-protoOf(WebTally).o2q = function () {
-  var r = new Batch(this.i2q_1.p() - 1 | 0);
+protoOf(WebTally).p2q = function () {
+  var r = new Batch(this.j2q_1.p() - 1 | 0);
   // Inline function 'kotlin.collections.forEachIndexed' call
   var index = 0;
-  var tmp0_iterator = this.i2q_1.m();
+  var tmp0_iterator = this.j2q_1.m();
   while (tmp0_iterator.n()) {
     var item = tmp0_iterator.o();
     // Inline function 'com.mtgtrader.data.WebTally.batch.<anonymous>' call
     var tmp1 = index;
     index = tmp1 + 1 | 0;
     var t = checkIndexOverflow(tmp1);
-    if (t < r.m2h_1.length) {
-      r.m2h_1[t] = item;
+    if (t < r.p2h_1.length) {
+      r.p2h_1[t] = item;
     }
   }
   // Inline function 'kotlin.collections.forEachIndexed' call
   var index_0 = 0;
-  var tmp0_iterator_0 = this.j2q_1.m();
+  var tmp0_iterator_0 = this.k2q_1.m();
   while (tmp0_iterator_0.n()) {
     var item_0 = tmp0_iterator_0.o();
     // Inline function 'com.mtgtrader.data.WebTally.batch.<anonymous>' call
     var tmp1_0 = index_0;
     index_0 = tmp1_0 + 1 | 0;
     var t_0 = checkIndexOverflow(tmp1_0);
-    if (t_0 < r.n2h_1.length) {
-      r.n2h_1[t_0] = item_0;
+    if (t_0 < r.q2h_1.length) {
+      r.q2h_1[t_0] = item_0;
     }
   }
   // Inline function 'kotlin.collections.forEachIndexed' call
   var index_1 = 0;
-  var tmp0_iterator_1 = this.k2q_1.m();
+  var tmp0_iterator_1 = this.l2q_1.m();
   while (tmp0_iterator_1.n()) {
     var item_1 = tmp0_iterator_1.o();
     // Inline function 'com.mtgtrader.data.WebTally.batch.<anonymous>' call
     var tmp1_1 = index_1;
     index_1 = tmp1_1 + 1 | 0;
     var t_1 = checkIndexOverflow(tmp1_1);
-    if (t_1 < r.o2h_1.length) {
-      r.o2h_1[t_1] = item_1;
+    if (t_1 < r.r2h_1.length) {
+      r.r2h_1[t_1] = item_1;
     }
   }
   // Inline function 'kotlin.collections.forEachIndexed' call
   var index_2 = 0;
-  var tmp0_iterator_2 = this.l2q_1.m();
+  var tmp0_iterator_2 = this.m2q_1.m();
   while (tmp0_iterator_2.n()) {
     var item_2 = tmp0_iterator_2.o();
     // Inline function 'com.mtgtrader.data.WebTally.batch.<anonymous>' call
     var tmp1_2 = index_2;
     index_2 = tmp1_2 + 1 | 0;
     var i = checkIndexOverflow(tmp1_2);
-    if (i < r.p2h_1.length) {
-      r.p2h_1[i] = item_2;
+    if (i < r.s2h_1.length) {
+      r.s2h_1[i] = item_2;
     }
   }
-  r.q2h_1 = this.m2q_1;
-  r.r2h_1 = this.n2q_1;
+  r.t2h_1 = this.n2q_1;
+  r.u2h_1 = this.o2q_1;
   return r;
 };
 function WebBatches() {
-  this.o2p_1 = null;
   this.p2p_1 = null;
+  this.q2p_1 = null;
 }
-protoOf(WebBatches).q2p = function (b, turns) {
-  var tmp0_safe_receiver = this.p2p_1;
+protoOf(WebBatches).r2p = function (b, turns) {
+  var tmp0_safe_receiver = this.q2p_1;
   if (tmp0_safe_receiver == null)
     null;
   else {
@@ -37797,7 +37897,7 @@ protoOf(WebBatches).q2p = function (b, turns) {
     // Inline function 'kotlin.contracts.contract' call
     return getOrNull(tmp0_safe_receiver, b);
   }
-  if (!(this.o2p_1 == null) && !(b === this.o2p_1))
+  if (!(this.p2p_1 == null) && !(b === this.p2p_1))
     return new Batch(turns);
   return null;
 };
@@ -37833,7 +37933,7 @@ function winBatchJson$lambda($played, $snapshotAt, $onSnapshot, $started, $onPro
       if (tmp0_safe_receiver == null)
         null;
       else
-        tmp0_safe_receiver(get_json().k13(Companion_getInstance_9().x15(), Companion_getInstance_9().g2r(r, $played._v)));
+        tmp0_safe_receiver(get_json().k13(Companion_getInstance_9().x15(), Companion_getInstance_9().h2r(r, $played._v)));
       tmp = Unit_instance;
     }
     var _unary__edvuaz = $played._v;
@@ -37854,7 +37954,7 @@ function winBatchJson$lambda($played, $snapshotAt, $onSnapshot, $started, $onPro
 }
 function winBatchJson$lambda_0($finished, $played) {
   return function (r) {
-    $finished._v = Companion_getInstance_9().g2r(r, $played._v);
+    $finished._v = Companion_getInstance_9().h2r(r, $played._v);
     return Unit_instance;
   };
 }
