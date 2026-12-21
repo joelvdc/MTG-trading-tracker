@@ -30,7 +30,7 @@ class Release1121Test {
 
     @Test fun ratingVersionAndPlan() {
         assertEquals(6, LocalRating.RATING_VERSION)
-        assertEquals(19, WinOddsCalc.VERSION)
+        assertEquals(20, WinOddsCalc.VERSION)
         val p = WinOddsCalc.plan(
             SaltCombo(
                 listOf("High Perfect Morcant", "Isochron Scepter", "Dramatic Reversal"), results = listOf("win-game"),

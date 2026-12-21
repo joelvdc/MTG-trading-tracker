@@ -151,6 +151,12 @@ for later:
   `DeckScreen.kt` and `web/src/app/collection/page.tsx` are large (split a piece off when changing it anyway);
   `targetSdk` 36 as its own release with new screenshots.
 
+### Losing by drawing from an empty library (2026-12-20)
+From the win-simulator review: drawing from an empty library loses the game (CR 104.3c), which the simulator did not
+model. Built and then taken out again in the same review round: the simulator cannot decline optional draws, so it made
+decks lose in ways a real player would avoid (Shrine Gate Win by turn 12: 96% → 93%; The Council of Four by turn 11:
+83% → 81%). Open question: model optional/"may" draws (or count only mandatory draws) before switching this on.
+
 ### Decided, keep in mind
 - Website address mtgtrader.vercel.app; Cloudflare rules for it on nocar.me are described in `web/README.md`.
 - Archidekt is contacted only on a tap ("Reload decklist", "Update all decks"); decks from Archidekt are read-only.

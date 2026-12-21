@@ -95,7 +95,9 @@ class WinOddsBaselineTest {
         println("GOLDEN tokens byTurn=${o.byTurn} byCombo=${o.byCombo} knockouts=${o.commanderKnockouts} damage=${o.damage}")
         assertEquals(GOLDEN_GAMES, o.games)
         assertEquals(TURNS, o.byTurn.size)
-        assertEquals(listOf(0, 0, 0, 0, 0, 0, 0, 0, 46, 93, 99, 100, 100, 100, 100), o.byTurn)
+        // Main (version 19) had 99 at turn 10; the one-point move is the intended planeswalker-commander return
+        // (Elspeth recast from the command zone, P2/P2b), not the reverted decking loss.
+        assertEquals(listOf(0, 0, 0, 0, 0, 0, 0, 0, 46, 93, 100, 100, 100, 100, 100), o.byTurn)
         assertEquals(List(TURNS) { 0 }, o.byCombo)
         assertEquals(0, o.commanderKnockouts)
         assertEquals(mapOf("combat" to 100), o.damage)
@@ -106,6 +108,8 @@ class WinOddsBaselineTest {
         println("GOLDEN blackDraw byTurn=${o.byTurn} byCombo=${o.byCombo} knockouts=${o.commanderKnockouts} damage=${o.damage}")
         assertEquals(GOLDEN_GAMES, o.games)
         assertEquals(TURNS, o.byTurn.size)
+        // Identical to main (version 19) again now that the decking loss is reverted; the phase-1 fixes that
+        // remain (combo re-check, commander return + tax, toxic, myriad) do not touch this deck's lines.
         assertEquals(listOf(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 13, 35, 56), o.byTurn)
         assertEquals(List(TURNS) { 0 }, o.byCombo)
         assertEquals(0, o.commanderKnockouts)
@@ -121,8 +125,9 @@ class WinOddsBaselineTest {
             val o = odds(deck, identity, BENCH_GAMES)
             val ms = (System.nanoTime() - start) / 1_000_000
             println("BENCH $name: $BENCH_GAMES games x $TURNS turns in $ms ms; byTurn=${o.byTurn}")
-            // Measured on the owner's PC (2026-12-20): about 2 s per deck per 10,000 games. The limit is deliberately
-            // generous (CI machines are slower); it catches real slowdowns, not noise.
+            // Measured on the owner's PC (2026-12-20, phase-1 code): elves 3.9 s, tokens 2.7 s, blackDraw 3.5 s
+            // per 10,000 games. The limit is much tighter than the original 60 s (review point 8) but still leaves
+            // CI machines headroom; it catches real slowdowns, not noise.
             assertTrue("benchmark $name got slower: ${ms} ms", ms < BENCH_LIMIT_MS)
         }
     }
@@ -130,7 +135,7 @@ class WinOddsBaselineTest {
     private companion object {
         const val GOLDEN_GAMES = 1500
         const val BENCH_GAMES = 10_000
-        const val BENCH_LIMIT_MS = 60_000L
+        const val BENCH_LIMIT_MS = 20_000L
         const val TURNS = 15
     }
 }
