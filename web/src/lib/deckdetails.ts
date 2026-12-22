@@ -34,6 +34,8 @@ export interface DeckInfo {
   l: string | null;
   /** A battle's printed defense (front face); missing in entries made before the playtester used it. */
   d?: string | null;
+  /** The back face's power/toughness ("5/4") or loyalty ("4"), "" for neither, null with one face; missing in entries made before 2026-12-22. */
+  bs?: string | null;
   /** Scryfall's oracle id (a token's, to tell printings of the same token apart). */
   oi: string | null;
   /** On the Game Changers list. */
@@ -115,6 +117,7 @@ export function toDeckInfo(c: ScryDeckCard, now: number): DeckInfo {
     pt,
     l: loyalty,
     d: c.defense ?? faces[0]?.defense ?? null,
+    bs: faces[1] ? (faces[1].power !== undefined ? `${faces[1].power}/${faces[1].toughness ?? ""}` : (faces[1].loyalty ?? "")) : null,
     oi: c.oracle_id ?? faces[0]?.oracle_id ?? null,
     g: c.game_changer === true,
     y: c.layout,
@@ -164,9 +167,12 @@ export async function ensureDeckDetails(
   const wanted = validIds(ids);
   let file = await loadDeckDetails();
   const now = Date.now();
-  // A battle saved before its defense was kept is looked up again once.
+  // A battle saved before its defense was kept, and a card with two faces saved before the back's numbers, are looked up again once.
   const stale = (id: string) =>
-    !file.cards[id] || now - file.cards[id].at > REFRESH_MS || (file.cards[id].d === undefined && file.cards[id].t.includes("Battle"));
+    !file.cards[id] ||
+    now - file.cards[id].at > REFRESH_MS ||
+    (file.cards[id].d === undefined && file.cards[id].t.includes("Battle")) ||
+    (file.cards[id].bs === undefined && file.cards[id].t.includes(" // "));
   if (wanted.some(stale)) {
     file = await loadDeckDetails(true);
     let changed = false;
@@ -214,6 +220,7 @@ export function statsCard(
     tokens: known ? d.k : null,
     powerToughness: known ? d.pt : null,
     loyalty: known ? d.l : null,
+    backStats: known ? (d.bs ?? null) : null,
     defense: known ? (d.d ?? null) : null,
   };
 }

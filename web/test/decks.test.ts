@@ -107,6 +107,11 @@ describe("Scryfall's deck details (the app's CardInfo.toInfo)", () => {
     expect(d).toMatchObject({ t: "Creature — Elf // Land", m: "{1}{B}{G} // ", p: "BGC", o: "Front text\n//\nBack text", pt: "2/3", l: null, oi: "x", i: "BG" });
     expect(d.k?.map((t) => t.id)).toEqual(["tok", "mon"]);
     expect(toDeckInfo({ id: "p", type_line: "Legendary Planeswalker — Jace", mana_cost: "{2}{U}{U}" }, 1).l).toBe("");
+    // The back's numbers, for cards that turn over (the app's CardInfo.backStats).
+    expect(d.bs).toBe("");
+    const back = (face: object) => toDeckInfo({ id: "t", type_line: "Creature — Human // X", card_faces: [{ power: "2", toughness: "2" }, face] }, 1).bs;
+    expect([back({ power: "5", toughness: "4" }), back({ loyalty: "4" })]).toEqual(["5/4", "4"]);
+    expect(toDeckInfo({ id: "p", type_line: "Artifact" }, 1).bs).toBeNull();
     const battle = toDeckInfo({ id: "b", type_line: "Battle — Siege // Creature — Elemental", card_faces: [{ defense: "3" }, {}] }, 1);
     expect(battle.d).toBe("3");
     expect(statsCard({ name: "B", scryfallId: "b", quantity: 1, cmc: 3, types: "Battle", commander: false }, battle).defense).toBe("3");

@@ -64,6 +64,7 @@ export function winInput(cards: StatsCard[]): string {
       tokens: c.tokens && c.tokens.length > 0 ? JSON.stringify(c.tokens.map((t) => ({ id: t.id, name: t.name, typeLine: t.typeLine }))) : null,
       powerToughness: c.powerToughness ?? null,
       loyalty: c.loyalty ?? null,
+      backStats: c.backStats ?? null,
     })),
   );
 }

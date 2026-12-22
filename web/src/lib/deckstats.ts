@@ -27,6 +27,8 @@ export interface StatsCard {
   tokens: TokenPart[] | null;
   powerToughness?: string | null;
   loyalty?: string | null;
+  /** The back face's power/toughness or loyalty ("" for neither), for the win turn (2026-12-22). */
+  backStats?: string | null;
   defense?: string | null;
 }
 

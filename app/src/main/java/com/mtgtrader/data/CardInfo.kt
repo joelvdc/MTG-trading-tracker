@@ -58,6 +58,12 @@ data class CardInfo(
      * Scryfall doesn't know the printing, null for details saved before 1.90. Since 1.90.
      */
     val layout: String? = null,
+    /**
+     * The back face's numbers of a card with two faces: power and toughness ("5/4") or a planeswalker's loyalty ("4"),
+     * empty when it has neither or Scryfall doesn't know the printing; null for a card with one face and details saved
+     * before 1.143. For the win turn, where a card can turn over. Since 1.143.
+     */
+    val backStats: String? = null,
 ) {
     /** MDFC, transforming or split; null for an ordinary card or unknown layout. */
     val faces: FaceKind? get() = FaceKind.of(layout)
@@ -119,13 +125,15 @@ interface CardInfoDao {
     /**
      * Printings in the collection, wishlist or decks without details yet (not wishlist cards still waiting for
      * theirs), and decks' printings whose details were saved before mana costs (1.43) or the mana they make (1.44) were,
-     * or planeswalkers saved before their loyalty was (1.55).
+     * or planeswalkers saved before their loyalty was (1.55), or cards with two faces saved before the back's numbers were
+     * (1.143).
      */
     @Query(
         """SELECT DISTINCT scryfallId FROM (
              SELECT scryfallId FROM collection UNION SELECT scryfallId FROM wishlist UNION SELECT scryfallId FROM deck_cards
            ) WHERE scryfallId NOT IN (SELECT scryfallId FROM card_info) AND scryfallId NOT LIKE '00000000-0000-0000-0000-%'
-           UNION SELECT scryfallId FROM card_info WHERE (manaCost IS NULL OR producedMana IS NULL OR (loyalty IS NULL AND typeLine LIKE '%Planeswalker%'))
+           UNION SELECT scryfallId FROM card_info WHERE (manaCost IS NULL OR producedMana IS NULL OR (loyalty IS NULL AND typeLine LIKE '%Planeswalker%')
+               OR (backStats IS NULL AND typeLine LIKE '% // %'))
              AND scryfallId IN (SELECT scryfallId FROM deck_cards)
            UNION SELECT scryfallId FROM card_info WHERE layout IS NULL AND scryfallId IN (SELECT scryfallId FROM collection)"""
     )
@@ -135,7 +143,7 @@ interface CardInfoDao {
     @Query(
         """SELECT d.name AS name, d.scryfallId AS scryfallId, d.quantity AS quantity, d.cmc AS cmc, d.types AS types, d.commander AS commander,
                   c.typeLine AS typeLine, c.manaCost AS manaCost, c.producedMana AS producedMana, c.oracleText AS oracleText, c.tokens AS tokens,
-                  c.powerToughness AS powerToughness, c.loyalty AS loyalty
+                  c.powerToughness AS powerToughness, c.loyalty AS loyalty, c.backStats AS backStats
            FROM deck_cards d LEFT JOIN card_info c ON c.scryfallId = d.scryfallId
            WHERE d.deckId = :deckId AND d.maybeboard = 0"""
     )
@@ -145,7 +153,7 @@ interface CardInfoDao {
     @Query(
         """SELECT d.name AS name, d.scryfallId AS scryfallId, d.quantity AS quantity, d.cmc AS cmc, d.types AS types, d.commander AS commander,
                   c.typeLine AS typeLine, c.manaCost AS manaCost, c.producedMana AS producedMana, c.oracleText AS oracleText, c.tokens AS tokens,
-                  c.powerToughness AS powerToughness, c.loyalty AS loyalty
+                  c.powerToughness AS powerToughness, c.loyalty AS loyalty, c.backStats AS backStats
            FROM deck_cards d LEFT JOIN card_info c ON c.scryfallId = d.scryfallId
            WHERE d.deckId = :deckId AND d.maybeboard = 0"""
     )
@@ -209,7 +217,7 @@ class CardDetails(private val db: AppDatabase, private val scryfall: ScryfallApi
                 val cards = scryfall.collection(chunk.map(ScryfallApi::idIdentifier)) { done, _ -> _progress.value = (base + done) to ids.size }
                 val found = cards.map { it.toInfo() }
                 // Printings Scryfall no longer knows get an empty entry, so they aren't asked for on every start.
-                val gone = (chunk.toSet() - found.map { it.scryfallId }.toSet()).map { CardInfo(it, null, "", "", "", 0.0, null, manaCost = "", producedMana = "", layout = "") }
+                val gone = (chunk.toSet() - found.map { it.scryfallId }.toSet()).map { CardInfo(it, null, "", "", "", 0.0, null, manaCost = "", producedMana = "", layout = "", backStats = "") }
                 dao.putAll(found + gone)
                 base += chunk.size
             }
@@ -246,6 +254,7 @@ fun ScryCard.toInfo() = CardInfo(
     powerToughness = (power ?: cardFaces?.firstOrNull()?.power)?.let { p -> "$p/${toughness ?: cardFaces?.firstOrNull()?.toughness.orEmpty()}" },
     loyalty = (loyalty ?: cardFaces?.firstOrNull()?.loyalty) ?: "".takeIf { "Planeswalker" in typeLine.ifEmpty { cardFaces?.firstOrNull()?.typeLine.orEmpty() } },
     layout = layout,
+    backStats = cardFaces?.getOrNull(1)?.let { b -> b.power?.let { "$it/${b.toughness.orEmpty()}" } ?: b.loyalty.orEmpty() },
 )
 
 /**

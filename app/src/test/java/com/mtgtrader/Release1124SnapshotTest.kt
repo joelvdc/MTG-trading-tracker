@@ -202,7 +202,7 @@ class Release1124DbTest {
         createVersion31(file)
         // Room checks the updated database against what this version expects, and refuses it if it differs.
         val updated = Room.databaseBuilder(context, AppDatabase::class.java, "update-32.db")
-            .addMigrations(AppDatabase.MIGRATION_31_32)
+            .addMigrations(AppDatabase.MIGRATION_31_32, AppDatabase.MIGRATION_32_33)
             .addCallback(object : RoomDatabase.Callback() {
                 override fun onOpen(db: SupportSQLiteDatabase) = SyncSchema.install(db)
             })

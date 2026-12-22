@@ -14,22 +14,22 @@ How to use this file:
 (Trimmed on 2026-11-02 and tidied on 2026-11-12: finished plans and design notes were removed; they are in the git
 history, the release notes and `web/README.md`.)
 
-## Right now (2026-12-22, app 1.142)
-- **Newest: app 1.142 + website (2026-12-22):** win-turn simulator v23 (phase 3, release B, by Opus alone): amounts that
-  count, "choose one" picked when it happens, searches without a combo, copies, one-turn pumps and haste, ninjutsu, free
-  spells, tokens replaced by others. **Phase 3 is finished.**
-- **Safety net:** `WinSimCoverageTest` reads 2,896 cards; a line that was read and no longer is fails the test.
-  `docs/win-turn-coverage.md` lists by mechanic what isn't read yet (1,412 of 3,428 lines; about half of those are mana,
-  removal or what opponents do).
-- **Next for the win turn:** the phases below under "Collecting"; each needs a plan and a green light first.
+## Right now (2026-12-22, app 1.143)
+- **Newest: app 1.143 + website (2026-12-22):** win-turn simulator v24 (phase 4, release A, by Opus alone): cards with two
+  sides turn over (triggers, abilities, conditions, Sagas, lands, planeswalkers, day and night from our own spells). New
+  optional column `card_info.backStats` (database 33); the website keeps it as `bs`. Sync format unchanged.
+- **Safety net:** `WinSimCoverageTest` reads 3,253 cards (all 388 transforming cards that are legal in Commander are in
+  it); `docs/win-turn-coverage.md` lists by mechanic what isn't read yet (1,667 of 4,342 lines).
+- **Next for the win turn:** phase 4 release C ("face down and other costs"), then B ("either side"); each waits for its
+  own green light. Plans below under "Collecting".
 - **Helpers:** never Claude models; Vibe first (Mistral 5 Flash, then DeepSeek on Mistral), OpenCode Go only backup.
-- **Health check (1.142):** User-Agent 1.142 in `docs/health-check-instructions.txt`; no new services or fields.
-- **Waiting on the owner:** update phones to 1.142; from before: the collection search, Browse cards by price ↓ with
+- **Health check (1.143):** User-Agent 1.143 and the back's power, toughness and loyalty (`card_faces[1]`).
+- **Waiting on the owner:** update phones to 1.143; from before: the collection search, Browse cards by price ↓ with
   "I own", 3-player table, Kept chats, Neon/Vercel usage (`bytesOut.yesterday.top` on `/api/health`), Zur's combo
   share, playtester checks, email/"Forgot password?", Archidekt Compare.
-- **Expected to look odd:** win turns recompute once per deck (model v23), so some show ↻/old numbers until done; decks
-  with search cards, equipment, lands or big creatures are faster, Cloud for Mirrodin! slightly slower (Kellan's bonus now
-  needs Equipment on him); "I own"/"I don't own"
+- **Expected to look odd:** win turns recompute once per deck (model v24), so some show ↻/old numbers until done; decks
+  with artifacts or enchantments that become a land get slightly slower (they were played as lands before); the chance to
+  cast the commander on time still counts such cards as lands; "I own"/"I don't own"
   on Browse cards read "N shown" (they filter Scryfall's pages); with price ↑ cards without a price come first
   (Scryfall's order); the app's deck search counts `*` power as 0; the collection search reads cards without fetched
   details as having no type or text until their details arrive.
@@ -59,13 +59,37 @@ Owner: "keep improving" local and imported decks against Archidekt/Moxfield. Gre
 Owner: "I want the simulator to be reliable for new decks I might build, regardless of what decks I have." Same way of
 working as before: card wording, never names; a test with the condition met and not met for each effect; every active
 deck measured before and after at 10,000 games. In this order, each with its own plan and green light:
-1. **Double-faced cards** turning over.
+1. **Cards with two sides** (phase 4 below): release A done (1.143); C, then B, wait for a green light.
 2. **The own life total:** paying life, "40 or more life, you win".
 3. **Combat and turn structure.**
 4. **Opponents and mulligans:** opponents' cards and removal.
 - **Left over from phase 3, still unread:** rolling a d20, "loses half their life", counters towards a goal
   (Beastmaster Ascension), impulse draws on a hit, sacrificing a land or token from a land (Fountainport), mana after
   combat (Neheb), threshold on rituals (Cabal Ritual), Urza's lands.
+
+### Win-turn simulator, phase 4: cards with two sides (release A done in 1.143)
+Each release has its own green light. Order: C, then B.
+- **Release A, "turning over": DONE in 1.143.** 258 of the 388 transforming cards turn over. Still unread: "transforms
+  into" effects that hit other creatures or a hand, coin flips, an exact life total, battles, cards turned by a counter
+  on something else, and a few one-off conditions. The commander's odds (`ManaOddsCalc`) still count cards that turn
+  into a land as lands.
+- **Release B, "either side":**
+  5. two spells or permanents on one card (modal double-faced, split cards): cast the side that is best and payable;
+  6. adventures and omens: the spell first, then the creature from exile (an omen goes back into the library);
+  7. Rooms: one door when cast, the other unlocked later for its mana cost;
+  8. casting the back from the graveyard (disturb, aftermath) and craft, with its cost and the materials;
+  9. battles: only as far as our own attackers can take the defense counters off instead of hitting players.
+- **Release C, "face down and other costs"** (owner asked about morph "and other mechanics alike", 2026-12-22; the win
+  turn has no code for any of these, so such a card is only cast for its full cost):
+  10. face down: morph, megamorph, disguise ({3} for a 2/2, turned up later for its cost, with "when this is turned face
+      up"), manifest, manifest dread and cloak (a card from the library as a 2/2; a creature turns up for its mana cost);
+  11. cheaper now, less or later: evoke, warp, impending, suspend, foretell, plot, prototype;
+  12. more for extra mana or a second use: offspring, bestow, mutate, level up, embalm, eternalize, encore.
+- **Tests:** each effect with the condition met and not met; first add a broad set of cards to the safety net (morph,
+  disguise, manifest, adventures, rooms, split cards: public card texts, no owner's data) and record what is unread. Every
+  active deck before and after at 10,000 games, speed old against new in the same run.
+- **Changes with it:** win-turn version, website copy and its fixtures. No screens, no sync format.
+- **Not in this phase:** opponents' day and night, meld, copying a back side, bluffing with face-down cards.
 
 
 (Put back on 2026-11-18: the 1.98 update had dropped this section by accident. The older items were not re-checked
@@ -167,6 +191,8 @@ decks lose in ways a real player would avoid (Shrine Gate Win by turn 12: 96% �
   full-screen pictures. The life tracker stays on the phone.
 
 ## Done
+- 1.143 (2026-12-22): win turn v24: cards with two sides turn over (phase 4, release A)
+- 1.142 (2026-12-22): win turn v23: amounts that count, best mode, searches, copies, pumps, haste, free spells
 - 1.141 (2026-12-22): win turn v22: death, sacrifice, cast, attack and damage triggers, sacrifice costs, triggers that happen twice
 - 1.140 (2026-12-22): win turn v21: conditions, kickers and extra combats checked; doublers, extra turns, life gain, infect, lower costs
 - 1.137 (2026-12-17): rules chat cards and AI choices fold to one line, new cards scroll into sight, field above keyboard

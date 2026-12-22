@@ -93,4 +93,18 @@ class MigrationTest {
         )
         db.query("SELECT COUNT(*) FROM collection").use { c -> c.moveToFirst(); assertEquals(2, c.getInt(0)) }
     }
+
+    @Test
+    fun from32to33KeepsTheCardDetails() {
+        helper.createDatabase(dbName, 32).apply {
+            execSQL("INSERT INTO card_info (scryfallId, colors, colorIdentity, typeLine, cmc, fetchedAt, oracleText) VALUES ('sid', 'G', 'G', 'Creature — Human // Creature — Werewolf', 2.0, 5, 'Kept')")
+            close()
+        }
+        val db = helper.runMigrationsAndValidate(dbName, 33, true, AppDatabase.MIGRATION_32_33)
+        db.query("SELECT oracleText, backStats FROM card_info").use { c ->
+            c.moveToFirst()
+            assertEquals("Kept", c.getString(0))
+            assertEquals(true, c.isNull(1))
+        }
+    }
 }

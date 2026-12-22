@@ -28,7 +28,7 @@ class WinSimCoverageTest {
     @Serializable
     private data class Card(
         val name: String, val cmc: Double = 0.0, val type: String = "", val cost: String = "", val produced: String = "",
-        val text: String = "", val pt: String? = null, val loyalty: String? = null,
+        val text: String = "", val pt: String? = null, val loyalty: String? = null, val back: String? = null,
     )
 
     private val own = setOf('W', 'U', 'B', 'R', 'G')
@@ -41,13 +41,13 @@ class WinSimCoverageTest {
     /** Words of a line that can matter for the turn a deck wins. */
     private val matters = Regex(
         "damage|draw|token|\\+\\d+/|\\+x/|counter|loses? |double|additional|extra turn|onto the battlefield|add \\{|win the game|" +
-            "from your graveyard|costs? .*less|gain.* life|infect|toxic|instead|haste|copy|search your library|without paying|lifelink",
+            "from your graveyard|costs? .*less|gain.* life|infect|toxic|instead|haste|copy|search your library|without paying|lifelink|transform|convert|daybound",
         RegexOption.IGNORE_CASE,
     )
 
     /** What the win turn knows about the card with this text, as field name to value. */
     private fun read(c: Card, text: String): Map<String, String> {
-        val card = StatsCard(c.name, c.name, 1, c.cmc, c.type, false, c.type, c.cost, c.produced, text, null, c.pt, c.loyalty)
+        val card = StatsCard(c.name, c.name, 1, c.cmc, c.type, false, c.type, c.cost, c.produced, text, null, c.pt, c.loyalty, c.back)
         val out = TreeMap<String, String>()
         dump(WinOddsCalc.classify(card, own, emptyList(), emptySet()), "", 0, out, Collections.newSetFromMap(IdentityHashMap()))
         return out
@@ -62,7 +62,7 @@ class WinSimCoverageTest {
 
     /** Not the card's own text and name, nor values worked out from the others, nor whether a loss is damage (an effect by itself it isn't). */
     private fun fields(c: Class<*>) = known.getOrPut(c) {
-        c.declaredFields.filter { !Modifier.isStatic(it.modifiers) && it.name !in setOf("name", "key", "frozen", "text", "index", "card", "burn") && "\$delegate" !in it.name }
+        c.declaredFields.filter { !Modifier.isStatic(it.modifiers) && it.name !in setOf("name", "key", "frozen", "text", "index", "card", "burn", "side", "front") && "\$delegate" !in it.name }
             .onEach { it.isAccessible = true }
     }
 

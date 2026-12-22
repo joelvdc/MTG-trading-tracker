@@ -62,8 +62,9 @@ internal class WebCard(
     val tokens: String? = null,
     val powerToughness: String? = null,
     val loyalty: String? = null,
+    val backStats: String? = null,
 ) {
-    fun stats() = StatsCard(name, scryfallId, quantity, cmc, types, commander, typeLine, manaCost, producedMana, oracleText, tokens, powerToughness, loyalty)
+    fun stats() = StatsCard(name, scryfallId, quantity, cmc, types, commander, typeLine, manaCost, producedMana, oracleText, tokens, powerToughness, loyalty, backStats)
 }
 
 /** What the deck page shows, worked out by the app's own code. */

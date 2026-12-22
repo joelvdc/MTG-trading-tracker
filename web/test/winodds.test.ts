@@ -21,7 +21,7 @@ describe("win turn (the app's WinOdds.kt compiled to JavaScript)", () => {
   }, 60_000);
 
   it("keeps the deck's cards as the app does (tokens as a JSON list, or none)", () => {
-    const parsed = (cs: FixtureCard[]) => cs.map((c) => ({ ...c, tokens: c.tokens ? JSON.parse(c.tokens) : null }));
+    const parsed = (cs: FixtureCard[]) => cs.map((c) => ({ backStats: null, ...c, tokens: c.tokens ? JSON.parse(c.tokens) : null }));
     expect(parsed(JSON.parse(winInput(cards)))).toEqual(parsed(fixture.cards));
     expect(JSON.parse(winInput([{ ...cards[0], tokens: [] }]))[0].tokens).toBeNull();
   });

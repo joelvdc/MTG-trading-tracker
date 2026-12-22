@@ -18,6 +18,8 @@ data class StatsCard(
     val powerToughness: String? = null,
     /** A planeswalker's starting loyalty ("4"), for the win turn. Since 1.55. */
     val loyalty: String? = null,
+    /** The back face's power and toughness ("5/4") or loyalty ("4"), empty for neither; null when not known. Since 1.143. */
+    val backStats: String? = null,
 ) {
     private val faceTypes get() = (typeLine?.takeIf { it.isNotEmpty() } ?: types).split(" // ")
 
