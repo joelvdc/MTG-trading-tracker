@@ -1,5 +1,6 @@
 "use client";
 
+import { num } from "@/lib/money";
 import { useEffect, useRef, useState, type JSX } from "react";
 import { Dialog } from "@/components/Dialog";
 import { CardRulesTabs } from "@/components/CardRules";
@@ -123,7 +124,7 @@ function whole(n: number, min: number, max: number): number {
 }
 
 function percent(chance: number): string {
-  return `${(chance * 100).toFixed(1)}%`;
+  return `${num(chance * 100, 1)}%`;
 }
 
 export function PlaytestDialogs({

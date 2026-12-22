@@ -1,5 +1,6 @@
 "use client";
 
+import { PageHead } from "@/components/PageHead";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { api } from "@/components/api";
@@ -35,16 +36,13 @@ export default function SharedCardsPage() {
     <>
       <TopBar page="decks" folder={folder} />
       <main className="page">
-        <Link href="/decks" className="small">
-          ← Decks
-        </Link>
-        <h1 className="section-head">Cards in several decks</h1>
+        <PageHead title="Cards in several decks" back={{ href: "/decks", label: "Decks" }} info={<p>Basic lands are left out.</p>} />
         {error && <div className="bar error">{error}</div>}
         {!cards && !error && <p className="muted center">Loading…</p>}
         {cards && (
           <>
-            <p className="small">
-              {cards.length} card{cards.length === 1 ? " is" : "s are"} in more than one deck (basic lands left out). Without enough copies you&apos;ll be moving them between decks.
+            <p className="muted small">
+              {cards.length} card{cards.length === 1 ? "" : "s"}
             </p>
             <div className="controls">
               <button className={onlyShort ? "chip on" : "chip"} onClick={() => setOnlyShort((x) => !x)}>

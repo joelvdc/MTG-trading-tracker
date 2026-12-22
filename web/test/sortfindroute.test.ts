@@ -155,11 +155,11 @@ describe("the sort route", () => {
     // Euros first: the moves in Unsorted are under the floor (they say so) or go up by value.
     held.file = settledFile({ currency: "EUR" });
     const euros = (await body<SortView>(await sortGet())).plan.moves;
-    expect(euros.map((m) => m.reason)).toEqual(["under €0.50", "€0.20", "€0.20"]);
+    expect(euros.map((m) => m.reason)).toEqual(["under €0,50", "€0,20", "€0,20"]);
     // The same account in kroner: the reasons are in kroner too, as every price on the page is.
     held.file = settledFile({ currency: "DKK" });
     const kroner = (await body<SortView>(await sortGet())).plan.moves;
-    expect(kroner.map((m) => m.reason)).toEqual(["under 3.73 kr.", "1.49 kr.", "1.49 kr."]);
+    expect(kroner.map((m) => m.reason)).toEqual(["under 3,73 kr.", "1,49 kr.", "1,49 kr."]);
     expect(kroner.some((m) => m.reason.includes("€"))).toBe(false);
   });
 

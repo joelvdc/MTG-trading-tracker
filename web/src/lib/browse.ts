@@ -1,6 +1,6 @@
 // Browse cards (/cards): the filters turned into one Scryfall search, shared by the page and the server route.
 // The app's BrowseQuery.kt builds the same search; test/browse.test.ts and the app's BrowseQueryTest check both.
-import type { Currency } from "./money";
+import { parseAmount, type Currency } from "./money";
 import type { CardRef } from "./syncfile";
 
 export type ColorMode = "includes" | "exactly" | "identity";
@@ -21,8 +21,8 @@ export interface BrowseFilters {
   set: string;
   /** "", or a Scryfall format (commander, modern, …). */
   format: string;
-  /** Highest price in euros, as typed ("" for no limit). */
-  maxEur: string;
+  /** Highest price in the account's currency, as typed ("" for no limit); the website turns it into euros. */
+  maxPrice: string;
   owned: OwnedFilter;
   order: BrowseOrder;
   /** Highest, last or newest first (since 1.132); picking an order sets its usual direction (orderDir). */
@@ -38,7 +38,7 @@ export const NO_FILTERS: BrowseFilters = {
   rarity: "",
   set: "",
   format: "",
-  maxEur: "",
+  maxPrice: "",
   owned: "",
   order: "name",
   desc: false,
@@ -91,9 +91,19 @@ export function browseQuery(f: BrowseFilters): string {
   const set = f.set.trim().toLowerCase();
   if (/^[a-z0-9]{2,6}$/.test(set)) parts.push(`s:${set}`);
   if (FORMATS.includes(f.format)) parts.push(`f:${f.format}`);
-  const eur = Number(f.maxEur.replace(",", "."));
-  if (f.maxEur.trim() && Number.isFinite(eur) && eur >= 0) parts.push(`eur<=${eur}`);
   return parts.join(" ");
+}
+
+/** The highest price asked for, in the account's currency; null for no limit (or no number). */
+export function browseMax(f: BrowseFilters): number | null {
+  const n = parseAmount(f.maxPrice);
+  return Number.isFinite(n) && n >= 0 ? n : null;
+}
+
+/** [q] with a highest price of [max] in a currency of which one euro buys [perEuro] (Scryfall's prices are euros). */
+export function withMax(q: string, max: number | null, perEuro: number): string {
+  if (max === null) return q;
+  return `${q} eur<=${Math.round((max / (perEuro || 1)) * 100) / 100}`.trim();
 }
 
 /**

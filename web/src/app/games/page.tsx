@@ -1,5 +1,6 @@
 "use client";
 
+import { PageHead } from "@/components/PageHead";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { api, peek, remember } from "@/components/api";
 import { Dialog } from "@/components/Dialog";
@@ -172,7 +173,8 @@ export default function GamesPage() {
   return (
     <>
       <TopBar page="games" folder={folder} />
-      <main className="page wide">
+      <main className="page">
+        <PageHead title="Games" />
         <div className="chips" role="tablist" aria-label="Games">
           {TABS.map(([t, l]) => (
             <button key={t} role="tab" aria-selected={tab === t} className={tab === t ? "chip on" : "chip"} onClick={() => pickTab(t)}>

@@ -45,7 +45,7 @@ import { isLandSection, mdfcLandCopies } from "@/lib/mdfclands";
 import { roleCounts, type RoleCard, type RoleCount } from "@/lib/deckroles";
 import { DeckColumns } from "@/components/DeckColumns";
 import { ComboLine } from "@/components/ComboLine";
-import { format } from "@/lib/money";
+import { format, num } from "@/lib/money";
 
 type Answer = DeckView & { stats: StatsCard[]; maybeStats?: StatsCard[]; maybeCategories?: Record<string, string>; tokenInfo: Record<string, { oi: string | null; pt: string | null }>; layouts: Record<string, string>; detailsError: string | null; saltCard: string | null; ratingStale?: boolean; saltSum?: SaltSum | null; winTurn: KeptWin; games?: Game[]; legality?: Legality | null; precon?: { fileName: string; name: string; code: string; releaseDate: string | null }; binders?: { uid: string; name: string }[] };
 
@@ -385,7 +385,7 @@ export function DeckScreen({ source }: { source: { kind: "deck"; id: string } | 
     return (
       <>
         <TopBar page={precon ? "precons" : "decks"} folder={folder} />
-        <main className="page wide">
+        <main className="page">
           <Link href={precon ? "/precons" : "/decks"} className="small">
             {precon ? "← Precons" : "← Decks"}
           </Link>
@@ -794,7 +794,7 @@ export function DeckScreen({ source }: { source: { kind: "deck"; id: string } | 
   return (
     <>
       <TopBar page={precon ? "precons" : "decks"} folder={folder} />
-      <main className={(precon ? "page wide precon-view" : "page wide") + (selecting && selected.size > 0 ? " with-bulk" : "")}>
+      <main className={(precon ? "page precon-view" : "page") + (selecting && selected.size > 0 ? " with-bulk" : "")}>
         <Link href={precon ? "/precons" : "/decks"} className="small">
           {precon ? "← Precons" : "← Decks"}
         </Link>
@@ -835,7 +835,7 @@ export function DeckScreen({ source }: { source: { kind: "deck"; id: string } | 
                 Add its cards to my collection…
               </Link>
               <button className="btn" onClick={copyDecklist}>
-                Copy decklist
+                Copy deck as text
               </button>
             </div>
           </div>
@@ -880,7 +880,7 @@ export function DeckScreen({ source }: { source: { kind: "deck"; id: string } | 
             </button>
             <div className="score">
               <span className="muted small">Salt</span>
-              <strong>{saltSum?.total != null ? saltSum.total.toFixed(1) : "–"}</strong>
+              <strong>{saltSum?.total != null ? num(saltSum.total, 1) : "–"}</strong>
               {saltSum?.level && <span className="small">{saltSum.level.toLowerCase()}</span>}
             </div>
             {winScore}
@@ -918,7 +918,7 @@ export function DeckScreen({ source }: { source: { kind: "deck"; id: string } | 
                       )}
                       {view.legality.unchecked.length > 0 && (
                         <p className="muted small" title={view.legality.unchecked.join(", ")}>
-                          Couldn&apos;t check {view.legality.unchecked.length} card(s) yet.
+                          Couldn&apos;t check {view.legality.unchecked.length} card{view.legality.unchecked.length === 1 ? "" : "s"} yet.
                         </p>
                       )}
                     </div>
@@ -964,7 +964,7 @@ export function DeckScreen({ source }: { source: { kind: "deck"; id: string } | 
                     {view.local && <button onClick={() => setAddOpen(true)}>Add a card</button>}
                     {view.local && <button onClick={() => setPasteOpen(true)}>Paste cards…</button>}
                     <a className="menu-link" href={`/find?deck=${view.id}`}>
-                      Find these cards
+                      Find cards…
                     </a>
                     <button onClick={() => setSelecting(true)}>Select cards</button>
                     {!view.local && <button onClick={fromArchidekt}>Reload decklist</button>}
@@ -1393,7 +1393,7 @@ export function DeckScreen({ source }: { source: { kind: "deck"; id: string } | 
       {confirm === "DELETE" && (
         <ConfirmDialog
           title="Delete the deck?"
-          text={`${view.games?.length && !d.retired ? `It played ${view.games.length} recorded game(s). The games stay either way, but retiring the deck keeps its page and stats too. ` : ""}${d.name} is deleted here and, at their next sync, on the phones. This can't be undone.${view.local ? "" : " The deck on Archidekt itself isn't touched; importing it again in the app brings it back."}`}
+          text={`${view.games?.length && !d.retired ? `It played ${view.games.length} recorded ${view.games.length === 1 ? "game" : "games"}. The games stay either way, but retiring the deck keeps its page and stats too. ` : ""}${d.name} is deleted here and, at their next sync, on the phones. This can't be undone.${view.local ? "" : " The deck on Archidekt itself isn't touched; importing it again in the app brings it back."}`}
           button="Delete"
           danger
           other={view.games?.length && !d.retired ? { label: "Retire instead", run: () => retire(true) } : undefined}

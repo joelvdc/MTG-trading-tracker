@@ -1,5 +1,6 @@
 "use client";
 
+import { num } from "@/lib/money";
 import { useState } from "react";
 import { nameKey } from "@/lib/decknotes";
 import { adjustRole, type RoleCount } from "@/lib/deckroles";
@@ -173,7 +174,7 @@ export function UpgradesDialog({
     window.location.assign(`/decks/${copy}`);
   }
 
-  const count = (n: number) => n.toLocaleString("en-GB");
+  const count = (n: number) => num(n);
 
   return (
     <Dialog title="Upgrades from my cards" onClose={onClose} wide>

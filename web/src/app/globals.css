@@ -47,7 +47,7 @@ a {
 }
 
 .page {
-  max-width: 900px;
+  max-width: 1200px;
   margin: 0 auto;
   padding: 16px 12px 48px;
 }
@@ -98,6 +98,9 @@ a {
 input[type="text"],
 input[type="search"],
 input[type="number"],
+input[type="email"],
+input[type="password"],
+input[type="date"],
 textarea,
 select {
   min-height: 40px;
@@ -127,6 +130,13 @@ select {
 
 textarea {
   resize: vertical;
+}
+
+/* Sliders, tick boxes and radio buttons in the theme's colour, not the browser's blue. */
+input[type="range"],
+input[type="checkbox"],
+input[type="radio"] {
+  accent-color: var(--accent);
 }
 
 /* The text of "Copy deck as text" (DeckTextDialogs.tsx): one card per line, in a fixed-width font. */
@@ -317,6 +327,108 @@ p.small {
   margin: 22px 0 8px;
 }
 
+/* The top of every page: back link, title, buttons. */
+.page-head {
+  margin-bottom: 12px;
+}
+
+.page-back {
+  display: inline-block;
+  margin-bottom: 4px;
+}
+
+.head-row {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.page-head h1 {
+  font-size: 22px;
+}
+
+.page-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-left: auto;
+}
+
+@media (max-width: 640px) {
+  .page-actions {
+    flex-basis: 100%;
+    margin-left: 0;
+  }
+}
+
+/* A heading at the top of a card: the card's padding is gap enough. */
+.card > .section-head:first-child,
+.section-row > .section-head {
+  margin-top: 0;
+}
+
+.section-row > .section-head {
+  margin-bottom: 0;
+}
+
+/* ⓘ: the explanation opens under the heading's row, as wide as fits. */
+details.menu.info {
+  position: static;
+}
+
+details.info > summary {
+  color: var(--muted);
+  font-size: 18px;
+  line-height: 1;
+  padding: 4px;
+}
+
+details.info[open] > summary,
+details.info > summary:hover {
+  color: var(--accent);
+}
+
+.menu-items.info-text {
+  left: 0;
+  right: auto;
+  width: 100%;
+  max-width: 460px;
+  padding: 12px 14px;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 400;
+}
+
+.info-text p {
+  margin: 0;
+}
+
+.dialog .head-row {
+  margin-bottom: 12px;
+}
+
+.dialog .head-row h2 {
+  margin-bottom: 0;
+}
+
+/* Settings: its cards side by side where there is room. */
+.settings-grid {
+  columns: 2 380px;
+  column-gap: 14px;
+}
+
+.settings-grid > section {
+  break-inside: avoid;
+  margin-bottom: 14px;
+}
+
+/* The rules chat's answers are for reading: no longer lines than that. */
+.rules-page {
+  max-width: 820px;
+}
+
 /* Shared bits */
 .thumb {
   width: 60px;
@@ -333,11 +445,11 @@ p.small {
 }
 
 .up {
-  color: var(--green);
+  color: var(--green-text);
 }
 
 .down {
-  color: var(--red);
+  color: var(--red-text);
 }
 
 .nowrap {
@@ -842,8 +954,7 @@ a.btn {
 }
 
 /* ---- Top bar with the website's sections ---- */
-.topbar-in.wide,
-.page.wide {
+.topbar-in.wide {
   max-width: 1200px;
 }
 
@@ -1004,10 +1115,21 @@ a.btn {
     flex-wrap: wrap;
   }
 
+  /* The five sections share one row under the name. */
   .nav {
     order: 3;
     flex-basis: 100%;
-    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0;
+  }
+
+  .nav-link {
+    padding: 7px clamp(4px, 2vw, 10px);
+    white-space: nowrap;
+  }
+
+  .nav-divider {
+    display: none;
   }
 }
 
@@ -1296,7 +1418,7 @@ select.chip.binder-pick option {
 .stat-block h2 {
   font-size: 15px;
   color: var(--accent2);
-  margin-bottom: 10px;
+  margin: 0 0 10px;
 }
 
 .bars,
@@ -1393,11 +1515,11 @@ main h2 {
 }
 
 .verdict.up {
-  color: var(--green);
+  color: var(--green-text);
 }
 
 .verdict.down {
-  color: var(--red);
+  color: var(--red-text);
 }
 
 .trade-sides {
@@ -1537,7 +1659,7 @@ main h2 {
 }
 
 .warn-text {
-  color: var(--red);
+  color: var(--red-text);
 }
 
 .sort-level {
@@ -1899,6 +2021,7 @@ button.link.left {
   gap: 2px;
   align-self: center;
   min-width: 0;
+  max-width: 100%;
   flex: 0 0 auto;
 }
 
@@ -1923,8 +2046,8 @@ button.link.left {
   margin: 0;
 }
 
-/* On a wide window the scores card stays on one line: the scores, the legality and date, then the buttons. The legality
-   keeps its natural width too (only its problem sentences wrap); below 1100px the rows wrap as before. */
+/* On a wide window the scores card stays on one line: the scores, the legality and date, then the buttons. When that
+   doesn't fit, the legality's problem sentences wrap first, then the buttons; below 1100px the rows wrap as before. */
 @media (min-width: 1100px) {
   .deck-scores {
     flex-wrap: nowrap;
@@ -1936,13 +2059,18 @@ button.link.left {
   }
 
   .deck-meta {
-    flex: 0 0 auto;
-    min-width: 0;
+    flex: 0 1000 auto;
+    min-width: min-content;
   }
 
   .deck-actions {
-    flex: 0 0 auto;
-    flex-wrap: nowrap;
+    flex: 0 1 auto;
+  }
+}
+
+@media (min-width: 1200px) {
+  .deck-actions {
+    flex-shrink: 0;
   }
 }
 
@@ -2846,7 +2974,7 @@ html[data-pic-size="l"] .rec-grid.images {
 }
 .own-tag {
   flex: none;
-  color: var(--green);
+  color: var(--green-text);
   font-weight: 700;
   font-size: 11px;
 }
@@ -4953,7 +5081,7 @@ div.primer-ai-body {
   overflow-wrap: anywhere;
 }
 .compare-owned {
-  color: var(--green);
+  color: var(--green-text);
   font-size: 0.8125rem;
   white-space: nowrap;
 }

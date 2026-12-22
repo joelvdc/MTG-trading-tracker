@@ -1,5 +1,6 @@
 "use client";
 
+import { num } from "@/lib/money";
 import { useState } from "react";
 import { api } from "@/components/api";
 import type { Candidate, OrderFile } from "@/lib/orders";
@@ -124,22 +125,24 @@ export function OrderImportDialog({ onDone, onClose }: { onDone: (summary: strin
       l.versionKnown && l.languageKnown && l.language !== "EN" ? l.language : "",
       l.signed ? "signed" : "",
       l.altered ? "altered" : "",
-      l.price != null ? `€${l.price.toFixed(2)}` : "",
+      l.price != null ? `€${num(l.price, 2)}` : "",
     ].filter(Boolean);
     return bits.join(" · ");
   };
 
   return (
-    <Dialog title={title} onClose={() => !busy && onClose()}>
+    <Dialog
+      title={title}
+      info={
+        <p>
+          CardTrader&apos;s order export (Excel, from the order&apos;s page), or Cardmarket&apos;s “ArticlesFromShipment” file (a shipment&apos;s page → Export) or
+          “Purchased Articles” file (a month of purchases). You tick which cards to add; each gets what it cost as its purchase price.
+        </p>
+      }
+      onClose={() => !busy && onClose()}>
       <div className="stack">
         {!read && (
           <>
-            <p className="muted small">
-              CardTrader&apos;s order export (Excel, from the order&apos;s page), or Cardmarket&apos;s “ArticlesFromShipment” file (a
-              shipment&apos;s page → Export) or “Purchased Articles” file (a month of purchases). The cards are found on Scryfall; you
-              tick which to add to the collection, each with what it cost as its purchase price. The order also goes into the order
-              history.
-            </p>
             <label className="field">
               <span>Order file</span>
               <input type="file" accept=".xls,.xlsx,.csv,text/csv" disabled={!!busy} onChange={(e) => setPicked(e.target.files?.[0] ?? null)} />

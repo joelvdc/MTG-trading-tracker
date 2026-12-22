@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import { PageHead } from "@/components/PageHead";
 import { useEffect, useMemo, useState } from "react";
 import { api, peek, remember } from "@/components/api";
 import { CollCardDialog } from "@/components/CollCardDialog";
@@ -10,7 +10,7 @@ import type { TradeBinderView } from "@/app/api/tradebinder/route";
 import type { CollectionEdit } from "@/lib/collection";
 import type { CollectionView } from "@/lib/collview";
 import { displayName } from "@/lib/colquery";
-import { format } from "@/lib/money";
+import { format, parseAmount } from "@/lib/money";
 import type { TradeChange, TradeRules } from "@/lib/tradebinder";
 
 type Choice = "accept" | "decline" | "later";
@@ -130,7 +130,7 @@ export default function TradeBinderPage() {
     return (
       <>
         <TopBar page="collection" folder={folder} />
-        <main className="page wide">{error ? <div className="bar error">{error}</div> : <p className="muted center">Loading…</p>}</main>
+        <main className="page">{error ? <div className="bar error">{error}</div> : <p className="muted center">Loading…</p>}</main>
       </>
     );
   }
@@ -212,11 +212,20 @@ export default function TradeBinderPage() {
   return (
     <>
       <TopBar page="collection" folder={folder} />
-      <main className="page wide">
-        <div className="controls">
-          <Link className="btn" href="/collection">
-            ← Collection
-          </Link>
+      <main className="page">
+        <PageHead
+          title="Trade binder"
+          back={{ href: "/collection", label: "Collection" }}
+          info={
+            <>
+              <p>
+                Spare copies (beyond what your decks use and the copy you keep) go in by value and by how much Commander players want them (EDHREC), with a nudge
+                for rising prices. Copies taken out go to Unsorted.
+              </p>
+              <p>Cards on your wishlist, basic lands, tokens, signed and altered cards are never suggested.</p>
+            </>
+          }
+        >
           <button className="btn" onClick={() => setEditingRules(true)} disabled={view.readOnly}>
             Rules
           </button>
@@ -228,7 +237,7 @@ export default function TradeBinderPage() {
           <button className="btn primary" disabled={busy || view.readOnly || counts.accept + counts.decline === 0} onClick={apply}>
             {busy ? "Saving…" : `Apply (${counts.accept} accepted, ${counts.decline} declined)`}
           </button>
-        </div>
+        </PageHead>
         {message && <div className="bar">{message}</div>}
 
         <div className="stat-tiles">
@@ -247,11 +256,6 @@ export default function TradeBinderPage() {
             </div>
           </div>
         </div>
-        <p className="muted small">
-          Spare copies (beyond what your decks use and the copy you keep) go in by value and by how much Commander players want them (EDHREC), with a
-          nudge for rising prices. Copies taken out go to Unsorted. Cards on your wishlist, basic lands, tokens, signed and altered cards are never suggested.
-        </p>
-
         {view.changes.length === 0 && <p className="muted center">The trade binder is up to date: no changes to suggest.</p>}
         <List title="Put in" list={adds} />
         <List title="Take out" list={removes} />
@@ -300,7 +304,7 @@ function RulesDialog({ rules, money, busy, onClose, onSave }: { rules: TradeRule
   const [max, setMax] = useState(String(rules.maxCards));
   const [min, setMin] = useState(String(rules.minValue));
   const maxN = Number.parseInt(max, 10);
-  const minN = Number.parseFloat(min.replace(",", "."));
+  const minN = parseAmount(min);
   const ok = Number.isInteger(maxN) && maxN >= 0 && maxN <= 10000 && Number.isFinite(minN) && minN >= 0;
   return (
     <Dialog title="Trade binder rules" onClose={onClose}>

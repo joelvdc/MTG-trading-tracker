@@ -6,7 +6,7 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: "MTG Trader",
-  description: "Edit your MTG Trader wishlist from a computer.",
+  description: "Your Magic collection, decks, games and trades.",
 };
 
 export const viewport: Viewport = {

@@ -120,6 +120,12 @@ last commit counted, so a push whose last commit didn't touch `web/` skipped the
 - **Top bar** (`components/Nav.tsx`, 2026-11-17): Collection (the wishlist stays a binder inside it), Decks, Games, Trades, then **Explore ▾** (a
   panel of tiles: Browse cards, Commander precons, Recommendations, Collection stats, Cards in several decks, Bracket cards, Trade
   binder) and the account menu on the right (Orders, Settings, Log out).
+- **One look for every page** (2026-12-22): pages start with `components/PageHead.tsx` (back link, title, ⓘ, the page's
+  buttons) and are 1200px wide (`.page`; `.page.narrow` for logging in). Explanations go behind an ⓘ (`Info`, `SectionHead`,
+  a dialog's `info`), not on the page. Numbers and money are written the Danish way through `lib/money.ts` (`num`,
+  `format`), and typed amounts are read with `parseAmount` ("3,75", "3.75", "1.234,50"); CSV files keep their own format.
+  Red and green text uses `--red-text` / `--green-text`, which are readable in every theme. Visible text is in British
+  spelling and says "stacks" for the collection's lines.
 - **Commander precons** (2026-11-17): `/precons` shows every Commander precon as tiles (commander art, colours),
   grouped by set, with search, colour and year filters. MTGJSON's `DeckList.json` has no commanders or colours, so the
   daily `/api/cron/sources` job keeps an index in a private Blob (`lib/preconindex.ts`, `precons/index.json.gz`): only
@@ -131,7 +137,7 @@ last commit counted, so a push whose last commit didn't touch `web/` skipped the
   `/decks/[id]`): `GET /api/precons/view?deck=` builds the deck in memory from the user's sync file copy, never saved
   (`lib/deckanswer.ts`, the same answer as `GET /api/decks/[id]`; precon lines cached a day per server instance), so
   prices and owned marks are the user's own. Buttons: Make it my deck (`from-precon`), Add its cards to my collection
-  (`/orders?precon=<fileName>` opens the Add a precon dialog with the deck picked), Copy decklist. Scores: Wins by
+  (`/orders?precon=<fileName>` opens the Add a preconstructed deck dialog with the deck picked), Copy deck as text. Scores: Wins by
   (the win turn) and Missing, no Bracket. The win turn is worked out in the browser on
   the first visit and kept once per precon for every account (table `precon_win_turns`, `POST /api/precons/winturn`,
   kept only when its list key matches the server's), so later visits show it at once.

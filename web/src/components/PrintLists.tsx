@@ -43,7 +43,7 @@ export function PrintCollectionDialog({
     <Dialog title="Print the collection" onClose={onClose}>
       <div className="stack">
         <p className="small">
-          Prints the {rows.length} piles shown now ({list.copies} cards), all pages, as a list without pictures. Choose “Save as PDF” in the
+          Prints the {rows.length} stacks shown now ({list.copies} cards), all pages, as a list without pictures. Choose “Save as PDF” in the
           print window to keep it as a file.
         </p>
         <label className="check small">

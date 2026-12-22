@@ -1,6 +1,6 @@
 import { currentAccount, errorResponse, json } from "@/lib/auth";
 import type { BrowseCard, BrowseOrder, BrowseResult } from "@/lib/browse";
-import { orderDir, toRow } from "@/lib/browse";
+import { orderDir, toRow, withMax } from "@/lib/browse";
 import { USER_AGENT } from "@/lib/config";
 import { ownedByName, syncDecks } from "@/lib/decks";
 import { currency, rate } from "@/lib/money";
@@ -45,24 +45,29 @@ async function scryPage(q: string, order: BrowseOrder, dir: "asc" | "desc", page
 }
 
 /**
- * ?q=…&order=…&dir=asc|desc&page=…&owned=yes|no: one page of Scryfall's search (one printing per card), with what you own and
+ * ?q=…&max=… (highest price in the account's currency)&order=…&dir=asc|desc&page=…&owned=yes|no: one page of Scryfall's search (one printing per card), with what you own and
  * want, your decks to add to and your currency. The owned filter reads up to 4 Scryfall pages for one answer.
  */
 export async function GET(req: Request) {
   const a = await currentAccount();
   if (!a) return json({ error: "Log in first.", loggedOut: true }, 401);
   const u = new URL(req.url).searchParams;
-  const q = (u.get("q") ?? "").trim();
+  const asked = (u.get("q") ?? "").trim();
+  const m = u.get("max");
+  const max = m && Number.isFinite(Number(m)) && Number(m) >= 0 ? Number(m) : null;
   const order = (ORDERS as string[]).includes(u.get("order") ?? "") ? (u.get("order") as BrowseOrder) : "name";
   // The direction (since 1.132): asc or desc, else the order's usual one.
   const d = u.get("dir");
   const dir = d === "asc" || d === "desc" ? d : orderDir(order);
   const start = Math.max(1, Math.min(200, Math.floor(Number(u.get("page")) || 1)));
   const owned = u.get("owned") === "yes" ? "yes" : u.get("owned") === "no" ? "no" : "";
-  if (!q) return json({ error: "Type a search or pick a filter." }, 400);
-  if (q.length > 600) return json({ error: "That search is too long." }, 400);
+  if (!asked && max === null) return json({ error: "Type a search or pick a filter." }, 400);
+  if (asked.length > 600) return json({ error: "That search is too long." }, 400);
   try {
     const [{ file }, rates] = await Promise.all([loadSync(a), loadRates()]);
+    const cur = currency(prefs(file).currency);
+    const perEuro = rate(cur, rates) ?? 1;
+    const q = withMax(asked, max, perEuro);
     const have = ownedByName(file);
     const wished = new Set(wishlist(file).filter((w) => w.receivedAt == null).map((w) => w.card.name.toLowerCase()));
     const cards: BrowseCard[] = [];
@@ -90,13 +95,12 @@ export async function GET(req: Request) {
       if (!next || !owned || cards.length >= OWNED_ENOUGH || page - start + 1 >= OWNED_PAGES) break;
       page = next;
     }
-    const cur = currency(prefs(file).currency);
     const out: BrowseResult = {
       rows: cards.map(toRow),
       total,
       next,
       currency: cur,
-      perEuro: rate(cur, rates) ?? 1,
+      perEuro,
       readOnly: !canWrite(file),
       decks: syncDecks(file)
         .filter((d) => !d.deck.retired)

@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanFolder } from "@/lib/config";
-import { format, toEur } from "@/lib/money";
+import { amountText, format, num, parseAmount, toEur } from "@/lib/money";
 import { davUrl, parseEntries, parseListing, sameOrigin } from "@/lib/nextcloud";
 import { best, compactGuide, parseEcb, priceOf, type PriceFile } from "@/lib/prices";
 import { pickFoilType, toCardRef } from "@/lib/scryfall";
@@ -100,9 +100,20 @@ describe("prices", () => {
     const xml = `<Cube time='2026-11-04'><Cube currency='USD' rate='1.0812'/><Cube currency='DKK' rate='7.4601'/></Cube>`;
     expect(parseEcb(xml)).toEqual({ date: "2026-11-04", perEuro: { USD: 1.0812, DKK: 7.4601 } });
   });
+  it("read and write numbers the Danish way", () => {
+    expect(num(10000)).toBe("10.000");
+    expect(num(3.14159, 1)).toBe("3,1");
+    expect(parseAmount("3,75")).toBe(3.75);
+    expect(parseAmount("3.75")).toBe(3.75);
+    expect(parseAmount("1.234,50")).toBe(1234.5);
+    expect(parseAmount("1.234")).toBe(1234);
+    expect(parseAmount("0.125")).toBe(0.125);
+    expect(parseAmount("")).toBeNaN();
+    expect(amountText(3.731)).toBe("3,73");
+  });
   it("show money like the app", () => {
-    expect(format(1234.5, "EUR")).toBe("€1,234.50");
-    expect(format(11.2, "DKK")).toBe("11.20 kr.");
+    expect(format(1234.5, "EUR")).toBe("€1.234,50");
+    expect(format(11.2, "DKK")).toBe("11,20 kr.");
     expect(toEur(74.6, "DKK", { date: "", perEuro: { DKK: 7.46 } })).toBeCloseTo(10);
     expect(toEur(3, null, null)).toBe(3);
   });

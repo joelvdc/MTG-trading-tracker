@@ -54,12 +54,15 @@ const cases = JSON.parse(readFileSync(path.join(__dirname, "fixtures", "collsort
 
 const line2 = (m: { from: string; to: string; key: string; copies: number }) => `${m.from}>${m.to}:${m.key}:${m.copies}`;
 
+/** The sample file is the app's own answer, with its amounts written the English way. */
+const appMoney = (eur: number) => `€${eur.toFixed(2)}`;
+
 describe("sorting the collection (CollectionSortPlanner)", () => {
   it("has enough cases", () => expect(cases.length).toBeGreaterThanOrEqual(27));
 
   for (const c of cases)
     it(c.name, () => {
-      const got = planSort(c.input);
+      const got = planSort(c.input, appMoney);
       expect(got.moves.map(line2)).toEqual(c.expected.moves.map(line2));
       expect(got.moves.map((m) => m.reason)).toEqual(c.expected.moves.map((m) => m.reason));
       for (const want of c.expected.moves) {
@@ -85,7 +88,7 @@ describe("sorting the collection (CollectionSortPlanner)", () => {
     expect(inKroner.moves.map(line2)).toEqual(withReason.expected.moves.map(line2));
     for (const m of inKroner.moves) expect(m.reason).not.toContain("€");
     // The same moves and the same reasons, in kroner where the euros were.
-    expect(inKroner.moves.map((m) => m.reason)).toEqual(planSort(withReason.input).moves.map((m) => m.reason.replace(/€([\d.]+)/g, (_, n) => `${(Number(n) * 7.46).toFixed(2)} kr.`)));
+    expect(inKroner.moves.map((m) => m.reason)).toEqual(planSort(withReason.input, appMoney).moves.map((m) => m.reason.replace(/€([\d.]+)/g, (_, n) => `${(Number(n) * 7.46).toFixed(2)} kr.`)));
   });
 });
 

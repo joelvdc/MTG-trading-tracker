@@ -7,7 +7,7 @@ import { CardMenu } from "@/components/CardMenu";
 import { PrimerText } from "@/components/DeckNotes";
 import { Logo } from "@/components/Logo";
 import { duration, ordinal, outReasonLabel, winTypeLabel } from "@/lib/gameshared";
-import { format } from "@/lib/money";
+import { format, num } from "@/lib/money";
 import type { SharedDeck, SharedDeckLine, SharedPile, SharedPrices, SharedView, SharedWant } from "@/lib/shares";
 
 type Answer = { state: "ok"; view: SharedView } | { state: "off" | "gone" | "unknown" } | { state: "error"; error?: string };
@@ -49,7 +49,7 @@ export default function SharedPage() {
           </div>
         </div>
       </header>
-      <main className="page wide">
+      <main className="page">
         {!answer ? (
           <p className="muted center">Loading…</p>
         ) : answer.state === "ok" ? (
@@ -120,7 +120,7 @@ function SharedDeckView({ deck, prices }: { deck: SharedDeck; prices: SharedPric
                 ))}
               </>
             )}
-            {legal.unchecked.length > 0 && <p className="muted small">Couldn&apos;t check {legal.unchecked.length} card(s).</p>}
+            {legal.unchecked.length > 0 && <p className="muted small">Couldn&apos;t check {legal.unchecked.length} card{legal.unchecked.length === 1 ? "" : "s"}.</p>}
           </div>
         )}
       </div>
@@ -432,7 +432,7 @@ function SharedGame({ view }: { view: Extract<SharedView, { kind: "game" }> }) {
                   {s.started && <span className="muted small"> · started</span>}
                 </td>
                 <td>{[s.deckName, s.commander && s.commander !== s.deckName ? s.commander : null].filter(Boolean).join(" · ") || "–"}</td>
-                <td className="muted">{[s.bracket != null ? `Bracket ${s.bracket}` : null, s.power != null ? `power ${s.power.toFixed(1)}` : null].filter(Boolean).join(" · ") || "–"}</td>
+                <td className="muted">{[s.bracket != null ? `Bracket ${s.bracket}` : null, s.power != null ? `power ${num(s.power, 1)}` : null].filter(Boolean).join(" · ") || "–"}</td>
                 <td className="muted">{[s.outRound != null ? `turn ${s.outRound}` : null, outReasonLabel(s.outReason)].filter(Boolean).join(", ") || "–"}</td>
               </tr>
             ))}

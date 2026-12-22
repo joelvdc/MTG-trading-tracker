@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
+import { Info } from "./PageHead";
 
 /**
  * A centered modal that closes with Esc or a click on the dark background. With [full], it takes (nearly) the whole
@@ -9,12 +10,15 @@ import { useEffect, useRef } from "react";
  */
 export function Dialog({
   title,
+  info,
   onClose,
   children,
   full = false,
   wide = false,
 }: {
   title: string;
+  /** An explanation behind an ⓘ next to the title. */
+  info?: ReactNode;
   onClose: () => void;
   children: React.ReactNode;
   full?: boolean;
@@ -54,7 +58,14 @@ export function Dialog({
         ref={box}
         tabIndex={-1}
       >
-        <h2>{title}</h2>
+        {info ? (
+          <div className="head-row">
+            <h2>{title}</h2>
+            <Info>{info}</Info>
+          </div>
+        ) : (
+          <h2>{title}</h2>
+        )}
         {children}
       </div>
     </div>

@@ -88,9 +88,9 @@ describe("the weekly email", () => {
 
   it("writes the email in the owner's currency with a stop link", () => {
     const m = weeklyMail(weeklyReport(input()), "joel", "https://mtgtrader.vercel.app", "https://mtgtrader.vercel.app/api/email/stop?t=x", NOW);
-    expect(m.subject).toBe("MTG Trader weekly: collection €6.00 (+€2.00)");
-    expect(m.text).toContain("Sol Ring (C21): €2.00 → €3.00, +€1.00 (+50.0%) · you own 2");
-    expect(m.text).toContain("Rhystic Study (PCY): €30.00, your alert €32.00");
+    expect(m.subject).toBe("MTG Trader weekly: collection €6,00 (+€2,00)");
+    expect(m.text).toContain("Sol Ring (C21): €2,00 → €3,00, +€1,00 (+50,0%) · you own 2");
+    expect(m.text).toContain("Rhystic Study (PCY): €30,00, your alert €32,00");
     expect(m.text).toContain("Prices: Cardmarket trend, in EUR.");
     expect(m.html).toContain('href="https://mtgtrader.vercel.app/api/email/stop?t=x"');
     expect(m.html).not.toContain("<script");

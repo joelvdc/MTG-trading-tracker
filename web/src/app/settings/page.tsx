@@ -1,5 +1,6 @@
 "use client";
 
+import { PageHead } from "@/components/PageHead";
 import { useCallback, useEffect, useState } from "react";
 import { AccountPanel } from "@/components/AccountPanel";
 import { AppSettingsPanel, BackupsPanel } from "@/components/AppSettingsPanel";
@@ -43,8 +44,9 @@ export default function SettingsPage() {
   return (
     <>
       <TopBar page="settings" folder={session.folder} />
-      <main className="page narrow">
-        <div className="stack">
+      <main className="page">
+        <PageHead title="Settings" />
+        <div className="settings-grid">
           <ThemePanel />
           <AppSettingsPanel />
           <RecSettingsPanel />

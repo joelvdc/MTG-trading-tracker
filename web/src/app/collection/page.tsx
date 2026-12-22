@@ -1,5 +1,6 @@
 "use client";
 
+import { PageHead } from "@/components/PageHead";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState, type MouseEvent } from "react";
 import { api, peek, remember } from "@/components/api";
@@ -41,7 +42,7 @@ import {
   type Filter,
   type SortLevel,
 } from "@/lib/colquery";
-import { format } from "@/lib/money";
+import { format, num } from "@/lib/money";
 import { answerSet, isQueryError, looksLikeQuery, matchState, parseQuery, usesCardText, type LookupAnswers } from "@/lib/cardquery";
 import { collQueryCard, keepCardTexts, MAX_NAMES, readCardTexts, type CardText } from "@/lib/colsearch";
 
@@ -357,7 +358,7 @@ export default function CollectionPage() {
       while (left.length > 0 && !stop) {
         if (left.length < ids.length || ids.length > 400)
           setTextProgress(
-            `Still getting card text (${(total - left.length).toLocaleString("en")} of ${total.toLocaleString("en")}). The list may be incomplete.`,
+            `Still getting card text (${num(total - left.length)} of ${num(total)}). The list may be incomplete.`,
           );
         const r = await api<{ cards?: Record<string, CardText>; loggedOut?: boolean }>("/api/cards/text", { ids: left });
         if (r.status === 401 || r.data.loggedOut) return goLogin();
@@ -474,7 +475,7 @@ export default function CollectionPage() {
     return (
       <>
         <TopBar page="collection" folder={folder} />
-        <main className="page wide">
+        <main className="page">
           {loadError ? (
             <div className="stack">
               <div className="bar error">{loadError}</div>
@@ -545,7 +546,7 @@ export default function CollectionPage() {
   return (
     <>
       <TopBar page="collection" folder={folder} />
-      <main className={picked.length > 0 ? "page wide with-bulk" : "page wide"}>
+      <main className={picked.length > 0 ? "page with-bulk" : "page"}>
         {view.readOnly && (
           <div className="bar warn">
             Read only: the app on a phone is newer than this website (sync format {view.format}). Changes are switched off.
@@ -569,6 +570,7 @@ export default function CollectionPage() {
         )}
         {lookup && <div className="bar">{lookup}</div>}
 
+        <PageHead title="Collection" />
         <div className="binder-bar" role="tablist" aria-label="Collection">
           {[
             { key: "", name: "All", n: [...counts.values()].reduce((a, b) => a + b, 0), star: false },
@@ -684,7 +686,7 @@ export default function CollectionPage() {
         ) : (
           <>
         <p className="summary">
-          {copies} cards · {money(value)} ({view.priceTypeLabel}, {view.sourceLabel})
+          {num(copies)} {copies === 1 ? "card" : "cards"} · {money(value)} ({view.priceTypeLabel}, {view.sourceLabel})
         </p>
         <p className="muted small">{view.pricesNote}</p>
 
@@ -734,7 +736,7 @@ export default function CollectionPage() {
                 <button
                   className={grouped ? "on" : undefined}
                   aria-pressed={grouped}
-                  title="One line per card name, whatever its set, finish, condition or binder; click a line to see its piles"
+                  title="One line per card name, whatever its set, finish, condition or binder; click a line to see its stacks"
                   onClick={() => changeGrouped(!grouped)}
                 >
                   Group printings{grouped ? " ✓" : ""}
@@ -755,7 +757,7 @@ export default function CollectionPage() {
                 Sort the collection
               </Link>
               <Link className="menu-link" href="/find" onClick={closeMenu}>
-                Find cards
+                Find cards…
               </Link>
               <button
                 disabled={locked}
@@ -764,7 +766,7 @@ export default function CollectionPage() {
                   setImporting(true);
                 }}
               >
-                Import CSV file…
+                Import CSV…
               </button>
               <button
                 disabled={locked}
@@ -773,7 +775,7 @@ export default function CollectionPage() {
                   setPrecon(true);
                 }}
               >
-                Import preconstructed deck…
+                Add a preconstructed deck…
               </button>
               <button
                 onClick={(e) => {
@@ -814,18 +816,14 @@ export default function CollectionPage() {
           </p>
         )}
         <p className="muted small showing">
-          Showing {groups ? `${groups.length} card names (` : ""}
-          {nFilter > 0 || search.trim() ? `${rows.length} of ${inBinder.length}` : rows.length} piles{groups ? ")" : ""}{" "}
-          {pick === "" ? "in the whole collection" : pick === "~" ? "not in a binder" : `in “${binderLabel}”`}, sorted by {sortText(sorts)}.
-        </p>
-        {nFilter > 0 && (
-          <p className="small">
-            Filtered: {rows.length} of {inBinder.length} piles.{" "}
+          {groups ? `${num(groups.length)} card names · ` : ""}
+          {nFilter > 0 || search.trim() ? `${num(rows.length)} of ${num(inBinder.length)}` : num(rows.length)} {inBinder.length === 1 ? "stack" : "stacks"}
+          {nFilter > 0 && (
             <button className="link" onClick={() => changeFilter(EMPTY_FILTER)}>
               Clear the filter
             </button>
-          </p>
-        )}
+          )}
+        </p>
 
         {picked.length > 0 && (
           <div className="bulk-bar" role="region" aria-label="Selected cards">
@@ -886,7 +884,7 @@ export default function CollectionPage() {
             </button>
             {confirmDelete ? (
               <>
-                <span>Delete {picked.length} piles?</span>
+                <span>Delete {picked.length} {picked.length === 1 ? "stack" : "stacks"}?</span>
                 <button
                   className="btn danger"
                   disabled={locked}

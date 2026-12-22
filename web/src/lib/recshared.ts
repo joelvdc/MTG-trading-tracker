@@ -1,4 +1,5 @@
 // Recommendation types shared by the server (recommend.ts) and the deck page.
+import { num } from "./money";
 import { primaryType } from "./deckshared";
 import type { CardRef } from "./syncfile";
 
@@ -97,7 +98,7 @@ export const recFacts = (c: RecCard): string => {
   const pct = inclusionPct(c);
   if (pct !== null) out.push(`in ${pct}% of decks`);
   if (c.synergy !== null) out.push(`synergy ${c.synergy >= 0 ? "+" : ""}${Math.round(c.synergy * 100)}%`);
-  if (c.score !== null) out.push(`score ${c.score.toFixed(2)}`);
+  if (c.score !== null) out.push(`score ${num(c.score, 2)}`);
   return out.join(" · ");
 };
 

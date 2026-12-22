@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import { PageHead } from "@/components/PageHead";
 import { useEffect, useState } from "react";
 import { api } from "@/components/api";
 import { TopBar } from "@/components/Nav";
@@ -75,11 +75,8 @@ export default function AllRuleZeroCardsPage() {
   return (
     <>
       <TopBar page="decks" folder={folder} />
-      <main className="page wide">
-        <Link href="/decks" className="small">
-          ← Decks
-        </Link>
-        <h1 className="section-head">Bracket cards</h1>
+      <main className="page">
+        <PageHead title="Bracket cards" back={{ href: "/decks", label: "Decks" }} />
         {error && <div className="bar error">{error}</div>}
         {!cards && !error && <p className="muted center">Loading…</p>}
         {cards && (

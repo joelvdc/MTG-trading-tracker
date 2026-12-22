@@ -27,8 +27,8 @@ const COLORS: [string, string][] = [
   ["B", "Black"],
   ["R", "Red"],
   ["G", "Green"],
-  ["C", "Colorless"],
-  ["M", "Multicolor"],
+  ["C", "Colourless"],
+  ["M", "Multicolour"],
 ];
 
 function toggle<T>(list: T[], v: T): T[] {
@@ -98,7 +98,7 @@ export function FilterDialog({
   return (
     <Dialog title="Filter" onClose={onClose} wide>
       <div className="form-grid">
-        <span className="form-label">Colors</span>
+        <span className="form-label">Colours</span>
         <div className="form-control colours-line">
           <div className="colour-picks">
             {COLORS.map(([code, name]) => (
@@ -115,7 +115,7 @@ export function FilterDialog({
               </label>
             ))}
           </div>
-          <select aria-label="How colors match" className="colour-match" value={f.colorMatch} onChange={(e) => setF({ ...f, colorMatch: e.target.value as ColorMatch })}>
+          <select aria-label="How colours match" className="colour-match" value={f.colorMatch} onChange={(e) => setF({ ...f, colorMatch: e.target.value as ColorMatch })}>
             {(Object.keys(COLOR_MATCH_LABELS) as ColorMatch[]).map((k) => (
               <option key={k} value={k}>
                 {COLOR_MATCH_LABELS[k]}

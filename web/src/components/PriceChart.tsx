@@ -1,5 +1,6 @@
 "use client";
 
+import { num } from "@/lib/money";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { PricePoint } from "@/lib/pricehistory";
 
@@ -65,7 +66,7 @@ export function PriceChart({ points, money }: { points: PricePoint[]; money: (eu
           {!h && (
             <span className={change > 0 ? "up small" : change < 0 ? "down small" : "muted small"}>
               {change > 0 ? "▲" : change < 0 ? "▼" : ""} {money(Math.abs(change))}
-              {first.eur > 0 ? ` (${((change / first.eur) * 100).toFixed(1)}%)` : ""} since {dayLabel(first.day)}
+              {first.eur > 0 ? ` (${num((change / first.eur) * 100, 1)}%)` : ""} since {dayLabel(first.day)}
             </span>
           )}
           {!h && (

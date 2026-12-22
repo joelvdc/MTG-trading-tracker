@@ -1,5 +1,6 @@
 "use client";
 
+import { PageHead } from "@/components/PageHead";
 import { useCallback, useEffect, useState } from "react";
 import { api, peek, remember } from "@/components/api";
 import { Dialog } from "@/components/Dialog";
@@ -7,7 +8,7 @@ import { TopBar } from "@/components/Nav";
 import { OrderImportDialog } from "@/components/OrderImportDialog";
 import { PreconDialog } from "@/components/PreconDialog";
 import { PurchasePricesDialog } from "@/components/PurchasePricesDialog";
-import { format, type Currency } from "@/lib/money";
+import { format, type Currency, num } from "@/lib/money";
 import { niceDate, type OrderEdit, type OrderRow, type OrdersView } from "@/lib/orders";
 
 /** The order history (the app's Orders screen): what was bought, what it cost and what it's worth now. */
@@ -125,7 +126,7 @@ export default function OrdersPage() {
       <span className={d >= 0 ? "verdict up" : "verdict down"}>
         {d >= 0 ? "+" : "−"}
         {money(Math.abs(d))} ({d >= 0 ? "+" : "−"}
-        {Math.abs(pct).toFixed(0)}%)
+        {num(Math.abs(pct))}%)
       </span>
     );
   };
@@ -134,21 +135,25 @@ export default function OrdersPage() {
     <>
       <TopBar page="orders" folder={folder} />
       <main className="page">
-        <div className="inline">
-          <p className="muted small grow">
-            Orders from CardTrader and Cardmarket, and preconstructed decks: what they cost, and what their cards are worth now (
-            {view.priceTypeLabel}). Cards without a price today are left out of both sides.
-          </p>
+        <PageHead
+          title="Orders"
+          info={
+            <p>
+              What your orders and preconstructed decks cost, and what their cards are worth now ({view.priceTypeLabel}). Cards without a price today are left
+              out of both sides.
+            </p>
+          }
+        >
+          <button className="btn" disabled={view.readOnly || busy} onClick={() => setPricing(true)}>
+            Purchase prices from orders…
+          </button>
+          <button className="btn" disabled={view.readOnly || busy} onClick={() => setPrecon(true)}>
+            Add a preconstructed deck…
+          </button>
           <button className="btn primary" disabled={view.readOnly || busy} onClick={() => setImporting(true)}>
             Import an order…
           </button>
-          <button className="btn" disabled={view.readOnly || busy} onClick={() => setPrecon(true)}>
-            Add a precon…
-          </button>
-          <button className="btn" disabled={view.readOnly || busy} onClick={() => setPricing(true)} title="Purchase prices for cards you already have">
-            Prices from orders…
-          </button>
-        </div>
+        </PageHead>
         {view.readOnly && <div className="bar warn">Read only: the app on a phone is newer than this website.</div>}
         {notice && (
           <div className="bar ok" role="status">
@@ -160,7 +165,7 @@ export default function OrdersPage() {
         )}
         {error && <div className="bar error">{error}</div>}
         {view.orders.length === 0 ? (
-          <p className="muted center">No orders yet. Import one, or add a precon.</p>
+          <p className="muted center">No orders yet.</p>
         ) : (
           <section className="card stack">
             <div className="inline">

@@ -1,5 +1,6 @@
 "use client";
 
+import { PageHead } from "@/components/PageHead";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { api, peek } from "@/components/api";
@@ -7,7 +8,7 @@ import { TopBar } from "@/components/Nav";
 import { ValueChart } from "@/components/ValueChart";
 import type { CollectionView } from "@/lib/collview";
 import { computeStats, deckCardNames, displayName, sourceTotals, type StatCard, type StatEntry } from "@/lib/colquery";
-import { format } from "@/lib/money";
+import { format, num } from "@/lib/money";
 
 type Measure = "copies" | "value";
 
@@ -55,7 +56,7 @@ export default function StatsPage() {
     return (
       <>
         <TopBar page="stats" folder={folder} />
-        <main className="page wide">{error ? <div className="bar error">{error}</div> : <p className="muted center">Loading…</p>}</main>
+        <main className="page">{error ? <div className="bar error">{error}</div> : <p className="muted center">Loading…</p>}</main>
       </>
     );
   }
@@ -148,7 +149,6 @@ export default function StatsPage() {
             {allSets ? "Show fewer" : `Show all sets (${sets.length})`}
           </button>
         )}
-        <p className="muted small">The change is each card&apos;s trend price against its 30-day average, for all its copies. Click a set to see its cards.</p>
       </section>
     );
   }
@@ -185,11 +185,8 @@ export default function StatsPage() {
   return (
     <>
       <TopBar page="stats" folder={folder} />
-      <main className="page wide">
-        <div className="controls">
-          <Link className="btn" href="/collection">
-            ← Collection
-          </Link>
+      <main className="page">
+        <PageHead title="Collection stats" back={{ href: "/collection", label: "Collection" }}>
           <select aria-label="Binder" value={pick} onChange={(e) => setBinder(e.target.value)}>
             <option value="">Whole collection</option>
             <option value="~">Unsorted</option>
@@ -207,7 +204,7 @@ export default function StatsPage() {
               Value
             </button>
           </div>
-        </div>
+        </PageHead>
 
         <div className="stat-tiles">
           <div className="stat-tile">
@@ -230,7 +227,7 @@ export default function StatsPage() {
               </div>
               <div className={gain >= 0 ? "up small" : "down small"}>
                 {gain >= 0 ? "▲" : "▼"} {money(Math.abs(gain))}
-                {s.paid > 0 ? ` (${((gain / s.paid) * 100).toFixed(1)}%)` : ""}
+                {s.paid > 0 ? ` (${num((gain / s.paid) * 100, 1)}%)` : ""}
               </div>
             </div>
           )}
@@ -245,7 +242,6 @@ export default function StatsPage() {
         <div className="stat-grid">
           <section className="stat-block">
             <h2>Value by price source</h2>
-            <p className="muted small">Cardmarket is Europe&apos;s market; TCGplayer and Card Kingdom are American. Card Kingdom&apos;s follow each copy&apos;s condition.</p>
             <ul className="bars sources">
               {sources.map((t) => {
                 const missing = t.source !== "cardmarket" && t.covered === 0;
@@ -278,8 +274,8 @@ export default function StatsPage() {
               })}
             </ul>
           </section>
-          <Bars title="Colors" entries={s.colors} />
-          <Bars title="Color identity" entries={s.identities} sortBy />
+          <Bars title="Colours" entries={s.colors} />
+          <Bars title="Colour identity" entries={s.identities} sortBy />
           <Bars title="Rarity" entries={s.rarities} />
           <Bars title="Card types" entries={s.types} />
           <Bars title="Mana curve" entries={s.curve} />

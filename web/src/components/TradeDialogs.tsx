@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { CONDITIONS, FINISH_LABELS, finishesOf, LANGUAGES } from "@/lib/cards";
 import type { CollRow, CollectionView } from "@/lib/collview";
 import { displayName, finishName } from "@/lib/colquery";
-import { CURRENCIES, format } from "@/lib/money";
+import { CURRENCIES, format, amountText, num as formatNum, parseAmount } from "@/lib/money";
 import type { Finish } from "@/lib/pricing";
 import type { Side, TradeEdit } from "@/lib/tradeedit";
 import type { TradeCard, TradeLine, TradesView } from "@/lib/tradeview";
@@ -20,14 +20,13 @@ const VERDICTS: Record<TradeCard["verdict"], string> = {
 };
 
 export function verdictText(t: TradeCard): string {
-  return VERDICTS[t.verdict] + (t.verdict !== "EMPTY" && t.verdict !== "FAIR" ? ` (${Math.abs(t.pct).toFixed(1)}%)` : "");
+  return VERDICTS[t.verdict] + (t.verdict !== "EMPTY" && t.verdict !== "FAIR" ? ` (${formatNum(Math.abs(t.pct), 1)}%)` : "");
 }
 
 export function verdictClass(t: TradeCard): string {
   return t.verdict === "FAIR" ? "verdict fair" : t.verdict === "FAVORS_YOU" ? "verdict up" : t.verdict === "FAVORS_THEM" ? "verdict down" : "verdict";
 }
 
-const num = (s: string) => Number(s.trim().replace(",", "."));
 
 /**
  * A trade being made or changed (the app's trade screen): partner, notes, both sides' cards with copies, finish,
@@ -109,12 +108,12 @@ export function TradeDialog({
 
 function LineEditor({ uid, line: l, view, locked, onEdit }: { uid: string; line: TradeLine; view: TradesView; locked: boolean; onEdit: (e: TradeEdit) => Promise<unknown> }) {
   const [qty, setQty] = useState(String(l.quantity));
-  const [price, setPrice] = useState(l.customTyped != null ? String(l.customTyped) : l.customEur != null ? (l.customEur * (view.currency === "EUR" ? 1 : view.perEuro)).toFixed(2) : "");
+  const [price, setPrice] = useState(l.customTyped != null ? amountText(l.customTyped) : l.customEur != null ? amountText(l.customEur * (view.currency === "EUR" ? 1 : view.perEuro)) : "");
   const [cur, setCur] = useState<string>(l.customCurrency ?? (l.customEur != null ? "EUR" : view.currency));
   const money = (eur: number) => format(eur * view.perEuro, view.currency);
   const send = (e: Omit<Extract<TradeEdit, { type: "updateLine" }>, "type" | "uid" | "line">) => onEdit({ type: "updateLine", uid, line: l.key, ...e });
   const saveQty = () => {
-    const q = num(qty);
+    const q = parseAmount(qty);
     if (Number.isInteger(q) && q >= 1 && q <= 9999 && q !== l.quantity) send({ quantity: q });
     else setQty(String(l.quantity));
   };
@@ -124,7 +123,7 @@ function LineEditor({ uid, line: l, view, locked, onEdit }: { uid: string; line:
       if (l.customEur != null) send({ custom: null });
       return;
     }
-    const v = num(t);
+    const v = parseAmount(t);
     if (Number.isFinite(v) && v >= 0) send({ custom: { amount: v, currency: cur } });
   };
   return (
@@ -212,7 +211,7 @@ export function AddTradeCardDialog({
   const [finish, setFinish] = useState<Finish>("NONFOIL");
   const [condition, setCondition] = useState("NM");
   const [language, setLanguage] = useState("EN");
-  const q = num(qty);
+  const q = parseAmount(qty);
   const qOk = Number.isInteger(q) && q >= 1 && q <= 9999;
 
   function choose(p: { card: Printing["card"]; finish: Finish; condition: string; language: string; have?: number }) {
@@ -237,7 +236,7 @@ export function AddTradeCardDialog({
               <div className="muted">
                 {picked.card.setName} · {picked.card.setCode.toUpperCase()} #{picked.card.collectorNumber}
               </div>
-              {picked.have != null && <div className="muted small">You have {picked.have} in this pile.</div>}
+              {picked.have != null && <div className="muted small">You have {picked.have} in this stack.</div>}
             </div>
           </div>
           <div className="form-grid">
@@ -339,7 +338,7 @@ function MyPiles({ view, onPick }: { view: TradesView; onPick: (r: CollRow) => v
       <input type="search" autoFocus aria-label="Search your collection" placeholder="Search your collection (name or set)" value={text} onChange={(e) => setText(e.target.value)} />
       {error && <div className="bar error">{error}</div>}
       {!rows && !error && <p className="muted small">Loading your collection…</p>}
-      {rows && text.trim().length >= 2 && shown.length === 0 && <p className="muted small">No piles match. Try &ldquo;Any card&rdquo;.</p>}
+      {rows && text.trim().length >= 2 && shown.length === 0 && <p className="muted small">No stacks match. Try &ldquo;Any card&rdquo;.</p>}
       <ul className="plain-list pick-list">
         {shown.map((r) => (
           <li key={r.uid}>

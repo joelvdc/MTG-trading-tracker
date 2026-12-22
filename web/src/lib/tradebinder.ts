@@ -2,6 +2,7 @@
 // and by how much Commander players want them, with a nudge for rising prices. The website shows the suggestions,
 // applies the accepted ones and remembers the declined ones. Its rules and the declined suggestions are synced
 // settings (since app 1.80): tradeMax, tradeKeepOne, tradeMinValue, tradeKeepBestDecks, tradeKeepBestAll, tradeSkips.
+import { num } from "./money";
 import { applyCollectionEdit } from "./collection";
 import { activeDecksOf, decksOf, type CollRow } from "./collview";
 import { liveLevels, sortSettingsOf } from "./collsort";
@@ -106,7 +107,7 @@ export const score = (price: number, rank: number | null, trendPct: number | nul
 export function why(price: number | null, rank: number | null, trendPct: number | null, money: (eur: number) => string): string {
   return [
     price != null ? money(price) : null,
-    rank != null && rank <= 8000 ? `top ${[100, 500, 1000, 2000, 5000, 8000].find((t) => rank <= t)!.toLocaleString("en-US")} on EDHREC` : null,
+    rank != null && rank <= 8000 ? `top ${num([100, 500, 1000, 2000, 5000, 8000].find((t) => rank <= t)!)} on EDHREC` : null,
     trendPct != null && trendPct >= 5 ? `▲ ${Math.round(trendPct)}%` : null,
   ]
     .filter(Boolean)

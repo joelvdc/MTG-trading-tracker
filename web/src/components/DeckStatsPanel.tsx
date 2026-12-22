@@ -1,5 +1,6 @@
 "use client";
 
+import { num } from "@/lib/money";
 import { Fragment, useEffect, useMemo, useState } from "react";
 import { costs, curve, sources, type StatsCard } from "@/lib/deckstats";
 import { calculate, type ManaOdds } from "@/lib/manaodds";
@@ -92,7 +93,7 @@ export function DeckStatsPanel({
               ))}
             </div>
             <p className="muted small">
-              {mc.spells} spells · average mana value {mc.average.toFixed(2)}
+              {mc.spells} spells · average mana value {num(mc.average, 2)}
             </p>
           </>
         )}
@@ -228,7 +229,7 @@ export function DeckStatsPanel({
                 </table>
               </div>
               <p className="muted small">
-                % of games, from {odds.games.toLocaleString("en-GB")} shuffles of this deck (playing alone, a best case), the same model as the app.{" "}
+                % of games, from {num(odds.games)} shuffles of this deck (playing alone, a best case), the same model as the app.{" "}
                 <button className="link" onClick={() => setAbout((a) => !a)}>
                   {about ? "Less" : "How?"}
                 </button>
@@ -252,7 +253,7 @@ export function DeckStatsPanel({
               )}
             </>
           )}
-          {waiting > 0 && <p className="muted small">{waiting} card(s) are still waiting for their details from Scryfall, so they count as plain spells for now.</p>}
+          {waiting > 0 && <p className="muted small">{waiting === 1 ? "1 card is" : `${waiting} cards are`} still waiting for details from Scryfall and {waiting === 1 ? "counts" : "count"} as plain spells for now.</p>}
         </Fold>
       )}
 
@@ -287,9 +288,9 @@ function WinningBlock({ win, missing }: { win: WinState; missing: number }) {
             </div>
             <p className="muted small">
               {win.estimate
-                ? `First estimate from the first ${win.estimate.odds.games.toLocaleString("en-GB")} games; playing the rest: ` +
-                  `${win.started.toLocaleString("en-GB")} of ${win.games.toLocaleString("en-GB")}…`
-                : `Playing the deck: ${win.started.toLocaleString("en-GB")} of ${win.games.toLocaleString("en-GB")} games… (in this browser; kept here afterwards)`}
+                ? `First estimate from the first ${num(win.estimate.odds.games)} games; playing the rest: ` +
+                  `${num(win.started)} of ${num(win.games)}…`
+                : `Playing the deck: ${num(win.started)} of ${num(win.games)} games… (in this browser; kept here afterwards)`}
             </p>
           </div>
           {win.estimate && <WinningTable w={win.estimate} about={about} setAbout={setAbout} />}
@@ -303,7 +304,7 @@ function WinningBlock({ win, missing }: { win: WinState; missing: number }) {
       ) : (
         <WinningTable w={win.win} about={about} setAbout={setAbout} />
       )}
-      {missing > 0 && win.status === "done" && <p className="muted small">{missing} card(s) are still waiting for their details from Scryfall, so they don&apos;t count yet.</p>}
+      {missing > 0 && win.status === "done" && <p className="muted small">{missing === 1 ? "1 card is" : `${missing} cards are`} still waiting for details from Scryfall and {missing === 1 ? "doesn't" : "don't"} count yet.</p>}
     </Fold>
   );
 }
@@ -360,7 +361,7 @@ function WinningTable({ w, about, setAbout }: { w: WinResult; about: boolean; se
       {winDamageNote(w) && <p className="muted small">{winDamageNote(w)}</p>}
       {w.fourInTen === null && <p className="muted small">{WIN_SLOW_NOTE}</p>}
       <p className="muted small">
-        % of games won by each turn, from {w.odds.games.toLocaleString("en-GB")} shuffles of this deck (playing alone against three players at 40 life, a best case),
+        % of games won by each turn, from {num(w.odds.games)} shuffles of this deck (playing alone against three players at 40 life, a best case),
         worked out by the app&apos;s own code.{" "}
         <button className="link" onClick={() => setAbout((a) => !a)}>
           {about ? "Less" : "How?"}

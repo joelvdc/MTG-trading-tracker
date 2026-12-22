@@ -1,5 +1,6 @@
 "use client";
 
+import { SectionHead } from "./PageHead";
 import { useEffect, useRef, useState } from "react";
 import { api, peek, remember } from "@/components/api";
 import { CURRENCY_CHOICES, PRICE_SOURCES, PRICE_TYPE_CHOICES, RECEIVED_CLEAR, type AppSettings } from "@/lib/appsettings";
@@ -85,8 +86,7 @@ export function AppSettingsPanel() {
 
   return (
     <section className="card stack">
-      <h2 className="section-head">App settings</h2>
-      <p className="muted small">The app&apos;s settings that every phone shares. Changes here reach the phones at their next sync.</p>
+      <SectionHead title="App settings" info={<p>Every phone shares these settings; a change here reaches the phones at their next sync.</p>} />
       {readOnly && <div className="bar warn">Read only: the app on a phone is newer than this website.</div>}
       <h3 className="mini-head">Prices</h3>
       <div className="form-grid">
@@ -129,7 +129,6 @@ export function AppSettingsPanel() {
           <input type="text" maxLength={100} disabled={readOnly} value={s.ownArchidektUser} placeholder="Whose decks are your own" onChange={(e) => set("ownArchidektUser", e.target.value)} />
         </label>
       </div>
-      <p className="muted small">The username decides which Archidekt decks are listed as your own.</p>
       {message && <div className={message.ok ? "bar ok" : "bar error"}>{message.text}</div>}
       <div className="inline">
         <button className="btn primary" disabled={busy || readOnly || !dirty} onClick={save}>
@@ -162,11 +161,12 @@ export function BackupsPanel() {
   }, []);
   return (
     <section className="card stack">
-      <h2 className="section-head">Website backups</h2>
-      <p className="muted small">
-        Before its first change of a day, the website keeps a copy of the sync file (the last 3 days). To go back to one, download
-        it and restore it in the app: Settings → Backups → Restore from a file…
-      </p>
+      <SectionHead title="Website backups" info={
+          <p>
+            Before its first change of a day, the website keeps a copy of the sync file (the last 3 days). To go back to one, download it and restore it in the
+            app: Settings → Backups → Restore from a file…
+          </p>
+        } />
       {error && <div className="bar error">{error}</div>}
       {!error && (
         <div className="controls">

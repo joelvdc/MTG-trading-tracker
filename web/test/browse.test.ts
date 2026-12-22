@@ -1,7 +1,20 @@
 import { describe, expect, it } from "vitest";
-import { browseQuery, fromRow, imageOf, nameFirst, NO_FILTERS, orderDir, sortedBy, toRow, type BrowseCard } from "../src/lib/browse";
+import { browseMax, browseQuery, fromRow, imageOf, nameFirst, NO_FILTERS, orderDir, sortedBy, toRow, withMax, type BrowseCard } from "../src/lib/browse";
 
 const q = (change: Partial<typeof NO_FILTERS>) => browseQuery({ ...NO_FILTERS, ...change });
+
+describe("the highest price", () => {
+  it("is typed in the account's currency and asked for in euros", () => {
+    const max = (maxPrice: string) => browseMax({ ...NO_FILTERS, maxPrice });
+    expect(max("2,5")).toBe(2.5);
+    expect(max("1.234")).toBe(1234);
+    expect(max("")).toBeNull();
+    expect(max("lots")).toBeNull();
+    expect(withMax("r:mythic", 2.5, 1)).toBe("r:mythic eur<=2.5");
+    expect(withMax("", 74.6, 7.46)).toBe("eur<=10");
+    expect(withMax("r:mythic", null, 7.46)).toBe("r:mythic");
+  });
+});
 
 describe("browseQuery", () => {
   it("is empty without a search or filter", () => {
@@ -24,11 +37,10 @@ describe("browseQuery", () => {
     expect(q({ type: "legendary creature" })).toBe("t:legendary t:creature");
     expect(q({ mv: "3" })).toBe("mv=3");
     expect(q({ mv: "7" })).toBe("mv>=7");
-    expect(q({ rarity: "mythic", set: "MH3", format: "commander", maxEur: "2,5" })).toBe("r:mythic s:mh3 f:commander eur<=2.5");
-    expect(q({ maxEur: "3" })).toBe("eur<=3");
+    expect(q({ rarity: "mythic", set: "MH3", format: "commander" })).toBe("r:mythic s:mh3 f:commander");
   });
   it("leaves out filters it can't read", () => {
-    expect(q({ type: "goblin", mv: "9", rarity: "x", set: "a b", format: "chess", maxEur: "lots" })).toBe("");
+    expect(q({ type: "goblin", mv: "9", rarity: "x", set: "a b", format: "chess" })).toBe("");
   });
   it("sorts newest first and everything else from the bottom", () => {
     expect(orderDir("released")).toBe("desc");

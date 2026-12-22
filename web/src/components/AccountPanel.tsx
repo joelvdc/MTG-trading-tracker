@@ -1,5 +1,6 @@
 "use client";
 
+import { SectionHead } from "./PageHead";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { api, peek, remember } from "./api";
 
@@ -140,10 +141,10 @@ export function AccountPanel({ onLogout }: { onLogout: () => void }) {
 
       {info.admin && (
         <section className="card stack">
-          <h2 className="section-head">Accounts (owner)</h2>
-          <p className="small">
-            Each invite code works once. A password reset gives a one-time password (shown once) and turns off two-step login for that account.
-          </p>
+          <SectionHead
+            title="Accounts (owner)"
+            info={<p>Each invite code works once. A password reset gives a one-time password (shown once) and turns off two-step login for that account.</p>}
+          />
           <ul className="plain-list cat-list">
             {info.accounts?.map((a) => (
               <li key={a.id} className="inline">
@@ -264,11 +265,7 @@ function NextcloudBackupCard({
 
   return (
     <section className="card stack">
-      <h2 className="section-head">Nextcloud backup</h2>
-      <p className="muted small">
-        Nextcloud only keeps backups: every night the website copies your data there (the last 10 days). Your phones and this website sync with your
-        account, not with Nextcloud.
-      </p>
+      <SectionHead title="Nextcloud backup" info={<p>Every night the website copies your data there (the last 10 days). Your phones and this website sync with your account, not with Nextcloud.</p>} />
       {backup ? (
         <p className="small">
           On: every night a copy goes to <strong>{backup.folder}/web-backups</strong> on {backup.server}.

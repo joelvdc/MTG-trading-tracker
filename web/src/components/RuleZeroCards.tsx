@@ -1,5 +1,6 @@
 "use client";
 
+import { num } from "@/lib/money";
 import { useEffect, useId, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { bracketName, bracketReasons, comboData, tagName, type Deck, type SaltCard } from "@/lib/deckshared";
@@ -120,7 +121,7 @@ function wrapLines(s: string, pt: number, width: number, maxLines: number): stri
 }
 
 /** "1.6": a card's salt, as the app shows it. */
-const saltText = (v: number) => (Math.round(v * 10) / 10).toFixed(1);
+const saltText = (v: number) => num(v, 1);
 
 /** The card's drawing, top to bottom, as SVG in mm (BracketPrint in CardSheets.kt). */
 class CardDrawing {
@@ -255,7 +256,7 @@ class CardDrawing {
     const base = CARD_H - 1.8;
     [...CREDIT].reverse().forEach((line, i) => this.text(line, PAD, base - i * CREDIT_LH, 4.8, GREY, 400, "start", INNER * 0.6));
     const { deck } = this.card;
-    const date = deck.scoredAt ? new Date(deck.scoredAt).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }) : null;
+    const date = deck.scoredAt ? new Date(deck.scoredAt).toLocaleDateString("en-GB", { month: "short", day: "numeric", year: "numeric" }) : null;
     const by = [deck.owner || null, date].filter(Boolean).join(" · ");
     this.text(by, CARD_W - PAD, base, 4.8, GREY, 400, "end");
   }

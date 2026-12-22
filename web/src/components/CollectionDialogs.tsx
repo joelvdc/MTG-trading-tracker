@@ -8,7 +8,7 @@ import { SORT_FIELDS, type SortField, type SortLevel } from "@/lib/colquery";
 
 const PRESETS: [string, SortLevel[]][] = [
   ["Name", [{ field: "NAME", reversed: false }]],
-  ["Color, then name", [{ field: "COLOR", reversed: false }, { field: "NAME", reversed: false }]],
+  ["Colour, then name", [{ field: "COLOR", reversed: false }, { field: "NAME", reversed: false }]],
   ["Set and number", [{ field: "NUMBER", reversed: false }]],
   ["Type, mana value, name", [{ field: "TYPE", reversed: false }, { field: "MANA_VALUE", reversed: false }, { field: "NAME", reversed: false }]],
   ["Most valuable", [{ field: "VALUE", reversed: false }]],
@@ -27,7 +27,7 @@ export function sortText(levels: SortLevel[]): string {
     .join(", then ");
 }
 
-/** Sorting in layers ("Color, then name"), each with its own direction, up to 3 (the app's SortDialog). */
+/** Sorting in layers ("Colour, then name"), each with its own direction, up to 3 (the app's SortDialog). */
 export function SortDialog({ initial, onSave, onClose }: { initial: SortLevel[]; onSave: (levels: SortLevel[]) => void; onClose: () => void }) {
   const [levels, setLevels] = useState<SortLevel[]>(initial.length ? initial : [{ field: "NAME", reversed: false }]);
   const set = (i: number, l: SortLevel) => setLevels(levels.map((x, j) => (j === i ? l : x)));
@@ -98,7 +98,7 @@ export function SortDialog({ initial, onSave, onClose }: { initial: SortLevel[];
             The change is Cardmarket&apos;s trend price against its 30-day average, for one copy. Cards without a 30-day average go last.
           </p>
         )}
-        <p className="muted small">Color, type and mana value need Scryfall&apos;s card details; cards still without them go last.</p>
+        <p className="muted small">Colour, type and mana value need Scryfall&apos;s card details; cards still without them go last.</p>
         <div className="dialog-actions">
           <span className="spacer" />
           <button type="button" className="btn" onClick={onClose}>
@@ -146,7 +146,7 @@ export function MergeDialog({
       >
         <p>
           Moves all {copies} card{copies === 1 ? "" : "s"} {from === null ? "that aren't in a binder" : `in “${fromName}”`} into the binder you pick. The
-          same card in the same condition, language and finish becomes one pile.
+          same card in the same condition, language and finish becomes one stack.
         </p>
         <label className="field">
           <span>Into</span>
@@ -325,7 +325,7 @@ export function PaidDialog({
         }}
       >
         <p>
-          What one copy cost, for all {piles} selected pile{piles === 1 ? "" : "s"}. Leave it empty to clear their purchase price.
+          What one copy cost, for all {piles} selected stack{piles === 1 ? "" : "s"}. Leave it empty to clear their purchase price.
         </p>
         <div className="inline">
           <label className="field grow">

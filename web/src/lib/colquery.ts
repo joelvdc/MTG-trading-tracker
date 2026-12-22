@@ -1,5 +1,6 @@
 // Search, filter, sort and statistics for the collection pages, ported from the app (CollectionScreen's search field,
 // CollectionQuery.kt CollectionFilter/SortSpec, CollectionStats.kt). Runs in the browser on the rows the server sent.
+import { num } from "./money";
 import type { CollDeck, CollRow } from "./collview";
 import { conditionName, languageName } from "./cards";
 import { SOURCE_LABELS, type Finish, type Source } from "./pricing";
@@ -69,8 +70,8 @@ export function faceKind(layout: string | null | undefined): FaceKind | null {
 export const COLOR_MATCH_LABELS: Record<ColorMatch, string> = {
   ANY: "Has any of them",
   EXACT: "Exactly these",
-  WITHIN: "Fits in this color identity",
-  IDENTITY: "Exactly this color identity",
+  WITHIN: "Fits in this colour identity",
+  IDENTITY: "Exactly this colour identity",
 };
 
 /** The collection's filter (CollectionFilter): all set parts must match; within a part, any of the values does. */
@@ -290,7 +291,7 @@ export type SortField =
 
 export const SORT_FIELDS: { field: SortField; label: string; forward: string; backward: string }[] = [
   { field: "NAME", label: "Name", forward: "A to Z", backward: "Z to A" },
-  { field: "COLOR", label: "Color", forward: "W, U, B, R, G, multicolor, colorless, lands", backward: "Reversed" },
+  { field: "COLOR", label: "Colour", forward: "W, U, B, R, G, multicolour, colourless, lands", backward: "Reversed" },
   { field: "TYPE", label: "Type", forward: "Creatures first", backward: "Lands first" },
   { field: "MANA_VALUE", label: "Mana value", forward: "Low to high", backward: "High to low" },
   { field: "RARITY", label: "Rarity", forward: "Mythic first", backward: "Common first" },
@@ -526,19 +527,19 @@ export const COLOR_GROUPS: [string, string][] = [
   ["B", "Black"],
   ["R", "Red"],
   ["G", "Green"],
-  ["M", "Multicolor"],
-  ["C", "Colorless"],
+  ["M", "Multicolour"],
+  ["C", "Colourless"],
   ["L", "Lands"],
 ];
 
 export const IDENTITY_NAMES: Record<string, string> = {
-  "": "Colorless", W: "Mono-White", U: "Mono-Blue", B: "Mono-Black", R: "Mono-Red", G: "Mono-Green",
+  "": "Colourless", W: "Mono-White", U: "Mono-Blue", B: "Mono-Black", R: "Mono-Red", G: "Mono-Green",
   WU: "Azorius", UB: "Dimir", BR: "Rakdos", RG: "Gruul", WG: "Selesnya",
   WB: "Orzhov", UR: "Izzet", BG: "Golgari", WR: "Boros", UG: "Simic",
   WUB: "Esper", UBR: "Grixis", BRG: "Jund", WRG: "Naya", WUG: "Bant",
   WBG: "Abzan", WUR: "Jeskai", UBG: "Sultai", WBR: "Mardu", URG: "Temur",
   UBRG: "Glint-Eye (no white)", WBRG: "Dune-Brood (no blue)", WURG: "Ink-Treader (no black)",
-  WUBG: "Witch-Maw (no red)", WUBR: "Yore-Tiller (no green)", WUBRG: "Five colors",
+  WUBG: "Witch-Maw (no red)", WUBR: "Yore-Tiller (no green)", WUBRG: "Five colours",
 };
 
 const STAT_TYPES = ["Creature", "Instant", "Sorcery", "Artifact", "Enchantment", "Planeswalker", "Battle", "Land"];
@@ -671,12 +672,12 @@ export function computeStats(rows: CollRow[], binderNames: Map<string | null, st
     .filter((r) => r.changeEur! > 0)
     .sort((a, b) => b.changeEur! * b.quantity - a.changeEur! * a.quantity)
     .slice(0, 10)
-    .map((r) => ({ row: r, note: `▲ ${r.changePct!.toFixed(1)}%` }));
+    .map((r) => ({ row: r, note: `▲ ${num(r.changePct!, 1)}%` }));
   const fallers = withChange
     .filter((r) => r.changeEur! < 0)
     .sort((a, b) => a.changeEur! * a.quantity - b.changeEur! * b.quantity)
     .slice(0, 10)
-    .map((r) => ({ row: r, note: `▼ ${Math.abs(r.changePct!).toFixed(1)}%` }));
+    .map((r) => ({ row: r, note: `▼ ${num(Math.abs(r.changePct!), 1)}%` }));
   const dated = rows.filter((r) => r.info?.d).sort((a, b) => (a.info!.d < b.info!.d ? -1 : 1));
   const oldest = dated.length ? { row: dated[0], note: dated[0].info!.d.slice(0, 4) } : null;
 

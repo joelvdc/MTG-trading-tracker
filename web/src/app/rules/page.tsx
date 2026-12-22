@@ -1,5 +1,6 @@
 "use client";
 
+import { PageHead } from "@/components/PageHead";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { aiReady, useAiKey } from "@/components/AiStatus";
@@ -27,7 +28,7 @@ export default function RulesPage() {
     <>
       <TopBar page="rules" folder={folder} />
       <main className="page">
-        <h1 className="section-head">Rules chat</h1>
+        <PageHead title="Rules chat" />
         {ai === null ? (
           <p className="muted center">Loading…</p>
         ) : !aiReady(ai) ? (
@@ -35,7 +36,9 @@ export default function RulesPage() {
             AI isn&apos;t set up. <Link href="/settings">Settings → AI key</Link>.
           </p>
         ) : (
-          <RulesChatDialog inline />
+          <div className="rules-page">
+            <RulesChatDialog inline />
+          </div>
         )}
       </main>
     </>

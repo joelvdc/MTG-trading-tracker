@@ -1,5 +1,6 @@
 "use client";
 
+import { num } from "@/lib/money";
 import { duration, lent, ordinal, winTypeLabel, type DeckResult, type Game } from "@/lib/gameshared";
 
 /**
@@ -10,14 +11,14 @@ export function DeckGamesCard({ r, last, isDeck, onGame }: { r: DeckResult; last
   const rows: [string, string][] = [
     ["Average game", duration(r.avgMs)],
     ...(r.avgWinMs != null ? ([["Average win", duration(r.avgWinMs)]] as [string, string][]) : []),
-    ...(r.avgRounds != null ? ([["Average turns", r.avgRounds.toFixed(1)]] as [string, string][]) : []),
+    ...(r.avgRounds != null ? ([["Average turns", num(r.avgRounds, 1)]] as [string, string][]) : []),
     ...(r.usualWinRound != null ? ([["Usually wins on", `turn ${r.usualWinRound}`]] as [string, string][]) : []),
     ...(r.winTypes.length ? ([["Wins by", r.winTypes.map(([k, n]) => `${winTypeLabel(k)!.toLowerCase()} ${n}`).join(" · ")]] as [string, string][]) : []),
     ...(r.startedGames > 0 ? ([["Started first", `${r.startedGames} games, ${r.startedWins} won`]] as [string, string][]) : []),
     ...(r.lentGames > 0 ? ([["Lent", `${r.lentGames} games, ${r.lentWins} won`]] as [string, string][]) : []),
   ];
-  const scores = [r.bracket != null ? `Bracket ${r.bracket}` : null, r.power != null ? `power ${r.power.toFixed(1)}` : null].filter(Boolean).join(" · ");
-  const opp = [r.oppBracket != null ? `bracket ${r.oppBracket.toFixed(1)}` : null, r.oppPower != null ? `power ${r.oppPower.toFixed(1)}` : null].filter(Boolean).join(" · ");
+  const scores = [r.bracket != null ? `Bracket ${r.bracket}` : null, r.power != null ? `power ${num(r.power, 1)}` : null].filter(Boolean).join(" · ");
+  const opp = [r.oppBracket != null ? `bracket ${num(r.oppBracket, 1)}` : null, r.oppPower != null ? `power ${num(r.oppPower, 1)}` : null].filter(Boolean).join(" · ");
   return (
     <div className="stack tight">
       <div className="game-card">
@@ -33,7 +34,7 @@ export function DeckGamesCard({ r, last, isDeck, onGame }: { r: DeckResult; last
             <div className="small muted">win rate</div>
           </div>
           <div>
-            <div className="big">{r.avgPlace != null ? r.avgPlace.toFixed(1) : "–"}</div>
+            <div className="big">{r.avgPlace != null ? num(r.avgPlace, 1) : "–"}</div>
             <div className="small muted">average place</div>
           </div>
         </div>

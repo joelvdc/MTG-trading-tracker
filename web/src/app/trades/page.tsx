@@ -1,5 +1,6 @@
 "use client";
 
+import { PageHead } from "@/components/PageHead";
 import { useCallback, useEffect, useState } from "react";
 import { api, formatDate, peek, remember } from "@/components/api";
 import { TopBar } from "@/components/Nav";
@@ -202,6 +203,31 @@ export default function TradesPage() {
     <>
       <TopBar page="trades" folder={folder} />
       <main className="page">
+        <PageHead
+          title="Trades"
+          info={
+            <>
+              <p>
+                Prices are those saved when each card was added ({view.priceTypeLabel}); a difference up to {view.tolerancePct}% counts as fair.
+              </p>
+              <p>Completing a trade updates your collection; the phones get the change at their next sync.</p>
+            </>
+          }
+        >
+          <button className="btn" disabled={view.trades.length === 0} onClick={exportCsv}>
+            Export CSV
+          </button>
+          <button
+            className="btn primary"
+            disabled={locked}
+            onClick={async () => {
+              const r = await edit({ type: "new" });
+              if (r?.editedUid) setEditing(r.editedUid);
+            }}
+          >
+            New trade
+          </button>
+        </PageHead>
         {view.readOnly && <div className="bar warn">Read only: the app on a phone is newer than this website. Changes are switched off.</div>}
         {message && (
           <div className="bar error" role="alert">
@@ -231,25 +257,6 @@ export default function TradesPage() {
             </button>
           </div>
         )}
-        <div className="controls">
-          <button
-            className="btn primary"
-            disabled={locked}
-            onClick={async () => {
-              const r = await edit({ type: "new" });
-              if (r?.editedUid) setEditing(r.editedUid);
-            }}
-          >
-            New trade
-          </button>
-          <button className="btn" disabled={view.trades.length === 0} onClick={exportCsv}>
-            Export CSV
-          </button>
-        </div>
-        <p className="muted small">
-          Prices are those saved when each card was added ({view.priceTypeLabel}); a difference up to {view.tolerancePct}% counts as fair. Completing a trade updates
-          your collection; the phones get the change at their next sync.
-        </p>
         {view.trades.length === 0 && <p className="muted center">No trades yet.</p>}
         {open.length > 0 && <h2>Open</h2>}
         {open.map((t) => (

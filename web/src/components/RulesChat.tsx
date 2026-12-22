@@ -1,5 +1,6 @@
 "use client";
 
+import { num } from "@/lib/money";
 import { useEffect, useRef, useState } from "react";
 import {
   CONTROLLERS,
@@ -63,7 +64,7 @@ function rowOf(start: RulesChatStart): RulesChatCard {
 /** An answer's seconds as its line shows them ("2.4"), or "" when the website didn't say. */
 function secondsText(seconds: number | undefined): string {
   if (seconds === undefined || seconds <= 0) return "";
-  return seconds.toFixed(1).replace(/\.0$/, "");
+  return num(seconds, 1).replace(/,0$/, "");
 }
 
 /** The cards a question was about, as one muted line: "Sol Ring · Battlefield · Mine". */

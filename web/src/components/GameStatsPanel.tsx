@@ -1,5 +1,6 @@
 "use client";
 
+import { num } from "@/lib/money";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { DeckGamesCard } from "@/components/DeckGamesCard";
@@ -122,7 +123,7 @@ export function GameStatsPanel({ games, onGame }: { games: Game[]; onGame: (g: G
               <div className="muted small">average game</div>
             </div>
             <div className="stat-tile">
-              <div className="big">{sum.avgRounds != null ? sum.avgRounds.toFixed(1) : "–"}</div>
+              <div className="big">{sum.avgRounds != null ? num(sum.avgRounds, 1) : "–"}</div>
               <div className="muted small">average turns</div>
             </div>
           </div>
@@ -234,7 +235,7 @@ export function GameStatsPanel({ games, onGame }: { games: Game[]; onGame: (g: G
                       {d.wins}–{d.losses}
                     </td>
                     <td className="num">{pct(d.winRate)}</td>
-                    <td className="num">{d.avgPlace != null ? d.avgPlace.toFixed(1) : "–"}</td>
+                    <td className="num">{d.avgPlace != null ? num(d.avgPlace, 1) : "–"}</td>
                     <td className="num nowrap">{duration(d.avgMs)}</td>
                     <td className="num">{d.usualWinRound ?? "–"}</td>
                     <td className="num nowrap">{shortDate(d.lastPlayed)}</td>
@@ -270,7 +271,7 @@ export function GameStatsPanel({ games, onGame }: { games: Game[]; onGame: (g: G
                       <td className="num">{p.games}</td>
                       <td className="num">{p.wins}</td>
                       <td className="num">{pct(p.winRate)}</td>
-                      <td className="num">{p.avgPlace != null ? p.avgPlace.toFixed(1) : "–"}</td>
+                      <td className="num">{p.avgPlace != null ? num(p.avgPlace, 1) : "–"}</td>
                       <td className="num nowrap">{p.startedGames ? `${p.startedWins} of ${p.startedGames}` : "–"}</td>
                     </tr>
                   ))}

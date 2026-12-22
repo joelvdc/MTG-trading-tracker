@@ -1,5 +1,6 @@
 "use client";
 
+import { SectionHead } from "./PageHead";
 import { useEffect, useState, type ReactNode } from "react";
 import { DEFAULT_REC_KEEP_DAYS, recFacts, REC_KEEP_DAYS, REC_OWNED, REC_TYPES, withRecMarks, type RecCard, type RecFilter, type RecOwned, type RecResult, type RecResultSource, type RecSource } from "@/lib/recshared";
 import { api } from "./api";
@@ -308,7 +309,7 @@ export function RecSettingsPanel() {
   const [days, setDays] = useRecKeepDays();
   return (
     <section className="card stack">
-      <h2 className="section-head">Recommendations</h2>
+      <SectionHead title="Recommendations" info={<p>Recommendations are kept in this browser. A deck whose list hasn&apos;t changed isn&apos;t asked about again until they are older than this.</p>} />
       <label className="field">
         <span>Up to date for</span>
         <select value={days} onChange={(e) => setDays(Number(e.target.value))}>
@@ -319,10 +320,6 @@ export function RecSettingsPanel() {
           ))}
         </select>
       </label>
-      <p className="muted small">
-        Recommendations are kept in this browser. A deck whose list hasn&apos;t changed and whose recommendations are newer than this isn&apos;t asked about
-        again (you can still refresh it by hand); older ones stay visible until they&apos;re fetched again. What you own is always checked afresh.
-      </p>
     </section>
   );
 }

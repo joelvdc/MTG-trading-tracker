@@ -118,16 +118,20 @@ export function OrderCheckDialog({ onDone, onClose }: { onDone: (summary: string
   const dateKnown = read ? read.file.lines.every((l) => l.date) : false;
 
   return (
-    <Dialog title={read ? `Check ${FORMAT_LABELS[read.file.format]}` : "Check an order"} onClose={() => !busy && onClose()}>
+    <Dialog title={read ? `Check ${FORMAT_LABELS[read.file.format]}` : "Check an order"}
+      info={
+        <>
+          <p>
+            Compares the scanned cards with the order&apos;s file: CardTrader&apos;s order export (Excel), or Cardmarket&apos;s “ArticlesFromShipment” or “Purchased
+            Articles” file (CSV).
+          </p>
+          <p>The camera can&apos;t see foil, condition, signed or altered: those lines say to check by hand.</p>
+        </>
+      }
+      onClose={() => !busy && onClose()}>
       <div className="stack">
         {!read && (
           <>
-            <p className="muted small">
-              Compares the scanned cards with the order&apos;s file: CardTrader&apos;s order export (Excel), or Cardmarket&apos;s
-              “ArticlesFromShipment” or “Purchased Articles” file (CSV). It lists missing cards, wrong languages or printings and
-              cards nobody ordered, with a problem report to copy for the shop. The camera can&apos;t see foil, condition, signed or
-              altered: those lines say to check by hand.
-            </p>
             <label className="field">
               <span>Order file</span>
               <input type="file" accept=".xls,.xlsx,.csv,text/csv" disabled={!!busy} onChange={(e) => setPicked(e.target.files?.[0] ?? null)} />

@@ -1,5 +1,6 @@
 "use client";
 
+import { PageHead } from "@/components/PageHead";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { api, peek, remember } from "@/components/api";
@@ -14,7 +15,7 @@ import {
   type SortSettingsInput,
   type SortTogether,
 } from "@/lib/collsort";
-import { format } from "@/lib/money";
+import { amountText, format, num, parseAmount } from "@/lib/money";
 
 /** A move's own key: a card's kind and the two places ("<kind>><from>><to>"). */
 const rowKey = (m: Pick<SortMove, "key" | "from" | "to">) => `${m.key}>${m.from}>${m.to}`;
@@ -45,7 +46,7 @@ function placeName(view: SortView, place: string): string {
 
 /** "Best cards 187/200 · Bulk 1,204 · Decks 12 · Unsorted 3": a place without a limit has no "/". */
 function countsLine(view: SortView): string {
-  const n = (x: number) => x.toLocaleString("en-GB");
+  const n = (x: number) => num(x);
   const last = view.levels.length - 1;
   const places = view.levels
     .filter((l) => l.key !== DECKS_KEY)
@@ -182,7 +183,7 @@ export default function SortPage() {
     return (
       <>
         <TopBar page="collection" folder={folder} />
-        <main className="page wide">{error ? <div className="bar error">{error}</div> : <p className="muted center">Loading…</p>}</main>
+        <main className="page">{error ? <div className="bar error">{error}</div> : <p className="muted center">Loading…</p>}</main>
       </>
     );
   }
@@ -225,11 +226,8 @@ export default function SortPage() {
   return (
     <>
       <TopBar page="collection" folder={folder} />
-      <main className="page wide">
-        <div className="controls">
-          <Link className="btn" href="/collection">
-            ← Collection
-          </Link>
+      <main className="page">
+        <PageHead title="Sort the collection" back={{ href: "/collection", label: "Collection" }}>
           <button className="btn" disabled={busy} onClick={() => setSettingUp(true)}>
             Settings
           </button>
@@ -243,7 +241,7 @@ export default function SortPage() {
               Start over
             </button>
           )}
-        </div>
+        </PageHead>
         {message && <div className="bar">{message}</div>}
 
         {settingUp || notSetUp ? (
@@ -367,12 +365,15 @@ interface LevelForm {
   min: string;
 }
 
-/** A new setup's three levels: their names, how many copies and the cheapest card they take. */
-const DEFAULT_LEVELS: { name: string; holds: string; min: string }[] = [
-  { name: "Best cards", holds: "200", min: "0.50" },
-  { name: "Good cards", holds: "1000", min: "0.50" },
-  { name: "Bulk", holds: "0", min: "" },
+/** A new setup's three levels: their names, how many copies and the cheapest card they take (in euros). */
+const DEFAULT_LEVELS: { name: string; holds: string; min: number | null }[] = [
+  { name: "Best cards", holds: "200", min: 0.5 },
+  { name: "Good cards", holds: "1000", min: 0.5 },
+  { name: "Bulk", holds: "0", min: null },
 ];
+
+/** 0,50 € in the chosen currency as a round amount to start from: 3,75 kr., 0,50 $ (to the nearest quarter). */
+const roundMin = (amount: number) => amountText(Math.max(0.25, Math.round(amount * 4) / 4));
 
 /** What the form sends: the levels and Decks as the API wants them (new names made on the server). */
 type LevelOut = { choice: { uid: string } | { newName: string }; max: number; minPrice: number | null };
@@ -396,16 +397,16 @@ function SetUp({
 }) {
   const s = view.settings;
   const moneyToEur = (text: string): number | null => {
-    const n = numberIn(text);
-    return n === null ? null : Math.round((n / (view.perEuro || 1)) * 100) / 100;
+    const n = parseAmount(text);
+    return !Number.isFinite(n) ? null : Math.round((n / (view.perEuro || 1)) * 100) / 100;
   };
-  const minText = (eur: number | null) => (eur === null ? "" : String(Math.round(eur * view.perEuro * 100) / 100));
+  const minText = (eur: number | null) => (eur === null ? "" : amountText(eur * view.perEuro));
   // An existing setup starts from its own levels and Decks binder; a new one from the three default levels.
   const saved = view.levels.length > 0;
   const [levels, setLevels] = useState<LevelForm[]>(() =>
     saved
       ? view.levels.map((l) => ({ pick: BINDER(l.uid), newName: "", holds: String(l.max), min: minText(l.minPrice) }))
-      : DEFAULT_LEVELS.map((d) => ({ pick: "new", newName: d.name, holds: d.holds, min: d.min })),
+      : DEFAULT_LEVELS.map((d) => ({ pick: "new", newName: d.name, holds: d.holds, min: d.min === null ? "" : roundMin(d.min * view.perEuro) })),
   );
   const [decksPick, setDecksPick] = useState<BinderPick>(() => {
     if (s.decks && view.decks) return BINDER(s.decks);

@@ -1,6 +1,6 @@
 "use client";
 
-import { format, type Currency } from "@/lib/money";
+import { format, type Currency, num } from "@/lib/money";
 import type { WishRow } from "@/lib/view";
 import { formatDate } from "./api";
 import { useHoverCard } from "./HoverCard";
@@ -131,7 +131,7 @@ export function WishTable({
                     <td className="wide-only num nowrap">
                       {r.trendPct != null ? (
                         <span className={r.trendPct >= 0 ? "up" : "down"}>
-                          {r.trendPct >= 0 ? "▲" : "▼"} {Math.abs(r.trendPct).toFixed(1)}%
+                          {r.trendPct >= 0 ? "▲" : "▼"} {num(Math.abs(r.trendPct), 1)}%
                         </span>
                       ) : (
                         <span className="muted">–</span>

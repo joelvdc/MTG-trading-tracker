@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import { PageHead } from "@/components/PageHead";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { api } from "@/components/api";
 import { useHoverCard, useHoverSetting } from "@/components/HoverCard";
@@ -196,10 +196,21 @@ export default function AllRecommendationsPage() {
     <>
       <TopBar page="decks" folder={folder} />
       <main className="page">
-        <Link href="/decks" className="small">
-          ← Decks
-        </Link>
-        <h1 className="section-head">Recommendations for all decks</h1>
+        <PageHead
+          title="Recommendations"
+          back={{ href: "/decks", label: "Decks" }}
+          info={
+            <>
+              <p>
+                Cards already in a deck are left out of its list; &quot;New&quot; means first printed in the last year; a green corner or ✓ means you own the card.
+              </p>
+              <p>
+                Recommendations are kept in this browser. A deck whose list hasn&apos;t changed isn&apos;t asked about again while they are up to date (Settings).
+                Retired decks are left out.
+              </p>
+            </>
+          }
+        />
         {!view && !error && <p className="muted center">Loading…</p>}
         {view && (
           <div className="stack recs">
@@ -375,11 +386,6 @@ export default function AllRecommendationsPage() {
                 </ul>
               </>
             )}
-            <p className="muted small">
-              Each deck&apos;s list leaves out the cards already in that deck; &quot;New&quot; means first printed in the last year; a green corner or ✓ means you own the card. Open a
-              card to put it in one of its decks or a maybeboard. The recommendations are kept in this browser (each deck&apos;s own window uses them too) and show what you own
-              now; a deck whose list hasn&apos;t changed isn&apos;t asked about again while its recommendations are up to date (Settings). Retired decks are left out.
-            </p>
           </div>
         )}
       </main>

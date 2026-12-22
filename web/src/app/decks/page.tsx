@@ -1,5 +1,6 @@
 "use client";
 
+import { PageHead } from "@/components/PageHead";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState, type MouseEvent } from "react";
 import { api, formatDate, peek, prefetch, remember } from "@/components/api";
@@ -189,7 +190,7 @@ export default function DecksPage() {
     return (
       <>
         <TopBar page="decks" folder={folder} />
-        <main className="page wide">{error ? <div className="bar error">{error}</div> : <p className="muted center">Loading…</p>}</main>
+        <main className="page">{error ? <div className="bar error">{error}</div> : <p className="muted center">Loading…</p>}</main>
       </>
     );
   }
@@ -198,7 +199,7 @@ export default function DecksPage() {
   return (
     <>
       <TopBar page="decks" folder={folder} />
-      <main className="page wide">
+      <main className="page">
         {notice && (
           <div className="bar ok" role="status">
             {notice}
@@ -209,6 +210,15 @@ export default function DecksPage() {
             setNotice("Deck restored.");
             setReloads((n) => n + 1);
           }}
+        />
+        <PageHead
+          title="Decks"
+          info={
+            <p>
+              Values are the decks&apos; cards at their own printings (maybeboard left out). Missing: copies the collection lacks in any printing, basic lands left
+              out.
+            </p>
+          }
         />
         <div className="controls decks-controls">
           <input type="search" placeholder="Search decks, commanders, owners" value={query} onChange={(e) => setQuery(e.target.value)} aria-label="Search decks" />
@@ -361,10 +371,6 @@ export default function DecksPage() {
             </div>
           </details>
         ))}
-        <p className="muted small">
-          Values are the decks&apos; cards at their own printings (maybeboard left out). Missing: copies the collection lacks in any printing, basic lands left
-          out.
-        </p>
       </main>
       {newOpen && <NewDeckDialog onClose={() => setNewOpen(false)} />}
       {archidekt === "import" && (
@@ -402,7 +408,7 @@ export default function DecksPage() {
         <ConfirmDialog
           title="Delete the deck?"
           other={deleting.games && deleting.group !== "RETIRED" ? { label: "Retire instead", run: () => retireDeck(deleting) } : undefined}
-          text={`${deleting.games && deleting.group !== "RETIRED" ? `It played ${deleting.games} recorded game(s). The games stay either way, but retiring the deck keeps its page and stats too. ` : ""}${deleting.name} is deleted here and, at their next sync, on the phones. This can't be undone.${deleting.id < 0 ? "" : " The deck on Archidekt itself isn't touched; importing it again in the app brings it back."}`}
+          text={`${deleting.games && deleting.group !== "RETIRED" ? `It played ${deleting.games} recorded ${deleting.games === 1 ? "game" : "games"}. The games stay either way, but retiring the deck keeps its page and stats too. ` : ""}${deleting.name} is deleted here and, at their next sync, on the phones. This can't be undone.${deleting.id < 0 ? "" : " The deck on Archidekt itself isn't touched; importing it again in the app brings it back."}`}
           button="Delete"
           danger
           onClose={() => setDeleting(null)}

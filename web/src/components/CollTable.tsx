@@ -2,7 +2,7 @@
 
 import { Fragment, useEffect, useRef } from "react";
 import { columnDef, DEFAULT_COLUMNS, type ColumnDef, type ColumnId } from "@/lib/collcolumns";
-import { format, type Currency } from "@/lib/money";
+import { format, type Currency, num } from "@/lib/money";
 import { range, same, type CollGroup } from "@/lib/collgroup";
 import type { CollRow } from "@/lib/collview";
 import { displayName, faceKind, finishName, useOf, type DeckUse, type FaceKind, type SortField, type SortLevel } from "@/lib/colquery";
@@ -27,7 +27,7 @@ export function Change({ pct }: { pct: number | null }) {
   if (pct === 0) return <span className="muted">0.0%</span>;
   return (
     <span className={pct > 0 ? "up" : "down"}>
-      {pct > 0 ? "▲" : "▼"} {Math.max(Math.abs(pct), 0.1).toFixed(1)}%
+      {pct > 0 ? "▲" : "▼"} {num(Math.max(Math.abs(pct), 0.1), 1)}%
     </span>
   );
 }
@@ -146,7 +146,7 @@ export function CollTable({
         return <td className={cellClass(c, "nowrap")}>{k ? FACE_LABEL[k] : dash}</td>;
       }
       case "edhrec":
-        return <td className={cellClass(c)}>{r.info?.r != null ? r.info.r.toLocaleString("en") : dash}</td>;
+        return <td className={cellClass(c)}>{r.info?.r != null ? num(r.info.r) : dash}</td>;
       case "gc":
         return <td className={cellClass(c)}>{r.info?.g ? "✓" : ""}</td>;
       case "cond":
@@ -396,7 +396,7 @@ export function CollTable({
               </span>{" "}
               {name}
             </button>{" "}
-            <span className="muted small">{g.rows.length} piles</span>
+            <span className="muted small">{g.rows.length} stacks</span>
           </td>
           {cols.map((c) => (
             <Fragment key={c.id}>{groupCell(c, g)}</Fragment>

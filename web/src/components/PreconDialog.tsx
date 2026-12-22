@@ -1,5 +1,6 @@
 "use client";
 
+import { num, parseAmount } from "@/lib/money";
 import { useEffect, useState } from "react";
 import { api } from "@/components/api";
 import type { PreconInfo } from "@/lib/precons";
@@ -87,7 +88,7 @@ export function PreconDialog({
 
   const pick = (d: PreconInfo) => loadDeck(d.fileName);
 
-  const paid = Number(amount.replace(",", "."));
+  const paid = parseAmount(amount);
   const paidOk = amount.trim() !== "" && Number.isFinite(paid) && paid >= 0;
 
   async function add() {
@@ -108,14 +109,10 @@ export function PreconDialog({
   }
 
   return (
-    <Dialog title={deck ? deck.info.name : "Add a preconstructed deck"} onClose={() => !busy && onClose()}>
+    <Dialog title={deck ? deck.info.name : "Add a preconstructed deck"} info={<p>The cards (without the basic lands) go into a binder, each with its share of what you paid, split by what the cards are worth today.</p>} onClose={() => !busy && onClose()}>
       <div className="stack">
         {!deck && (
           <>
-            <p className="muted small">
-              Commander precons from MTGJSON&apos;s deck lists. The deck&apos;s cards (without the basic lands) go into a binder, each
-              with its share of what you paid, split by what the cards are worth today.
-            </p>
             <label className="field">
               <span>Deck name or set code</span>
               <input type="text" autoFocus value={query} onChange={(e) => setQuery(e.target.value)} placeholder="e.g. clue, MKC" />
@@ -142,12 +139,12 @@ export function PreconDialog({
         {deck && (
           <>
             <p className="small">
-              {deck.count} cards without the basic lands, worth €{deck.worth.toFixed(2)} today (Scryfall&apos;s euro prices).
+              {deck.count} cards · worth €{num(deck.worth, 2)} today
             </p>
             <div className="form-grid">
               <label className="field">
                 <span>What it cost</span>
-                <input type="text" inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} placeholder="0.00" disabled={!!busy} />
+                <input type="text" inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} placeholder="0,00" disabled={!!busy} />
               </label>
               <label className="field">
                 <span>Currency</span>

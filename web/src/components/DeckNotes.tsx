@@ -1,11 +1,13 @@
 "use client";
 
+import { num } from "@/lib/money";
 import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type MouseEvent, type ReactNode } from "react";
 import Link from "next/link";
 import { DEFAULT_SECTIONS, FOCUS_LABELS, SECTION_LABELS, type AiFocus, type AiLength, type AiSection } from "@/lib/aiprimershared";
 import { linkSegments, MAX_NOTE, MAX_PRIMER, nameKey } from "@/lib/decknotes";
 import { AiModelPicker, useAiModels } from "./AiModelPicker";
 import { api } from "./api";
+import { SymbolText } from "./Mana";
 
 /** How a primer's [[card]] links meet the deck: which card a name is, and the picture that follows the mouse. */
 export interface PrimerCardLinks {
@@ -28,7 +30,9 @@ function lineText(text: string, cards?: PrimerCardLinks): ReactNode[] {
     linkSegments(part).forEach((segment, j) => {
       const key = `${i}-${j}`;
       if (segment.kind === "text") {
-        out.push(bold ? <strong key={key}>{segment.text}</strong> : segment.text);
+        // {T}, {2}, {W/U} are drawn as mana symbols, as in card text.
+        const text = /\{[^}\s]+\}/.test(segment.text) ? <SymbolText key={key} text={segment.text} /> : segment.text;
+        out.push(bold ? <strong key={key}>{text}</strong> : text);
         return;
       }
       const hit = cards?.find(segment.name) ?? null;
@@ -523,7 +527,7 @@ function WriteWithAi({ deckId, text, onWritten, onError }: { deckId: number; tex
     const seconds = typeof r.data.seconds === "number" ? Math.round(r.data.seconds * 10) / 10 : null;
     const tokens = typeof r.data.outputTokens === "number" ? r.data.outputTokens : null;
     const thinking = typeof r.data.reasoningTokens === "number" && r.data.reasoningTokens > 0 ? r.data.reasoningTokens : null;
-    const count = (n: number) => n.toLocaleString("en-GB");
+    const count = (n: number) => num(n);
     const said = [`Written by ${wrote}${seconds === null ? "" : ` in ${seconds} s`}`];
     if (tokens !== null) {
       said.push(`${count(tokens)} tokens${thinking === null ? "" : ` (${count(thinking)} thinking)`}`);

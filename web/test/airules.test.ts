@@ -295,7 +295,7 @@ describe("checking a rules question", () => {
 
   it("keeps the situation to 2,000 characters", () => {
     expect(cleanRulesRequest({ cards: [{ name: "Sol Ring" }], situation: "x".repeat(MAX_SITUATION) }).situation).toHaveLength(MAX_SITUATION);
-    expect(() => cleanRulesRequest({ cards: [{ name: "Sol Ring" }], situation: "x".repeat(MAX_SITUATION + 1) })).toThrow("2,000 characters");
+    expect(() => cleanRulesRequest({ cards: [{ name: "Sol Ring" }], situation: "x".repeat(MAX_SITUATION + 1) })).toThrow("2.000 characters");
   });
 
   it("keeps the newest 12 earlier messages, questions and answers only", () => {

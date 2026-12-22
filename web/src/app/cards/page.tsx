@@ -1,5 +1,6 @@
 "use client";
 
+import { PageHead } from "@/components/PageHead";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { api } from "@/components/api";
 import { BrowseCardDialog } from "@/components/BrowseCardDialog";
@@ -8,8 +9,8 @@ import { COLOUR_NAMES, ColourPips } from "@/components/Mana";
 import { TopBar } from "@/components/Nav";
 import { RecTile, useRecLayout } from "@/components/RecTiles";
 import { ViewSwitch } from "@/components/ViewSwitch";
-import { browseQuery, FORMATS, fromRow, nameFirst, NO_FILTERS, ORDERS, RARITIES, sortedBy, TYPES, type BrowseCard, type BrowseFilters, type BrowseResult, type ColorMode, type OwnedFilter } from "@/lib/browse";
-import { format } from "@/lib/money";
+import { browseMax, browseQuery, FORMATS, fromRow, nameFirst, NO_FILTERS, ORDERS, RARITIES, sortedBy, TYPES, type BrowseCard, type BrowseFilters, type BrowseResult, type ColorMode, type OwnedFilter } from "@/lib/browse";
+import { format, num, CURRENCY_SIGN } from "@/lib/money";
 import type { RecCard } from "@/lib/recshared";
 
 const COLOURS = ["W", "U", "B", "R", "G", "C"] as const;
@@ -70,13 +71,14 @@ export default function BrowseCardsPage() {
   }, []);
 
   const q = useMemo(() => browseQuery(f), [f]);
-  const key = `${q}|${f.order}|${f.desc}|${f.owned}`;
+  const max = browseMax(f);
+  const key = `${q}|${max ?? ""}|${f.order}|${f.desc}|${f.owned}`;
 
   async function load(page: number, more: boolean) {
     const mine = key;
     setLoading(true);
     setError(null);
-    const r = await api<BrowseResult>(`/api/cards/browse?${new URLSearchParams({ q, order: f.order, dir: f.desc ? "desc" : "asc", owned: f.owned, page: String(page) })}`);
+    const r = await api<BrowseResult>(`/api/cards/browse?${new URLSearchParams({ q, order: f.order, dir: f.desc ? "desc" : "asc", owned: f.owned, page: String(page), ...(max !== null ? { max: String(max) } : {}) })}`);
     if (asked.current !== mine) return;
     setLoading(false);
     if (r.status === 401 || r.data.loggedOut) return window.location.replace("/login");
@@ -91,7 +93,7 @@ export default function BrowseCardsPage() {
     if (!ready) return;
     window.sessionStorage.setItem(KEEP, JSON.stringify(f));
     asked.current = key;
-    if (!q) {
+    if (!q && max === null) {
       setCards([]);
       setResult(null);
       setError(null);
@@ -112,8 +114,8 @@ export default function BrowseCardsPage() {
   return (
     <>
       <TopBar page="cards" folder={folder} />
-      <main className="page wide">
-        <h1 className="section-head">Browse cards</h1>
+      <main className="page">
+        <PageHead title="Browse cards" />
         <div className="controls">
           <input
             type="search"
@@ -200,7 +202,7 @@ export default function BrowseCardsPage() {
             ))}
           </select>
           <input className="browse-short" value={f.set} onChange={(e) => set({ set: e.target.value })} placeholder="Set code" aria-label="Set code" />
-          <input className="browse-short" inputMode="decimal" value={f.maxEur} onChange={(e) => set({ maxEur: e.target.value })} placeholder="Max € price" aria-label="Highest price in euros" />
+          <input className="browse-short" inputMode="decimal" value={f.maxPrice} onChange={(e) => set({ maxPrice: e.target.value })} placeholder={result ? `Max price (${CURRENCY_SIGN[result.currency]})` : "Max price"} aria-label="Highest price" />
           <select value={f.owned} onChange={(e) => set({ owned: e.target.value as OwnedFilter })} aria-label="Owned">
             <option value="">Owned or not</option>
             <option value="yes">I own</option>
@@ -215,7 +217,7 @@ export default function BrowseCardsPage() {
         {error && <div className="bar error">{error}</div>}
         {result && !error && (
           <p className="muted small">
-            {f.owned ? `${cards.length} shown` : `${result.total.toLocaleString("en-GB")} card${result.total === 1 ? "" : "s"}`}
+            {f.owned ? `${cards.length} shown` : `${num(result.total)} card${result.total === 1 ? "" : "s"}`}
           </p>
         )}
         {cards.length > 0 && (

@@ -1,6 +1,7 @@
 // Purchase prices for cards already in the collection, from order files (the app's PurchasePrices.kt): each order line
 // is matched to the piles it bought, and a pile gets the average paid, weighted by copies. Nothing is looked up online:
 // Cardmarket's lines carry the product number the collection stores per printing, CardTrader's the set and number.
+import { num } from "./money";
 import { cleanNumber, tokenNumber, type OrderLine } from "./orders";
 import type { PriceFile } from "./prices";
 import { bump, collection, type CollectionItem, type SyncFile } from "./syncfile";
@@ -170,10 +171,10 @@ export interface Plan {
 const cents = (v: number) => Math.round(v * 100) / 100;
 
 const lineLabel = (l: OrderLine) =>
-  `${l.quantity > 1 ? `${l.quantity}× ` : ""}${l.name || (l.productId !== null ? `Cardmarket product ${l.productId}` : "Unknown card")}${l.setCode ? ` (${l.setCode.toUpperCase()}${l.number ? ` ${l.number}` : ""})` : ""}${l.foil ? ", foil" : ""}${l.price != null ? `, €${l.price.toFixed(2)}` : ""}`;
+  `${l.quantity > 1 ? `${l.quantity}× ` : ""}${l.name || (l.productId !== null ? `Cardmarket product ${l.productId}` : "Unknown card")}${l.setCode ? ` (${l.setCode.toUpperCase()}${l.number ? ` ${l.number}` : ""})` : ""}${l.foil ? ", foil" : ""}${l.price != null ? `, €${num(l.price, 2)}` : ""}`;
 
 const stackText = (s: CollectionItem) =>
-  `${s.quantity}× ${s.card.name} (${s.card.setCode.toUpperCase()} #${s.card.collectorNumber}${s.foil ? ", foil" : ""}, ${s.condition}, ${s.language}${s.purchasePrice != null ? `, paid €${s.purchasePrice.toFixed(2)}` : ""})`;
+  `${s.quantity}× ${s.card.name} (${s.card.setCode.toUpperCase()} #${s.card.collectorNumber}${s.foil ? ", foil" : ""}, ${s.condition}, ${s.language}${s.purchasePrice != null ? `, paid €${num(s.purchasePrice, 2)}` : ""})`;
 
 /**
  * What [lines] would do to the collection. [choices] holds, per line number, the piles ticked for an open line. With

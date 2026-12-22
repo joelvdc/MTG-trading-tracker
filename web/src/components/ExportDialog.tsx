@@ -1,5 +1,6 @@
 "use client";
 
+import { num } from "@/lib/money";
 import { useState } from "react";
 import type { CollBinder, CollRow } from "@/lib/collview";
 import { archidektCsv, fullCsv } from "@/lib/csvexport";
@@ -47,7 +48,7 @@ export function ExportDialog({
     <Dialog title="Export as CSV" onClose={onClose}>
       <div className="stack">
         <p className="muted">
-          {copies} cards ({rows.length} piles) from {binderLabel === "collection" ? "the whole collection" : `“${binderLabel}”`}.
+          {num(copies)} cards ({num(rows.length)} stacks) from {binderLabel === "collection" ? "the whole collection" : `“${binderLabel}”`}.
         </p>
         <label className="check">
           <input type="radio" name="kind" checked={kind === "full"} onChange={() => setKind("full")} />

@@ -1,5 +1,6 @@
 "use client";
 
+import { PageHead } from "@/components/PageHead";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
@@ -133,9 +134,8 @@ export default function PreconsPage() {
   return (
     <>
       <TopBar page="precons" folder={folder} />
-      <main className="page wide">
-        <h1 className="section-head">Commander precons</h1>
-        <p className="muted small">Every Commander precon, from MTGJSON. Open one to see it with the auto categories, then make it your deck or add its cards to your collection.</p>
+      <main className="page">
+        <PageHead title="Commander precons" />
         <div className="controls">
           <input type="search" placeholder="Search the deck, set or commander" value={query} onChange={(e) => setQuery(e.target.value)} aria-label="Search the precons" />
           <div className="precon-colours" role="group" aria-label="Colours">
@@ -170,7 +170,7 @@ export default function PreconsPage() {
         {decks && (
           <>
             <p className="muted small">{shown.length === decks.length ? `${decks.length} precon${decks.length === 1 ? "" : "s"}` : `${shown.length} of ${decks.length} precons`}</p>
-            {filling && <p className="muted small">Fetching the commanders and pictures of some decks; they appear here by themselves within a few minutes.</p>}
+            {filling && <p className="muted small">Fetching commanders and pictures…</p>}
             {shown.length === 0 ? (
               <p className="muted center">No precon matches.</p>
             ) : (

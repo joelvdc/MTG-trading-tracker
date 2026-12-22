@@ -1,5 +1,6 @@
 "use client";
 
+import { num } from "@/lib/money";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { api } from "@/components/api";
 import type { ValuePoint } from "@/lib/accounts";
@@ -88,7 +89,7 @@ export function ValueChart({ binder, money }: { binder: string; money: (eur: num
           {!h && shown.length > 1 && (
             <span className={change >= 0 ? "up small" : "down small"}>
               {change >= 0 ? "▲" : "▼"} {money(Math.abs(change))}
-              {first.value > 0 ? ` (${((change / first.value) * 100).toFixed(1)}%)` : ""} since {dayLabel(first.day)}
+              {first.value > 0 ? ` (${num((change / first.value) * 100, 1)}%)` : ""} since {dayLabel(first.day)}
             </span>
           )}
         </div>

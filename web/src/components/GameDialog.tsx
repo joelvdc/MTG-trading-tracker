@@ -1,5 +1,6 @@
 "use client";
 
+import { num } from "@/lib/money";
 import { useState } from "react";
 import { api } from "@/components/api";
 import { Dialog } from "@/components/Dialog";
@@ -322,7 +323,7 @@ function SeatFacts({ s, turnsOn, turns }: { s: GameSeat; turnsOn: boolean; turns
     outReasonLabel(s.outReason),
     s.finalLife != null && !s.outReason ? `${s.finalLife} life` : null,
     s.bracket != null ? `bracket ${s.bracket}` : null,
-    s.power != null ? `power ${s.power.toFixed(1)}` : null,
+    s.power != null ? `power ${num(s.power, 1)}` : null,
   ].filter(Boolean);
   const t = turns?.length ? `${turns.length} turns, ${clock(turns.reduce((a, b) => a + b, 0) / turns.length)} on average, longest ${clock(Math.max(...turns))}` : null;
   if (!out.length && !t && !s.colorIdentity) return null;

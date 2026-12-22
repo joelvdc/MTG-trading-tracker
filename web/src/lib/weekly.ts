@@ -9,7 +9,7 @@ import { DECKS_KEY, sortSettingsOf, sortSettledOf, sortSuggest, UNSORTED_KEY } f
 import { collectionView } from "./collview";
 import { syncDecks } from "./decks";
 import { checkLegality, ruleKey, type LegalRule } from "./legality";
-import { format, type Currency } from "./money";
+import { format, type Currency, num } from "./money";
 import type { PriceFile } from "./prices";
 import { binders as bindersOf, prefs, type Json, type SyncFile } from "./syncfile";
 
@@ -201,7 +201,7 @@ export interface WeeklyMail {
 export function weeklyMail(r: WeeklyReport, username: string, site: string, stop: string, now: number): WeeklyMail {
   const money = (eur: number) => format(eur * r.perEuro, r.currency);
   const signed = (eur: number) => `${eur >= 0 ? "+" : "−"}${money(Math.abs(eur))}`;
-  const pct = (a: number, b: number) => (b > 0 ? ` (${a >= b ? "+" : "−"}${Math.abs(((a - b) / b) * 100).toFixed(1)}%)` : "");
+  const pct = (a: number, b: number) => (b > 0 ? ` (${a >= b ? "+" : "−"}${num(Math.abs(((a - b) / b) * 100), 1)}%)` : "");
   const finish = (f: string) => (f === "FOIL" ? ", foil" : f === "ETCHED" ? ", etched" : "");
   const day = new Date(now).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "Europe/Copenhagen" });
   const change = r.value.before != null ? r.value.now - r.value.before : null;

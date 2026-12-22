@@ -25,7 +25,6 @@ export function ThemePanel() {
     applyTheme(id);
     setChosen(id);
   };
-  const blurb = THEME_CHOICES.find((t) => t.id === chosen)?.blurb;
 
   return (
     <section className="card stack">
@@ -55,7 +54,6 @@ export function ThemePanel() {
           );
         })}
       </div>
-      <p className="muted small">{blurb} Kept in this browser only; the app on your phones keeps its own theme.</p>
     </section>
   );
 }

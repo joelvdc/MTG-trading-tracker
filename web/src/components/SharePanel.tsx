@@ -1,5 +1,6 @@
 "use client";
 
+import { SectionHead } from "./PageHead";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { api, formatDate, peek, remember } from "./api";
 import { Dialog } from "./Dialog";
@@ -119,12 +120,12 @@ export function SharedLinksPanel() {
 
   return (
     <section className="card stack">
-      <h2 className="section-head">Shared links</h2>
-      <p className="muted small">
-        Links made with Share (on a deck, a game, a binder or the collection, here or in the app). Anyone with a link sees that item with
-        your prices, never what you paid. Switch a link off to stop it working; switching it on again brings the same link back. Delete
-        forgets it for good.
-      </p>
+      <SectionHead title="Shared links" info={
+          <p>
+            Anyone with a link sees that item with your prices, never what you paid. A link that is switched off stops working; switching it on again brings the
+            same link back. Delete forgets it for good.
+          </p>
+        } />
       {error && <div className="bar error">{error}</div>}
       {lines && lines.length === 0 && <p className="muted">No shared links yet.</p>}
       {lines && lines.length > 0 && (

@@ -1,5 +1,6 @@
 "use client";
 
+import { num } from "@/lib/money";
 import { useState } from "react";
 import { api } from "@/components/api";
 import type { Change, Plan } from "@/lib/purchaseprices";
@@ -46,19 +47,24 @@ export function PurchasePricesDialog({ onDone, onClose }: { onDone: (summary: st
     setError(null);
     const r = await api<{ changed?: number }>("/api/purchaseprices", { files, overwrite, choices, apply: true });
     setBusy(false);
-    if (r.ok && r.data.changed !== undefined) onDone(`Purchase prices set on ${r.data.changed} pile${r.data.changed === 1 ? "" : "s"}.`);
+    if (r.ok && r.data.changed !== undefined) onDone(`Purchase prices set on ${r.data.changed} stack${r.data.changed === 1 ? "" : "s"}.`);
     else setError(r.data.error ?? "Setting the prices did not work.");
   }
 
   const changing = p?.rows.filter((r) => r.change !== "KEPT") ?? [];
 
   return (
-    <Dialog title="Purchase prices from orders" onClose={() => !busy && onClose()}>
-      <div className="stack">
-        <p className="muted small">
-          For cards you already have: pick order files (CardTrader&apos;s Excel export, Cardmarket&apos;s shipment or monthly files) and
-          each card they bought gets what you paid as its purchase price. Nothing is added to the collection.
+    <Dialog
+      title="Purchase prices from orders"
+      info={
+        <p>
+          For cards you already have: pick order files (CardTrader&apos;s Excel export, Cardmarket&apos;s shipment or monthly files) and each card they bought gets
+          what you paid as its purchase price. Nothing is added to the collection.
         </p>
+      }
+      onClose={() => !busy && onClose()}
+    >
+      <div className="stack">
         <label className="field">
           <span>Order files</span>
           <input
@@ -86,12 +92,12 @@ export function PurchasePricesDialog({ onDone, onClose }: { onDone: (summary: st
               check(e.target.checked);
             }}
           />
-          <span>Replace prices the cards have already (else a pile with more copies than were bought gets the average)</span>
+          <span>Replace prices the cards have already (else a stack with more copies than were bought gets the average)</span>
         </label>
         {p && (
           <div className="order-review">
             <h3 className="mini-head">
-              {changing.length === 1 ? "1 pile gets a new price" : `${changing.length} piles get a new price`}
+              {changing.length === 1 ? "1 stack gets a new price" : `${changing.length} stacks get a new price`}
             </h3>
             {p.rows.length > 0 && (
               <ul className="plain-list">
@@ -106,7 +112,7 @@ export function PurchasePricesDialog({ onDone, onClose }: { onDone: (summary: st
                       </span>
                     </span>
                     <span className="num nowrap">
-                      {r.had != null && r.change !== "NEW" ? `€${r.had.toFixed(2)} → ` : ""}€{r.newPrice.toFixed(2)}
+                      {r.had != null && r.change !== "NEW" ? `€${num(r.had, 2)} → ` : ""}€{num(r.newPrice, 2)}
                       <span className={r.change === "KEPT" ? "tag" : "tag warn"}>{CHANGE_TEXT[r.change]}</span>
                     </span>
                   </li>

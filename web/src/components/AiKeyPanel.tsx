@@ -107,11 +107,7 @@ export function AiKeyPanel() {
             </p>
           ) : (
             <>
-              <p className="muted small">
-                Write with AI uses your own key from OpenCode Go, Mistral or OpenRouter, and that service bills you for what you use. When you write a primer, the
-                deck&apos;s name, cards, card notes, scores, combos and your current primer text go to the service you pick. Your key is stored encrypted and is never
-                shown again.
-              </p>
+              <p className="muted small">The service you pick bills you and gets the deck&apos;s cards, notes and primer text. Your key is stored encrypted.</p>
               {info.unreadable && <div className="bar warn">Your saved key can&apos;t be read any more. Please add it again.</div>}
               {info.saved && (
                 <p className="small">

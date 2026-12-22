@@ -2,6 +2,7 @@
 // rulings and the Comprehensive Rules the question touches) and the answer. Since 2026-12-06 in two steps: the AI first
 // names the rule numbers the question needs, and those rules are quoted before the fixed picks (lib/comprules.ts). The chat request itself is handed in, so
 // this file never sees a key and the tests never touch the network. Server only.
+import { num } from "./money";
 import { CONTROLLER_LABELS, DEFAULT_QUESTION, isRulesController, isRulesZone, MAX_CARDS, MAX_HISTORY, MAX_HISTORY_MESSAGE, MAX_SITUATION, ZONE_LABELS, type RulesCardQuestion, type RulesController, type RulesMessage, type RulesRequest, type RulesZone } from "./airulesshared";
 import { cleanPrimer, REASONING_EFFORT, type ReasoningEffort } from "./aiprimershared";
 import type { CardRules } from "./cardrules";
@@ -169,7 +170,7 @@ export function cleanRulesRequest(body: unknown): RulesRequest {
   const b = body !== null && typeof body === "object" ? (body as Record<string, unknown>) : {};
   const cards = cleanCards(b.cards);
   const situation = typeof b.situation === "string" ? b.situation.trim() : "";
-  if (situation.length > MAX_SITUATION) throw new EditError(`The situation can be at most ${MAX_SITUATION.toLocaleString("en")} characters.`);
+  if (situation.length > MAX_SITUATION) throw new EditError(`The situation can be at most ${num(MAX_SITUATION)} characters.`);
   return { cards, situation: situation === "" ? DEFAULT_QUESTION : situation, history: cleanHistory(b.history) };
 }
 

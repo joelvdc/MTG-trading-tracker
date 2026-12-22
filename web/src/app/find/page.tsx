@@ -1,5 +1,6 @@
 "use client";
 
+import { PageHead } from "@/components/PageHead";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { api } from "@/components/api";
@@ -55,7 +56,7 @@ interface DeckChoice {
 }
 
 /**
- * "Find these cards" (the app's Find these cards screen): the copies of a pasted list or a deck, binder by binder, with
+ * "Find cards" (the app's Find cards screen): the copies of a pasted list or a deck, binder by binder, with
  * what's only in other decks and what isn't owned. Ticked cards go to the bottom of their binder and are struck out.
  * Opened with ?deck=<id> (a deck's cards) and &names=<name1>|<name2>… (only those cards of it).
  */
@@ -211,23 +212,17 @@ export default function FindPage() {
   return (
     <>
       <TopBar page="collection" folder={folder} />
-      <main className="page wide">
-        <div className="controls">
-          <Link className="btn" href="/collection">
-            ← Collection
-          </Link>
-          <span className="grow" />
+      <main className="page">
+        <PageHead title="Find cards" back={{ href: "/collection", label: "Collection" }}>
           <button className="btn" disabled={busy} onClick={clear}>
             Clear
           </button>
-        </div>
+        </PageHead>
         {error && <div className="bar error">{error}</div>}
         {message && <div className="bar">{message}</div>}
 
         {!r && (
           <section className="stat-block">
-            <h2>Find these cards</h2>
-            <p className="muted small">Paste a list, or pick a deck, to see which binder each card is in.</p>
             <textarea
               className="deck-text"
               aria-label="Paste a list"
