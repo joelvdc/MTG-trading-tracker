@@ -66,7 +66,7 @@ val prepareSources by tasks.registering {
                 // Two members that JavaScript would give the same name.
                 .swap("        fun chosenType(): String? = graveyard", "        @JsName(\"chosenTypeInGraveyard\") fun chosenType(): String? = graveyard")
                 // Where a group starts (not known in JavaScript's Kotlin); each is the match's last group, "(.*)" to its end.
-                .swap("dies.groups[1]!!.range.first", "dies.range.last + 1 - dies.groupValues[1].length")
+                .swap("dies.groups[1]!!.range.first", "dies.range.last + 1 - dies.groupValues[1].length", times = 2)
                 .swap("m.groups[group]!!.range.first", "m.range.last + 1 - m.groupValues[group].length")
                 .swap("m.groups[3]!!.range.first", "m.range.last + 1 - m.groupValues[3].length")
                 // The batches one after another, with the same seeds (no threads in JavaScript).

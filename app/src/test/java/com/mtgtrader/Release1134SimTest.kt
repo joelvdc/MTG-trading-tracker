@@ -68,8 +68,9 @@ class Release1134SimTest {
         assertTrue(priest.taps[0].sacrificeSelf)
         assertEquals(1, priest.taps[0].reanimate)
         assertEquals(5, priest.unearthCost!!.manaValue)
-        // Sacrificing itself for anything but bringing a creature back is still not read.
-        assertTrue(classify(card("Elder", "Creature — Snake", "{1}{G}", "Sacrifice this creature: Draw a card.", "1/1")).activated.isEmpty())
+        // Sacrificing itself for a card or a land is read since 1.141, for something the win turn doesn't count it isn't.
+        assertTrue(classify(card("Elder", "Creature — Snake", "{1}{G}", "Sacrifice this creature: You gain 3 life.", "1/1")).activated.isEmpty())
+        assertTrue(classify(card("Elder", "Creature — Snake", "{1}{G}", "Sacrifice this creature: Draw a card.", "1/1")).activated.single().sacrificeSelf)
     }
 
     @Test fun lilianaMillsAndExhaustsOnce() {

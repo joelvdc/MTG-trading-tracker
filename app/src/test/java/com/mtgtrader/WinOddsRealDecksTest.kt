@@ -59,11 +59,13 @@ class WinOddsRealDecksTest {
 
     // Before (main, version 19, 1000 games): byTurn=[0,0,0,0,0,0,3,25,59,86,97,99,99,99,100]. Quintorius is a
     // planeswalker commander; returning to the command zone instead of staying in the graveyard (with the tax on
-    // recasts) wins about half a turn sooner. Since version 21 also Patchwork Banner's chosen type.
+    // recasts) wins about half a turn sooner. Since version 21 also Patchwork Banner's chosen type,
+    // since 22 the triggers on casting and attacking (before: [0,0,0,0,0,0,4,29,66,88,98,99,99,99,100]).
     @Test fun quintorius() = run("Quintorius (upgraded precon)")
 
     // Before: byTurn=[0,0,0,0,0,2,5,9,17,33,61,82,92,96,98], byCombo=[0,0,0,0,0,2,5,9,14,21,29,34,36,37,37].
-    // The combo check after the main phase moves a point here and there, nothing more.
+    // The combo check after the main phase moves a point here and there, nothing more. Since version 22 deaths and
+    // sacrifices give more on the way, so a few games end before the combo does.
     @Test fun auntiePlague() = run("Auntie Plague")
 
     // Before: identical arrays — this planeswalker commander's abilities never reach 0 loyalty in these games.
@@ -81,12 +83,12 @@ class WinOddsRealDecksTest {
         val json = Json { ignoreUnknownKeys = true }
         val PINS = mapOf(
             "Quintorius (upgraded precon)" to Triple(
-                listOf(0, 0, 0, 0, 0, 0, 4, 29, 66, 88, 98, 99, 99, 99, 100),
+                listOf(0, 0, 0, 0, 0, 0, 4, 30, 68, 90, 98, 99, 99, 99, 100),
                 List(TURNS) { 0 },
-                mapOf("combat" to 100)),
+                mapOf("combat" to 99, "drain" to 1)),
             "Auntie Plague" to Triple(
-                listOf(0, 0, 0, 0, 0, 2, 5, 9, 17, 33, 60, 82, 92, 96, 98),
-                listOf(0, 0, 0, 0, 0, 2, 5, 9, 14, 22, 28, 34, 36, 37, 37),
+                listOf(0, 0, 0, 0, 0, 2, 5, 10, 18, 34, 61, 82, 92, 96, 98),
+                listOf(0, 0, 0, 0, 0, 2, 4, 8, 13, 19, 26, 31, 33, 34, 34),
                 mapOf("combat" to 62, "commander" to 24, "drain" to 14)),
             "Poly Jace" to Triple(
                 listOf(0, 0, 0, 0, 0, 0, 0, 1, 10, 32, 62, 87, 96, 98, 99),
