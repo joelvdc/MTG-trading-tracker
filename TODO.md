@@ -70,6 +70,8 @@ deck measured before and after at 10,000 games. In this order, each with its own
 ### Win-turn simulator, phase 5: the own life total (DONE in 1.146)
 - **Rule (owner, 2026-12-22):** the simulator assumes zero interaction from opponents, so nothing they do costs life. "40
   or more life, you win" is therefore true until our own payments break it.
+- **Take along in the next win-turn release:** "draw seven cards" isn't read (only up to six), so Griselbrand's ability and
+  wheels (Wheel of Fortune, Reforge the Soul) do nothing. A wheel discards the hand first: count both.
 - **Still unread, for later:** paying X life and "draw X cards and lose X life" (Toxic Deluge, Stinging Study), life
   instead of a spell's whole mana cost (Snuff Out), mana for life besides lands and rocks (Blood Celebrant, Carnival of
   Souls), costs lowered by life lost (Shadow of Mortality, Rowan), equipping for life, exchanging life with a creature's
