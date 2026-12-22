@@ -87,7 +87,7 @@ comparison itself since 1.92 and stops before publishing if they differ; the loc
   `-gpu swiftshader_indirect`.
 
 ## Win-turn simulator checks
-- `WinSimCoverageTest` reads about 3,250 saved cards and compares which lines the win turn uses with
+- `WinSimCoverageTest` reads about 3,940 saved cards and compares which lines the win turn uses with
   `app/src/test/resources/win-sim-unread.txt`. After an intended change: `RECORD_WIN_SIM=1 ./gradlew testDebugUnitTest
   --tests "*WinSimCoverageTest*"`, then look at the git diff: lines should only disappear from that file.
 - A change to `WinOdds.kt` that alters answers raises `WinOddsCalc.VERSION`, and needs the pins in

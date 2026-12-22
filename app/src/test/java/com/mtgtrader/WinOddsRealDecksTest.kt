@@ -74,6 +74,7 @@ class WinOddsRealDecksTest {
     // Since version 21 Gisela doubles the damage: byTurn was [0,0,0,0,0,0,0,1,6,24,53,83,96,98,99].
     // Since version 23 The Theorist's counters for the cards in hand and Song of Totentanz's haste count
     // (before: [0,0,0,0,0,0,0,1,10,32,62,87,96,98,99]).
+    // Since version 25 Overlord of the Mistmoors is cast for its impending cost (before: [0,0,0,0,0,0,1,4,17,40,68,89,96,99,99]).
     @Test fun polyJace() = run("Poly Jace")
 
     // Before (version 20): byTurn=[0,0,0,0,0,0,3,20,57,88,97,99,99,99,100]. Fear of Missing Out's extra combat was for every
@@ -96,7 +97,7 @@ class WinOddsRealDecksTest {
                 listOf(0, 0, 0, 0, 0, 2, 4, 8, 13, 19, 25, 30, 32, 33, 34),
                 mapOf("combat" to 62, "commander" to 24, "drain" to 14)),
             "Poly Jace" to Triple(
-                listOf(0, 0, 0, 0, 0, 0, 1, 4, 17, 40, 68, 89, 96, 99, 99),
+                listOf(0, 0, 0, 0, 0, 0, 1, 4, 17, 41, 69, 89, 97, 99, 99),
                 List(TURNS) { 0 },
                 mapOf("combat" to 96, "drain" to 4)),
             "Terra" to Triple(

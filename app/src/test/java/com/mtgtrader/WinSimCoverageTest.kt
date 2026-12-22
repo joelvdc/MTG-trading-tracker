@@ -41,7 +41,8 @@ class WinSimCoverageTest {
     /** Words of a line that can matter for the turn a deck wins. */
     private val matters = Regex(
         "damage|draw|token|\\+\\d+/|\\+x/|counter|loses? |double|additional|extra turn|onto the battlefield|add \\{|win the game|" +
-            "from your graveyard|costs? .*less|gain.* life|infect|toxic|instead|haste|copy|search your library|without paying|lifelink|transform|convert|daybound",
+            "from your graveyard|costs? .*less|gain.* life|infect|toxic|instead|haste|copy|search your library|without paying|lifelink|transform|convert|daybound|" +
+            "manifest|cloak|face up|face-down|time counter|^(mega)?morph|^(disguise|evoke|warp|impending|suspend|foretell|plot|prototype|offspring|bestow|mutate|level up|embalm|eternalize|encore)\\b",
         RegexOption.IGNORE_CASE,
     )
 
