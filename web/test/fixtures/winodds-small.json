@@ -783,11 +783,11 @@
     0,
     0,
     1,
-    8,
-    33,
-    53,
-    69,
-    80
+    9,
+    34,
+    54,
+    70,
+    81
    ],
    "byCombo": [
     0,
@@ -807,11 +807,11 @@
     0
    ],
    "damage": {
-    "combat": 63,
-    "commander": 31,
+    "combat": 62,
+    "commander": 32,
     "drain": 6
    },
-   "commanderKnockouts": 22,
+   "commanderKnockouts": 31,
    "counted": {
     "creatures": 10,
     "tokenMakers": 0,

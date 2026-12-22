@@ -75,11 +75,13 @@ class WinOddsRealDecksTest {
     // Since version 23 The Theorist's counters for the cards in hand and Song of Totentanz's haste count
     // (before: [0,0,0,0,0,0,0,1,10,32,62,87,96,98,99]).
     // Since version 25 Overlord of the Mistmoors is cast for its impending cost (before: [0,0,0,0,0,0,1,4,17,40,68,89,96,99,99]).
+    // Since version 28 Stormtide Leviathan keeps the creatures without flying home (before: [0,0,0,0,0,0,1,4,17,41,69,89,97,99,99]).
     @Test fun polyJace() = run("Poly Jace")
 
     // Before (version 20): byTurn=[0,0,0,0,0,0,3,20,57,88,97,99,99,99,100]. Fear of Missing Out's extra combat was for every
     // creature and without delirium, and Alesha's reanimation didn't need an attack.
     // Since version 23 General Leo Cristophe's counters are counted (before: [0,0,0,0,0,0,1,14,51,85,97,99,99,99,99]).
+    // Since version 28 extra combats are played, with what attacking sets off (before: [0,0,0,0,0,0,1,16,55,88,97,99,99,99,100]).
     @Test fun terra() = run("Terra")
 
     private companion object {
@@ -97,13 +99,13 @@ class WinOddsRealDecksTest {
                 listOf(0, 0, 0, 0, 0, 2, 5, 8, 14, 21, 28, 33, 35, 36, 37),
                 mapOf("combat" to 62, "commander" to 24, "drain" to 13)),
             "Poly Jace" to Triple(
-                listOf(0, 0, 0, 0, 0, 0, 1, 4, 17, 41, 69, 89, 97, 99, 99),
+                listOf(0, 0, 0, 0, 0, 0, 1, 4, 15, 37, 64, 85, 95, 98, 99),
                 List(TURNS) { 0 },
-                mapOf("combat" to 96, "drain" to 4)),
+                mapOf("combat" to 95, "drain" to 5)),
             "Terra" to Triple(
-                listOf(0, 0, 0, 0, 0, 0, 1, 16, 55, 88, 97, 99, 99, 99, 100),
+                listOf(0, 0, 0, 0, 0, 0, 2, 18, 56, 88, 97, 99, 99, 99, 100),
                 List(TURNS) { 0 },
-                mapOf("combat" to 73, "commander" to 21, "drain" to 6)),
+                mapOf("combat" to 76, "commander" to 17, "drain" to 6)),
         )
     }
 }
