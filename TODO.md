@@ -14,22 +14,22 @@ How to use this file:
 (Trimmed on 2026-11-02 and tidied on 2026-11-12: finished plans and design notes were removed; they are in the git
 history, the release notes and `web/README.md`.)
 
-## Right now (2026-12-22, app 1.141)
-- **Newest: app 1.141 + website (2026-12-22):** win-turn simulator v22 (phase 3, release A, by Opus alone): triggers on
-  dying, being sacrificed, casting, attacking and hitting for any kind of permanent or spell; sacrifices as a cost;
-  effects as big as a power, mana value or the damage; triggers that happen twice, per kind.
+## Right now (2026-12-22, app 1.142)
+- **Newest: app 1.142 + website (2026-12-22):** win-turn simulator v23 (phase 3, release B, by Opus alone): amounts that
+  count, "choose one" picked when it happens, searches without a combo, copies, one-turn pumps and haste, ninjutsu, free
+  spells, tokens replaced by others. **Phase 3 is finished.**
 - **Safety net:** `WinSimCoverageTest` reads 2,896 cards; a line that was read and no longer is fails the test.
-  `docs/win-turn-coverage.md` lists by mechanic what isn't read yet (1,571 of 3,428 lines; about 750 of those are mana,
+  `docs/win-turn-coverage.md` lists by mechanic what isn't read yet (1,412 of 3,428 lines; about half of those are mana,
   removal or what opponents do).
-- **Next: win-turn phase 3, release B** ("how much and which"), planned below under "Collecting"; needs its own green
-  light.
+- **Next for the win turn:** the phases below under "Collecting"; each needs a plan and a green light first.
 - **Helpers:** never Claude models; Vibe first (Mistral 5 Flash, then DeepSeek on Mistral), OpenCode Go only backup.
-- **Health check (1.141):** User-Agent 1.141 in `docs/health-check-instructions.txt`; no new services or fields.
-- **Waiting on the owner:** update phones to 1.141; from before: the collection search, Browse cards by price ↓ with
+- **Health check (1.142):** User-Agent 1.142 in `docs/health-check-instructions.txt`; no new services or fields.
+- **Waiting on the owner:** update phones to 1.142; from before: the collection search, Browse cards by price ↓ with
   "I own", 3-player table, Kept chats, Neon/Vercel usage (`bytesOut.yesterday.top` on `/api/health`), Zur's combo
   share, playtester checks, email/"Forgot password?", Archidekt Compare.
-- **Expected to look odd:** win turns recompute once per deck (model v22), so some show ↻/old numbers until done; Vohar
-  is slower (its "sacrifice a creature" costs used to be free), decks that cast many spells or hit often are faster; "I own"/"I don't own"
+- **Expected to look odd:** win turns recompute once per deck (model v23), so some show ↻/old numbers until done; decks
+  with search cards, equipment, lands or big creatures are faster, Cloud for Mirrodin! slightly slower (Kellan's bonus now
+  needs Equipment on him); "I own"/"I don't own"
   on Browse cards read "N shown" (they filter Scryfall's pages); with price ↑ cards without a price come first
   (Scryfall's order); the app's deck search counts `*` power as 0; the collection search reads cards without fetched
   details as having no type or text until their details arrive.
@@ -55,25 +55,17 @@ Owner: "keep improving" local and imported decks against Archidekt/Moxfield. Gre
 
 ## Collecting
 
-### Win-turn simulator, phase 3: the remaining common themes (release A done in 1.141, release B waits for a green light)
-Owner: "I want the simulator to be reliable for new decks I might build, regardless of what decks I have." The order
-comes from what `docs/win-turn-coverage.md` shows as unread. Same way of working as 1.140: card wording, never names; a
-test with the condition met and not met for each effect; every active deck measured before and after at 10,000 games.
-- **Release A, "when something happens":** DONE 2026-12-22 (1.141). Left over, still unread: rolling a d20, "loses half
-  their life", counters that count towards a goal (Beastmaster Ascension), impulse draws on a hit ("exile the top card,
-  you may play it"), and abilities that sacrifice a land or token from a land (Fountainport).
-- **Release B, "how much and which":**
-  5. effects that count ("for each …", "X is the number of …"), also a creature's own power;
-  6. "choose one/two" on abilities and enchantments, taking the best choice for the board;
-  7. tutors in decks without a combo: they fetch the best card that can be cast soon;
-  8. copies: entering as a copy, copying a spell or trigger; one-turn pumps and haste for one creature or all;
-  9. what phase 2 left out: ninjutsu, converge, "that many Angels instead" (tokens replaced by others), spells cast
-     free from hand.
-- **Not in phase 3:** opponents' cards and removal, double-faced cards turning over, the own life total (paying life,
-  "40 or more life, you win"); these are the phases after it, in the order double-faced cards → own life → combat and
-  turn structure → opponents and mulligans.
-- No screens, sync, database or services change; the health check only gets the new version number.
-- Open question: none.
+### Win-turn simulator: the phases after phase 3 (phases 1-3 done, 1.139-1.142)
+Owner: "I want the simulator to be reliable for new decks I might build, regardless of what decks I have." Same way of
+working as before: card wording, never names; a test with the condition met and not met for each effect; every active
+deck measured before and after at 10,000 games. In this order, each with its own plan and green light:
+1. **Double-faced cards** turning over.
+2. **The own life total:** paying life, "40 or more life, you win".
+3. **Combat and turn structure.**
+4. **Opponents and mulligans:** opponents' cards and removal.
+- **Left over from phase 3, still unread:** rolling a d20, "loses half their life", counters towards a goal
+  (Beastmaster Ascension), impulse draws on a hit, sacrificing a land or token from a land (Fountainport), mana after
+  combat (Neheb), threshold on rituals (Cabal Ritual), Urza's lands.
 
 
 (Put back on 2026-11-18: the 1.98 update had dropped this section by accident. The older items were not re-checked

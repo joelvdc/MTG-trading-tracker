@@ -83,7 +83,7 @@ class Release170Test {
             "Atsushi, the Blazing Sky", "Legendary Creature — Dragon Spirit", "{2}{R}{R}",
             "Flying, trample\nWhen Atsushi dies, choose one —\n• Exile the top two cards of your library. Until the end of your next turn, you may play those cards.\n• Create three Treasure tokens.", "4/4",
         ))
-        assertEquals(3, atsushi.onDeath.treasures)
+        assertEquals(3, atsushi.onDeath.parts.single().choices.single().treasures)
         assertEquals(0, atsushi.onDeath.tokens)
         assertTrue(classify(card("Vaultborn Tyrant", "Creature — Dinosaur", "{5}{G}{G}", "Trample\nWhen this creature dies, if it's not a token, create a token that's a copy of it, except it's an artifact in addition to its other types.", "6/6")).deathCopy)
         val wilhelt = classify(card("Wilhelt, the Rotcleaver", "Legendary Creature — Zombie Warlock", "{2}{U}{B}", "Whenever another Zombie you control dies, if it didn't have decayed, create a 2/2 black Zombie creature token with decayed.", "3/3"))

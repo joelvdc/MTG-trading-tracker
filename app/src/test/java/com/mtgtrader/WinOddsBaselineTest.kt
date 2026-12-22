@@ -84,7 +84,8 @@ class WinOddsBaselineTest {
         println("GOLDEN elves byTurn=${o.byTurn} byCombo=${o.byCombo} knockouts=${o.commanderKnockouts} damage=${o.damage}")
         assertEquals(GOLDEN_GAMES, o.games)
         assertEquals(TURNS, o.byTurn.size)
-        assertEquals(listOf(0, 0, 0, 0, 0, 0, 0, 0, 4, 11, 23, 34, 48, 60, 73), o.byTurn)
+        // Version 22 had 11, 23, 34, 48, 60, 73 from turn 10: since 23 mana as much as a creature's power counts its bonuses.
+        assertEquals(listOf(0, 0, 0, 0, 0, 0, 0, 0, 4, 12, 24, 35, 49, 62, 76), o.byTurn)
         assertEquals(List(TURNS) { 0 }, o.byCombo)
         assertEquals(0, o.commanderKnockouts)
         assertEquals(mapOf("combat" to 83, "commander" to 17), o.damage)

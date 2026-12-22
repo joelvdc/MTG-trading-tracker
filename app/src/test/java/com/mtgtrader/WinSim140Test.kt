@@ -273,7 +273,7 @@ class WinSim140Test {
         same("Whenever you cast an artifact spell, put a +1/+1 counter on Subject.", "Creature — Goat", oxen)
         better("Landfall — Whenever a land you control enters, put a +1/+1 counter on target creature.", extra = oxen)
         // "For each charge counter" isn't a plain +1/+1.
-        assertTrue(read("Creatures you control of the chosen type get +1/+1 for each charge counter on this artifact.", "Artifact").lords.isEmpty())
+        assertTrue(read("Creatures you control of the chosen type get +1/+1 for each charge counter on this artifact.", "Artifact").lords.single().per?.tally == WinOddsCalc.Tally.COUNTERS)
         assertEquals("pegasus", read("Whenever another Pegasus you control enters, you gain 1 life.").gains.single().kinds?.single())
     }
 }

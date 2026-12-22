@@ -35,9 +35,13 @@ class Release1124SimTest {
     /** The landfall trigger keeps its ability word, so only one of its modes may count (the token one). */
     @Test fun felidarRetreatTakesOneLandfallMode() {
         val r = classify(retreat)
-        assertEquals(1, r.landfallTokens)
-        assertEquals(2, r.landfallToken!!.power)
-        assertEquals(2, r.landfallToken!!.toughness)
+        // Since 1.142 both modes, the best one when the land comes in.
+        val (cat, counters) = r.onLandfall.parts.single().choices
+        assertEquals(1, cat.tokens)
+        assertEquals(2, cat.token!!.power)
+        assertEquals(2, cat.token!!.toughness)
+        assertEquals(1, counters.countersAll)
+        assertEquals(0, r.landfallTokens)
         assertNull(r.landfallCounters)
     }
 

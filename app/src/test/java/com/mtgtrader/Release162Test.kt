@@ -125,8 +125,10 @@ class Release162Test {
         assertEquals(2, command.drawOnce)
         assertEquals(0, command.tokensOnce)
         val trigger = classify(card("Trigger", "Creature — Human", "{3}{B}", "When this creature enters, choose one —\n• Each opponent loses 2 life.\n• Draw a card.", "2/2"))
-        assertEquals(2, trigger.drainOnce)
-        assertEquals(0, trigger.drawOnce)
+        // Since 1.142 a trigger's mode is chosen when it happens.
+        val modes = trigger.onEnter.parts.single().choices
+        assertEquals(listOf(2, 0), modes.map { it.drainEach })
+        assertEquals(listOf(0, 1), modes.map { it.draw })
         // A token that grows beats a card (Urza's Command in an artifact deck).
         val urza = classify(card(
             "Urza's Command", "Instant", "{1}{U}",

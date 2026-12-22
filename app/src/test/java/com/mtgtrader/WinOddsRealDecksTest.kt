@@ -61,19 +61,24 @@ class WinOddsRealDecksTest {
     // planeswalker commander; returning to the command zone instead of staying in the graveyard (with the tax on
     // recasts) wins about half a turn sooner. Since version 21 also Patchwork Banner's chosen type,
     // since 22 the triggers on casting and attacking (before: [0,0,0,0,0,0,4,29,66,88,98,99,99,99,100]).
+    // Version 23 (Archaeomancer's Map finds lands, among others) moves a point here and there.
     @Test fun quintorius() = run("Quintorius (upgraded precon)")
 
     // Before: byTurn=[0,0,0,0,0,2,5,9,17,33,61,82,92,96,98], byCombo=[0,0,0,0,0,2,5,9,14,21,29,34,36,37,37].
     // The combo check after the main phase moves a point here and there, nothing more. Since version 22 deaths and
     // sacrifices give more on the way, so a few games end before the combo does.
+    // Version 23 moves a point here and there again.
     @Test fun auntiePlague() = run("Auntie Plague")
 
     // Before: identical arrays — this planeswalker commander's abilities never reach 0 loyalty in these games.
     // Since version 21 Gisela doubles the damage: byTurn was [0,0,0,0,0,0,0,1,6,24,53,83,96,98,99].
+    // Since version 23 The Theorist's counters for the cards in hand and Song of Totentanz's haste count
+    // (before: [0,0,0,0,0,0,0,1,10,32,62,87,96,98,99]).
     @Test fun polyJace() = run("Poly Jace")
 
     // Before (version 20): byTurn=[0,0,0,0,0,0,3,20,57,88,97,99,99,99,100]. Fear of Missing Out's extra combat was for every
     // creature and without delirium, and Alesha's reanimation didn't need an attack.
+    // Since version 23 General Leo Cristophe's counters are counted (before: [0,0,0,0,0,0,1,14,51,85,97,99,99,99,99]).
     @Test fun terra() = run("Terra")
 
     private companion object {
@@ -83,21 +88,21 @@ class WinOddsRealDecksTest {
         val json = Json { ignoreUnknownKeys = true }
         val PINS = mapOf(
             "Quintorius (upgraded precon)" to Triple(
-                listOf(0, 0, 0, 0, 0, 0, 4, 30, 68, 90, 98, 99, 99, 99, 100),
+                listOf(0, 0, 0, 0, 0, 0, 3, 29, 68, 89, 98, 99, 99, 99, 100),
                 List(TURNS) { 0 },
                 mapOf("combat" to 99, "drain" to 1)),
             "Auntie Plague" to Triple(
                 listOf(0, 0, 0, 0, 0, 2, 5, 10, 18, 34, 61, 82, 92, 96, 98),
-                listOf(0, 0, 0, 0, 0, 2, 4, 8, 13, 19, 26, 31, 33, 34, 34),
+                listOf(0, 0, 0, 0, 0, 2, 4, 8, 13, 19, 25, 30, 32, 33, 34),
                 mapOf("combat" to 62, "commander" to 24, "drain" to 14)),
             "Poly Jace" to Triple(
-                listOf(0, 0, 0, 0, 0, 0, 0, 1, 10, 32, 62, 87, 96, 98, 99),
+                listOf(0, 0, 0, 0, 0, 0, 1, 4, 17, 40, 68, 89, 96, 99, 99),
                 List(TURNS) { 0 },
-                mapOf("combat" to 95, "drain" to 5)),
+                mapOf("combat" to 96, "drain" to 4)),
             "Terra" to Triple(
-                listOf(0, 0, 0, 0, 0, 0, 1, 14, 51, 85, 97, 99, 99, 99, 99),
+                listOf(0, 0, 0, 0, 0, 0, 1, 16, 55, 88, 97, 99, 99, 99, 100),
                 List(TURNS) { 0 },
-                mapOf("combat" to 72, "commander" to 21, "drain" to 6)),
+                mapOf("combat" to 73, "commander" to 21, "drain" to 6)),
         )
     }
 }
