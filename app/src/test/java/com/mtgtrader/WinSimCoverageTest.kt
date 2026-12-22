@@ -60,9 +60,9 @@ class WinSimCoverageTest {
 
     private val known = HashMap<Class<*>, List<java.lang.reflect.Field>>()
 
-    /** Not the card's own text and name, nor values worked out from the others. */
+    /** Not the card's own text and name, nor values worked out from the others, nor whether a loss is damage (an effect by itself it isn't). */
     private fun fields(c: Class<*>) = known.getOrPut(c) {
-        c.declaredFields.filter { !Modifier.isStatic(it.modifiers) && it.name !in setOf("name", "key", "frozen", "text", "index", "card") && "\$delegate" !in it.name }
+        c.declaredFields.filter { !Modifier.isStatic(it.modifiers) && it.name !in setOf("name", "key", "frozen", "text", "index", "card", "burn") && "\$delegate" !in it.name }
             .onEach { it.isAccessible = true }
     }
 

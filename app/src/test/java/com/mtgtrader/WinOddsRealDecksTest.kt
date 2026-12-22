@@ -59,7 +59,7 @@ class WinOddsRealDecksTest {
 
     // Before (main, version 19, 1000 games): byTurn=[0,0,0,0,0,0,3,25,59,86,97,99,99,99,100]. Quintorius is a
     // planeswalker commander; returning to the command zone instead of staying in the graveyard (with the tax on
-    // recasts) wins about half a turn sooner.
+    // recasts) wins about half a turn sooner. Since version 21 also Patchwork Banner's chosen type.
     @Test fun quintorius() = run("Quintorius (upgraded precon)")
 
     // Before: byTurn=[0,0,0,0,0,2,5,9,17,33,61,82,92,96,98], byCombo=[0,0,0,0,0,2,5,9,14,21,29,34,36,37,37].
@@ -67,6 +67,7 @@ class WinOddsRealDecksTest {
     @Test fun auntiePlague() = run("Auntie Plague")
 
     // Before: identical arrays — this planeswalker commander's abilities never reach 0 loyalty in these games.
+    // Since version 21 Gisela doubles the damage: byTurn was [0,0,0,0,0,0,0,1,6,24,53,83,96,98,99].
     @Test fun polyJace() = run("Poly Jace")
 
     // Before (version 20): byTurn=[0,0,0,0,0,0,3,20,57,88,97,99,99,99,100]. Fear of Missing Out's extra combat was for every
@@ -80,7 +81,7 @@ class WinOddsRealDecksTest {
         val json = Json { ignoreUnknownKeys = true }
         val PINS = mapOf(
             "Quintorius (upgraded precon)" to Triple(
-                listOf(0, 0, 0, 0, 0, 0, 3, 28, 64, 87, 97, 99, 99, 99, 100),
+                listOf(0, 0, 0, 0, 0, 0, 4, 29, 66, 88, 98, 99, 99, 99, 100),
                 List(TURNS) { 0 },
                 mapOf("combat" to 100)),
             "Auntie Plague" to Triple(
@@ -88,7 +89,7 @@ class WinOddsRealDecksTest {
                 listOf(0, 0, 0, 0, 0, 2, 5, 9, 14, 22, 28, 34, 36, 37, 37),
                 mapOf("combat" to 62, "commander" to 24, "drain" to 14)),
             "Poly Jace" to Triple(
-                listOf(0, 0, 0, 0, 0, 0, 0, 1, 6, 24, 53, 83, 96, 98, 99),
+                listOf(0, 0, 0, 0, 0, 0, 0, 1, 10, 32, 62, 87, 96, 98, 99),
                 List(TURNS) { 0 },
                 mapOf("combat" to 95, "drain" to 5)),
             "Terra" to Triple(
