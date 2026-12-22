@@ -1,5 +1,6 @@
 package com.mtgtrader.ui
 
+import com.mtgtrader.data.plural
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -144,7 +145,7 @@ fun ScansScreen(nav: NavController) {
                             val n = selectedCount
                             scope.launch {
                                 val undo = c.repo.discardScans(ids)
-                                report("Discarded $n card(s)", undo)
+                                report("Discarded ${plural(n, "card")}", undo)
                             }
                         }
                     }
@@ -160,8 +161,7 @@ fun ScansScreen(nav: NavController) {
             Column(Modifier.padding(pad)) {
                 EmptyState(
                     "Nothing scanned yet",
-                    "Scan a pile of cards here, then decide what to do with them: put them in a binder, add them to a trade " +
-                        "or a deck, or discard them.",
+                    "Scan cards, then put them in a binder, a trade or a deck.",
                 )
             }
             return@Scaffold
@@ -170,7 +170,7 @@ fun ScansScreen(nav: NavController) {
         val value = all.sumOf { (it.unitPrice(priceType) ?: 0.0) * it.item.quantity }
         Column(Modifier.padding(pad)) {
             Text(
-                "$total card(s) · ${Fmt.money(value)} (${priceType.short})",
+                "${plural(total, "card")} · ${Fmt.money(value)} (${priceType.short})",
                 style = MaterialTheme.typography.titleSmall,
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
             )
@@ -247,7 +247,7 @@ fun ScansScreen(nav: NavController) {
                 val binderId = c.repo.resolve(choice)
                 val undo = c.repo.scansToCollection(ids, binderId, keep)
                 val name = choice.newName ?: binderName(binderId, c.db.binderDao().all())
-                report("Added $selectedCount card(s) to $name", undo)
+                report("Added ${plural(selectedCount, "card")} to $name", undo)
             }
         }
         ScanAction.TRADE -> ToTradeDialog(selectedCount, onDismiss = { action = null }) { tradeId, side, keep ->
@@ -272,7 +272,7 @@ fun ScansScreen(nav: NavController) {
                 // Only local decks take cards (decks from Archidekt are read only since 1.85).
                 if (deck == null || !c.deckEditor.canEdit(deck)) return@launch
                 val undo = c.deckEditor.addScans(ids, deckId, keep)
-                report("Added $selectedCount card(s) to $deckName", undo)
+                report("Added ${plural(selectedCount, "card")} to $deckName", undo)
             }
         }
         null -> {}
@@ -331,7 +331,7 @@ private fun ToBinderDialog(count: Int, onDismiss: () -> Unit, onConfirm: (Binder
     var keep by remember { mutableStateOf(false) }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Add $count card(s) to the collection") },
+        title = { Text("Add ${plural(count, "card")} to the collection") },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 BinderPicker("Binder", choice, { choice = it }, suggestedName = "New cards ${Fmt.date(System.currentTimeMillis())}")
@@ -352,7 +352,7 @@ private fun ToTradeDialog(count: Int, onDismiss: () -> Unit, onConfirm: (tradeId
     var keep by remember { mutableStateOf(false) }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Add $count card(s) to a trade") },
+        title = { Text("Add ${plural(count, "card")} to a trade") },
         text = {
             Column(Modifier.heightIn(max = 460.dp).verticalScroll(rememberScrollState())) {
                 Text("Side", style = MaterialTheme.typography.labelLarge)
@@ -386,7 +386,7 @@ private fun ToDeckDialog(count: Int, onDismiss: () -> Unit, onConfirm: (deckId: 
     val picked = decks.firstOrNull { it.archidektId == deckId }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Add $count card(s) to a deck") },
+        title = { Text("Add ${plural(count, "card")} to a deck") },
         text = {
             Column(Modifier.heightIn(max = 460.dp).verticalScroll(rememberScrollState())) {
                 Text(

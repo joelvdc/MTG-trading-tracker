@@ -1234,7 +1234,7 @@ class MtgRepository(
             _csvImportResult.value = try {
                 beforeCsvImport?.invoke()
                 val r = importCollectionCsv(readText(), defaultBinder) { done, total -> _csvImport.value = CsvImportProgress(done, total) }
-                "Imported ${r.imported} card(s)" + if (r.notFound > 0) " · ${r.notFound} couldn't be matched" else ""
+                "Imported ${plural(r.imported, "card")}" + if (r.notFound > 0) " · ${r.notFound} couldn't be matched" else ""
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {

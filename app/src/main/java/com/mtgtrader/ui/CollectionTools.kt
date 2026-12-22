@@ -55,7 +55,7 @@ import com.mtgtrader.data.SortSpec
 
 private val PRESETS = listOf(
     "Name" to SortSpec(listOf(SortLevel(SortField.NAME))),
-    "Color, then name" to SortSpec(listOf(SortLevel(SortField.COLOR), SortLevel(SortField.NAME))),
+    "Colour, then name" to SortSpec(listOf(SortLevel(SortField.COLOR), SortLevel(SortField.NAME))),
     "Set and number" to SortSpec(listOf(SortLevel(SortField.NUMBER))),
     "Type, mana value, name" to SortSpec(listOf(SortLevel(SortField.TYPE), SortLevel(SortField.MANA_VALUE), SortLevel(SortField.NAME))),
     "Most valuable" to SortSpec(listOf(SortLevel(SortField.VALUE))),
@@ -64,7 +64,7 @@ private val PRESETS = listOf(
     "Falling lately" to SortSpec(listOf(SortLevel(SortField.CHANGE_PCT, reversed = true))),
 )
 
-/** Sorting in layers ("Color, then Name"), each with its own direction. Since 1.18. */
+/** Sorting in layers ("Colour, then name"), each with its own direction. Since 1.18. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun SortDialog(initial: SortSpec, onDismiss: () -> Unit, onSave: (SortSpec) -> Unit) {
@@ -116,7 +116,7 @@ fun SortDialog(initial: SortSpec, onDismiss: () -> Unit, onSave: (SortSpec) -> U
                     )
                 }
                 Text(
-                    "Color, type and mana value need the card details the app gets from Scryfall once; cards still without them go last.",
+                    "Cards whose details aren't loaded yet go last.",
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -130,7 +130,7 @@ fun SortDialog(initial: SortSpec, onDismiss: () -> Unit, onSave: (SortSpec) -> U
 /** A set the collection holds cards of, for the filter's set list. */
 data class OwnedSet(val code: String, val name: String, val cards: Int)
 
-private val COLOR_CHIPS = listOf('W' to "White", 'U' to "Blue", 'B' to "Black", 'R' to "Red", 'G' to "Green", 'C' to "Colorless", 'M' to "Multicolor")
+private val COLOR_CHIPS = listOf('W' to "White", 'U' to "Blue", 'B' to "Black", 'R' to "Red", 'G' to "Green", 'C' to "Colourless", 'M' to "Multicolour")
 
 /**
  * The filter button's dialog: the things awkward to type (colours, types, rarity, sets, finish,
@@ -158,7 +158,7 @@ fun FilterDialog(
         title = { Text("Filter") },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Part("Color")
+                Part("Colour")
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     COLOR_CHIPS.forEach { (ch, label) -> FilterChip(selected = ch in f.colors, onClick = { f = f.copy(colors = f.colors.toggle(ch)) }, label = { Text(label) }) }
                 }

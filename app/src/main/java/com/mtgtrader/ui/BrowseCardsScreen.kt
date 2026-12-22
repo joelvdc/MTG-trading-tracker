@@ -1,5 +1,6 @@
 package com.mtgtrader.ui
 
+import com.mtgtrader.data.Money
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -124,7 +125,7 @@ fun BrowseCardsScreen(nav: NavController) {
     // Which search the cards on screen belong to: an older answer arriving late is dropped.
     var asked by remember { mutableStateOf("") }
 
-    val query = remember(filters) { BrowseQuery.build(filters) }
+    val query = remember(filters, Money.display) { BrowseQuery.build(filters, Money.display.perEuro) }
     val key = "$query|${filters.order}|${filters.dir}|${filters.owned}"
 
     /** Reads from Scryfall page [start] on (more pages with the owned filter); adds to the list when [more]. */
@@ -365,7 +366,7 @@ internal fun BrowseFilterSheet(f: BrowseFilters, onChange: (BrowseFilters) -> Un
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 8.dp)) {
             OutlinedTextField(f.set, { onChange(f.copy(set = it)) }, label = { Text("Set code") }, singleLine = true, modifier = Modifier.weight(1f))
             OutlinedTextField(
-                f.maxEur, { onChange(f.copy(maxEur = it)) }, label = { Text("Max € price") }, singleLine = true,
+                f.maxPrice, { onChange(f.copy(maxPrice = it)) }, label = { Text("Max price (${Money.symbol})") }, singleLine = true,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), modifier = Modifier.weight(1f),
             )
         }

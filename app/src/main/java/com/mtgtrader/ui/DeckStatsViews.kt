@@ -1,5 +1,6 @@
 package com.mtgtrader.ui
 
+import com.mtgtrader.data.plural
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -575,10 +576,10 @@ internal fun WinningCard(win: com.mtgtrader.data.WinOdds?, missing: Int) = Stats
                 (if (n.xSpells > 0) ", ${n.xSpells} X spells (cast with the mana left)" else "") +
                 (if (n.graveyard > 0) ", ${n.graveyard} cards that fill or use the graveyard (mill, looting, reanimation, casting from it)" else "") +
                 (if (n.copies > 0) ", ${n.copies} cards that copy, flicker or cheat in creatures" else "") +
-                (if (n.planeswalkers > 0) ", ${n.planeswalkers} planeswalker(s) using a loyalty ability each turn" else "") +
+                (if (n.planeswalkers > 0) ", ${plural(n.planeswalkers, "planeswalker")} using a loyalty ability each turn" else "") +
                 (if (n.cascade > 0) ", ${n.cascade} cascade, discover or paradigm cards (the spells they find are cast for free)" else "") +
                 (if (n.combos.isEmpty()) ", and no combo that can win." else ", and combos that can win: ${n.combos.joinToString("; ")}.") +
-                (if (n.tutors > 0) " ${n.tutors} tutor(s) fetch a missing combo piece." else "") +
+                (if (n.tutors > 0) " ${if (n.tutors == 1) "1 tutor fetches" else "${n.tutors} tutors fetch"} a missing combo piece." else "") +
                 " A combo counts when its cards are at hand with the mana, it wins outright, its loop has a card that turns it " +
                 "into life loss, or it makes endless tokens (they win the turn after); what Commander Spellbook says it needs " +
                 "first must be there too (an opponent's creature is taken as there from turn 4)." +

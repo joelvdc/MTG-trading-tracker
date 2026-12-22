@@ -477,7 +477,7 @@ internal fun RulesChatContent(
                             }
                         } else {
                             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                                if (entry.text.isNotBlank()) Text(entry.text, style = MaterialTheme.typography.bodySmall)
+                                if (entry.text.isNotBlank()) RulesText(entry.text, style = MaterialTheme.typography.bodySmall)
                                 Text(
                                     rulesCardsLine(entry.cards ?: state.cards),
                                     style = MaterialTheme.typography.labelSmall,

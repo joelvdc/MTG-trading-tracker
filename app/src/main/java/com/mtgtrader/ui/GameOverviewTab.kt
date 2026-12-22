@@ -35,7 +35,7 @@ import java.time.format.DateTimeFormatter
 import java.util.Locale
 import kotlin.math.roundToInt
 
-private val monthLabel = DateTimeFormatter.ofPattern("MMM yy", Locale.ENGLISH)
+private val monthLabel = DateTimeFormatter.ofPattern("MMM yy", Locale.getDefault())
 
 /** The game stats' Overview tab (since 1.67): totals, games per month, how games were won and who started. */
 fun LazyListScope.gameOverviewTab(shown: List<GameRecord>, period: StatsPeriod, anyGames: Boolean) {
@@ -49,7 +49,7 @@ fun LazyListScope.gameOverviewTab(shown: List<GameRecord>, period: StatsPeriod, 
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 StatTile("${o.games}", "games played", Modifier.weight(1f))
-                StatTile(o.myWinRate?.let { "${(it * 100).roundToInt()} %" } ?: "–", "you won", Modifier.weight(1f))
+                StatTile(o.myWinRate?.let { "${(it * 100).roundToInt()}%" } ?: "–", "you won", Modifier.weight(1f))
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 StatTile(o.avgMs?.let { Games.duration(it) } ?: "–", "average game", Modifier.weight(1f))
@@ -89,10 +89,10 @@ fun LazyListScope.gameOverviewTab(shown: List<GameRecord>, period: StatsPeriod, 
             val f = GameOverview.firstPlayer(shown)
             if (f.games == 0) Text("No games with a known starting player and winner yet.", style = MaterialTheme.typography.bodyMedium)
             else {
-                Text("${(f.wins * 100.0 / f.games).roundToInt()} %", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
+                Text("${(f.wins * 100.0 / f.games).roundToInt()}%", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
                 Text("of games won by the player who started", style = MaterialTheme.typography.bodyMedium)
                 Text(
-                    "${f.wins} of ${f.games} games. With these tables an equal chance would be about ${(f.fairShare * 100).roundToInt()} %.",
+                    "${f.wins} of ${f.games} games. With these tables an equal chance would be about ${(f.fairShare * 100).roundToInt()}%.",
                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 4.dp),
                 )
             }

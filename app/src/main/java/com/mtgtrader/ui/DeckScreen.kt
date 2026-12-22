@@ -1,5 +1,6 @@
 package com.mtgtrader.ui
 
+import com.mtgtrader.data.plural
 import android.content.Context
 import android.content.Intent
 import androidx.compose.foundation.text.KeyboardActions
@@ -526,12 +527,12 @@ fun DeckScreen(nav: NavController, deckId: Long) {
                         val toMaybe = !selectedLines.all { it.item.maybeboard }
                         val uids = selection
                         selection = emptyList()
-                        edit(if (toMaybe) "Put ${uids.size} card(s) in the maybeboard" else "Put ${uids.size} card(s) in the deck") { c.deckEditor.toBoard(deckId, uids, toMaybe) }
+                        edit(if (toMaybe) "Put ${plural(uids.size, "card")} in the maybeboard" else "Put ${plural(uids.size, "card")} in the deck") { c.deckEditor.toBoard(deckId, uids, toMaybe) }
                     },
                     onRemove = {
                         val uids = selection
                         selection = emptyList()
-                        edit("Removed ${uids.size} card(s)") { c.deckEditor.remove(deckId, uids) }
+                        edit("Removed ${plural(uids.size, "card")}") { c.deckEditor.remove(deckId, uids) }
                     },
                     onTag = { bulkTagging = true },
                     onPackage = { packaging = true },
@@ -975,10 +976,10 @@ fun DeckScreen(nav: NavController, deckId: Long) {
                         item(key = "added_actions") {
                             Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                                 OutlinedButton(onClick = {
-                                    edit("Put ${section.count} card(s) in the deck") { c.deckEditor.move(deckId, section.rows.map { it.item.lineUid }, DeckEditor.AUTO) }
+                                    edit("Put ${plural(section.count, "card")} in the deck") { c.deckEditor.move(deckId, section.rows.map { it.item.lineUid }, DeckEditor.AUTO) }
                                 }, modifier = Modifier.weight(1f)) { Text("Into the deck") }
                                 OutlinedButton(onClick = {
-                                    edit("Put ${section.count} card(s) in the maybeboard") { c.deckEditor.addedToMaybeboard(deckId) }
+                                    edit("Put ${plural(section.count, "card")} in the maybeboard") { c.deckEditor.addedToMaybeboard(deckId) }
                                 }, modifier = Modifier.weight(1f)) { Text("To maybeboard") }
                             }
                         }
@@ -1121,7 +1122,7 @@ fun DeckScreen(nav: NavController, deckId: Long) {
                     val (n, undo) = c.decks.addDeckToCollection(deckId, onlyMissing, skipBasics, binderId)
                     val where = choice.newName ?: binderName(binderId, c.db.binderDao().all())
                     if (n == 0) snackbar.showSnackbar("Nothing to add: you already own every card")
-                    else if (snackbar.showUndo("Added $n card(s) to $where")) undo()
+                    else if (snackbar.showUndo("Added ${plural(n, "card")} to $where")) undo()
                 }
             }
         }
@@ -1186,11 +1187,11 @@ fun DeckScreen(nav: NavController, deckId: Long) {
             text = {
                 Text(
                     // A deck with games: retiring keeps its page and stats (since 1.83).
-                    (if (deckGames.isNotEmpty() && deck?.retired != true) "It played ${deckGames.size} recorded game(s). The games stay either way, " +
+                    (if (deckGames.isNotEmpty() && deck?.retired != true) "It played ${plural(deckGames.size, "recorded game")}. The games stay either way, " +
                         "but retiring the deck keeps its page and stats too.\n\n" else "") +
                     when {
                         deck?.local == true -> "This deck only exists in this app (and on your other phone after a sync), so it's gone for good. You can undo right after."
-                        waiting > 0 -> "The deck is only removed from this app; it stays on Archidekt. Its $waiting change(s) that never reached Archidekt are lost."
+                        waiting > 0 -> "The deck is only removed from this app; it stays on Archidekt. ${plural(waiting, "change")} that never reached Archidekt will be lost."
                         else -> "The deck is only removed from this app; it stays on Archidekt."
                     }
                 )
@@ -1237,21 +1238,21 @@ fun DeckScreen(nav: NavController, deckId: Long) {
     }
     movingTo?.let { uids ->
         CategoryPickerSheet(
-            "Move ${uids.size} card(s) to",
+            "Move ${plural(uids.size, "card")} to",
             categoryCounts.filter { it.first.lowercase() !in hidden },
             onDismiss = { movingTo = null },
             onNew = { movingTo = null; namingFor = uids },
         ) { to ->
             movingTo = null
             selection = emptyList()
-            edit("Moved ${uids.size} card(s)" + if (to == DeckEditor.AUTO) " to their auto categories" else " to $to") { c.deckEditor.move(deckId, uids, to) }
+            edit("Moved ${plural(uids.size, "card")}" + if (to == DeckEditor.AUTO) " to their auto categories" else " to $to") { c.deckEditor.move(deckId, uids, to) }
         }
     }
     namingFor?.let { uids ->
         TextInputDialog("New category", "Category name", "", "Move", onDismiss = { namingFor = null }) { name ->
             namingFor = null
             selection = emptyList()
-            edit("Moved ${uids.size} card(s) to $name") { c.deckEditor.move(deckId, uids, name) }
+            edit("Moved ${plural(uids.size, "card")} to $name") { c.deckEditor.move(deckId, uids, name) }
         }
     }
     renaming?.let { old ->
@@ -1289,7 +1290,7 @@ fun DeckScreen(nav: NavController, deckId: Long) {
                 Text(
                     "The deck becomes a local deck: you can change it freely here, and it's no longer reloaded from Archidekt " +
                         "(the deck on Archidekt isn't changed). Its scores stay until the list changes." +
-                        if (waiting > 0) " Its $waiting change(s) that never reached Archidekt are kept in the local deck." else ""
+                        if (waiting > 0) " ${plural(waiting, "change")} that never reached Archidekt will be kept." else ""
                 )
             },
             confirmButton = {
@@ -1313,7 +1314,7 @@ fun DeckScreen(nav: NavController, deckId: Long) {
     if (confirmReload) {
         AlertDialog(
             onDismissRequest = { confirmReload = false },
-            title = { Text("Discard $waiting change(s)?") },
+            title = { Text("Discard ${plural(waiting, "change")}?") },
             text = {
                 Text(
                     "They were made on this phone before version 1.78 and never reached Archidekt. Reloading the deck from " +
@@ -1344,7 +1345,7 @@ fun DeckScreen(nav: NavController, deckId: Long) {
                     val (undo, result) = c.deckEditor.addPackage(deckId, pkg)
                     val message = when {
                         result.added == 0 && result.notFound.isEmpty() -> "Nothing to add: the deck has every card"
-                        else -> "${result.added} card(s) added, ${result.skipped} already in the deck" +
+                        else -> "${plural(result.added, "card")} added, ${result.skipped} already in the deck" +
                             if (result.notFound.isNotEmpty()) ", ${result.notFound.size} not found" else ""
                     }
                     if (snackbar.showUndo(message)) undo()
@@ -1355,7 +1356,7 @@ fun DeckScreen(nav: NavController, deckId: Long) {
                 scope.launch {
                     val (undo, n) = c.deckEditor.removePackage(deckId, pkg)
                     if (n == 0) snackbar.showSnackbar("None of its cards are in the deck")
-                    else if (snackbar.showUndo("$n card(s) removed")) undo()
+                    else if (snackbar.showUndo("${plural(n, "card")} removed")) undo()
                 }
             },
             onMessage = { message ->
@@ -1388,8 +1389,8 @@ fun DeckScreen(nav: NavController, deckId: Long) {
             c.settings.bulkTag(names, add, remove)
             scope.launch {
                 snackbar.showSnackbar(
-                    if (add != null) "Tagged ${names.size} card(s) with $add"
-                    else "Removed the tag ${remove.orEmpty()} from ${names.size} card(s)",
+                    if (add != null) "Tagged ${plural(names.size, "card")} with $add"
+                    else "Removed the tag ${remove.orEmpty()} from ${plural(names.size, "card")}",
                 )
             }
         }
@@ -1943,7 +1944,7 @@ private fun AddDeckToCollectionDialog(deck: Deck, onDismiss: () -> Unit, onConfi
         },
         confirmButton = {
             TextButton(onClick = { onConfirm(onlyMissing, skipBasics, choice) }, enabled = n != null && choice.isValid) {
-                Text(if (n == null) "Add" else "Add $n card(s)")
+                Text(if (n == null) "Add" else "Add ${plural(n, "card")}")
             }
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },

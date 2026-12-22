@@ -144,6 +144,10 @@ fun PackageCheckScreen(nav: NavController, uri: Uri) {
                 },
                 navigationIcon = { IconButton(onClick = { nav.safePopBackStack() }) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back") } },
                 actions = {
+                    if (result != null) InfoButton(
+                        "Check the package",
+                        "If a card is there but the scanner got it wrong, tap “It's here”, or scan it again. The copy button makes a list of the problems for the shop.",
+                    )
                     if (result != null) IconButton(onClick = {
                         clipboard.setText(AnnotatedString(PackageCheck.report(result, orderName)))
                         scope.launch { snackbar.showSnackbar("Problem report copied") }
@@ -378,11 +382,6 @@ private fun CheckSummary(result: PackageCheck.Result, scanned: Int, note: String
             if (result.extraCount > 0) stat("Scanned, not in the order", result.extraCount, false)
             if (result.problems.isEmpty()) {
                 Text("Everything ordered was scanned.", style = MaterialTheme.typography.bodySmall, color = TrendColors.up)
-            } else {
-                Text(
-                    "If a card is there but the scanner got it wrong, tap “It's here”; or scan it again. The copy button at the top makes a list for the shop.",
-                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
             }
             if (note != null) Text(note, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }

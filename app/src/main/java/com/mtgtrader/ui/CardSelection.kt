@@ -1,5 +1,6 @@
 package com.mtgtrader.ui
 
+import com.mtgtrader.data.plural
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -262,7 +263,7 @@ fun EditStacksDialog(count: Int, onDismiss: () -> Unit, onSave: (condition: Stri
     val price = priceInput.eur?.takeIf { it >= 0 }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Edit $count stack(s)") },
+        title = { Text("Edit ${plural(count, "stack")}") },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text("Only what you change here is changed; the rest stays as each card has it.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -284,10 +285,10 @@ fun DeleteStacksDialog(stacks: List<CollectionItem>, onDismiss: () -> Unit, onDe
     val copies = stacks.sumOf { it.quantity }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Delete $copies card(s)?") },
+        title = { Text("Delete ${plural(copies, "card")}?") },
         text = {
             Text(
-                "${stacks.size} stack(s) leave your collection. A restore point (backup) is saved first, and “Undo” brings them back right after.",
+                "A backup is made first, and you can undo right after.",
             )
         },
         confirmButton = { TextButton(onClick = onDelete) { Text("Delete", color = MaterialTheme.colorScheme.error) } },

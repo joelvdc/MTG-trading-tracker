@@ -14,16 +14,18 @@ How to use this file:
 (Trimmed on 2026-11-02 and tidied on 2026-11-12: finished plans and design notes were removed; they are in the git
 history, the release notes and `web/README.md`.)
 
-## Right now (2026-12-22, app 1.146)
-- **Newest: app 1.146 + website (2026-12-22):** win-turn simulator v27 (phase 5, by Opus alone): the own life total is
-  paid, lost and looked at. No database or sync change.
+## Right now (2026-12-22, app 1.147)
+- **Newest: app 1.147 + website (2026-12-22):** design clean-up of both (owner's green light on Claude's review): one look,
+  less text, the chosen currency everywhere, readable red/green. No database, sync or win-turn change.
+- **Win turn:** v27 since 1.146 (the own life total is paid, lost and looked at). The combat release is being built in
+  another session and becomes 1.148.
 - **Safety net:** `WinSimCoverageTest` reads 5,098 cards; `docs/win-turn-coverage.md` lists by mechanic what isn't read
   yet (2,409 of 7,526 lines; 728 cards about own life were added).
 - **Next for the win turn:** combat and turn structure (item 3 under "Collecting"); no plan written yet, it needs one
   and a green light.
 - **Helpers:** never Claude models; Vibe first (Mistral 5 Flash, then DeepSeek on Mistral), OpenCode Go only backup.
-- **Health check (1.146):** only User-Agent 1.146; no new field or address.
-- **Waiting on the owner:** update phones to 1.146; from before: the collection search, Browse cards by price ↓ with
+- **Health check (1.147):** only User-Agent 1.147; no new field or address.
+- **Waiting on the owner:** update phones to 1.147 and look at the new light theme and the ⋮ menu; from before: the collection search, Browse cards by price ↓ with
   "I own", 3-player table, Kept chats, Neon/Vercel usage (`bytesOut.yesterday.top` on `/api/health`), Zur's combo
   share, playtester checks, email/"Forgot password?", Archidekt Compare.
 - **Expected to look odd:** win turns recompute once per deck (model v27), so some show ↻/old numbers until done; decks that
@@ -194,6 +196,7 @@ decks lose in ways a real player would avoid (Shrine Gate Win by turn 12: 96% �
   full-screen pictures. The life tracker stays on the phone.
 
 ## Done
+- 1.147 + website (2026-12-22): design clean-up: app and website look alike, less text, one currency, grouped ⋮ menu.
 - 1.146 (2026-12-22): win turn v27: the own life total: life paid and lost, cards that look at it or are set off by losing
   it (phase 5)
 - 1.145 (2026-12-22): win turn v26: double-faced and split cards, adventures, omens, prepared spells, Rooms, aftermath,

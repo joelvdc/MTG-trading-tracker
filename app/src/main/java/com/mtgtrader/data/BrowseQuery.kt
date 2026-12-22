@@ -1,5 +1,8 @@
 package com.mtgtrader.data
 
+import java.math.BigDecimal
+import java.math.RoundingMode
+
 /**
  * Browse cards (since 1.131): the filters turned into one Scryfall search. The website's `web/src/lib/browse.ts`
  * builds the same search; BrowseQueryTest and the website's test/browse.test.ts check both with the same cases.
@@ -17,8 +20,8 @@ data class BrowseFilters(
     /** A set code ("mh3"), as typed. */
     val set: String = "",
     val format: String = "",
-    /** Highest price in euros, as typed ("" for no limit). */
-    val maxEur: String = "",
+    /** Highest price in the app's currency (since 1.147; euros before), as typed ("" for no limit). */
+    val maxPrice: String = "",
     val owned: OwnedFilter = OwnedFilter.ALL,
     val order: BrowseOrder = BrowseOrder.NAME,
     /** Highest, last or newest first (since 1.132); picking an order sets its usual direction ([BrowseOrder.dir]). */
@@ -32,7 +35,7 @@ data class BrowseFilters(
 
     /** How many filters besides the text and the sort order are set (the Filters button's badge). */
     val filterCount: Int
-        get() = listOf(colors.isNotEmpty(), type.isNotEmpty(), mv.isNotEmpty(), rarity.isNotEmpty(), set.isNotBlank(), format.isNotEmpty(), maxEur.isNotBlank(), owned != OwnedFilter.ALL).count { it }
+        get() = listOf(colors.isNotEmpty(), type.isNotEmpty(), mv.isNotEmpty(), rarity.isNotEmpty(), set.isNotBlank(), format.isNotEmpty(), maxPrice.isNotBlank(), owned != OwnedFilter.ALL).count { it }
 }
 
 enum class ColorMode(val label: String) { INCLUDES("Including"), EXACTLY("Exactly"), IDENTITY("Fits identity") }
@@ -79,7 +82,7 @@ object BrowseQuery {
     }
 
     /** The Scryfall search for [f] (without the sort order); "" when nothing is asked for. */
-    fun build(f: BrowseFilters): String {
+    fun build(f: BrowseFilters, perEuro: Double = 1.0): String {
         val parts = mutableListOf<String>()
         val text = f.text.trim().take(300)
         if (text.isNotEmpty()) {
@@ -104,8 +107,9 @@ object BrowseQuery {
         val set = f.set.trim().lowercase()
         if (set.matches(Regex("[a-z0-9]{2,6}"))) parts += "s:$set"
         if (f.format in FORMATS) parts += "f:${f.format}"
-        val eur = f.maxEur.trim().replace(",", ".").toDoubleOrNull()
-        if (eur != null && eur >= 0) parts += "eur<=${if (eur % 1.0 == 0.0) eur.toLong().toString() else eur.toString()}"
+        val max = f.maxPrice.trim().replace(",", ".").toDoubleOrNull()
+        // Scryfall's prices are euros.
+        if (max != null && max >= 0) parts += "eur<=" + BigDecimal(max / perEuro).setScale(2, RoundingMode.HALF_UP).stripTrailingZeros().toPlainString()
         return parts.joinToString(" ")
     }
 }

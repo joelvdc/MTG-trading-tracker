@@ -157,7 +157,14 @@ fun OrdersScreen(nav: NavController, openId: Long? = null) {
             TopAppBar(
                 title = { Text("Orders") },
                 navigationIcon = { IconButton(onClick = { nav.safePopBackStack() }) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back") } },
-                actions = { IconButton(onClick = { picker.launch(arrayOf("*/*")) }, enabled = busy == null) { Icon(Icons.Default.Add, "Add order files") } },
+                actions = {
+                    InfoButton(
+                        "Orders",
+                        "Orders you import, packages you check and preconstructed decks you add are kept here, with what you paid and what the cards are worth now.\n\n" +
+                            "Tap + to add the files of older orders (CardTrader's Excel, Cardmarket's CSV): they only go into this list, your collection isn't changed.",
+                    )
+                    IconButton(onClick = { picker.launch(arrayOf("*/*")) }, enabled = busy == null) { Icon(Icons.Default.Add, "Add order files") }
+                },
             )
         },
         snackbarHost = { SnackbarHost(snackbar) },
@@ -170,12 +177,7 @@ fun OrdersScreen(nav: NavController, openId: Long? = null) {
             }
             when {
                 list == null -> {}
-                list.isEmpty() -> EmptyState(
-                    "No orders yet",
-                    "Orders you import, packages you check and precons you add are remembered here, with what you paid and what the cards " +
-                        "are worth now. Tap + to add the files of orders from before (CardTrader's Excel, Cardmarket's CSV): they only go " +
-                        "into this list, your collection isn't changed.",
-                )
+                list.isEmpty() -> EmptyState("No orders yet", "Tap + to add order files.")
                 else -> OrderList(list, worth, onOpen = { opened = it.id })
             }
         }

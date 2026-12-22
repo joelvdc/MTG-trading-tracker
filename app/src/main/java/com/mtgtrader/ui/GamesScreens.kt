@@ -1,5 +1,6 @@
 package com.mtgtrader.ui
 
+import com.mtgtrader.data.plural
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -120,7 +121,7 @@ import kotlin.math.roundToInt
 
 private val Trophy = Color(0xFFE0A526)
 
-private fun gameDate(ms: Long) = SimpleDateFormat("EEE d MMM", Locale.getDefault()).format(Date(ms))
+private fun gameDate(ms: Long) = Fmt.shortDate(ms)
 
 /** "Robin won with Auntie Plague", "A draw". */
 internal fun gameTitle(g: GameRecord): String {
@@ -156,7 +157,7 @@ fun GamesScreen(nav: NavController) {
     val exporter = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/csv")) { uri ->
         if (uri != null) scope.launch {
             val ok = runCatching { context.contentResolver.openOutputStream(uri)?.use { it.write(GameStats.csv(games).toByteArray()) } }.isSuccess
-            Toast.makeText(context, if (ok) "Saved ${games.size} game(s)" else "Couldn't save the file", Toast.LENGTH_LONG).show()
+            Toast.makeText(context, if (ok) "Saved ${plural(games.size, "game")}" else "Couldn't save the file", Toast.LENGTH_LONG).show()
         }
     }
     Scaffold(
@@ -240,7 +241,7 @@ fun GamesScreen(nav: NavController) {
                         Text("Stats", style = MaterialTheme.typography.titleMedium)
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             StatTile("${games.size}", if (games.size == 1) "game" else "games", Modifier.weight(1f))
-                            StatTile(GameStats.myWinRate(games)?.let { "${(it * 100).roundToInt()} %" } ?: "–", "you won", Modifier.weight(1f))
+                            StatTile(GameStats.myWinRate(games)?.let { "${(it * 100).roundToInt()}%" } ?: "–", "you won", Modifier.weight(1f))
                             StatTile(Games.duration(games.map { it.durationMs }.average().toLong()).replace(" min", ""), "average game", Modifier.weight(1f))
                         }
                         OutlinedButton(onClick = { nav.navigate("games/stats") }, modifier = Modifier.fillMaxWidth()) {
@@ -289,7 +290,7 @@ internal fun PausedGameRow(p: PausedGame, onContinue: () -> Unit, onDrop: () -> 
     var menu by remember { mutableStateOf(false) }
     Row(Modifier.fillMaxWidth().padding(start = 12.dp, top = 10.dp, end = 12.dp, bottom = 10.dp), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
-            Text(SimpleDateFormat("EEE d MMM · HH:mm", Locale.getDefault()).format(Date(p.pausedAt)), style = MaterialTheme.typography.titleSmall)
+            Text(Fmt.dateTime(p.pausedAt), style = MaterialTheme.typography.titleSmall)
             if (g != null) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     g.seats.forEach { s -> Box(Modifier.padding(end = 3.dp).size(10.dp).clip(CircleShape).background(seatBrush(s.colour))) }
@@ -655,7 +656,7 @@ private fun DeckTableRow(d: DeckResult, onClick: () -> Unit) {
             }
         }
         listOf(
-            "${d.games}" to 1f, "${d.wins} · ${(d.winRate * 100).roundToInt()} %" to 1.25f,
+            "${d.games}" to 1f, "${d.wins} · ${(d.winRate * 100).roundToInt()}%" to 1.25f,
             Games.duration(d.avgMs).replace(" min", "") to 1.1f, (d.bracket?.toString() ?: "–") to 0.7f,
         ).forEach { (t, w) -> Text(t, style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.End, maxLines = 1, modifier = Modifier.weight(w)) }
     }
@@ -668,7 +669,7 @@ private fun PlayerRow(p: PlayerResult) {
             Text(p.name + if (p.me) " (you)" else "", style = MaterialTheme.typography.bodyLarge)
             Text(
                 listOfNotNull(
-                    "${p.games} games", "${p.wins} won (${(p.winRate * 100).roundToInt()} %)", p.avgPlace?.let { "average place %.1f".format(it) },
+                    "${p.games} games", "${p.wins} won (${(p.winRate * 100).roundToInt()}%)", p.avgPlace?.let { "average place %.1f".format(it) },
                     if (p.startedGames > 0) "started ${p.startedGames}, won ${p.startedWins} of those" else null,
                 ).joinToString(" · "),
                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -703,7 +704,7 @@ internal fun DeckGamesCard(r: DeckResult, last: List<GameRecord>, deckId: Long, 
                         Text(l, style = MaterialTheme.typography.bodySmall)
                     }
                     big("${r.wins}–${r.losses}", "won–lost", Modifier.weight(1f))
-                    big("${(r.winRate * 100).roundToInt()} %", "win rate", Modifier.weight(1f))
+                    big("${(r.winRate * 100).roundToInt()}%", "win rate", Modifier.weight(1f))
                     big(r.avgPlace?.let { "%.1f".format(it) } ?: "–", "average place", Modifier.weight(1f))
                 }
                 HorizontalDivider(Modifier.padding(vertical = 4.dp))

@@ -233,11 +233,6 @@ fun OrderWishlistDialog(matches: List<WishOrders.Match>, label: String, onDone: 
         title = { Text("${matches.size} card${if (matches.size == 1) " is" else "s are"} on your wishlist") },
         text = {
             Column(Modifier.heightIn(max = 520.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(
-                    "These cards from the $label went into the collection. Marked as received, they stay on the wishlist as a record, " +
-                        "linked to the order, and won't be added to the collection again.",
-                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
                 Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
                     Text("All:", style = MaterialTheme.typography.labelLarge)
                     TextButton(onClick = { matches.forEach { choice[it.item.id] = WishOrders.Choice.RECEIVED } }) { Text("Received") }

@@ -136,6 +136,13 @@ fun PurchasePricesScreen(nav: NavController) {
             TopAppBar(
                 title = { Text("Purchase prices from orders") },
                 navigationIcon = { IconButton(onClick = { nav.safePopBackStack() }) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back") } },
+                actions = {
+                    InfoButton(
+                        "Purchase prices from orders",
+                        "A card gets the average paid for it, weighted by copies; every copy in the stack gets that price. A backup is made first.\n\n" +
+                            "Cards that already have a price and more copies than were bought get the average of both.",
+                    )
+                },
             )
         },
         bottomBar = {
@@ -216,15 +223,9 @@ fun PurchasePricePlan(
                     style = MaterialTheme.typography.bodyMedium,
                 )
                 for (f in failed) Text(f, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
-                Text(
-                    "A card gets the average paid for it, weighted by copies; every copy in the stack gets that price. " +
-                        "Nothing changes until you press the button, and a backup is made first.",
-                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
                 if (changing.any { it.change == Change.AVERAGED }) {
                     Text(
-                        "Cards that already have a price and more copies than were bought get the average of both. " +
-                            "Reading the same order twice would average it in twice: untick those cards if you did.",
+                        "An order you read before counts twice in the average: untick its cards.",
                         style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
@@ -270,11 +271,11 @@ private fun Toggle(text: String, shown: Boolean, onChange: (Boolean) -> Unit) {
     }
 }
 
-/** "€2.42 · Cardmarket 15 Feb 2024" with whatever the file knows. */
+/** "€2.42 · Cardmarket · 15 Feb 2024" with whatever the file knows. */
 private fun purchaseText(l: OrderLine): String = listOfNotNull(
     Fmt.money(l.price),
     if (l.productId != null) "Cardmarket" else "CardTrader",
-    l.date,
+    l.date?.let(::orderDate),
 ).joinToString(" · ")
 
 @Composable

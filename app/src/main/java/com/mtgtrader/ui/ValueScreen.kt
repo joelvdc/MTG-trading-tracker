@@ -105,8 +105,15 @@ fun ValueScreen(nav: NavController) {
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         topBar = {
             TopAppBar(
-                title = { Text("Collection value") },
+                title = { Text("Value over time") },
                 navigationIcon = { IconButton(onClick = { nav.safePopBackStack() }) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back") } },
+                actions = {
+                    InfoButton(
+                        "Value over time",
+                        "Rising and falling compare Cardmarket's trend price with its 30-day average, for one copy.\n\n" +
+                            "Paid and worth counts only the cards that have a purchase price; each order's own figures are under Orders.",
+                    )
+                },
             )
         },
         snackbarHost = { SnackbarHost(snackbar) },
@@ -198,15 +205,6 @@ fun ValueScreen(nav: NavController) {
             if (fallers.isNotEmpty()) {
                 item(key = "down") { MovesHeader("Falling lately") }
                 items(fallers, key = { "d${it.row.item.id}" }) { MoveRow(it) { opened = it.row } }
-            }
-            if (risers.isNotEmpty() || fallers.isNotEmpty()) {
-                item(key = "note") {
-                    Text(
-                        "Cardmarket's trend price against its 30-day average, per card (one copy). The collection can be sorted the same way.",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
             }
         }
     }
@@ -306,9 +304,7 @@ internal fun ProfitCard(p: ProfitLoss) {
             }
             Text(gainText(p.paid, p.worth), color = if (p.gain >= 0) TrendColors.up else TrendColors.down, style = MaterialTheme.typography.titleSmall)
             Text(
-                "Counts the ${p.counted} of ${p.copies} cards that have a purchase price" +
-                    (if (p.counted < p.copies) "; the other ${p.copies - p.counted} are left out" else "") +
-                    ". Each order's own figures are under ⋮ → Orders in the collection.",
+                "${p.counted} of ${p.copies} cards have a purchase price",
                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }

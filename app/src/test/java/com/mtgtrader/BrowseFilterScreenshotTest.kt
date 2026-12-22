@@ -38,7 +38,7 @@ class BrowseFilterScreenshotTest {
     fun browseFilterSheet() {
         val f = BrowseFilters(
             colors = setOf("U", "B"), colorMode = ColorMode.IDENTITY, type = "legendary creature", mv = "3",
-            format = "commander", maxEur = "5", owned = OwnedFilter.YES,
+            format = "commander", maxPrice = "5", owned = OwnedFilter.YES,
         )
         compose.setContent {
             MtgColors(dark = false) {

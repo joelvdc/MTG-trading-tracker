@@ -1,5 +1,6 @@
 package com.mtgtrader.ui
 
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -81,29 +82,35 @@ fun CardTabs(tab: CardTab, onTab: (CardTab) -> Unit) {
     }
 }
 
-private val symbolPattern = Regex("\\{([^}]+)\\}")
+private val symbolPattern = Regex("\\{([^}\\s]+)\\}")
 
 /** Text with Scryfall's {T}, {2}{U} written as mana symbols in the line. */
 @Composable
 fun RulesText(text: String, modifier: Modifier = Modifier, style: TextStyle = MaterialTheme.typography.bodyMedium) {
+    val annotated = remember(text) { buildAnnotatedString { appendSymbols(text) } }
+    Text(annotated, modifier, style = style, inlineContent = symbolContent(text))
+}
+
+/** [text] with its {T}, {2}{U} as places for [symbolContent]'s pictures. */
+internal fun AnnotatedString.Builder.appendSymbols(text: String) {
+    var last = 0
+    for (m in symbolPattern.findAll(text)) {
+        append(text.substring(last, m.range.first))
+        appendInlineContent(m.groupValues[1].uppercase(), m.value)
+        last = m.range.last + 1
+    }
+    append(text.substring(last))
+}
+
+/** The pictures of the mana symbols in [text], for a Text's inlineContent. */
+@Composable
+internal fun symbolContent(text: String): Map<String, InlineTextContent> {
     val symbolSize = 15.dp
     val size = with(LocalDensity.current) { symbolSize.toSp() }
     val symbols = remember(text) { symbolPattern.findAll(text).map { it.groupValues[1].uppercase() }.toSet() }
-    val annotated = remember(text) {
-        buildAnnotatedString {
-            var last = 0
-            for (m in symbolPattern.findAll(text)) {
-                append(text.substring(last, m.range.first))
-                appendInlineContent(m.groupValues[1].uppercase(), m.value)
-                last = m.range.last + 1
-            }
-            append(text.substring(last))
-        }
-    }
-    val inline = symbols.associateWith { s ->
+    return symbols.associateWith { s ->
         InlineTextContent(Placeholder(size, size, PlaceholderVerticalAlign.TextCenter)) { ManaSymbol(s, symbolSize) }
     }
-    Text(annotated, modifier, style = style, inlineContent = inline)
 }
 
 /** Under a card's picture: each face's name, cost, type, rules text and power/toughness, a thin line between faces. */

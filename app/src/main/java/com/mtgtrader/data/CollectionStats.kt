@@ -62,18 +62,18 @@ object CollectionStats {
     /** Colour pie: the five colours (mono-coloured cards), multicoloured, colourless, lands. */
     val COLOR_GROUPS = listOf(
         "W" to "White", "U" to "Blue", "B" to "Black", "R" to "Red", "G" to "Green",
-        "M" to "Multicolor", "C" to "Colorless", "L" to "Lands",
+        "M" to "Multicolour", "C" to "Colourless", "L" to "Lands",
     )
 
     /** Names of colour identities, keyed by WUBRG-ordered colours. */
     val IDENTITY_NAMES = mapOf(
-        "" to "Colorless", "W" to "Mono-White", "U" to "Mono-Blue", "B" to "Mono-Black", "R" to "Mono-Red", "G" to "Mono-Green",
+        "" to "Colourless", "W" to "Mono-White", "U" to "Mono-Blue", "B" to "Mono-Black", "R" to "Mono-Red", "G" to "Mono-Green",
         "WU" to "Azorius", "UB" to "Dimir", "BR" to "Rakdos", "RG" to "Gruul", "WG" to "Selesnya",
         "WB" to "Orzhov", "UR" to "Izzet", "BG" to "Golgari", "WR" to "Boros", "UG" to "Simic",
         "WUB" to "Esper", "UBR" to "Grixis", "BRG" to "Jund", "WRG" to "Naya", "WUG" to "Bant",
         "WBG" to "Abzan", "WUR" to "Jeskai", "UBG" to "Sultai", "WBR" to "Mardu", "URG" to "Temur",
         "UBRG" to "Glint-Eye (no white)", "WBRG" to "Dune-Brood (no blue)", "WURG" to "Ink-Treader (no black)",
-        "WUBG" to "Witch-Maw (no red)", "WUBR" to "Yore-Tiller (no green)", "WUBRG" to "Five colors",
+        "WUBG" to "Witch-Maw (no red)", "WUBR" to "Yore-Tiller (no green)", "WUBRG" to "Five colours",
     )
 
     private val TYPES = listOf("Creature", "Instant", "Sorcery", "Artifact", "Enchantment", "Planeswalker", "Battle", "Land")

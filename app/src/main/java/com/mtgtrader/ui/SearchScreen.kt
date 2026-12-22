@@ -1,5 +1,6 @@
 package com.mtgtrader.ui
 
+import com.mtgtrader.data.plural
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -255,7 +256,7 @@ fun SearchScreen(nav: NavController, target: CardTarget, initialQuery: String?) 
                 ) {
                     item {
                         Text(
-                            "${p.size} printing(s) · prices: Cardmarket ${priceType.label.lowercase()}",
+                            "${plural(p.size, "printing")} · prices: Cardmarket ${priceType.label.lowercase()}",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )

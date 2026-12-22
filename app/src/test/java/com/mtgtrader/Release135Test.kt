@@ -62,11 +62,11 @@ class Release135Test {
         val rows = listOf(wish(1, "Brainstorm", 2.0, qty = 2), wish(2, "Sol Ring", 10.0, qty = 3, orderedAt = oct15))
         val ordered = rows.filter { it.item.orderedAt != null }.map { it.item.id }.toSet()
         val line = wishTotalLine(rows.map { it.asCollectionRow() }, { it in ordered }, PriceType.TREND)
-        assertTrue(line, line.startsWith("5 card(s) wanted · 3 ordered · "))
+        assertTrue(line, line.startsWith("5 cards wanted · 3 ordered · "))
         assertTrue(line, "4.00" in line && "still to buy" in line)
         // Without ordered cards, the line reads as before.
         val before = wishTotalLine(rows.map { it.asCollectionRow() }, { false }, PriceType.TREND)
-        assertTrue(before, before.startsWith("5 card(s) wanted · ") && "34.00" in before && "to buy them" in before)
+        assertTrue(before, before.startsWith("5 cards wanted · ") && "34.00" in before && "to buy them" in before)
     }
 
     @Test

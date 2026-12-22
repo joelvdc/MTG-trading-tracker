@@ -2,6 +2,7 @@
 
 package com.mtgtrader.ui
 
+import com.mtgtrader.data.plural
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -341,7 +342,7 @@ fun CollectionScreen(nav: NavController) {
         if (uri != null && ids != null) scope.launch {
             val csv = c.repo.exportCollectionCsv(priceType, null, ids)
             withContext(Dispatchers.IO) { context.contentResolver.openOutputStream(uri)?.use { it.write(csv.toByteArray()) } }
-            Toast.makeText(context, "${ids.size} stack(s) exported", Toast.LENGTH_SHORT).show()
+            Toast.makeText(context, "${plural(ids.size, "stack")} exported", Toast.LENGTH_SHORT).show()
         }
     }
     val exporter = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/csv")) { uri ->
@@ -371,7 +372,7 @@ fun CollectionScreen(nav: NavController) {
             val copies = lines.sumOf { it.quantity }
             Toast.makeText(
                 context,
-                if (copies == 0) "Nothing new since the last export (an empty file was saved)" else "$copies card(s) exported for Archidekt",
+                if (copies == 0) "Nothing new since the last export (an empty file was saved)" else "${plural(copies, "card")} exported for Archidekt",
                 Toast.LENGTH_LONG,
             ).show()
         }
@@ -406,13 +407,13 @@ fun CollectionScreen(nav: NavController) {
                     if (wish) {
                         val pickedWish = wishRows.filter { it.item.id in picked }.map { it.item }
                         val anyWanted = pickedWish.any { it.receivedAt == null }
-                        IconButton(onClick = { undoable({ "$it card(s) marked as ordered" }) { c.repo.setWishlistOrdered(ids, System.currentTimeMillis()).also { stopSelecting() } } }, enabled = anyWanted) {
+                        IconButton(onClick = { undoable({ "${plural(it, "card")} marked as ordered" }) { c.repo.setWishlistOrdered(ids, System.currentTimeMillis()).also { stopSelecting() } } }, enabled = anyWanted) {
                             Icon(WishActionIcons.ordered, "Mark as ordered")
                         }
-                        IconButton(onClick = { undoable({ "$it card(s) marked as received" }) { c.repo.receiveWishlist(ids, toCollection).also { stopSelecting() } } }, enabled = anyWanted) {
+                        IconButton(onClick = { undoable({ "${plural(it, "card")} marked as received" }) { c.repo.receiveWishlist(ids, toCollection).also { stopSelecting() } } }, enabled = anyWanted) {
                             Icon(WishActionIcons.received, "Mark as received")
                         }
-                        IconButton(onClick = { undoable({ "$it card(s) deleted from the wishlist" }) { c.repo.deleteWishlistItems(ids).also { stopSelecting() } } }, enabled = ids.isNotEmpty()) {
+                        IconButton(onClick = { undoable({ "${plural(it, "card")} deleted from the wishlist" }) { c.repo.deleteWishlistItems(ids).also { stopSelecting() } } }, enabled = ids.isNotEmpty()) {
                             Icon(WishActionIcons.delete, "Delete")
                         }
                         IconButton(onClick = { more = true }) { Icon(Icons.Default.MoreVert, "More") }
@@ -420,12 +421,12 @@ fun CollectionScreen(nav: NavController) {
                             DropdownMenuItem(
                                 text = { Text("Back on the wishlist") }, leadingIcon = { Icon(WishActionIcons.back, null) },
                                 enabled = pickedWish.any { it.receivedAt != null },
-                                onClick = { more = false; undoable({ "$it card(s) back on the wishlist" }) { c.repo.unreceiveWishlist(ids).also { stopSelecting() } } },
+                                onClick = { more = false; undoable({ "${plural(it, "card")} back on the wishlist" }) { c.repo.unreceiveWishlist(ids).also { stopSelecting() } } },
                             )
                             DropdownMenuItem(
                                 text = { Text("Not ordered") }, leadingIcon = { Icon(Icons.Default.Clear, null) },
                                 enabled = pickedWish.any { it.orderedAt != null && it.receivedAt == null },
-                                onClick = { more = false; undoable({ "$it card(s) no longer marked as ordered" }) { c.repo.setWishlistOrdered(ids, null).also { stopSelecting() } } },
+                                onClick = { more = false; undoable({ "${plural(it, "card")} no longer marked as ordered" }) { c.repo.setWishlistOrdered(ids, null).also { stopSelecting() } } },
                             )
                             DropdownMenuItem(
                                 text = { Text("Share as a list") }, leadingIcon = { Icon(Icons.Default.Share, null) }, enabled = ids.isNotEmpty(),
@@ -515,7 +516,7 @@ fun CollectionScreen(nav: NavController) {
                                 enabled = wanted.any { it.item.orderedAt != null },
                                 onClick = {
                                     menu = false
-                                    undoable({ "$it card(s) marked as received" }) { c.repo.receiveWishlist(c.repo.orderedWishlistIds(), toCollection) }
+                                    undoable({ "${plural(it, "card")} marked as received" }) { c.repo.receiveWishlist(c.repo.orderedWishlistIds(), toCollection) }
                                 },
                             )
                             val anyOwned = wanted.any { (wishOwned[it.item.id]?.gotSince ?: 0) > 0 }
@@ -534,7 +535,7 @@ fun CollectionScreen(nav: NavController) {
                                 text = { Text("Clear received cards") },
                                 leadingIcon = { Icon(Icons.Default.DeleteSweep, null) },
                                 enabled = wishRows.any { it.item.receivedAt != null },
-                                onClick = { menu = false; undoable({ "$it received card(s) cleared" }) { c.repo.clearReceived() } },
+                                onClick = { menu = false; undoable({ "${plural(it, "received card")} cleared" }) { c.repo.clearReceived() } },
                             )
                             DropdownMenuItem(
                                 text = { Text("Share the wishlist as text") },
@@ -560,6 +561,7 @@ fun CollectionScreen(nav: NavController) {
                             )
                             HorizontalDivider()
                         }
+                        MenuHeading("Binders")
                         DropdownMenuItem(
                             text = { Text("New binder") },
                             leadingIcon = { Icon(Icons.Default.CreateNewFolder, null) },
@@ -594,79 +596,82 @@ fun CollectionScreen(nav: NavController) {
                                 onClick = { menu = false; merging = true },
                             )
                         }
-                        if (!wish) HorizontalDivider()
-                        // Read-only pages on the website (the link comes from there; switched off in its Settings).
-                        if (!wish) DropdownMenuItem(
-                            text = { Text("Share collection") },
-                            leadingIcon = { Icon(Icons.Default.Share, null) },
-                            onClick = { menu = false; shareFromWebsite("collection", "", "MTG Trader: my collection") },
-                        )
-                        if (!wish && (currentBinder != null || selected == Binder.UNSORTED)) DropdownMenuItem(
-                            text = { Text("Share this binder") },
-                            leadingIcon = { Icon(Icons.Default.Share, null) },
-                            onClick = {
-                                menu = false
-                                val target = if (selected == Binder.UNSORTED) "~" else currentBinder?.uid
-                                if (target == null) scope.launch { snackbar.showSnackbar("This binder isn't synced yet. Sync (Settings → Sync), then try again.") }
-                                else shareFromWebsite("binder", target, "MTG Trader: ${currentBinder?.name ?: Binder.UNSORTED_NAME}")
-                            },
-                        )
+                        MenuHeading("Cards")
                         DropdownMenuItem(
                             text = { Text("Browse cards") },
                             leadingIcon = { Icon(Icons.Default.ImageSearch, null) },
                             onClick = { menu = false; nav.navigate("browse") },
                         )
-                        if (!wish) DropdownMenuItem(
-                            text = { Text(if (tradeBinderId > 0) "Update trade binder…" else "Make a trade binder…") },
-                            leadingIcon = { Icon(Icons.Default.SwapHoriz, null) },
-                            onClick = { menu = false; nav.navigate("tradebinder") },
-                        )
-                        // Since 1.104: the sort into Collection binder, Not bulk and Bulk, and finding a list's cards.
-                        if (!wish) DropdownMenuItem(
-                            text = { Text("Sort the collection…") },
-                            leadingIcon = { Icon(Icons.AutoMirrored.Filled.Sort, null) },
-                            onClick = { menu = false; nav.navigate("sort") },
-                        )
-                        if (!wish) DropdownMenuItem(
-                            text = { Text("Find cards…") },
-                            leadingIcon = { Icon(Icons.Default.Search, null) },
-                            onClick = { menu = false; nav.navigate("findcards?deck=0") },
-                        )
-                        if (!wish) DropdownMenuItem(
-                            text = { Text("Collection value over time") },
-                            leadingIcon = { Icon(Icons.AutoMirrored.Filled.ShowChart, null) },
-                            onClick = { menu = false; nav.navigate("value") },
-                        )
-                        if (!wish) DropdownMenuItem(
-                            text = { Text("Orders") },
-                            leadingIcon = { Icon(Icons.Default.ReceiptLong, null) },
-                            onClick = { menu = false; nav.navigate("orders") },
-                        )
-                        if (!wish) DropdownMenuItem(
-                            text = { Text("Add a preconstructed deck…") },
-                            leadingIcon = { Icon(Icons.Default.Style, null) },
-                            onClick = { menu = false; nav.navigate("precon") },
-                        )
-                        if (!wish) DropdownMenuItem(
-                            text = { Text("Import an order (CardTrader, Cardmarket)") },
-                            leadingIcon = { Icon(Icons.Default.FileUpload, null) },
-                            onClick = { menu = false; orderPicker.launch(arrayOf("*/*")) },
-                        )
-                        if (!wish) DropdownMenuItem(
-                            text = { Text("Purchase prices from orders…") },
-                            leadingIcon = { Icon(Icons.Default.Payments, null) },
-                            onClick = { menu = false; pricePicker.launch(arrayOf("*/*")) },
-                        )
-                        if (!wish) DropdownMenuItem(
-                            text = { Text("Import CSV (ManaBox…)") },
-                            leadingIcon = { Icon(Icons.Default.FileUpload, null) },
-                            onClick = { menu = false; importer.launch(arrayOf("*/*")) },
-                        )
-                        if (!wish) DropdownMenuItem(
-                            text = { Text(if (selected == null) "Export CSV" else "Export this binder as CSV") },
-                            leadingIcon = { Icon(Icons.Default.FileDownload, null) },
-                            onClick = { menu = false; exportChoosing = true },
-                        )
+                        if (!wish) {
+                            DropdownMenuItem(
+                                text = { Text("Find cards…") },
+                                leadingIcon = { Icon(Icons.Default.Search, null) },
+                                onClick = { menu = false; nav.navigate("findcards?deck=0") },
+                            )
+                            DropdownMenuItem(
+                                text = { Text("Sort the collection…") },
+                                leadingIcon = { Icon(Icons.AutoMirrored.Filled.Sort, null) },
+                                onClick = { menu = false; nav.navigate("sort") },
+                            )
+                            DropdownMenuItem(
+                                text = { Text("Trade binder") },
+                                leadingIcon = { Icon(Icons.Default.SwapHoriz, null) },
+                                onClick = { menu = false; nav.navigate("tradebinder") },
+                            )
+                            DropdownMenuItem(
+                                text = { Text("Value over time") },
+                                leadingIcon = { Icon(Icons.AutoMirrored.Filled.ShowChart, null) },
+                                onClick = { menu = false; nav.navigate("value") },
+                            )
+                            MenuHeading("Orders")
+                            DropdownMenuItem(
+                                text = { Text("Orders") },
+                                leadingIcon = { Icon(Icons.Default.ReceiptLong, null) },
+                                onClick = { menu = false; nav.navigate("orders") },
+                            )
+                            DropdownMenuItem(
+                                text = { Text("Import an order…") },
+                                leadingIcon = { Icon(Icons.Default.FileUpload, null) },
+                                onClick = { menu = false; orderPicker.launch(arrayOf("*/*")) },
+                            )
+                            DropdownMenuItem(
+                                text = { Text("Add a preconstructed deck…") },
+                                leadingIcon = { Icon(Icons.Default.Style, null) },
+                                onClick = { menu = false; nav.navigate("precon") },
+                            )
+                            DropdownMenuItem(
+                                text = { Text("Purchase prices from orders…") },
+                                leadingIcon = { Icon(Icons.Default.Payments, null) },
+                                onClick = { menu = false; pricePicker.launch(arrayOf("*/*")) },
+                            )
+                            MenuHeading("Import and share")
+                            DropdownMenuItem(
+                                text = { Text("Import CSV…") },
+                                leadingIcon = { Icon(Icons.Default.FileUpload, null) },
+                                onClick = { menu = false; importer.launch(arrayOf("*/*")) },
+                            )
+                            DropdownMenuItem(
+                                text = { Text("Export CSV…") },
+                                leadingIcon = { Icon(Icons.Default.FileDownload, null) },
+                                onClick = { menu = false; exportChoosing = true },
+                            )
+                            // Read-only pages on the website (the link comes from there; switched off in its Settings).
+                            if (currentBinder != null || selected == Binder.UNSORTED) DropdownMenuItem(
+                                text = { Text("Share this binder") },
+                                leadingIcon = { Icon(Icons.Default.Share, null) },
+                                onClick = {
+                                    menu = false
+                                    val target = if (selected == Binder.UNSORTED) "~" else currentBinder?.uid
+                                    if (target == null) scope.launch { snackbar.showSnackbar("This binder isn't synced yet. Sync (Settings → Sync), then try again.") }
+                                    else shareFromWebsite("binder", target, "MTG Trader: ${currentBinder?.name ?: Binder.UNSORTED_NAME}")
+                                },
+                            )
+                            else DropdownMenuItem(
+                                text = { Text("Share collection") },
+                                leadingIcon = { Icon(Icons.Default.Share, null) },
+                                onClick = { menu = false; shareFromWebsite("collection", "", "MTG Trader: my collection") },
+                            )
+                        }
                     }
                     SettingsButton(nav)
                 },
@@ -831,7 +836,7 @@ fun CollectionScreen(nav: NavController) {
                     val unique = "%,d".format(shown.size)
                     FittingText(
                         listOf(
-                            "$cards card(s) · $unique unique · ${Fmt.money(totalValue)} (${priceType.short})",
+                            "$cards ${if (totalCards == 1) "card" else "cards"} · $unique unique · ${Fmt.money(totalValue)} (${priceType.short})",
                             "$cards cards · $unique unique · ${Fmt.money(totalValue)}",
                             "$cards cards · $unique unique · ${Fmt.wholeMoney(totalValue)}",
                             "$cards cards · ${Fmt.wholeMoney(totalValue)}",
@@ -1095,7 +1100,7 @@ fun CollectionScreen(nav: NavController) {
         val one = if (ids.size == 1) rows.orEmpty().firstOrNull { it.item.id == ids[0] }?.item else null
         val cards = one?.quantity ?: rows.orEmpty().filter { it.item.id in ids }.sumOf { it.item.quantity }
         MoveToBinderDialog(
-            if (one != null) "Move ${one.card.displayName}" else "Move $cards card(s)", one?.quantity ?: 1,
+            if (one != null) "Move ${one.card.displayName}" else "Move ${plural(cards, "card")}", one?.quantity ?: 1,
             onDismiss = { moving = null },
         ) { choice, copies ->
             moving = null
@@ -1103,14 +1108,14 @@ fun CollectionScreen(nav: NavController) {
             scope.launch {
                 val binderId = c.repo.resolve(choice)
                 val (n, undo) = if (one != null && copies < one.quantity) c.repo.moveCopies(one.id, binderId, copies) else c.repo.moveStacks(ids, binderId)
-                if (n > 0 && snackbar.showUndo("Moved $n card(s) to ${binderName(binderId, c.db.binderDao().all())}")) undo()
+                if (n > 0 && snackbar.showUndo("Moved ${plural(n, "card")} to ${binderName(binderId, c.db.binderDao().all())}")) undo()
             }
         }
     }
     giving?.let { ids ->
         val one = if (ids.size == 1) rows.orEmpty().firstOrNull { it.item.id == ids[0] }?.item else null
         GiveInTradeDialog(
-            if (one != null) "Give ${one.card.displayName} in a trade" else "Give ${rows.orEmpty().filter { it.item.id in ids }.sumOf { it.item.quantity }} card(s) in a trade",
+            if (one != null) "Give ${one.card.displayName} in a trade" else "Give ${plural(rows.orEmpty().filter { it.item.id in ids }.sumOf { it.item.quantity }, "card")} in a trade",
             one?.quantity ?: 1,
             onDismiss = { giving = null },
         ) { tradeId, copies ->
@@ -1118,7 +1123,7 @@ fun CollectionScreen(nav: NavController) {
             stopSelecting()
             scope.launch {
                 val (_, n, undo) = c.repo.stacksToTrade(ids, tradeId, if (one != null) copies else null)
-                if (snackbar.showUndo("Added $n card(s) to the trade")) undo()
+                if (snackbar.showUndo("Added ${plural(n, "card")} to the trade")) undo()
             }
         }
     }
@@ -1126,14 +1131,14 @@ fun CollectionScreen(nav: NavController) {
         EditStacksDialog(ids.size, onDismiss = { editingMany = null }) { condition, language, price, typed ->
             editingMany = null
             stopSelecting()
-            undoable({ "$it stack(s) changed" }) { c.repo.editStacks(ids, condition, language, price, typed) }
+            undoable({ "${plural(it, "stack")} changed" }) { c.repo.editStacks(ids, condition, language, price, typed) }
         }
     }
     deletingMany?.let { items ->
         DeleteStacksDialog(items, onDismiss = { deletingMany = null }) {
             deletingMany = null
             stopSelecting()
-            undoable({ "$it card(s) deleted" }) { c.repo.deleteStacks(items.map { it.id }) }
+            undoable({ "${plural(it, "card")} deleted" }) { c.repo.deleteStacks(items.map { it.id }) }
         }
     }
     if (arranging) {
@@ -1170,7 +1175,7 @@ fun CollectionScreen(nav: NavController) {
     receivingOwned?.let { got ->
         ReceiveOwnedDialog(got, onDismiss = { receivingOwned = null }) {
             receivingOwned = null
-            undoable({ "$it card(s) marked as received" }) { c.repo.receiveOwned() }
+            undoable({ "${plural(it, "card")} marked as received" }) { c.repo.receiveOwned() }
         }
     }
 

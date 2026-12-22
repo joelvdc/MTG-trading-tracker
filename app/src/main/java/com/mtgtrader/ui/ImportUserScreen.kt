@@ -1,5 +1,6 @@
 package com.mtgtrader.ui
 
+import com.mtgtrader.data.plural
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -123,7 +124,7 @@ fun ImportUserScreen(nav: NavController, initialUser: String?) {
                             },
                             enabled = selected.isNotEmpty(),
                             modifier = Modifier.fillMaxWidth(),
-                        ) { Text(if (selected.isEmpty()) "Choose decks to import" else "Import ${selected.size} deck(s)") }
+                        ) { Text(if (selected.isEmpty()) "Choose decks to import" else "Import ${plural(selected.size, "deck")}") }
                     }
                 }
             }

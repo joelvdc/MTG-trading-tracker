@@ -1,5 +1,6 @@
 package com.mtgtrader.ui
 
+import com.mtgtrader.data.plural
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -175,7 +176,7 @@ fun DeleteCategoryDialog(name: String, count: Int, others: List<String>, onDismi
         title = { Text("Delete \"$name\"?") },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(if (count == 0) "It holds no cards." else "Its $count card(s) stay in the deck. Move them to:", style = MaterialTheme.typography.bodyMedium)
+                Text(if (count == 0) "It holds no cards." else "Move its ${plural(count, "card")} to:", style = MaterialTheme.typography.bodyMedium)
                 if (count > 0) {
                     RadioRow("Their auto categories", auto) { auto = true }
                     if (others.isNotEmpty()) {

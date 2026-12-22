@@ -221,6 +221,14 @@ fun RecommendationsScreen(nav: NavController, deckId: Long) {
                 },
                 navigationIcon = { IconButton(onClick = { nav.safePopBackStack() }) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back") } },
                 actions = {
+                    InfoButton(
+                        source.label,
+                        when (source) {
+                            RecSource.EDHREC -> "The share is of the EDHREC decks with this commander that could play the card."
+                            RecSource.RECOMMANDER -> "recommander.cards ranks cards for this decklist."
+                            RecSource.AI -> "The website's AI suggests these for this deck."
+                        } + " Cards in the deck are left out.",
+                    )
                     IconButton(
                         onClick = { if (source == RecSource.AI) askAi() else { force = true; refresh++ } },
                         enabled = !loading && !asking,
@@ -255,12 +263,7 @@ fun RecommendationsScreen(nav: NavController, deckId: Long) {
                 else -> {
                     val sections = r.sections.map { s -> s.copy(cards = s.cards.filter { filter.keep(it, owned.keys) }) }.filter { it.cards.isNotEmpty() }
                     val about = (error?.let { "$it — showing the ones from ${Fmt.dateTime(r.fetchedAt)}. " } ?: "From ${Fmt.dateTime(r.fetchedAt)}. ") +
-                        (r.note?.let { "$it " } ?: "") +
-                        when (source) {
-                            RecSource.EDHREC -> "Cards in the deck are left out; the share is of the EDHREC decks with this commander that could play the card."
-                            RecSource.RECOMMANDER -> "recommander.cards ranks cards for this decklist; cards in the deck are left out."
-                            RecSource.AI -> "The website's AI suggests these for this deck; cards in the deck are left out."
-                        }
+                        (r.note.orEmpty())
                     // Swiping through enlarged pictures goes through the cards in the order shown.
                     val flat = sections.flatMap { it.cards }.distinctBy { it.name }
                     if (recView == RecView.IMAGES) {
@@ -816,7 +819,7 @@ private fun RecGallery(
                     Text(card.stats(), color = Color.White.copy(alpha = 0.9f), style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center)
                     Text(
                         Fmt.money(unit) + " (${priceType.short})" + if (have > 0) " · you own $have" else "",
-                        color = if (have > 0) TrendColors.up else Color.White,
+                        color = if (have > 0) TrendColors.upOnDark else Color.White,
                         style = MaterialTheme.typography.titleSmall,
                         fontWeight = FontWeight.SemiBold,
                     )

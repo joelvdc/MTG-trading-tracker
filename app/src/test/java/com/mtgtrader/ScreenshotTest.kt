@@ -116,8 +116,8 @@ class ScreenshotTest {
     private fun colors(scale: Double = 1.0) = listOf(
         StatEntry("W", "White", 745, 1562.63 * scale), StatEntry("U", "Blue", 689, 1096.30 * scale),
         StatEntry("B", "Black", 699, 1441.55 * scale), StatEntry("R", "Red", 528, 866.02 * scale),
-        StatEntry("G", "Green", 660, 1117.16 * scale), StatEntry("M", "Multicolor", 726, 1053.50 * scale),
-        StatEntry("C", "Colorless", 670, 1874.40 * scale), StatEntry("L", "Lands", 1102, 2181.67 * scale),
+        StatEntry("G", "Green", 660, 1117.16 * scale), StatEntry("M", "Multicolour", 726, 1053.50 * scale),
+        StatEntry("C", "Colourless", 670, 1874.40 * scale), StatEntry("L", "Lands", 1102, 2181.67 * scale),
     )
 
     private fun shoot(entries: List<StatEntry>, mode: StatMode, file: String) {

@@ -114,9 +114,10 @@ fun TradeBinderScreen(nav: NavController) {
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         topBar = {
             TopAppBar(
-                title = { Text(if (exists) "Update trade binder" else "Make a trade binder") },
+                title = { Text("Trade binder") },
                 navigationIcon = { IconButton(onClick = { nav.safePopBackStack() }) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back") } },
                 actions = {
+                    InfoButton("Trade binder", "Unticked suggestions aren't made again (⋮ to undo that). Cards taken out go to Unsorted.")
                     IconButton(onClick = { editingRules = true }) { Icon(Icons.Default.Tune, "Rules") }
                     IconButton(onClick = { menu = true }) { Icon(Icons.Default.MoreVert, "More") }
                     ScreenMenu(expanded = menu, onDismissRequest = { menu = false }) {
@@ -223,16 +224,6 @@ fun TradeBinderScreen(nav: NavController) {
             if (removes.isNotEmpty()) item(key = "h_rem") { SectionHeader("Take out (${removes.sumOf { it.copies }})") }
             items(removes, key = { it.skipKey }) { ch ->
                 ChangeRow(ch, ch.skipKey !in unticked, onOpen = { opened = rowOf(ch) }, onSwap = null) { on -> if (on) unticked.remove(ch.skipKey) else unticked.add(ch.skipKey) }
-            }
-            if (list.isNotEmpty()) {
-                item(key = "note") {
-                    Text(
-                        "Unticked suggestions aren't made again (⋮ to undo that). Cards taken out go to Unsorted, for you to sort them from there.",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(top = 12.dp),
-                    )
-                }
             }
         }
     }
@@ -374,7 +365,7 @@ private fun TradeRulesDialog(initial: TradeBinderRules, onDismiss: () -> Unit, o
                     Column(Modifier.weight(1f)) {
                         Text("Keep at least 1 copy")
                         Text(
-                            "One copy of each card stays in the collection, out of the trade binder (the copies your decks use count).",
+                            "Copies your decks use count.",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -385,7 +376,7 @@ private fun TradeRulesDialog(initial: TradeBinderRules, onDismiss: () -> Unit, o
                     Column(Modifier.weight(1f)) {
                         Text("Keep the best copy for my decks")
                         Text(
-                            "For cards a deck uses, the cheaper spare copies are offered and the most valuable or fanciest one stays with the deck.",
+                            "Offers the cheaper spare copies.",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )

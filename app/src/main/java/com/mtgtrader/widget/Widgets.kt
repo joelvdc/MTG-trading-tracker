@@ -103,8 +103,11 @@ object MtgWidgets {
 private val colors = ColorProviders(light = widgetLightColors, dark = widgetDarkColors)
 // The app's card colour (surfaceContainer), light or dark with the phone.
 private val background = androidx.glance.color.ColorProvider(day = widgetLightColors.surfaceContainer, night = widgetDarkColors.surfaceContainer)
-private val up = ColorProvider(TrendColors.up)
-private val down = ColorProvider(TrendColors.down)
+private val up = androidx.glance.color.ColorProvider(day = TrendColors.upOnLight, night = TrendColors.upOnDark)
+/** The chart is one picture for both themes: shades that show on either. */
+private val chartUp = Color(0xFF2E9E5B)
+private val chartDown = Color(0xFFD9534F)
+private val down = androidx.glance.color.ColorProvider(day = TrendColors.downOnLight, night = TrendColors.downOnDark)
 
 @Composable
 private fun Frame(onClick: Action, content: @Composable () -> Unit) = GlanceTheme(colors) {
@@ -151,7 +154,7 @@ class ValueWidget : GlanceAppWidget() {
                 s.changeWide?.let { Text(it, maxLines = 1, style = TextStyle(color = if (s.up) up else down, fontSize = 13.sp, fontWeight = FontWeight.Medium)) }
             }
             if (s.chart.size >= 2) {
-                Image(ImageProvider(chart(context, s.chart, if (s.up) TrendColors.up else TrendColors.down)), null, GlanceModifier.size(CHART_W.dp, CHART_H.dp))
+                Image(ImageProvider(chart(context, s.chart, if (s.up) chartUp else chartDown)), null, GlanceModifier.size(CHART_W.dp, CHART_H.dp))
             }
         }
         Spacer(GlanceModifier.height(6.dp))
