@@ -30,12 +30,14 @@ class BrowseQueryTest {
         assertEquals("t:legendary t:creature", q(BrowseFilters(type = "legendary creature")))
         assertEquals("mv=3", q(BrowseFilters(mv = "3")))
         assertEquals("mv>=7", q(BrowseFilters(mv = "7")))
-        assertEquals("r:mythic s:mh3 f:commander eur<=2.5", q(BrowseFilters(rarity = "mythic", set = "MH3", format = "commander", maxEur = "2,5")))
-        assertEquals("eur<=3", q(BrowseFilters(maxEur = "3")))
+        assertEquals("r:mythic s:mh3 f:commander eur<=2.5", q(BrowseFilters(rarity = "mythic", set = "MH3", format = "commander", maxPrice = "2,5")))
+        assertEquals("eur<=3", q(BrowseFilters(maxPrice = "3")))
+        // Typed in the app's currency, asked for in euros.
+        assertEquals("eur<=10", BrowseQuery.build(BrowseFilters(maxPrice = "74,60"), perEuro = 7.46))
     }
 
     @Test fun unreadableFiltersAreLeftOut() {
-        assertEquals("", q(BrowseFilters(type = "goblin", mv = "9", rarity = "x", set = "a b", format = "chess", maxEur = "lots")))
+        assertEquals("", q(BrowseFilters(type = "goblin", mv = "9", rarity = "x", set = "a b", format = "chess", maxPrice = "lots")))
     }
 
     @Test fun nameMatchesFirst() {

@@ -462,14 +462,17 @@ private fun SortMoveRow(move: SortMove, to: String, checked: Boolean, onCheck: (
 }
 
 /**
- * A new setup's three levels: their binders' names, how many copies they hold and the cheapest card they take (in the
- * app's money). Since 1.107.
+ * A new setup's three levels: their binders' names, how many copies they hold and the cheapest card they take (in
+ * euros; shown rounded in the app's money). Since 1.107.
  */
 internal val SORT_NEW_LEVELS = listOf(
-    Triple("Best cards", 200, "0.50"),
-    Triple("Good cards", 1_000, "0.50"),
-    Triple("Bulk", 0, ""),
+    Triple("Best cards", 200, 0.5),
+    Triple("Good cards", 1_000, 0.5),
+    Triple("Bulk", 0, null),
 )
+
+/** [eur] in the app's money as a round amount to start from: 0,50 €, 3,75 kr. (to the nearest quarter). Since 1.147. */
+internal fun roundStart(eur: Double): String = Money.input(Money.toEur(maxOf(0.25, Math.round(Money.toDisplay(eur) * 4) / 4.0)))
 
 /** A new setup's Decks binder (as the website's Sort page). Since 1.107. */
 internal const val SORT_NEW_DECKS = "Decks"
@@ -523,7 +526,7 @@ internal fun SortSetUpList(
                     )
                 }
             } else {
-                SORT_NEW_LEVELS.forEach { (name, holds, min) -> add(SortLevelForm(BinderChoice(newName = name), holds.toString(), min)) }
+                SORT_NEW_LEVELS.forEach { (name, holds, min) -> add(SortLevelForm(BinderChoice(newName = name), holds.toString(), min?.let(::roundStart).orEmpty())) }
             }
         }
     }

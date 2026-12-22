@@ -6,7 +6,7 @@ import kotlinx.serialization.json.Json
 /** What the collection can be sorted by, with each order's natural direction first. Since 1.18. */
 enum class SortField(val label: String, val forward: String, val backward: String) {
     NAME("Name", "A to Z", "Z to A"),
-    COLOR("Color", "W, U, B, R, G, multicolor, colorless, lands", "Reversed"),
+    COLOR("Colour", "W, U, B, R, G, multicolour, colourless, lands", "Reversed"),
     TYPE("Type", "Creatures first", "Lands first"),
     MANA_VALUE("Mana value", "Low to high", "High to low"),
     RARITY("Rarity", "Mythic first", "Common first"),
@@ -133,9 +133,9 @@ data class SortSpec(val levels: List<SortLevel> = listOf(SortLevel(SortField.NAM
 enum class ColorMatch(val label: String) {
     ANY("Has any of them"),
     EXACT("Exactly these"),
-    WITHIN("Fits in this color identity"),
+    WITHIN("Fits in this colour identity"),
     /** Since 1.21, for the stats screen's colour identity groups. */
-    IDENTITY("Exactly this color identity"),
+    IDENTITY("Exactly this colour identity"),
 }
 
 /** Signed, altered, or neither (plain copies). Since 1.27. */

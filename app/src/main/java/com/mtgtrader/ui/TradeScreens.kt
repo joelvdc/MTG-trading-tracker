@@ -1,5 +1,6 @@
 package com.mtgtrader.ui
 
+import com.mtgtrader.data.plural
 import android.content.Intent
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -469,7 +470,7 @@ fun TradeEditorScreen(nav: NavController, tradeId: Long) {
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     Text(
-                        "This adds the $getN card(s) you get to your collection and removes the $giveN card(s) you give " +
+                        "This adds the ${plural(getN, "card")} you get to your collection and removes the ${plural(giveN, "card")} you give " +
                             "(taken from ${Binder.UNSORTED_NAME} first).\n\nYou can undo this later from this screen."
                     )
                     if (getN > 0) {
@@ -490,7 +491,7 @@ fun TradeEditorScreen(nav: NavController, tradeId: Long) {
                         val missing = c.repo.applyTrade(tradeId, binderId)
                         snackbar.showSnackbar(
                             if (missing == 0) "Collection updated"
-                            else "Collection updated — $missing given card(s) weren't in your collection"
+                            else "Collection updated — ${plural(missing, "given card")} ${if (missing == 1) "wasn't" else "weren't"} in your collection"
                         )
                     }
                 }) { Text("Update collection") }
@@ -542,7 +543,7 @@ private fun LazyListScope.tradeSide(
             Column(Modifier.weight(1f)) {
                 Text(title, style = MaterialTheme.typography.titleMedium)
                 Text(
-                    "${items.sumOf { it.quantity }} card(s) · ${Fmt.money(items.sumOf { it.lineTotal(priceType) })}",
+                    "${plural(items.sumOf { it.quantity }, "card")} · ${Fmt.money(items.sumOf { it.lineTotal(priceType) })}",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -627,7 +628,7 @@ private fun TradeColumn(
     Column(modifier, verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Text(title, style = MaterialTheme.typography.titleMedium)
         Text(
-            "${items.sumOf { it.quantity }} card(s) · " + Fmt.money(items.sumOf { it.lineTotal(priceType) }),
+            "${plural(items.sumOf { it.quantity }, "card")} · " + Fmt.money(items.sumOf { it.lineTotal(priceType) }),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )

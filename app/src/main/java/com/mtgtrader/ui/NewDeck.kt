@@ -1,5 +1,6 @@
 package com.mtgtrader.ui
 
+import com.mtgtrader.data.plural
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -136,7 +137,7 @@ fun ScansDeckDialog(count: Int, onDismiss: () -> Unit, onCreate: (name: String, 
         title = { Text("Deck from scanned cards") },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(if (count == 0) "The Scan tab has no cards." else "$count card(s) from the Scan tab, each in its auto category.", style = MaterialTheme.typography.bodyMedium)
+                Text(if (count == 0) "The Scan tab has no cards." else "${plural(count, "card")} from the Scan tab, each in its auto category.", style = MaterialTheme.typography.bodyMedium)
                 OutlinedTextField(name, { name = it }, label = { Text("Deck name") }, singleLine = true, modifier = Modifier.fillMaxWidth())
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text("Keep them in the Scan tab", style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
@@ -194,7 +195,7 @@ fun PasteDeckDialog(onDismiss: () -> Unit, onCreated: (Long) -> Unit) {
                             val lost = p.notFound + p.result.unreadable
                             if (lost.isNotEmpty()) {
                                 Text(
-                                    "${lost.size} line(s) not found: " + lost.take(5).joinToString(", ") { "\"$it\"" } + if (lost.size > 5) "…" else "",
+                                    "${plural(lost.size, "line")} not found: " + lost.take(5).joinToString(", ") { "\"$it\"" } + if (lost.size > 5) "…" else "",
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.error,
                                 )

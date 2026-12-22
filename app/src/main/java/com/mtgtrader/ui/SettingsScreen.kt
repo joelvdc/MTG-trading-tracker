@@ -314,11 +314,6 @@ fun SettingsCategoryScreen(nav: NavController, cat: SettingsCategory) {
                     SwipeSection(swipeRight, swipeLeft, c.settings::setSwipe)
                     HorizontalDivider(Modifier.padding(vertical = 16.dp))
                     Text("Fair trade margin: ±$tolerance%", style = MaterialTheme.typography.titleMedium)
-                    Text(
-                        "Trades within this margin show as fair.",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
                     Slider(
                         value = tolerance.toFloat(),
                         onValueChange = { c.settings.setTolerance(it.roundToInt()) },
@@ -397,11 +392,6 @@ fun SettingsCategoryScreen(nav: NavController, cat: SettingsCategory) {
                     )
                     HorizontalDivider(Modifier.padding(vertical = 16.dp))
                     Text("Archidekt", style = MaterialTheme.typography.titleMedium)
-                    Text(
-                        "Marks which public Archidekt decks are yours.",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
                     Spacer(Modifier.height(8.dp))
                     var archidektName by remember(ownArchidekt) { mutableStateOf(ownArchidekt) }
                     OutlinedTextField(
@@ -525,11 +515,6 @@ internal fun ConditionSection(on: Boolean, pcts: Map<String, Int>, source: Price
 @Composable
 internal fun CurrencySection(currency: AppCurrency, rates: ExchangeRates?, onPick: (AppCurrency) -> Unit) {
     Text("Currency", style = MaterialTheme.typography.titleMedium)
-    Text(
-        "Converted from euros with the European Central Bank's daily rates.",
-        style = MaterialTheme.typography.bodySmall,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-    )
     AppCurrency.entries.forEach { cur ->
         Row(Modifier.fillMaxWidth().clickable { onPick(cur) }.padding(vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
             RadioButton(selected = cur == currency, onClick = { onPick(cur) })
@@ -819,11 +804,6 @@ internal fun ReceivedCardsSection(clear: ReceivedClear, toCollection: Boolean, o
 @Composable
 internal fun SwipeSection(right: SwipeAction, left: SwipeAction, onPick: (right: Boolean, SwipeAction) -> Unit) {
     Text("Swiping cards in the collection", style = MaterialTheme.typography.titleMedium)
-    Text(
-        "In the list and compact views. Every swipe can be undone.",
-        style = MaterialTheme.typography.bodySmall,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-    )
     Spacer(Modifier.height(8.dp))
     DropdownSelector("Swipe right →", right, SwipeAction.entries.toList(), { it.label }, { onPick(true, it) }, Modifier.fillMaxWidth())
     Spacer(Modifier.height(8.dp))

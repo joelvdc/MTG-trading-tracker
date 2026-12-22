@@ -1,5 +1,6 @@
 package com.mtgtrader.ui
 
+import com.mtgtrader.data.plural
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -136,7 +137,7 @@ fun MergeBinderDialog(from: Long, cardCount: Int, onDismiss: () -> Unit, onMerge
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()).heightIn(max = 420.dp)) {
                 Text(
-                    "Move its $cardCount card(s) into:",
+                    "Move its ${plural(cardCount, "card")} into:",
                     style = MaterialTheme.typography.bodyMedium,
                 )
                 if (targets.isEmpty()) {
@@ -179,7 +180,7 @@ fun DeleteBinderDialog(binder: Binder, cardCount: Int, onDismiss: () -> Unit, on
         text = {
             Column {
                 if (cardCount > 0) {
-                    Text("It holds $cardCount card(s).", style = MaterialTheme.typography.bodyMedium)
+                    Text("It holds ${plural(cardCount, "card")}.", style = MaterialTheme.typography.bodyMedium)
                     Row(Modifier.fillMaxWidth().clickable { deleteCards = false }, verticalAlignment = Alignment.CenterVertically) {
                         RadioButton(selected = !deleteCards, onClick = { deleteCards = false })
                         Text("Keep the cards (move them to ${Binder.UNSORTED_NAME})")
@@ -221,10 +222,6 @@ fun ArrangeBindersDialog(keys: List<String>, label: (String) -> String, onDismis
         title = { Text("Arrange binders") },
         text = {
             Column(Modifier.heightIn(max = 480.dp).verticalScroll(rememberScrollState())) {
-                Text(
-                    "The order of the bar above the collection, and of the binder lists. “All” always comes first. Synced to your other phone.",
-                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
                 order.forEachIndexed { i, k ->
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(label(k), Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)

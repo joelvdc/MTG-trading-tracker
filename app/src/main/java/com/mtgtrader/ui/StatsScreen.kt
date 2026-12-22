@@ -138,7 +138,7 @@ fun StatsScreen(nav: NavController) {
             val scoped = rows.orEmpty().let { all -> if (binder == null) all else all.filter { it.item.binderId == binder } }
             item(key = "sources") {
                 val totals = remember(scoped, priceType, pricing) { sourceTotals(scoped, priceType) }
-                Section("Value by price source", "Cardmarket is Europe's market; TCGplayer and Card Kingdom are American. Card Kingdom's follow each copy's condition.") {
+                Section("Value by price source") {
                     SourceComparison(totals, Pricing.source, Pricing.usdPerEuro != null)
                 }
             }
@@ -158,12 +158,12 @@ fun StatsScreen(nav: NavController) {
                 }
             }
             item(key = "colors") {
-                Section("Colors", "Each card once: its one color, multicolor, colorless or land. Tap a line to see those cards.") {
+                Section("Colours") {
                     PieChart(s.colors, mode, ::show)
                 }
             }
             item(key = "identity") {
-                Section("Color identity", "For Commander: the colors a card can be played in.") { Bars(s.identities, mode, limit = 10, onPick = ::show) }
+                Section("Colour identity") { Bars(s.identities, mode, limit = 10, onPick = ::show) }
             }
             item(key = "rarity") { Section("Rarity") { Bars(s.rarities, mode, keepOrder = true, onPick = ::show) } }
             item(key = "types") { Section("Card types", "A card with two types counts for both.") { Bars(s.types, mode, onPick = ::show) } }
@@ -217,7 +217,7 @@ private fun Overview(s: CollectionStatsResult, priceType: PriceType) {
             }
             val notes = listOfNotNull(
                 s.unpriced.takeIf { it > 0 }?.let { "$it without a price" },
-                s.withoutDetails.takeIf { it > 0 }?.let { "$it whose colors and types aren't loaded yet" },
+                s.withoutDetails.takeIf { it > 0 }?.let { "$it whose colours and types aren't loaded yet" },
             )
             if (notes.isNotEmpty()) Text(notes.joinToString(" · "), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }

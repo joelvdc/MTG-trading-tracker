@@ -1,5 +1,7 @@
 package com.mtgtrader.ui
 
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.material.icons.outlined.Info
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -754,4 +756,17 @@ fun EmptyState(title: String, body: String, modifier: Modifier = Modifier) {
         Spacer(Modifier.height(8.dp))
         Text(body, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
     }
+}
+
+/** An ⓘ in a screen's top bar that opens what used to be a paragraph on the screen. Since 1.147. */
+@Composable
+fun InfoButton(title: String, text: String) {
+    var open by rememberSaveable { mutableStateOf(false) }
+    IconButton(onClick = { open = true }) { Icon(Icons.Outlined.Info, "About this") }
+    if (open) AlertDialog(
+        onDismissRequest = { open = false },
+        title = { Text(title) },
+        text = { Text(text, Modifier.verticalScroll(rememberScrollState())) },
+        confirmButton = { TextButton(onClick = { open = false }) { Text("OK") } },
+    )
 }

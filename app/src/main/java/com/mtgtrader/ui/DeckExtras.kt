@@ -1,5 +1,6 @@
 package com.mtgtrader.ui
 
+import com.mtgtrader.data.plural
 import android.content.Intent
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -109,7 +110,7 @@ fun MissingCardsScreen(nav: NavController, deckId: Long) {
                     Text(deck?.name ?: "", style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     Text(
                         if (copies == 0) "You own every card of this deck (any printing counts)."
-                        else "$copies card(s) missing · about ${Fmt.money(cost)} (${priceType.short}, at the decklist's printings)",
+                        else "${plural(copies, "card")} missing · about ${Fmt.money(cost)} (${priceType.short}, at the decklist's printings)",
                         style = MaterialTheme.typography.bodyMedium,
                     )
                     Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -120,7 +121,7 @@ fun MissingCardsScreen(nav: NavController, deckId: Long) {
                             Button(onClick = {
                                 scope.launch {
                                     val (n, undo) = c.repo.addManyToWishlist(missing)
-                                    if (snackbar.showUndo("Added $n card(s) to the wishlist")) undo()
+                                    if (snackbar.showUndo("Added ${plural(n, "card")} to the wishlist")) undo()
                                 }
                             }) {
                                 Icon(Icons.Default.Star, null, Modifier.size(18.dp))

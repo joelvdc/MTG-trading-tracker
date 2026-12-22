@@ -1,5 +1,6 @@
 package com.mtgtrader.ui
 
+import com.mtgtrader.data.plural
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -82,8 +83,8 @@ fun wishTotalLine(rows: List<CollectionRow>, isOrdered: (Long) -> Boolean, price
     val cards = rows.sumOf { it.item.quantity }
     val (ordered, rest) = rows.partition { isOrdered(it.item.id) }
     val toBuy = rest.sumOf { (it.unitPrice(priceType) ?: 0.0) * it.item.quantity }
-    return if (ordered.isEmpty()) "$cards card(s) wanted · ${Fmt.money(toBuy)} to buy them (${priceType.short})"
-    else "$cards card(s) wanted · ${ordered.sumOf { it.item.quantity }} ordered · ${Fmt.money(toBuy)} still to buy (${priceType.short})"
+    return if (ordered.isEmpty()) "${plural(cards, "card")} wanted · ${Fmt.money(toBuy)} to buy them (${priceType.short})"
+    else "${plural(cards, "card")} wanted · ${ordered.sumOf { it.item.quantity }} ordered · ${Fmt.money(toBuy)} still to buy (${priceType.short})"
 }
 
 /**

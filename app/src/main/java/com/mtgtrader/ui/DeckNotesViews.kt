@@ -208,9 +208,10 @@ private fun PrimerLine(line: String, cardLink: ((String) -> String?)?, onCard: (
                 primerMarkup(line.removePrefix("- "), cardLink, onCard, linkColor),
                 style = MaterialTheme.typography.bodyLarge,
                 modifier = Modifier.padding(start = 8.dp),
+                inlineContent = symbolContent(line),
             )
         }
-        else -> Text(primerMarkup(line, cardLink, onCard, linkColor), style = MaterialTheme.typography.bodyLarge)
+        else -> Text(primerMarkup(line, cardLink, onCard, linkColor), style = MaterialTheme.typography.bodyLarge, inlineContent = symbolContent(line))
     }
 }
 
@@ -232,6 +233,7 @@ private fun PrimerHeading(
         },
         fontWeight = FontWeight.Bold,
         modifier = Modifier.padding(top = 8.dp),
+        inlineContent = symbolContent(text),
     )
 }
 
@@ -275,7 +277,7 @@ private fun AnnotatedString.Builder.appendLinks(
     for (segment in DeckNotes.linkSegments(text)) {
         when (segment) {
             is DeckNotes.PrimerSegment.Text ->
-                if (bold) withStyle(SpanStyle(fontWeight = FontWeight.Bold)) { append(segment.text) } else append(segment.text)
+                if (bold) withStyle(SpanStyle(fontWeight = FontWeight.Bold)) { appendSymbols(segment.text) } else appendSymbols(segment.text)
             is DeckNotes.PrimerSegment.Card -> {
                 val card = cardLink?.invoke(segment.name)
                 if (card == null) withStyle(SpanStyle(fontWeight = FontWeight.Bold)) { append(segment.name) }

@@ -104,7 +104,7 @@ fun PreconScreen(nav: NavController, local: Boolean = false) {
             title = { Text(info.name) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("Makes a local deck with this precon's cards (in their printings), each in its auto category. Your collection isn't changed.")
+                    Text("Makes a local deck; your collection isn't changed.")
                     error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
                     if (making) Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                         CircularProgressIndicator()
@@ -142,11 +142,9 @@ fun PreconScreen(nav: NavController, local: Boolean = false) {
 @Composable
 fun PreconList(decks: List<Precons.Info>, onPick: (Precons.Info) -> Unit, modifier: Modifier = Modifier, forDeck: Boolean = false) {
     LazyColumn(modifier, contentPadding = PaddingValues(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        item(key = "note") {
+        if (!forDeck) item(key = "note") {
             Text(
-                if (forDeck) "Commander decks, newest first (the lists come from MTGJSON). Pick one to make a local deck of it."
-                else "Commander decks, newest first (the lists come from MTGJSON). The deck's cards are added in their own printing, without basic lands; " +
-                    "what you paid is split over them by what each is worth today.",
+                "Basic lands are left out. What you paid is split over the cards by what each is worth today.",
                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
