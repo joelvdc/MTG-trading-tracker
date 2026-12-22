@@ -24,6 +24,8 @@ describe("win turn (the app's WinOdds.kt compiled to JavaScript)", () => {
     const parsed = (cs: FixtureCard[]) => cs.map((c) => ({ backStats: null, ...c, tokens: c.tokens ? JSON.parse(c.tokens) : null }));
     expect(parsed(JSON.parse(winInput(cards)))).toEqual(parsed(fixture.cards));
     expect(JSON.parse(winInput([{ ...cards[0], tokens: [] }]))[0].tokens).toBeNull();
+    // A battle's defense comes after the back's numbers, as the app keeps it (since 1.145).
+    expect(JSON.parse(winInput([{ ...cards[0], backStats: "4/4", defense: "5" }]))[0].backStats).toBe("4/4|5");
   });
 
   it("needs a commander", () => {

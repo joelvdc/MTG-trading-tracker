@@ -61,7 +61,8 @@ data class CardInfo(
     /**
      * The back face's numbers of a card with two faces: power and toughness ("5/4") or a planeswalker's loyalty ("4"),
      * empty when it has neither or Scryfall doesn't know the printing; null for a card with one face and details saved
-     * before 1.143. For the win turn, where a card can turn over. Since 1.143.
+     * before 1.143. For the win turn, where a card can turn over. Since 1.143. A battle's defense stands after it
+     * ("4/4|5"), since 1.145.
      */
     val backStats: String? = null,
 ) {
@@ -126,14 +127,14 @@ interface CardInfoDao {
      * Printings in the collection, wishlist or decks without details yet (not wishlist cards still waiting for
      * theirs), and decks' printings whose details were saved before mana costs (1.43) or the mana they make (1.44) were,
      * or planeswalkers saved before their loyalty was (1.55), or cards with two faces saved before the back's numbers were
-     * (1.143).
+     * (1.143), or battles saved before their defense was (1.145).
      */
     @Query(
         """SELECT DISTINCT scryfallId FROM (
              SELECT scryfallId FROM collection UNION SELECT scryfallId FROM wishlist UNION SELECT scryfallId FROM deck_cards
            ) WHERE scryfallId NOT IN (SELECT scryfallId FROM card_info) AND scryfallId NOT LIKE '00000000-0000-0000-0000-%'
            UNION SELECT scryfallId FROM card_info WHERE (manaCost IS NULL OR producedMana IS NULL OR (loyalty IS NULL AND typeLine LIKE '%Planeswalker%')
-               OR (backStats IS NULL AND typeLine LIKE '% // %'))
+               OR (backStats IS NULL AND typeLine LIKE '% // %') OR (backStats NOT LIKE '%|%' AND typeLine LIKE 'Battle%// %'))
              AND scryfallId IN (SELECT scryfallId FROM deck_cards)
            UNION SELECT scryfallId FROM card_info WHERE layout IS NULL AND scryfallId IN (SELECT scryfallId FROM collection)"""
     )
@@ -254,7 +255,9 @@ fun ScryCard.toInfo() = CardInfo(
     powerToughness = (power ?: cardFaces?.firstOrNull()?.power)?.let { p -> "$p/${toughness ?: cardFaces?.firstOrNull()?.toughness.orEmpty()}" },
     loyalty = (loyalty ?: cardFaces?.firstOrNull()?.loyalty) ?: "".takeIf { "Planeswalker" in typeLine.ifEmpty { cardFaces?.firstOrNull()?.typeLine.orEmpty() } },
     layout = layout,
-    backStats = cardFaces?.getOrNull(1)?.let { b -> b.power?.let { "$it/${b.toughness.orEmpty()}" } ?: b.loyalty.orEmpty() },
+    backStats = cardFaces?.getOrNull(1)?.let { b -> b.power?.let { "$it/${b.toughness.orEmpty()}" } ?: b.loyalty.orEmpty() }
+        // A battle's defense after it ("4/4|5"), for the win turn (since 1.145).
+        ?.let { if ("Battle" in cardFaces.first().typeLine) "$it|${(defense ?: cardFaces.first().defense).orEmpty()}" else it },
 )
 
 /**

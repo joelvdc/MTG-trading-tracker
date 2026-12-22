@@ -14,19 +14,18 @@ How to use this file:
 (Trimmed on 2026-11-02 and tidied on 2026-11-12: finished plans and design notes were removed; they are in the git
 history, the release notes and `web/README.md`.)
 
-## Right now (2026-12-22, app 1.144)
-- **Newest: app 1.144 + website (2026-12-22):** win-turn simulator v25 (phase 4, release C, by Opus alone): face-down
-  cards, cheaper or later ways to cast, and second uses. No database or sync change.
-- **Safety net:** `WinSimCoverageTest` reads 3,939 cards; `docs/win-turn-coverage.md` lists by mechanic what isn't read
-  yet (1,944 of 5,618 lines).
-- **Next for the win turn:** phase 4 release B ("either side"); it waits for its own green light. Plan below under
-  "Collecting".
+## Right now (2026-12-22, app 1.145)
+- **Newest: app 1.145 + website (2026-12-22):** win-turn simulator v26 (phase 4, release B, by Opus alone): cards that
+  can be played from either side. Phase 4 is finished. No database or sync change.
+- **Safety net:** `WinSimCoverageTest` reads 4,370 cards; `docs/win-turn-coverage.md` lists by mechanic what isn't read
+  yet (2,009 of 6,371 lines).
+- **Next for the win turn:** the own life total (item 2 under "Collecting"); it needs a plan and its own green light.
 - **Helpers:** never Claude models; Vibe first (Mistral 5 Flash, then DeepSeek on Mistral), OpenCode Go only backup.
-- **Health check (1.144):** User-Agent 1.144; since 1.143 also the back's power, toughness and loyalty (`card_faces[1]`).
-- **Waiting on the owner:** update phones to 1.144; from before: the collection search, Browse cards by price ↓ with
+- **Health check (1.145):** User-Agent 1.145; a battle's `defense` (`card_faces[0]`) is now also used by the win turn.
+- **Waiting on the owner:** update phones to 1.145; from before: the collection search, Browse cards by price ↓ with
   "I own", 3-player table, Kept chats, Neon/Vercel usage (`bytesOut.yesterday.top` on `/api/health`), Zur's combo
   share, playtester checks, email/"Forgot password?", Archidekt Compare.
-- **Expected to look odd:** win turns recompute once per deck (model v25), so some show ↻/old numbers until done; decks
+- **Expected to look odd:** win turns recompute once per deck (model v26), so some show ↻/old numbers until done; decks
   with artifacts or enchantments that become a land get slightly slower (they were played as lands before); the chance to
   cast the commander on time still counts such cards as lands; "I own"/"I don't own"
   on Browse cards read "N shown" (they filter Scryfall's pages); with price ↑ cards without a price come first
@@ -58,7 +57,7 @@ Owner: "keep improving" local and imported decks against Archidekt/Moxfield. Gre
 Owner: "I want the simulator to be reliable for new decks I might build, regardless of what decks I have." Same way of
 working as before: card wording, never names; a test with the condition met and not met for each effect; every active
 deck measured before and after at 10,000 games. In this order, each with its own plan and green light:
-1. **Cards with two sides** (phase 4 below): releases A (1.143) and C (1.144) done; B waits for a green light.
+1. **Cards with two sides** (phase 4 below): done (1.143, 1.144, 1.145).
 2. **The own life total:** paying life, "40 or more life, you win".
 3. **Combat and turn structure.**
 4. **Opponents and mulligans:** opponents' cards and removal.
@@ -66,26 +65,20 @@ deck measured before and after at 10,000 games. In this order, each with its own
   (Beastmaster Ascension), impulse draws on a hit, sacrificing a land or token from a land (Fountainport), mana after
   combat (Neheb), threshold on rituals (Cabal Ritual), Urza's lands.
 
-### Win-turn simulator, phase 4: cards with two sides (A done in 1.143, C in 1.144)
-Each release has its own green light. Left: B.
+### Win-turn simulator, phase 4: cards with two sides (DONE: A in 1.143, C in 1.144, B in 1.145)
+What is still unread, for later:
 - **Release A, "turning over": DONE in 1.143.** 258 of the 388 transforming cards turn over. Still unread: "transforms
-  into" effects that hit other creatures or a hand, coin flips, an exact life total, battles, cards turned by a counter
+  into" effects that hit other creatures or a hand, coin flips, an exact life total, cards turned by a counter
   on something else, and a few one-off conditions. The commander's odds (`ManaOddsCalc`) still count cards that turn
   into a land as lands.
-- **Release B, "either side":**
-  5. two spells or permanents on one card (modal double-faced, split cards): cast the side that is best and payable;
-  6. adventures and omens: the spell first, then the creature from exile (an omen goes back into the library);
-  7. Rooms: one door when cast, the other unlocked later for its mana cost;
-  8. casting the back from the graveyard (disturb, aftermath) and craft, with its cost and the materials;
-  9. battles: only as far as our own attackers can take the defense counters off instead of hitting players.
+- **Release B, "either side": DONE in 1.145.** Still unread: craft with materials that share a type or have activated
+  abilities, "unlock costs cost {1} less", counting unlocked doors, Keys to the House, exiling a card to prepare. Flip
+  cards (Kamigawa, 19 of them) weren't in the plan and are still only played as their top half. A battle is only attacked
+  when enough damage for all its counters is there in one attack.
 - **Release C, "face down and other costs": DONE in 1.144.** Still unread: evoke by exiling a card, costs with X (except
   morph and disguise, where X counts as 0), a land searched when a face-down creature enters (Threats Around Every
   Corner), mutate effects that dig through the library (Auspicious Starrix), manifesting opponents' cards. A blinked
   face-down creature comes back face down (in the real game: face up).
-- **Tests:** each effect with the condition met and not met; first add a broad set of cards to the safety net (adventures,
-  rooms, split cards: public card texts, no owner's data) and record what is unread. Every
-  active deck before and after at 10,000 games, speed old against new in the same run.
-- **Changes with it:** win-turn version, website copy and its fixtures. No screens, no sync format.
 - **Not in this phase:** opponents' day and night, meld, copying a back side, bluffing with face-down cards.
 
 
@@ -188,6 +181,8 @@ decks lose in ways a real player would avoid (Shrine Gate Win by turn 12: 96% �
   full-screen pictures. The life tracker stays on the phone.
 
 ## Done
+- 1.145 (2026-12-22): win turn v26: double-faced and split cards, adventures, omens, prepared spells, Rooms, aftermath,
+  disturb, craft, battles (phase 4, release B)
 - 1.144 (2026-12-22): win turn v25: face-down cards, cheaper or later ways to cast, second uses (phase 4, release C)
 - 1.143 (2026-12-22): win turn v24: cards with two sides turn over (phase 4, release A)
 - 1.142 (2026-12-22): win turn v23: amounts that count, best mode, searches, copies, pumps, haste, free spells

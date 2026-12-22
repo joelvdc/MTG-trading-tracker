@@ -64,7 +64,8 @@ export function winInput(cards: StatsCard[]): string {
       tokens: c.tokens && c.tokens.length > 0 ? JSON.stringify(c.tokens.map((t) => ({ id: t.id, name: t.name, typeLine: t.typeLine }))) : null,
       powerToughness: c.powerToughness ?? null,
       loyalty: c.loyalty ?? null,
-      backStats: c.backStats ?? null,
+      // A battle's defense comes after the back's numbers, as in the app's CardInfo.toInfo.
+      backStats: c.defense ? `${c.backStats ?? ""}|${c.defense}` : (c.backStats ?? null),
     })),
   );
 }

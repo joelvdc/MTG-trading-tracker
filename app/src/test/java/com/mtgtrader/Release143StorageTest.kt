@@ -86,6 +86,12 @@ class Release143StorageTest {
             dao.putAll(listOf(card(face("Creature — Human", "2", "2"), face("Creature — Werewolf", "5", "4")).toInfo().copy(scryfallId = "two", manaCost = "{2}", producedMana = "")))
             assertEquals(emptyList<String>(), dao.missing())
             assertEquals("5/4", dao.deckStats(7).single { it.name == "two" }.backStats)
+            // Since 1.145: a battle saved without its defense is looked up again, once.
+            val battle = card(face("Battle — Siege"), face("Creature — Beast", "4", "4")).toInfo().copy(scryfallId = "two", manaCost = "{2}", producedMana = "")
+            dao.putAll(listOf(battle.copy(backStats = "4/4")))
+            assertEquals(listOf("two"), dao.missing())
+            dao.putAll(listOf(battle))
+            assertEquals(emptyList<String>(), dao.missing())
         } finally {
             updated.close()
         }

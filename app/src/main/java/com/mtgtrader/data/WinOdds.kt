@@ -236,9 +236,10 @@ object WinOddsCalc {
      * that turn over: on a trigger, an ability or a condition, Sagas, into a land, day and night (1.143). 25: cards
      * played face down (morph, disguise, manifest, cloak), cheaper now or later (evoke, warp, impending, suspend, foretell,
      * plot, prototype) and with extra mana or from the graveyard (offspring, bestow, mutate, level up, embalm, eternalize,
-     * encore) (1.144).
+     * encore) (1.144). 26: cards that can be played from either side: double-faced and split cards, fuse, adventures, omens,
+     * prepared spells, Rooms, aftermath, disturb, craft and battles (1.145).
      */
-    const val VERSION = 25
+    const val VERSION = 26
 
     private const val OPPONENTS = 3
     private const val LIFE = 40
@@ -739,7 +740,7 @@ object WinOddsCalc {
     data class Need(val check: Check, val n: Int = 1, val kind: String = "", val none: Boolean = false, val other: Boolean = false, val power: Int = 0)
 
     /** What sets off a [Reaction] or is doubled by a [Twice] (since 1.141); [OWN]: any trigger of some permanents. */
-    enum class On { DIE, SACRIFICE, ATTACK, HIT, ENTER, CAST, OWN, UP }
+    enum class On { DIE, SACRIFICE, ATTACK, HIT, ENTER, CAST, OWN, UP, UNLOCK }
 
     /**
      * Which permanents a trigger or a cost is about: one of [kinds], each a list of words that all have to fit ("nontoken",
@@ -1043,6 +1044,11 @@ object WinOddsCalc {
         /** "Turn a face-down creature you control face up". */
         var turnUp = false
         val any144: Boolean get() = manifest + manifestHand > 0 || turnUp
+        // Since 1.145.
+        /** It becomes prepared: a copy of its spell can be cast once. "Unlock a locked door". */
+        var prepare = false
+        var unlock = false
+        val any145: Boolean get() = prepare || unlock
 
         /** This and the effects behind conditions. */
         fun all(): List<Ability> = if (parts.isEmpty() && choices.isEmpty()) listOf(this) else (parts + choices).flatMap { it.all() } + this
@@ -1055,7 +1061,7 @@ object WinOddsCalc {
         val any: Boolean get() = frozen ?: anything()
         /** The same while the card is still being read. */
         fun anyNow(): Boolean = anything()
-        private fun anything(): Boolean = any143 || any144 || draw + drainEach + drainOne + tokens + artifacts + treasures + selfPump + teamPump + landRamp + sacrificeForToken + digLand > 0 ||
+        private fun anything(): Boolean = any143 || any144 || any145 || draw + drainEach + drainOne + tokens + artifacts + treasures + selfPump + teamPump + landRamp + sacrificeForToken + digLand > 0 ||
                 graveyard || copying || doubleStrikeFor != null || drawPerEquipped || toBottom > 0 || made.isNotEmpty() ||
                 selfCounters + countersAll + countersTarget + countersHit + eachPlayerDraws + oppDraws > 0 || doubleCounters || tokensPer != null ||
                 drawPerCounters || copySelf || landFromHand || extraCombat || copyFromGraveyard || copyArtifact || populate > 0 ||
@@ -1500,7 +1506,32 @@ object WinOddsCalc {
         /** The card it was read from, to put two that mutate together. */
         var stats: StatsCard? = null
         /** The cards it can be besides itself. */
-        fun others(): List<WinCard> = listOfNotNull(impending?.second, prototype?.second, bestow?.second, offspring, again?.second) + levels.map { it.second }
+        fun others(): List<WinCard> = listOfNotNull(impending?.second, prototype?.second, bestow?.second, offspring, again?.second, other, fused, after, prepared, whole, alone) + levels.map { it.second }
+
+        // Since 1.145.
+        /** The other side it can be cast as from the hand, how the two go together, and both of them at once (fuse). */
+        var other: WinCard? = null
+        var half: Half? = null
+        var fused: WinCard? = null
+        /** For a side that isn't the card itself: what's cast is [front], which is what the hand or the graveyard holds. */
+        var side2 = false
+        /** Its side cast from the graveyard (aftermath), and its back for the disturb cost. */
+        var after: WinCard? = null
+        var disturb: ManaOddsCalc.Cost? = null
+        /** The spell it can cast a copy of while it's prepared, and whether it enters that way. */
+        var prepared: WinCard? = null
+        var entersPrepared = false
+        /** A Room with both doors unlocked, and what unlocking this door does. */
+        var whole: WinCard? = null
+        val onUnlock = Ability()
+        /** A land without its adventure, once that has been cast. */
+        var alone: WinCard? = null
+        var craft: Craft? = null
+        /** Its power is the total power of the cards it was crafted with. */
+        var craftPower = false
+        /** A Siege's defense counters. */
+        var defense = 0
+        val hasHalves get() = other != null || after != null || disturb != null || prepared != null || craft != null || defense > 0
         val hasWays get() = down != null || evoke != null || warp != null || foretell != null || plot != null || impending != null || prototype != null || bestow != null ||
             mutate != null || suspend != null || levelCost != null || again != null || encore != null
 
@@ -1679,7 +1710,7 @@ object WinOddsCalc {
         fun abilities(): List<Ability> = listOf(onEnter, eachTurn, onAttack, onYouAttack, onKindAttack, onHit, onSecondDraw, onOppSecondDraw,
             eachUpkeep, onSecondSpell, onCreatureEnter, onAnyHit, onClueSac, postCombat, onDeath, onLandfall) + taps + activated + loyalties.map { it.second } + onCast.map { it.second } +
             listOfNotNull(freeSac) + landTaps + listOf(onUpkeep, onCombat, onEndStep, onGain) + enterDoes.map { it.does } + reactions.map { it.does } + turnDoes + onDayNight +
-            onMutate + onPlot + onTick + onLastTick
+            onMutate + onPlot + onTick + onLastTick + onUnlock
 
         /** [abilities] with the effects behind conditions (since 1.140). */
         fun effects(): List<Ability> = abilities().flatMap { it.all() }
@@ -1698,24 +1729,13 @@ object WinOddsCalc {
         spree(c, own, lands, comboKeys)?.let { return classify(it, own, lands, comboKeys) }
         // Since 1.144: a card with other ways to play it is read without them, and once for each thing it can be.
         ways(c, own, lands, comboKeys)?.let { return it }
+        // Since 1.145: "enters and whenever you fully unlock a Room" are two triggers.
+        if (c.oracleText?.contains(" and whenever you fully unlock a Room, ") == true) c.oracleText.split('\n').joinToString("\n") { it.replace(fullyUnlock, "$1, $3\nWhenever you fully unlock a Room, $3") }
+            .takeIf { it != c.oracleText }?.let { return classify(c.copy(oracleText = it), own, lands, comboKeys) }
+        // Since 1.145: a card that can be cast from either side.
+        halves(c, own, lands, comboKeys)?.let { return it }
         // Since 1.143: a card that turns over is read a side at a time.
-        sides(c)?.let { (front, back) ->
-            val w = classify(front, own, lands, comboKeys)
-            w.daybound = daybound.containsMatchIn(front.oracleText.orEmpty())
-            fun turning(s: WinCard) = (s.effects() + s.chapters.flatMap { it.all() }).any { it.turn > 0 }
-            if (!turning(w)) turnLines(w, front.oracleText.orEmpty())
-            w.turning = turning(w)
-            if (w.turns) {
-                val b = classify(back, own, lands, comboKeys)
-                b.nightbound = "nightbound" in back.oracleText.orEmpty().lowercase()
-                if (!turning(b)) turnLines(b, back.oracleText.orEmpty())
-                b.front = w
-                b.back = w
-                w.back = b
-                for (s in listOf(w, b)) { s.sideEnter = enterWorth(s); s.side = sideWorth(s) - s.sideEnter }
-            }
-            return w
-        }
+        sides(c)?.let { return turned(it, own, lands, comboKeys) }
         val mana = ManaOddsCalc.classify(c, own, lands)
         val w = WinCard(c.name, mana, ManaOddsCalc.cost(c.manaCost), c.cmc.toInt())
         w.combo = w.key in comboKeys
@@ -2183,6 +2203,8 @@ object WinOddsCalc {
         sacrificeText.find(own)?.let { m -> return react(On.SACRIFICE, m.groupValues[1], m.groupValues[2], false, m.groupValues[3]) }
         hitText.find(own)?.let { m -> return react(On.HIT, m.groupValues[2], m.groupValues[3], m.groupValues[1].isNotEmpty(), m.groupValues[4]) }
         attackText.find(own)?.let { m -> return react(On.ATTACK, m.groupValues[2], m.groupValues[3], m.groupValues[1].isNotEmpty(), m.groupValues[4]) }
+        // Since 1.145.
+        unlockReaction.find(own)?.let { m -> return react(On.UNLOCK, "", "enchantment", false, m.groupValues[1]) }
         // Since 1.144; what turns up here is a creature.
         upText.find(own)?.let { m -> return react(On.UP, m.groupValues[2], m.groupValues[3], m.groupValues[1].isNotEmpty(), m.groupValues[4].replace(Regex("^if it's a creature, ", I), "")) }
         castDoesText.find(own)?.let { m ->
@@ -3157,15 +3179,19 @@ object WinOddsCalc {
      * numbers aren't known (then only the front counts, as before). A land on the back of such a card can't be played.
      */
     private fun sides(c: StatsCard): Pair<StatsCard, StatsCard>? {
-        val stats = c.backStats ?: return null
+        // A battle's defense stands after the back's numbers ("4/4|5"; since 1.145).
+        val stats = c.backStats?.substringBefore('|') ?: return null
+        val defense = c.backStats.substringAfter('|', "").ifEmpty { null }
         val text = c.oracleText?.split(CardInfo.FACE_BREAK) ?: return null
         val type = (c.typeLine?.takeIf { it.isNotEmpty() } ?: c.types).split(" // ")
-        if (text.size != 2 || type.size != 2 || !turnWords.containsMatchIn(text[0]) && !daybound.containsMatchIn(text[0])) return null
+        if (text.size != 2 || type.size != 2 || defense == null && !turnWords.containsMatchIn(text[0]) && !daybound.containsMatchIn(text[0]) &&
+            !disturbText.containsMatchIn(text[0]) && !craftText.containsMatchIn(text[0])
+        ) return null
         val names = c.name.split(" // ")
         val made = { side: String -> if ("add" in side.lowercase()) c.producedMana else "" }
         val front = c.copy(
             typeLine = type[0], types = type[0].substringBefore(" — "), manaCost = c.manaCost?.substringBefore(" // "),
-            producedMana = made(text[0]), oracleText = turnText(text[0], names[0], type[0], back = false), backStats = null,
+            producedMana = made(text[0]), oracleText = turnText(text[0], names[0], type[0], back = false), backStats = defense,
         )
         val back = c.copy(
             name = names.getOrElse(1) { names[0] }, typeLine = type[1], types = type[1].substringBefore(" — "), manaCost = "",
@@ -3173,6 +3199,34 @@ object WinOddsCalc {
             powerToughness = stats.takeIf { '/' in it }, loyalty = stats.takeIf { it.isNotEmpty() && '/' !in it }, backStats = null,
         )
         return front to back
+    }
+
+    /** A card that turns over: its front, with its back when something in it gets there. */
+    private fun turned(sides: Pair<StatsCard, StatsCard>, own: Set<Char>, lands: List<StatsCard>, comboKeys: Set<String>): WinCard {
+        val (front, back) = sides
+        val w = classify(front, own, lands, comboKeys)
+        w.defense = front.backStats?.toIntOrNull() ?: 0
+        val behind = back.oracleText.orEmpty()
+        w.daybound = daybound.containsMatchIn(front.oracleText.orEmpty())
+        fun turning(s: WinCard) = (s.effects() + s.chapters.flatMap { it.all() }).any { it.turn > 0 }
+        if (!turning(w)) turnLines(w, front.oracleText.orEmpty())
+        w.turning = turning(w)
+        // Since 1.145: cast from the graveyard turned over, crafted into its back, or a Siege that's defeated.
+        val text = front.oracleText.orEmpty()
+        w.disturb = disturbText.find(text)?.let { ManaOddsCalc.cost(it.groupValues[1]) }
+        w.craft = craftOf(text)
+        if (w.disturb != null || w.craft != null || w.defense > 0 || w.turns) {
+            val b = classify(back, own, lands, comboKeys)
+            b.nightbound = "nightbound" in back.oracleText.orEmpty().lowercase()
+            if (!turning(b)) turnLines(b, back.oracleText.orEmpty())
+            b.side2 = w.disturb != null || w.defense > 0
+            b.craftPower = w.craft != null && "total power of the exiled cards" in behind
+            b.front = w
+            b.back = w
+            w.back = b
+            for (s in listOf(w, b)) { s.sideEnter = enterWorth(s); s.side = sideWorth(s) - s.sideEnter }
+        }
+        return w
     }
 
     /** A side's text with every way of turning it over said the same: "turn this over", "return this turned". */
@@ -3319,6 +3373,111 @@ object WinOddsCalc {
     private val turnTapText = Regex("tap (one|two|three|four|five|six|seven|eight) (?:other )?untapped ([a-z/ -]+?) you control\\. if you do,", I)
     private val turnExileText = Regex("^you may pay ((?:\\{[^}x]+\\})+) and exile ([a-z]+) cards from your graveyard$")
     private val markText = Regex("\\b(put|remove) (an?|one|two|three) ([a-z]+) counters? (?:on|from) (?:it|this [a-z]+)\\b")
+
+    // Since 1.145: cards that can be played from either side.
+    /** How a card's two sides go together: either one, or a spell first and the card later (or back into the library). */
+    enum class Half { EITHER, ADVENTURE, OMEN, ROOM }
+
+    /** What a craft ability costs and takes: at least [n] (or [all] it can find) of one of [kinds], on the battlefield or in the graveyard. */
+    class Craft(val cost: ManaOddsCalc.Cost, val n: Int, val kinds: List<String>)
+
+    private val aftermathText = Regex("^aftermath\\b.*$", setOf(I, RegexOption.MULTILINE))
+    private val fuseText = Regex("^fuse\\b.*$", setOf(I, RegexOption.MULTILINE))
+    private val disturbText = Regex("^disturb ((?:\\{[^}x]+\\})+)", setOf(I, RegexOption.MULTILINE))
+    private val craftText = Regex("^craft with (.+?) ((?:\\{[^}x]+\\})+)", setOf(I, RegexOption.MULTILINE))
+    private val unlockText = Regex("^when you unlock this door, (.+)$", I)
+    private val fullyUnlock = Regex("^(?:[a-z ]{1,20} — )?(whenever .+? enters) and (whenever you fully unlock a room), (.+)$", I)
+    private val unlockReaction = Regex("^whenever you fully unlock a room, (.+)$", I)
+    private val laterReminder = Regex("\\s*\\((?:Then exile this card|Then shuffle this card|You may cast either half)[^)]*\\)")
+
+    /** What an effect prepares or unlocks. */
+    private fun readEffect145(a: Ability, text: String) {
+        val low = text.lowercase()
+        if ("prepared" in low && Regex("\\b(?:this creature|it) becomes prepared").containsMatchIn(low)) a.prepare = true
+        if ("unlock" in low && Regex("\\bunlock a (?:locked )?door of (?:up to one )?(?:target|a) room you control").containsMatchIn(low)) a.unlock = true
+    }
+
+    /** "Craft with two creatures {4}{B}{B}": null when the materials aren't known here. */
+    private fun craftOf(text: String): Craft? {
+        val m = craftText.find(text) ?: return null
+        val words = m.groupValues[1].lowercase().trim()
+        val at = Regex("^(?:(one|two|three|four|five|six)( or more)? ?)?(.*)$").find(words)!!
+        val n = at.groupValues[1].takeIf { it.isNotEmpty() }?.let(::number) ?: 1
+        val kind = at.groupValues[3].trim()
+        val kinds = when {
+            kind.isEmpty() -> listOf("permanent")
+            Regex("^[a-z]+$").matches(kind) -> listOf(if (n > 1 || at.groupValues[2].isNotEmpty()) kind.removeSuffix("s") else kind)
+            else -> return null
+        }
+        return Craft(ManaOddsCalc.cost(m.groupValues[2]), n, kinds)
+    }
+
+    /**
+     * A card with two sides that can each be cast (since 1.145): the front as the card itself, with the other side, both
+     * at once (fuse), the one only cast from the graveyard, the spell of a prepared creature or the other door of a Room.
+     * Null for any other card. A side that turns over does that as well.
+     */
+    private fun halves(c: StatsCard, own: Set<Char>, lands: List<StatsCard>, comboKeys: Set<String>): WinCard? {
+        val type = (c.typeLine?.takeIf { it.isNotEmpty() } ?: c.types).split(" // ")
+        val text = c.oracleText.orEmpty().split(CardInfo.FACE_BREAK)
+        // A land with an adventure comes with just the adventure's cost.
+        val costs = c.manaCost.orEmpty().split(" // ").map { it.trim() }.let { if (it.size == 1 && "Adventure" in type.last() && "Land" in type[0]) listOf("", it[0]) else it }
+        if (type.size != 2 || text.size != 2 || costs.size != 2 || costs[1].isEmpty()) return null
+        fun isLand(t: String) = "Land" in t.substringBefore(" — ").split(' ')
+        if (isLand(type[1]) || costs[0].isEmpty() && !isLand(type[0])) return null
+        val adventure = "Adventure" in type[1]
+        val omen = "Omen" in type[1]
+        val room = "Room" in type[1]
+        val after = aftermathText.containsMatchIn(text[1])
+        val prepares = "prepared" in text[0].lowercase() && "Creature" in type[0]
+        val stats = c.backStats?.takeIf { '/' in it }
+        // A creature whose size isn't known yet can't be compared with the front.
+        if ("Creature" in type[1] && stats == null) return null
+        val names = c.name.split(" // ")
+        val produced = { side: String -> if ("add" in side.lowercase()) c.producedMana else "" }
+        fun door(t: String) = if (!room) t else t.split('\n').joinToString("\n") { it.replace(unlockText, "When this enchantment enters, $1") }
+        fun shut(t: String) = t.split('\n').filterNot { unlockText.containsMatchIn(it.trim()) }
+        val both = !adventure && !omen && !prepares && "Creature" !in type[0] && (room || after || (type[0] + type[1]).let { "Instant" in it || "Sorcery" in it })
+        fun side(i: Int, said: String) = c.copy(
+            name = if (i == 0) c.name else names.getOrElse(1) { names[0] },
+            typeLine = type[i], types = type[i].substringBefore(" — "), manaCost = costs[i],
+            // A split card's mana value is that of both halves; on the stack each has its own.
+            cmc = if (i == 0 && !both) c.cmc else ManaOddsCalc.cost(costs[i]).manaValue.toDouble(),
+            producedMana = produced(text[i]), oracleText = said, backStats = null,
+            powerToughness = if (i == 0) c.powerToughness else stats, loyalty = if (i == 0) c.loyalty else c.backStats?.takeIf { it.isNotEmpty() && '/' !in it },
+        )
+        val texts = text.map { door(it.replace(laterReminder, "").replace(fuseText, "").replace(aftermathText, "").trim()) }
+        val enters = Regex("^.+ enters prepared\\b.*$", RegexOption.MULTILINE)
+        val turned = if (both || adventure || omen || prepares) null else sides(c)?.let { turned(it, own, lands, comboKeys) }
+        val w = turned ?: classify(side(0, if (prepares) texts[0].replace(enters, "").trim() else texts[0]), own, lands, comboKeys)
+        val o = classify(side(1, texts[1]), own, lands, comboKeys)
+        o.front = w
+        o.side2 = true
+        when {
+            prepares -> { w.prepared = o; w.entersPrepared = enters.containsMatchIn(texts[0]) }
+            after -> w.after = o
+            else -> {
+                w.other = o
+                w.half = if (adventure) Half.ADVENTURE else if (omen) Half.OMEN else if (room) Half.ROOM else Half.EITHER
+                for (x in listOf(w, o)) { x.sideEnter = enterWorth(x); x.side = sideWorth(x) - x.sideEnter }
+            }
+        }
+        if (text.any { fuseText.containsMatchIn(it) }) {
+            val cost = costs.joinToString("")
+            w.fused = classify(side(0, texts.joinToString("\n")).copy(manaCost = cost, cmc = ManaOddsCalc.cost(cost).manaValue.toDouble()), own, lands, comboKeys).also { it.front = w; it.side2 = true }
+        }
+        if (room) {
+            w.whole = classify(side(0, text.flatMap { shut(it.replace(laterReminder, "").trim()) }.joinToString("\n")).copy(cmc = c.cmc), own, lands, comboKeys).also {
+                it.front = w
+                it.side = sideWorth(it)
+            }
+            for ((x, t) in listOf(w to text[0], o to text[1])) for (line in t.split('\n')) unlockText.find(line.replace(reminder, "").trim())?.let { wayDoes(x.onUnlock, it.groupValues[1], x) }
+            for (x in listOf(w, o)) x.onUnlock.freeze()
+        }
+        // A land that went on an adventure is played later as just the land.
+        if (w.land) w.alone = classify(side(0, texts[0]), own, lands, comboKeys).also { it.front = w }
+        return w
+    }
 
     // Since 1.144: morph, disguise, evoke and the like.
     /** What a face-down card is, as a word a card's text can ask for. */
@@ -3741,15 +3900,15 @@ object WinOddsCalc {
         if (danse.containsMatchIn(t)) w.onEnter.flicker = maxOf(w.onEnter.flicker, 1)
         for (l in text.split('\n')) {
             val line = ownName(w, l.replace(reminder, "").trim()).replace(anyAbilityWord, "")
-            diesText.find(line)?.let { if (!unsure(it.groupValues[1])) readEffect144(w.onDeath, it.groupValues[1]) }
+            diesText.find(line)?.let { if (!unsure(it.groupValues[1])) { readEffect144(w.onDeath, it.groupValues[1]); readEffect145(w.onDeath, it.groupValues[1]) } }
             theirUpkeep.find(line)?.let { m ->
                 val a = Ability()
-                if (!unsure(m.groupValues[1])) readEffect144(a, m.groupValues[1])
+                if (!unsure(m.groupValues[1])) { readEffect144(a, m.groupValues[1]); readEffect145(a, m.groupValues[1]) }
                 // Once for each opponent, all of them by our own upkeep.
                 if (a.manifest > 0) { w.onUpkeep.manifest = a.manifest * OPPONENTS; w.onUpkeep.dread = a.dread }
             }
             val said = if (!w.permanent) line.removePrefix("•").trim() else entersText.find(line)?.groupValues?.get(1) ?: continue
-            if (!unsure(said) && " when " !in " " + said.lowercase()) readEffect144(w.onEnter, said)
+            if (!unsure(said) && " when " !in " " + said.lowercase()) { readEffect144(w.onEnter, said); readEffect145(w.onEnter, said) }
         }
         if (!w.permanent) {
             // A spell: what it does goes with what it does when cast.
@@ -3882,6 +4041,7 @@ object WinOddsCalc {
         readEffect142(a, text, w, full)
         if (full) readEffect143(a, text, w)
         if (full) readEffect144(a, text)
+        if (full) readEffect145(a, text)
     }
 
     private fun readEffect141(a: Ability, text: String, w: WinCard, full: Boolean) {
@@ -4659,6 +4819,8 @@ object WinOddsCalc {
             (c.equipment || c.aura) && c.gearBonus || c.attackDouble || c.targetedBonus > 0 || c.combatDraw != 0 ||
             c.sacrifice != null || c.artifactsOnce + c.artifactsTurn + c.artifactsLandfall > 0 || c.tutorUseful || c.newUse || c.use55 ||
             c.creature && c.mana.kind == ManaOddsCalc.Kind.CREATURE || c.extraLands + c.extraLandsNow > 0 ||
+            // Since 1.145.
+            c.hasHalves && (c.craft != null || c.defense > 0 && c.back!!.let { it.side + it.sideEnter } >= 4) ||
             // Since 1.69.
             c.crew != null && c.power > 0 || c.chapters.isNotEmpty() || c.toadWin ||
             c.turns || c.copyNewTokens || c.chosenPump > 0 || c.untapLandsEnd || c.exilesDiscards || c.deathToken != null
@@ -4883,6 +5045,10 @@ object WinOddsCalc {
         var level = 0
         var mutations = 0
         var under: List<WinCard> = emptyList()
+        // Since 1.145.
+        /** Its spell can be cast once; the defense counters a Siege has left. */
+        var prepared = card?.entersPrepared == true
+        var defense = card?.defense ?: 0
         /** +1/+1 counters on it (since 1.54). */
         var counters = 0
         /** Stun counters, and the turn the last one came off (it stays tapped that turn). */
@@ -4942,7 +5108,10 @@ object WinOddsCalc {
     /** What the deck's cards can do at all, so a game skips the checks for the rest (they'd scan the battlefield). Since 1.55. */
     private class Features(cards: Set<WinCard>) {
         /** Since 1.144. */
-        val ways = cards.any { it.hasWays }
+        val ways = cards.any { it.hasWays || it.half == Half.ADVENTURE }
+        /** Since 1.145. */
+        val halves = cards.any { it.hasHalves }
+        val sieges = cards.any { it.defense > 0 }
         val faceDown = cards.any { it.downCast || it.effects().any { a -> a.manifest + a.manifestHand > 0 } }
         val downLess = cards.any { it.downLess > 0 }
         val mutate = cards.any { it.mutate != null }
@@ -4993,7 +5162,7 @@ object WinOddsCalc {
         val landers = cards.any { c -> (c.madeOnce + c.madeTurn + c.madeLandfall).containsKey("lander") || c.effects().any { it.made.containsKey("lander") } || c.kindTriggers.any { it.made.containsKey("lander") } }
         val drawnBonus = cards.any { it.drawnAnthem || it.combatCountersDrawn || it.tapTwoDraw }
         val doubles = cards.any { it.attackersDouble || it.doubleCountered || it.background > 0 || it.attackDouble || it.targetedBonus > 0 }
-        val graveyardCasts = cards.any { it.castFromGraveyard != null || it.selfFromGraveyard != null || it.flashbackCost != null || it.unearthCost != null }
+        val graveyardCasts = cards.any { it.castFromGraveyard != null || it.selfFromGraveyard != null || it.flashbackCost != null || it.unearthCost != null || it.after != null || it.disturb != null }
         val planeswalkers = cards.any { it.planeswalker && it.loyalties.isNotEmpty() }
         val abilities = cards.any { it.taps.isNotEmpty() || it.activated.isNotEmpty() || it.landTaps.isNotEmpty() }
         val sneak = cards.any { it.sneakCost != null }
@@ -5108,7 +5277,37 @@ object WinOddsCalc {
         /** Paradigm spells that have resolved: a copy of each is cast for free every first main phase. */
         val paradigms = ArrayList<WinCard>()
 
-        fun mainOptions() = (command + hand).filter { (!f.ways || !it.noCost && !downFirst(it)) && (useful(it, spellTriggers, creatureTriggers, fodder) || wantedByTriggers(it)) && ready(it) && !holding(it) }
+        /** The cards in the hand and the command zone, each with the other ways up it can be cast (since 1.145). */
+        private fun castable(): List<WinCard> = if (!f.halves) command + hand else (command + hand).flatMap(::sidesNow)
+
+        private fun handSides(): List<WinCard> = if (!f.halves) hand else hand.flatMap { c -> c.other?.let { listOf(c, it) } ?: listOf(c) }
+
+        /** Whether what's cast is still there: for another side of a card, the card itself. */
+        private fun held(c: WinCard) = c in hand || c in command || c.side2 && c.front!!.let { it in hand || it in command }
+
+        /**
+         * The sides of a card worth casting now: both halves at once when that can be paid, an adventure first when there's
+         * mana for the card after it, and not the lesser side while a clearly better one is at most four mana
+         * away (measured: waiting wins sooner).
+         */
+        private fun sidesNow(c: WinCard): List<WinCard> {
+            val o = c.other ?: return listOf(c)
+            fun good(x: WinCard) = !x.land && useful(x, spellTriggers, creatureTriggers, fodder) && ready(x)
+            c.fused?.let { if (good(c) && good(o) && canSpend(pool, costOf(it))) return listOf(it) }
+            if (c.half == Half.ADVENTURE || c.half == Half.OMEN) {
+                val each = costOf(c)
+                val spell = costOf(o)
+                return if (c.half == Half.ADVENTURE && good(o) && canSpend(pool, ManaOddsCalc.Cost(each.generic + spell.generic, each.pips + spell.pips))) listOf(o) else listOf(c, o)
+            }
+            if (c.half == Half.ROOM || !good(c) || !good(o)) return listOf(c, o)
+            // What stays on the battlefield works more than once.
+            fun worth(x: WinCard) = 2 * x.side + x.sideEnter
+            val (best, less) = if (worth(c) >= worth(o)) c to o else o to c
+            val away = costOf(best).manaValue - manaNow()
+            return if (canSpend(pool, costOf(best)) || away in 1..4 && 5 * worth(best) >= 8 * worth(less)) listOf(best) else listOf(best, less)
+        }
+
+        fun mainOptions() = castable().filter { (!f.ways || !it.noCost && !downFirst(it)) && (useful(it, spellTriggers, creatureTriggers, fodder) || wantedByTriggers(it)) && ready(it) && !holding(it) }
             // Since 1.141 a spell cast only for the triggers it sets off comes after the rest.
             // Since 1.142 a search comes after what's as expensive and already there.
             .sortedWith(compareByDescending<WinCard> { it in command }.thenByDescending { !f.castWants || useful(it, spellTriggers, creatureTriggers, fodder) }.thenByDescending { it.manaValue }.thenBy { it.tutor != null && !it.permanent })
@@ -6160,7 +6359,8 @@ object WinOddsCalc {
          */
         fun costOf(c: WinCard, fromGraveyard: Boolean = false): ManaOddsCalc.Cost {
             // Commander tax: {2} more for each previous cast of this commander from the command zone this game.
-            val tax = if (c in leaders && c in command) 2 * (commanderCasts[c] ?: 0) else 0
+            val zone = if (c.side2) c.front!! else c
+            val tax = if (zone in leaders && zone in command) 2 * (commanderCasts[zone] ?: 0) else 0
             // Since 1.142.
             if (f.free && (c.freeWith?.let { met(it, null) } == true || c in hand && board.any { it.card?.freeHand == true })) return ManaOddsCalc.Cost(tax, emptyList())
             if (!f.costChanges) return if (tax == 0) c.cost else ManaOddsCalc.Cost(c.cost.generic + tax, c.cost.pips)
@@ -6275,7 +6475,7 @@ object WinOddsCalc {
             // Since 1.142.
             if (c.modeCards.isNotEmpty()) return c.modeCards.any { ready(it) }
             val a = c.onEnter
-            if (a.any144) return true
+            if (a.any144 || a.any145) return true
             if (a.search != null || a.landsToHand + a.landRamp > 0 || a.freeCast > 0 && freePick(a.freeCast, a.freeKind)?.let { it !== c } == true) return true
             if (a.copyWho != null && value142(a, null) >= 4 || a.teamHaste && board.any { it.creature && it.turn == turn && !hasHaste(it) }) return true
             if (a.amount?.of == Of.COUNT) return amountWorth(a.amount, null, null) >= (if (a.amount!!.gives == Gives.PUMP_ALL) 6 else 2)
@@ -6802,6 +7002,10 @@ object WinOddsCalc {
             }
             if (a.any143) turnNow(a, user)
             if (a.any144) faceDown(a, user)
+            if (a.any145) {
+                if (a.prepare) user?.prepared = true
+                if (a.unlock) board.filter { locked(it) != null }.maxByOrNull { doorGain(it) }?.let { openDoor(it) }
+            }
             // A spell's and an entering card's own life loss is counted where it happens.
             if (a.gainLost && a !== by?.onEnter) gain(lostTotal - before)
         }
@@ -7087,6 +7291,18 @@ object WinOddsCalc {
             landEntered(e)
         }
 
+        /** Where a spell goes once it's done: an adventure waits in exile for the rest of the card, an omen goes into the library. */
+        private fun spent(c: WinCard) {
+            val card = if (c.side2) c.front!! else c
+            when {
+                c !== card.other -> graveyard += card
+                card.half == Half.ADVENTURE -> if (card.land) hand += card.alone ?: card else aside += Aside(card, null, turn)
+                // Shuffled in: somewhere, the same each time the game is played.
+                card.half == Half.OMEN -> rest.add(drawn + (turn * 31 + spells * 17 + rest.size * 7) % (rest.size - drawn + 1), card)
+                else -> graveyard += card
+            }
+        }
+
         /** The triggers on casting a spell. */
         private fun spellTriggered(c: WinCard, x: Int) {
             for (b in board) b.card?.castTriggers?.forEach { t ->
@@ -7125,10 +7341,14 @@ object WinOddsCalc {
                     else -> { if (c !in hand && c !in command && c !in graveyard) rest += c; return 0 }
                 }
             }
-            val fromHand = !copy && !fromGraveyard && c !in command && c in hand
+            // Another side of a card (since 1.145): the card leaves the hand, the command zone or the graveyard.
+            val held = if (c.side2 && !copy && !free) c.front else null
+            val otherSide = held != null && held in hand
+            if (held != null) if (fromGraveyard) leftGraveyard(listOf(held)) else takeOut(held)
+            val fromHand = !copy && !fromGraveyard && c !in command && (c in hand || otherSide)
             val fromCommand = !copy && command.remove(c)
             if (fromCommand && c in leaders) commanderCasts[c] = (commanderCasts[c] ?: 0) + 1
-            if (!copy && !fromCommand) if (!hand.remove(c) && fromGraveyard) leftGraveyard(listOf(c))
+            if (!copy && !fromCommand) if (!hand.remove(c) && fromGraveyard && held == null) leftGraveyard(listOf(c))
             landDrops += c.extraLands + c.extraLandsNow
             if (!free) spellTriggered(c, x)
             if (!free) {
@@ -7183,7 +7403,7 @@ object WinOddsCalc {
                 }
                 // Flashback and jump-start cards are exiled; the rest go to the graveyard. Paradigm: exiled, and a copy
                 // cast every turn after (since 1.55).
-                if (c.paradigm) { if (!copy && paradigms.none { it.name == c.name }) paradigms += c } else if (c.suspendAgain > 0 && !copy) aside += Aside(c, null, 0, c.suspendAgain) else if (!fromGraveyard && !copy) graveyard += c
+                if (c.paradigm) { if (!copy && paradigms.none { it.name == c.name }) paradigms += c } else if (c.suspendAgain > 0 && !copy) aside += Aside(c, null, 0, c.suspendAgain) else if (!fromGraveyard && !copy) spent(c)
                 return does.overrun * (1 + copies)
             }
             enter(c, cheated = free, cast = true, kick = kick).let { e -> if (c.xCounters > 0) addCounters(e, x / c.xCounters) }
@@ -7652,8 +7872,8 @@ object WinOddsCalc {
                         break
                     }
                 }
-                for (c in hand.filter { it.mana.kind in RAMP_KINDS && !holding(it) && sacrificeReady(it) }.sortedBy { it.manaValue }) {
-                    if (c !in hand || !sacrificeReady(c)) continue
+                for (c in handSides().filter { it.mana.kind in RAMP_KINDS && !holding(it) && sacrificeReady(it) }.sortedBy { it.manaValue }) {
+                    if (!held(c) || !sacrificeReady(c)) continue
                     val full = kickedLeft(c)
                     pool = full ?: spend(pool, costOf(c), c.manaValue) ?: continue
                     cast(c, kick = full != null)
@@ -7689,10 +7909,11 @@ object WinOddsCalc {
                 var i = 0
                 while (i < options.size) {
                     val c = options[i]
-                    val full = if (c in hand || c in command) kickedLeft(c) else null
-                    var left = full ?: if ((c in hand || c in command) && (!c.kickOnly || spellTriggers)) spend(pool, costOf(c), c.manaValue) else null
+                    val here = held(c)
+                    val full = if (here) kickedLeft(c) else null
+                    var left = full ?: if (here && (!c.kickOnly || spellTriggers)) spend(pool, costOf(c), c.manaValue) else null
                     // A ritual when its mana pays for it (since 1.62).
-                    if (left == null && f.rituals && (c in hand || c in command) && !c.kickOnly) ritualFor(pool, c)?.let { p ->
+                    if (left == null && f.rituals && here && !c.kickOnly) ritualFor(pool, c)?.let { p ->
                         pool = p
                         left = spend(p, costOf(c), c.manaValue)
                     }
@@ -7705,6 +7926,7 @@ object WinOddsCalc {
                     val triggers = spellTriggers to creatureTriggers
                     cast(c, kick = full != null).let { overrun += it }
                     pool = extraLands(pool)
+                    if (c.side2 && c.front!!.half == Half.ADVENTURE) fromAside(c.front!!.manaValue)
                     if (hand.size >= before || triggers != (spellTriggers to creatureTriggers)) {
                         options = mainOptions()
                         i = 0
@@ -7715,6 +7937,7 @@ object WinOddsCalc {
                 freeEach()
                 if (f.graveyardCasts) pool = fromGraveyard(pool)
                 if (f.ways) pool = waysLater(pool)
+                if (f.halves) pool = halvesLater(pool)
                 // Since 1.69: Soul Immolation, Mizzix's Mastery.
                 pool = blightX(pool)
                 if (life.all { it <= 0 }) return round
@@ -7848,7 +8071,8 @@ object WinOddsCalc {
                         pool = it
                         extra[hit] = (extra[hit] ?: 0) + count("gate")
                     }
-                    for (c in hand.filter { it.pumpSpell }.sortedWith(compareByDescending<WinCard> { it.pumpDouble }.thenByDescending { it.pump })) {
+                    for (c in handSides().filter { it.pumpSpell }.sortedWith(compareByDescending<WinCard> { it.pumpDouble }.thenByDescending { it.pump })) {
+                        if (c.side2 && !held(c)) continue
                         // Akroma's Will (since 1.69): when the attackers hit hard enough.
                         if (c.teamDouble && (doubleFor.contains("creature") || attackers.sumOf { gearPower(it).first } < 6)) continue
                         var left = spend(pool, if (c.kickPump) costOf(c) + c.kick!! else costOf(c)) ?: continue
@@ -7890,7 +8114,8 @@ object WinOddsCalc {
                 }
                 // Tokens that came in tapped and attacking (Endless Foot Assault) fight too; Proft's Eidetic Memory's
                 // counters, Knowledge Is Power, Raphael (since 1.55).
-                val fighters = attackers + board.filter { it.joins == t && it !in attackers }
+                val sent = if (f.sieges && attackers.isNotEmpty()) besiege(attackers, extra) else emptySet()
+                val fighters = (if (sent.isEmpty()) attackers else attackers.filter { it !in sent }) + board.filter { it.joins == t && it !in attackers }
                 if (f.drawnBonus && fighters.isNotEmpty() && drawnThisTurn > 1) board.filter { it.card?.combatCountersDrawn == true }.forEach { _ -> bestForCounters()?.let { addCounters(it, drawnThisTurn - 1) } }
                 val drawnBonus = if (f.drawnBonus) live.count { it.card?.drawnAnthem == true } * drawnThisTurn else 0
                 val allDouble = f.doubles && live.any { it.card?.attackersDouble == true }
@@ -8060,7 +8285,7 @@ object WinOddsCalc {
                 // (Michelangelo), then Sneak Attack's creatures go and end-step draws (since 1.55).
                 if (f.afterCombat) {
                     for (b in attackers) b.card?.let { c ->
-                        if (!c.onHit.any) return@let
+                        if (!c.onHit.any || b in sent) return@let
                         // "You may pay {2}. When you do" (Terra; since 1.134): from the mana left, and only when it brings something.
                         if (c.onHit.payFirst > 0) {
                             if (c.onHit.reanimate > 0 && reanimationWorth(c.onHit, b) <= 0) return@let
@@ -8224,6 +8449,18 @@ object WinOddsCalc {
                 pool = spend(pool, c.unearthCost!!) ?: continue
                 leftGraveyard(listOf(c))
                 graveyardEntered(listOf(enter(c, cheated = true, haste = true).also { it.sacrificeAtEnd = true; it.exileOnLeave = true }))
+            }
+            // Aftermath and disturb (since 1.145): the other side, then into exile.
+            if (f.halves) for (c in graveyard.filter { it.after != null || it.disturb != null }.sortedByDescending { it.manaValue }) {
+                val side = c.after ?: c.back ?: continue
+                if (!useful(side, spellTriggers, creatureTriggers, fodder) || !ready(side) || side.aura && board.none { it.creature }) continue
+                pool = spend(pool, if (c.after != null) costOf(side, fromGraveyard = true) else wayCost(c, c.disturb!!, side), side.manaValue) ?: continue
+                val before = board.toHashSet()
+                this.pool = pool
+                overrun += cast(side, fromGraveyard = true)
+                pool = this.pool
+                board.filter { it !in before && it.card === side }.forEach { it.exileOnLeave = true }
+                if (side.creature) graveyardEntered(board.filter { it !in before && it.card === side })
             }
             for (c in graveyard.sortedByDescending { worth(it) + it.manaValue }.toList()) {
                 val viaPermission = graveyardCasts < allowed.size && allowed.any { k -> permits(k, c) }
@@ -8525,6 +8762,97 @@ object WinOddsCalc {
             for (e in board.filter { it.time > 0 }) if (--e.time == 0) e.card?.front?.let { reshape(e, it) }
         }
 
+        // Since 1.145: Rooms, prepared spells, craft and battles.
+
+        /** The door of a Room that's still locked. */
+        private fun locked(e: Entry): WinCard? {
+            val c = e.card ?: return null
+            val front = c.front ?: c
+            if (front.whole == null || c === front.whole) return null
+            return if (c === front) front.other else front
+        }
+
+        private fun doorGain(e: Entry): Int {
+            val door = locked(e) ?: return 0
+            return (door.front ?: door).whole!!.side - e.card!!.side + door.onUnlock.all().sumOf(::effectScore) + (if (On.UNLOCK in f.reactions) 2 else 0)
+        }
+
+        private fun openDoor(e: Entry) {
+            val door = locked(e) ?: return
+            reshape(e, (door.front ?: door).whole!!)
+            if (door.onUnlock.any) use(door.onUnlock, e)
+            react(On.UNLOCK, e)
+        }
+
+        /** With the mana left: a Room's other door, a prepared creature's spell, and crafting an artifact into its back. */
+        private fun halvesLater(start: List<Pair<Set<Char>, Int>>): List<Pair<Set<Char>, Int>> {
+            pool = start
+            for (e in board.filter { it.prepared && it.card?.prepared != null }) {
+                val spell = e.card!!.prepared!!
+                if (!useful(spell, spellTriggers, creatureTriggers, fodder) || !ready(spell)) continue
+                pool = spend(pool, costOf(spell), spell.manaValue) ?: continue
+                e.prepared = false
+                overrun += cast(spell, copy = true)
+            }
+            for (e in board.filter { locked(it) != null }.sortedByDescending { doorGain(it) }) {
+                if (e !in board || doorGain(e) <= 0) continue
+                pool = spend(pool, locked(e)!!.cost, 0) ?: continue
+                openDoor(e)
+            }
+            for (e in board.filter { it.card?.craft != null && !it.token }) if (e in board) craft(e)
+            return pool
+        }
+
+        /** Exiles [e] and what it's crafted with (the graveyard's cards first, then what's worth least), and returns it turned over. */
+        private fun craft(e: Entry) {
+            val c = e.card!!
+            val craft = c.craft!!
+            val back = c.back ?: return
+            val cards = graveyard.filter { g -> craft.kinds.any { k -> k == "permanent" || g.isKind(k) } }.sortedByDescending { if (back.craftPower) it.power else 0 }
+            val fromYard = if (back.craftPower) cards else cards.take(craft.n)
+            val fromBoard = if (fromYard.size >= craft.n) emptyList() else board.filter { b -> b !== e && b.on == null && !b.card.leads() && craft.kinds.any { k -> isKind(b, k) || b.isA(k) } }
+                .sortedBy { sacrificeLoss(it) }.take(craft.n - fromYard.size)
+            if (fromYard.size + fromBoard.size < craft.n) return
+            val power = if (back.craftPower) fromYard.sumOf { it.power } + fromBoard.sumOf { it.power } else 0
+            if (back.side + back.sideEnter + 2 * power - c.side - fromBoard.sumOf { sacrificeLoss(it) } <= 0) return
+            pool = spend(pool, craft.cost, 0) ?: return
+            if (fromYard.isNotEmpty()) leftGraveyard(fromYard)
+            for (b in fromBoard) {
+                board.remove(b)
+                b.source?.let { sources.remove(it) }
+                ungear(b)
+            }
+            val before = board.toHashSet()
+            turnOver(e, anew = true)
+            if (power > 0) board.firstOrNull { it !in before && it.card === back }?.let { it.power += power; it.toughness = maxOf(it.toughness, power) }
+        }
+
+        /**
+         * The attackers that go for a Siege instead of a player: as few as take its last defense counters, when what's on
+         * the back is worth as much as the damage and no opponent can be knocked out. A defeated Siege's back is cast.
+         */
+        private fun besiege(attackers: List<Entry>, extra: Map<Entry, Int>): Set<Entry> {
+            val gone = HashSet<Entry>()
+            fun hits(b: Entry) = gearPower(b).let { (p, double) -> (p + overrun + (extra[b] ?: 0) + (pumped[b] ?: 0)).coerceAtLeast(0) * (if (double) 2 else 1) }
+            for (s in board.filter { it.defense > 0 && it.card?.back != null }.sortedByDescending { it.card!!.back!!.let { b -> b.side + b.sideEnter } }) {
+                val free = attackers.filter { it !in gone && it in board && hits(it) > 0 }
+                val all = free.sumOf { hits(it) }
+                val back = s.card!!.back!!
+                if (all < s.defense || back.side + back.sideEnter < s.defense || all >= (life.filter { it > 0 }.minOrNull() ?: 0)) continue
+                val enough = free.filter { hits(it) >= s.defense }.minByOrNull { hits(it) }
+                val sent = if (enough != null) listOf(enough) else {
+                    var left = s.defense
+                    free.sortedByDescending { hits(it) }.takeWhile { b -> (left > 0).also { left -= hits(b) } }
+                }
+                gone += sent
+                s.defense = 0
+                board.remove(s)
+                spellTriggered(back, 0)
+                overrun += cast(back, free = true)
+            }
+            return gone
+        }
+
         /** [c] mutates onto the creature of ours that makes the most of it. */
         private fun mutate(c: WinCard) {
             val on = board.filter { it.creature && !it.token && it.card?.stats != null && !it.isA("human") && it.self != null && it.card?.name != FACE_DOWN }
@@ -8594,6 +8922,8 @@ object WinOddsCalc {
         fun value(a: Ability, user: Entry? = null, about: Entry? = null): Int = (if (a.parts.isEmpty()) 0 else a.parts.sumOf { p -> if (p.need?.let { met(it, null) } != false) value(p, user, about) else 0 }) +
             // Since 1.144.
             (if (a.any144) (3 + a.manifestCounters) * (a.manifest + a.manifestHand) + (if (a.turnUp) board.maxOfOrNull { upGain(it) }?.coerceAtLeast(0) ?: 0 else 0) else 0) +
+            // Since 1.145.
+            (if (a.any145) (if (a.prepare && user?.prepared == false) user.card?.prepared?.let { spellWorth(it) } ?: 0 else 0) + (if (a.unlock) board.maxOfOrNull { doorGain(it) } ?: 0 else 0) else 0) +
             // Since 1.143.
             (if (a.any143 && user != null) (if (a.turn > 0) turnGain(user, a).coerceAtLeast(0) else 0) + (if (a.marks != 0 && turnGain(user, a) > 0) 2 else 0) else 0) +
             // Since 1.141: amounts that depend on a creature, counters, lands.
@@ -9033,7 +9363,7 @@ object WinOddsCalc {
                     val costs = (hand.filter { !it.land } + command).map { it.cost }
                     ManaOddsCalc.chooseLand(
                         l, { it.mana }, { untappedNow(it) }, have, { manaPool() }, costs,
-                        last = { it.spellSide != null }, sink = { manaSink() },
+                        last = { it.spellSide != null || it.other != null }, sink = { manaSink() },
                     )
                 }
                 ?: fromYard ?: return null
