@@ -14,18 +14,20 @@ How to use this file:
 (Trimmed on 2026-11-02 and tidied on 2026-11-12: finished plans and design notes were removed; they are in the git
 history, the release notes and `web/README.md`.)
 
-## Right now (2026-12-22, app 1.145)
-- **Newest: app 1.145 + website (2026-12-22):** win-turn simulator v26 (phase 4, release B, by Opus alone): cards that
-  can be played from either side. Phase 4 is finished. No database or sync change.
-- **Safety net:** `WinSimCoverageTest` reads 4,370 cards; `docs/win-turn-coverage.md` lists by mechanic what isn't read
-  yet (2,009 of 6,371 lines).
-- **Next for the win turn:** the own life total (item 2 under "Collecting"); it needs a plan and its own green light.
+## Right now (2026-12-22, app 1.146)
+- **Newest: app 1.146 + website (2026-12-22):** win-turn simulator v27 (phase 5, by Opus alone): the own life total is
+  paid, lost and looked at. No database or sync change.
+- **Safety net:** `WinSimCoverageTest` reads 5,098 cards; `docs/win-turn-coverage.md` lists by mechanic what isn't read
+  yet (2,409 of 7,526 lines; 728 cards about own life were added).
+- **Next for the win turn:** combat and turn structure (item 3 under "Collecting"); no plan written yet, it needs one
+  and a green light.
 - **Helpers:** never Claude models; Vibe first (Mistral 5 Flash, then DeepSeek on Mistral), OpenCode Go only backup.
-- **Health check (1.145):** User-Agent 1.145; a battle's `defense` (`card_faces[0]`) is now also used by the win turn.
-- **Waiting on the owner:** update phones to 1.145; from before: the collection search, Browse cards by price ↓ with
+- **Health check (1.146):** only User-Agent 1.146; no new field or address.
+- **Waiting on the owner:** update phones to 1.146; from before: the collection search, Browse cards by price ↓ with
   "I own", 3-player table, Kept chats, Neon/Vercel usage (`bytesOut.yesterday.top` on `/api/health`), Zur's combo
   share, playtester checks, email/"Forgot password?", Archidekt Compare.
-- **Expected to look odd:** win turns recompute once per deck (model v26), so some show ↻/old numbers until done; decks
+- **Expected to look odd:** win turns recompute once per deck (model v27), so some show ↻/old numbers until done; decks that
+  pay or lose a lot of their own life get slower, and some games are lost to it; decks
   with artifacts or enchantments that become a land get slightly slower (they were played as lands before); the chance to
   cast the commander on time still counts such cards as lands; "I own"/"I don't own"
   on Browse cards read "N shown" (they filter Scryfall's pages); with price ↑ cards without a price come first
@@ -58,12 +60,21 @@ Owner: "I want the simulator to be reliable for new decks I might build, regardl
 working as before: card wording, never names; a test with the condition met and not met for each effect; every active
 deck measured before and after at 10,000 games. In this order, each with its own plan and green light:
 1. **Cards with two sides** (phase 4 below): done (1.143, 1.144, 1.145).
-2. **The own life total:** paying life, "40 or more life, you win".
+2. **The own life total** (phase 5 below): done (1.146).
 3. **Combat and turn structure.**
-4. **Opponents and mulligans:** opponents' cards and removal.
+4. **Mulligans.** (Opponents' cards and removal: out, the simulator assumes zero interaction; owner, 2026-12-22.)
 - **Left over from phase 3, still unread:** rolling a d20, "loses half their life", counters towards a goal
   (Beastmaster Ascension), impulse draws on a hit, sacrificing a land or token from a land (Fountainport), mana after
   combat (Neheb), threshold on rituals (Cabal Ritual), Urza's lands.
+
+### Win-turn simulator, phase 5: the own life total (DONE in 1.146)
+- **Rule (owner, 2026-12-22):** the simulator assumes zero interaction from opponents, so nothing they do costs life. "40
+  or more life, you win" is therefore true until our own payments break it.
+- **Still unread, for later:** paying X life and "draw X cards and lose X life" (Toxic Deluge, Stinging Study), life
+  instead of a spell's whole mana cost (Snuff Out), mana for life besides lands and rocks (Blood Celebrant, Carnival of
+  Souls), costs lowered by life lost (Shadow of Mortality, Rowan), equipping for life, exchanging life with a creature's
+  power (Evra), cards that save the game once (Exquisite Archangel, Enduring Angel), "otherwise you lose 2 life" always
+  counts as lost (Unholy Annex), a pain land always costs its 1 life, even for colourless mana.
 
 ### Win-turn simulator, phase 4: cards with two sides (DONE: A in 1.143, C in 1.144, B in 1.145)
 What is still unread, for later:
@@ -181,6 +192,8 @@ decks lose in ways a real player would avoid (Shrine Gate Win by turn 12: 96% �
   full-screen pictures. The life tracker stays on the phone.
 
 ## Done
+- 1.146 (2026-12-22): win turn v27: the own life total: life paid and lost, cards that look at it or are set off by losing
+  it (phase 5)
 - 1.145 (2026-12-22): win turn v26: double-faced and split cards, adventures, omens, prepared spells, Rooms, aftermath,
   disturb, craft, battles (phase 4, release B)
 - 1.144 (2026-12-22): win turn v25: face-down cards, cheaper or later ways to cast, second uses (phase 4, release C)

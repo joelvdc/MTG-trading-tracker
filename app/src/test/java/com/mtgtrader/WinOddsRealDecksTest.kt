@@ -67,7 +67,7 @@ class WinOddsRealDecksTest {
     // Before: byTurn=[0,0,0,0,0,2,5,9,17,33,61,82,92,96,98], byCombo=[0,0,0,0,0,2,5,9,14,21,29,34,36,37,37].
     // The combo check after the main phase moves a point here and there, nothing more. Since version 22 deaths and
     // sacrifices give more on the way, so a few games end before the combo does.
-    // Version 23 moves a point here and there again.
+    // Version 23 moves a point here and there again. Version 27: Yawgmoth's life is paid (a few games end with the combo instead of its drains).
     @Test fun auntiePlague() = run("Auntie Plague")
 
     // Before: identical arrays — this planeswalker commander's abilities never reach 0 loyalty in these games.
@@ -93,9 +93,9 @@ class WinOddsRealDecksTest {
                 List(TURNS) { 0 },
                 mapOf("combat" to 99, "drain" to 1)),
             "Auntie Plague" to Triple(
-                listOf(0, 0, 0, 0, 0, 2, 5, 10, 18, 34, 61, 82, 92, 96, 98),
-                listOf(0, 0, 0, 0, 0, 2, 4, 8, 13, 19, 25, 30, 32, 33, 34),
-                mapOf("combat" to 62, "commander" to 24, "drain" to 14)),
+                listOf(0, 0, 0, 0, 0, 2, 5, 9, 17, 34, 61, 82, 92, 96, 98),
+                listOf(0, 0, 0, 0, 0, 2, 5, 8, 14, 21, 28, 33, 35, 36, 37),
+                mapOf("combat" to 62, "commander" to 24, "drain" to 13)),
             "Poly Jace" to Triple(
                 listOf(0, 0, 0, 0, 0, 0, 1, 4, 17, 41, 69, 89, 97, 99, 99),
                 List(TURNS) { 0 },

@@ -48,6 +48,12 @@ if (typeof Math.clz32 === 'undefined') {
     };
   }(Math.log, Math.LN2);
 }
+if (typeof String.prototype.startsWith === 'undefined') {
+  Object.defineProperty(String.prototype, 'startsWith', {value: function (searchString, position) {
+    position = position || 0;
+    return this.lastIndexOf(searchString, position) === position;
+  }});
+}
 if (typeof String.prototype.endsWith === 'undefined') {
   Object.defineProperty(String.prototype, 'endsWith', {value: function (searchString, position) {
     var subjectString = this.toString();
@@ -57,12 +63,6 @@ if (typeof String.prototype.endsWith === 'undefined') {
     position -= searchString.length;
     var lastIndex = subjectString.indexOf(searchString, position);
     return lastIndex !== -1 && lastIndex === position;
-  }});
-}
-if (typeof String.prototype.startsWith === 'undefined') {
-  Object.defineProperty(String.prototype, 'startsWith', {value: function (searchString, position) {
-    position = position || 0;
-    return this.lastIndexOf(searchString, position) === position;
   }});
 }
 //endregion
@@ -362,6 +362,24 @@ function sum(_this__u8e3s4) {
     sum = sum.g(element);
   }
   return sum;
+}
+function maxOrNull(_this__u8e3s4) {
+  // Inline function 'kotlin.collections.isEmpty' call
+  if (_this__u8e3s4.length === 0)
+    return null;
+  var max = _this__u8e3s4[0];
+  var inductionVariable = 1;
+  var last = get_lastIndex_1(_this__u8e3s4);
+  if (inductionVariable <= last)
+    do {
+      var i = inductionVariable;
+      inductionVariable = inductionVariable + 1 | 0;
+      var e = _this__u8e3s4[i];
+      if (max < e)
+        max = e;
+    }
+     while (!(i === last));
+  return max;
 }
 function get_indices_1(_this__u8e3s4) {
   return new IntRange(0, get_lastIndex_1(_this__u8e3s4));
@@ -899,7 +917,7 @@ function last(_this__u8e3s4) {
     throw NoSuchElementException_init_$Create$_0('List is empty.');
   return _this__u8e3s4.q(get_lastIndex_3(_this__u8e3s4));
 }
-function maxOrNull(_this__u8e3s4) {
+function maxOrNull_0(_this__u8e3s4) {
   var iterator = _this__u8e3s4.m();
   if (!iterator.n())
     return null;
@@ -1120,6 +1138,20 @@ function count(_this__u8e3s4) {
 function map(_this__u8e3s4, transform) {
   return new TransformingSequence(_this__u8e3s4, transform);
 }
+function toList_3(_this__u8e3s4) {
+  var it = _this__u8e3s4.m();
+  if (!it.n())
+    return emptyList();
+  var element = it.o();
+  if (!it.n())
+    return listOf(element);
+  var dst = ArrayList_init_$Create$();
+  dst.h(element);
+  while (it.n()) {
+    dst.h(it.o());
+  }
+  return dst;
+}
 function filter(_this__u8e3s4, predicate) {
   return new FilteringSequence(_this__u8e3s4, true, predicate);
 }
@@ -1168,20 +1200,6 @@ function filterNotNull_0(_this__u8e3s4) {
 }
 function filterNot(_this__u8e3s4, predicate) {
   return new FilteringSequence(_this__u8e3s4, false, predicate);
-}
-function toList_3(_this__u8e3s4) {
-  var it = _this__u8e3s4.m();
-  if (!it.n())
-    return emptyList();
-  var element = it.o();
-  if (!it.n())
-    return listOf(element);
-  var dst = ArrayList_init_$Create$();
-  dst.h(element);
-  while (it.n()) {
-    dst.h(it.o());
-  }
-  return dst;
 }
 function _no_name_provided__qut3iv_0($this_asIterable) {
   this.i1_1 = $this_asIterable;
@@ -13101,7 +13119,8 @@ export {
   listOf_0 as listOf1jh22dvmctj1r,
   mapCapacity as mapCapacity1h45rc3eh9p2l,
   mapOf_0 as mapOf1xd03cq9cnmy8,
-  maxOrNull as maxOrNull2e5ok5wkly1cp,
+  maxOrNull_0 as maxOrNull2e5ok5wkly1cp,
+  maxOrNull as maxOrNullyi31y9q6q60s,
   minOrNull as minOrNull1g8m0136x75mg,
   minus_0 as minus165a8u1e0x1lu,
   minus as minus27abgkurcn6u0,
@@ -13205,6 +13224,7 @@ export {
   mapNotNull as mapNotNull3b8ce5hky4k2l,
   map as mapsbvh18eqox7a,
   minOrNull_0 as minOrNull1kkrm2vtp6k3w,
+  toList_3 as toListx6x8nvfmvvht,
   Regex as Regexxgw0gjiagf4z,
   contains_9 as contains3ue2qo8xhmpf1,
   contains_8 as contains2el4s70rdq4ld,
