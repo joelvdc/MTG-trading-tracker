@@ -95,7 +95,9 @@ import com.mtgtrader.data.Player
 import com.mtgtrader.data.SeatChoice
 import com.mtgtrader.data.TableSetup
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -131,6 +133,7 @@ internal fun seatDeck(choice: SeatChoice, decks: List<Deck>, friendDecks: List<F
 internal fun seatChoiceOf(s: LiveSeat) = SeatChoice(
     s.playerUid, s.name, s.me, s.deckId, s.friendDeckUid, s.artUrl, s.colour,
     guest = guestOf(s.playerUid, s.deckId, s.friendDeckUid, s.commander, s.scryfallId, s.partner, s.colorIdentity),
+    partners = s.partners, picture = s.picture, contrast = s.contrast,
 )
 
 /** The commander of a guest without a deck, if they played one. */
@@ -197,7 +200,7 @@ internal fun startGame(setup: TableSetup, decks: List<Deck>, friendDecks: List<F
             seat = i, playerUid = ch.playerUid, name = ch.name.ifBlank { "Player ${i + 1}" }, me = ch.me,
             deckId = ch.deckId, friendDeckUid = ch.friendDeckUid, deckName = d?.name.orEmpty(), commander = d?.commander.orEmpty(),
             scryfallId = d?.scryfallId, partner = d?.partner, colorIdentity = d?.colorIdentity.orEmpty(), bracket = d?.bracket, power = d?.power,
-            artUrl = art, colour = colour, life = setup.startingLife,
+            artUrl = art, colour = colour, life = setup.startingLife, partners = ch.partners, picture = ch.picture, contrast = ch.contrast,
         )
     }
     return LiveGame(
@@ -260,6 +263,7 @@ fun GameSetupScreen(nav: NavController, rematch: Boolean, addPast: Boolean = fal
         setup?.let { setupText = setupJson.encodeToString(TableSetup.serializer(), f(it)) }
     }
     var picking by remember { mutableStateOf<Int?>(null) }
+    var askRunning by remember { mutableStateOf(false) }
     var pastDate by rememberSaveable { mutableStateOf(SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date())) }
     var pastMinutes by rememberSaveable { mutableStateOf("") }
 
@@ -306,7 +310,7 @@ fun GameSetupScreen(nav: NavController, rematch: Boolean, addPast: Boolean = fal
                 onSwap = { a, b -> change { swapSeats(it, a, b) } },
             )
             Text(
-                "Tap a seat to pick the player and deck. Hold a seat and drag it onto another to swap them.",
+                "Tap to change, hold and drag to swap",
                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             if (!addPast) {
@@ -317,26 +321,29 @@ fun GameSetupScreen(nav: NavController, rematch: Boolean, addPast: Boolean = fal
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     s.seats.forEachIndexed { i, ch -> FilterChip(s.firstSeat == i, { change { it.copy(firstSeat = i) } }, label = { Text(ch.name.ifBlank { "Player ${i + 1}" }) }) }
                 }
-                Text(
-                    "Starting life, turns, commander damage and the counters are set in the game: tap the circle with the number of players in the middle of the table.",
-                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
                 if (pictures && s.seats.any { seatDeck(it, decks, friendDecks)?.artUrl == null && it.artUrl == null } && c.games.storedArt().isEmpty()) {
                     Text(
                         "Players without a commander get a random commander's picture; none are stored yet (the app fetches them when online), so this game uses plain colours.",
                         style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
+                fun begin() {
+                    val now = System.currentTimeMillis()
+                    val first = s.firstSeat ?: s.seats.indices.random()
+                    val except = s.seats.mapNotNull { it.artUrl }.toSet()
+                    val art = c.games.randomArt(s.seats.size, except).map { it.url }
+                    val game = startGame(s, decks, friendDecks, art, now, first)
+                    c.games.start(game, s)
+                    nav.navigate("games/play") { popUpTo("games") }
+                }
+                // A game in progress is never replaced without asking (since 1.151).
+                if (askRunning) RunningGameDialog(
+                    onDismiss = { askRunning = false },
+                    onPause = { askRunning = false; scope.launch { c.games.pauseAndLeave(); withContext(Dispatchers.Main) { begin() } } },
+                    onDrop = { askRunning = false; begin() },
+                )
                 Button(
-                    onClick = {
-                        val now = System.currentTimeMillis()
-                        val first = s.firstSeat ?: s.seats.indices.random()
-                        val except = s.seats.mapNotNull { it.artUrl }.toSet()
-                        val art = c.games.randomArt(s.seats.size, except).map { it.url }
-                        val game = startGame(s, decks, friendDecks, art, now, first)
-                        c.games.start(game, s)
-                        nav.navigate("games/play") { popUpTo("games") }
-                    },
+                    onClick = { if (c.games.live.value?.let { !untouched(it) } == true) askRunning = true else begin() },
                     modifier = Modifier.fillMaxWidth().height(52.dp).padding(bottom = 0.dp),
                 ) { Text("Start the game") }
             } else {
@@ -394,6 +401,21 @@ internal fun SeatPicture(url: String?, colour: Int, size: Dp) {
         if (url != null) AsyncImage(url, null, Modifier.size(size), contentScale = ContentScale.Crop)
     }
 }
+
+/** Starting a game while another is in progress: pause that one (it goes with the paused games) or drop it. Since 1.151. */
+@Composable
+internal fun RunningGameDialog(onDismiss: () -> Unit, onPause: () -> Unit, onDrop: () -> Unit) = AlertDialog(
+    onDismissRequest = onDismiss,
+    title = { Text("A game is in progress") },
+    text = { Text("Pause it to continue it later, or drop it without saving.") },
+    confirmButton = { TextButton(onClick = onPause) { Text("Pause it and start") } },
+    dismissButton = {
+        Row {
+            TextButton(onClick = onDismiss) { Text("Cancel") }
+            TextButton(onClick = onDrop) { Text("Drop it", color = MaterialTheme.colorScheme.error) }
+        }
+    },
+)
 
 /** Who sits in a seat and which deck they play; friends and their decks can be added here. */
 @OptIn(ExperimentalLayoutApi::class, ExperimentalMaterial3Api::class)
@@ -455,7 +477,7 @@ internal fun SeatPickerSheet(
             fun LazyListScope.ownDecks() = items(sortedDecks, key = { "own" + it.archidektId }) { d ->
                 val busy = d.archidektId in takenDecks && choice.deckId != d.archidektId
                 deckRow(choice.deckId == d.archidektId, d.name, if (busy) "Played by another seat" else d.commanders.ifBlank { "No commander" }, GameStore.artCrop(d.commanderScryfallId) ?: d.artUrl, enabled = !busy) {
-                    onChange(choice.copy(deckId = d.archidektId, friendDeckUid = null, guest = null)); onDismiss()
+                    onChange(choice.copy(deckId = d.archidektId, friendDeckUid = null, guest = null, partners = null)); onDismiss()
                 }
             }
             fun LazyListScope.lentDecks() {
@@ -465,11 +487,11 @@ internal fun SeatPickerSheet(
             }
             if (choice.me) {
                 ownDecks()
-                if (decks.isEmpty()) item(key = "none") { Text("Your decks are the app's decks (the Decks tab).", style = MaterialTheme.typography.bodySmall) }
+                if (decks.isEmpty()) item(key = "none") { Text("No decks yet", style = MaterialTheme.typography.bodySmall) }
             } else if (choice.playerUid != null) {
                 items(theirDecks, key = { "friend" + it.uid }) { f ->
                     deckRow(choice.friendDeckUid == f.uid, f.name, listOfNotNull(f.commander, f.partner).joinToString(" & "), GameStore.artCrop(f.scryfallId)) {
-                        onChange(choice.copy(friendDeckUid = f.uid, deckId = null, guest = null)); onDismiss()
+                        onChange(choice.copy(friendDeckUid = f.uid, deckId = null, guest = null, partners = null)); onDismiss()
                     }
                 }
                 item(key = "newDeck") {
@@ -486,7 +508,6 @@ internal fun SeatPickerSheet(
                         TextButton(onClick = { guestCommander = true }) {
                             Icon(Icons.Default.Add, null); Spacer(Modifier.width(4.dp)); Text(if (choice.guest == null) "Pick a commander" else "Another commander")
                         }
-                        Text("A guest plays without decks of their own; add them as a player to keep their decks.", style = MaterialTheme.typography.bodySmall)
                     }
                 }
                 lentDecks()
@@ -494,7 +515,7 @@ internal fun SeatPickerSheet(
             item(key = "tail") {
                 Column {
                     if (choice.deckId != null || choice.friendDeckUid != null || choice.guest != null) {
-                        TextButton(onClick = { onChange(choice.copy(deckId = null, friendDeckUid = null, guest = null)) }) { Text(if (choice.guest != null) "No commander" else "No deck") }
+                        TextButton(onClick = { onChange(choice.copy(deckId = null, friendDeckUid = null, guest = null, partners = null)) }) { Text(if (choice.guest != null) "No commander" else "No deck") }
                     }
                     if (showLook && !pictures) {
                         Text("Colour", style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(top = 12.dp, bottom = 4.dp))
@@ -539,7 +560,7 @@ internal fun SeatPickerSheet(
         GuestCommanderDialog(choice.name, choice.guest, onDismiss = { guestCommander = false }) { commander, partner ->
             guestCommander = false
             scope.launch {
-                onChange(choice.copy(deckId = null, friendDeckUid = null, guest = c.games.guestCommander(commander, partner)))
+                onChange(choice.copy(deckId = null, friendDeckUid = null, guest = c.games.guestCommander(commander, partner), partners = null))
                 onDismiss()
             }
         }
@@ -549,7 +570,7 @@ internal fun SeatPickerSheet(
             newDeck = false
             scope.launch {
                 val d = c.games.saveFriendDeck(c.games.friendDeckFor(choice.playerUid, name, commander, partner, link))
-                onChange(choice.copy(friendDeckUid = d.uid, deckId = null))
+                onChange(choice.copy(friendDeckUid = d.uid, deckId = null, partners = null))
             }
         }
     }

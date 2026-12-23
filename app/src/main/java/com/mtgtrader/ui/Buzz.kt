@@ -6,10 +6,8 @@ import android.os.VibrationEffect
 import android.os.Vibrator
 import android.os.VibratorManager
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.mtgtrader.container
 
 /**
@@ -17,7 +15,7 @@ import com.mtgtrader.container
  * 1.57 the tracker asked for the view's touch feedback, which many phones skip in silent mode or with touch vibration
  * switched off in the system settings, and which is very faint on others.
  */
-internal class Buzz(private val vibrator: Vibrator?) {
+internal class Buzz(private val vibrator: Vibrator?, private val on: () -> Boolean = { true }) {
     /** A tap: life, commander damage, counters, the mana pool. */
     fun tap() = play(TAP_MS)
 
@@ -25,7 +23,7 @@ internal class Buzz(private val vibrator: Vibrator?) {
     fun roll() = play(ROLL_MS)
 
     private fun play(ms: Long) {
-        val v = vibrator?.takeIf { it.hasVibrator() } ?: return
+        val v = vibrator?.takeIf { on() && it.hasVibrator() } ?: return
         runCatching { v.vibrate(VibrationEffect.createOneShot(ms, VibrationEffect.DEFAULT_AMPLITUDE)) }
     }
 
@@ -42,11 +40,12 @@ internal class Buzz(private val vibrator: Vibrator?) {
     }
 }
 
-/** The tracker's [Buzz], or [Buzz.OFF] while Settings → Life tracker → Haptic feedback is off. */
+/** The tracker's [Buzz], silent while "Haptic feedback" is off: looked up at each buzz (since 1.151), so switching it works at once. */
 @Composable
 internal fun rememberBuzz(): Buzz {
     val context = LocalContext.current
-    val on by context.container.settings.trackerFlag("trackerHaptics").collectAsStateWithLifecycle()
-    val buzz = remember(context) { Buzz(Buzz.vibrator(context)) }
-    return if (on) buzz else Buzz.OFF
+    return remember(context) {
+        val on = context.container.settings.trackerFlag("trackerHaptics")
+        Buzz(Buzz.vibrator(context)) { on.value }
+    }
 }

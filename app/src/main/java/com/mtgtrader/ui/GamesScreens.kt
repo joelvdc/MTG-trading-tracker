@@ -132,7 +132,7 @@ internal fun gameTitle(g: GameRecord): String {
 internal fun gameLine(g: GameRecord): String = listOfNotNull(
     gameDate(g.startedAt),
     Games.duration(g.durationMs).takeIf { g.durationMs > 0 },
-    g.rounds?.let { "$it turns" },
+    g.rounds?.let { plural(it, "round") },
     "${g.seatList.size} players",
 ).joinToString(" · ")
 
@@ -256,7 +256,7 @@ fun GamesScreen(nav: NavController) {
         AlertDialog(
             onDismissRequest = { confirmDrop = false },
             title = { Text("Drop the game in progress?") },
-            text = { Text("It isn't saved; to keep it, continue it and end it with the arrow at the left of the middle bar.") },
+            text = { Text("It isn't saved; to keep it, continue it and end it with the flag in the middle bar.") },
             confirmButton = { TextButton(onClick = { confirmDrop = false; c.games.abandon() }) { Text("Drop it", color = MaterialTheme.colorScheme.error) } },
             dismissButton = { TextButton(onClick = { confirmDrop = false }) { Text("Cancel") } },
         )
@@ -294,7 +294,7 @@ internal fun PausedGameRow(p: PausedGame, onContinue: () -> Unit, onDrop: () -> 
             if (g != null) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     g.seats.forEach { s -> Box(Modifier.padding(end = 3.dp).size(10.dp).clip(CircleShape).background(seatBrush(s.colour))) }
-                    Text(" " + g.seats.joinToString(", ") { it.name }, style = MaterialTheme.typography.bodyMedium)
+                    Text(g.seats.joinToString(", ") { it.name }, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(start = 3.dp))
                 }
                 Text(
                     listOfNotNull(if (g.turnsOn) "round ${g.round}" else null, Games.duration(g.elapsed(p.pausedAt))).joinToString(" · "),
@@ -478,7 +478,7 @@ fun GameDetailScreen(nav: NavController, uid: String, fresh: Boolean) {
             ResultsForm(seats, places, { seat, p -> places = places + (seat to p) }, draw, { draw = it }, winType, { winType = it }, note, { note = it }, g.turnsOn || g.manual, onSeat = { picking = it })
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedTextField(minutes, { minutes = it.filter(Char::isDigit) }, label = { Text("Minutes") }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), modifier = Modifier.weight(1f))
-                OutlinedTextField(rounds, { rounds = it.filter(Char::isDigit) }, label = { Text("Turns (rounds)") }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), modifier = Modifier.weight(1f))
+                OutlinedTextField(rounds, { rounds = it.filter(Char::isDigit) }, label = { Text("Rounds") }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), modifier = Modifier.weight(1f))
             }
             g.turnList.takeIf { it.isNotEmpty() }?.let { turns ->
                 Text("Turn times", style = MaterialTheme.typography.titleSmall)
@@ -711,7 +711,7 @@ internal fun DeckGamesCard(r: DeckResult, last: List<GameRecord>, deckId: Long, 
                 listOfNotNull(
                     "Average game" to Games.duration(r.avgMs),
                     r.avgWinMs?.let { "Average win" to Games.duration(it) },
-                    r.avgRounds?.let { "Average turns" to "%.1f".format(it) },
+                    r.avgRounds?.let { "Average rounds" to "%.1f".format(it) },
                     r.usualWinRound?.let { "Usually wins on" to "turn $it" },
                     r.winTypes.takeIf { it.isNotEmpty() }?.let { l -> "Wins by" to l.joinToString(" · ") { "${it.first.label.lowercase()} ${it.second}" } },
                     r.startedGames.takeIf { it > 0 }?.let { "Started first" to "$it games, ${r.startedWins} won" },

@@ -1,7 +1,6 @@
 package com.mtgtrader.ui
 
 import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -41,26 +40,29 @@ import androidx.compose.material.icons.outlined.Image
 import androidx.compose.material.icons.outlined.People
 import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material.icons.outlined.Refresh
-import androidx.compose.material.icons.outlined.Star
 import androidx.compose.material.icons.outlined.SwapHoriz
 import androidx.compose.material.icons.outlined.WaterDrop
 import androidx.compose.material.icons.outlined.WbSunny
 import androidx.compose.material.icons.outlined.WorkspacePremium
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
@@ -175,11 +177,39 @@ internal fun PlayerSheet(
     }
     if (picking) ReseatPicker(g, seat, look.pictures) { picking = false }
     if (custom) {
-        TextInputDialog("Custom counter", "Its name", "", "Add", onDismiss = { custom = false }) { name ->
+        CustomCountersDialog(
+            g.counters.filter { it.startsWith(LiveGames.CUSTOM) }, onDismiss = { custom = false },
+            onRemove = { key -> c.games.update { LiveGames.removeCustom(it, key) } },
+        ) { name ->
             custom = false
-            if (name.isNotBlank()) c.games.update { it.copy(counters = (it.counters + (LiveGames.CUSTOM + name.trim())).distinct()) }
+            c.games.update { it.copy(counters = (it.counters + (LiveGames.CUSTOM + name)).distinct()) }
         }
     }
+}
+
+/** Adds a custom counter to the game; the ones it has can be taken out here (since 1.151). */
+@Composable
+private fun CustomCountersDialog(counters: List<String>, onDismiss: () -> Unit, onRemove: (String) -> Unit, onAdd: (String) -> Unit) {
+    var name by remember { mutableStateOf("") }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Custom counters") },
+        text = {
+            Column(Modifier.verticalScroll(rememberScrollState())) {
+                counters.forEach { key ->
+                    val label = LiveGames.counterLabel(key)
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        CounterSymbol(key, counters, 24.dp, SheetText)
+                        Text(label, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f).padding(start = 12.dp))
+                        IconButton(onClick = { onRemove(key) }) { Icon(Icons.Outlined.Close, "Remove $label") }
+                    }
+                }
+                OutlinedTextField(name, { name = it }, label = { Text("New counter") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+            }
+        },
+        confirmButton = { TextButton(onClick = { onAdd(name.trim()) }, enabled = name.isNotBlank()) { Text("Add", fontWeight = FontWeight.SemiBold) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text("Close") } },
+    )
 }
 
 /** Picks another player or deck for [seat] during the game (the New game screen's seat picker). */
@@ -198,7 +228,7 @@ internal fun ReseatPicker(g: LiveGame, seat: Int, pictures: Boolean, onDismiss: 
         takenDecks = g.seats.filter { it.seat != seat }.mapNotNull { it.deckId }.toSet(),
         players = players, decks = decks.filter { it.isActive(ownUser) }, friendDecks = friendDecks, pictures = pictures, onDismiss = onDismiss, showLook = false,
     ) { choice ->
-        c.games.update { reseat(it, seat, choice, seatDeck(choice, decks, friendDecks)) }
+        c.games.update(seating = true) { reseat(it, seat, choice, seatDeck(choice, decks, friendDecks)) }
         c.games.live.value?.let { c.games.keepTable(setupOf(it, c.games.lastTable?.firstSeat)) }
     }
 }
@@ -215,7 +245,7 @@ private fun CountersTab(g: LiveGame, s: LiveSeat, deltas: CmdDeltas, onFocus: (I
         val tileW = if (maxWidth > 420.dp) 62.dp else 56.dp
         if (!g.commanderDamage) {
             val cols = ((maxWidth + 6.dp) / (tileW + 6.dp)).toInt().coerceAtLeast(3)
-            TileGrid(tiles, cols, tileW, Modifier.fillMaxSize())
+            TileGrid(tiles, g.counters, cols, tileW, Modifier.fillMaxSize())
             return@BoxWithConstraints
         }
         val tilesW = tileW * 3 + 12.dp
@@ -227,10 +257,10 @@ private fun CountersTab(g: LiveGame, s: LiveSeat, deltas: CmdDeltas, onFocus: (I
                         BigCell(g, s, j, deltas, focused = false, onFocus = onFocus)
                     }
                 }
-                Text("Tap a box to add 1. Hold it for −, partners and more.", color = SheetMuted, fontSize = 10.sp, modifier = Modifier.padding(top = 4.dp))
+                Text("Hold a box for − and partners", color = SheetMuted, fontSize = 10.sp, modifier = Modifier.padding(top = 4.dp))
             }
             Spacer(Modifier.width(10.dp))
-            TileGrid(tiles, 3, tileW, Modifier.width(tilesW).fillMaxHeight())
+            TileGrid(tiles, g.counters, 3, tileW, Modifier.width(tilesW).fillMaxHeight())
         }
     }
 }
@@ -247,11 +277,9 @@ private fun DamageDetail(g: LiveGame, s: LiveSeat, focus: Int, deltas: CmdDeltas
                 BigCell(g, s, j, deltas, focused = g.seats[j].seat == focus, onFocus = { onFocus(it) })
             }
         }
-        val holdOne by c.settings.trackerHoldOne.collectAsStateWithLifecycle()
-        Text(if (holdOne) "Tap − or + for 1, hold to keep going." else "Tap − or + for 1, hold for 10.", color = SheetMuted, fontSize = 10.sp, modifier = Modifier.padding(top = 4.dp))
         Row(Modifier.padding(top = 6.dp).fillMaxWidth().clickable { c.games.update { LiveGames.setPartners(it, o.seat, !o.hasPartners) } }, verticalAlignment = Alignment.CenterVertically) {
             Icon(Icons.Outlined.People, null, Modifier.size(22.dp), tint = SheetText)
-            Text("  Partner commanders (two counts)", color = SheetText, fontSize = 15.sp, modifier = Modifier.weight(1f))
+            Text("  Partner commanders", color = SheetText, fontSize = 15.sp, modifier = Modifier.weight(1f))
             Switch(
                 o.hasPartners, { on -> c.games.update { LiveGames.setPartners(it, o.seat, on) } },
             )
@@ -281,14 +309,16 @@ private fun BoxScope.BigCell(g: LiveGame, me: LiveSeat, j: Int, deltas: CmdDelta
             val value = me.cmd[key] ?: 0
             fun add(by: Int) {
                 buzz.tap()
-                // Only what really changed counts (damage doesn't go below 0).
-                deltas.add(key, (value + by).coerceAtLeast(0) - value)
+                // Only what really changed counts (damage doesn't go below 0), from the game as it is now: this gesture
+                // started once, with the damage of then (since 1.151).
+                val was = c.games.live.value?.seats?.firstOrNull { it.seat == me.seat }?.cmd?.get(key) ?: 0
+                deltas.add(key, (was + by).coerceAtLeast(0) - was)
                 c.games.update { LiveGames.commanderDamage(it, me.seat, key, by) }
             }
             val stamp = deltas.stamp(key)
             LaunchedEffect(key, stamp) { if (stamp != null) { delay(DELTA_MS - (System.currentTimeMillis() - stamp)); deltas.expire(key, stamp) } }
             Box(
-                Modifier.weight(1f).fillMaxHeight().pointerInput(key, focused, holdOne) {
+                Modifier.weight(1f).fillMaxHeight().pointerInput(key, focused, holdOne, deltas) {
                     // In the detail − and + work as on a life panel (a hold gives ±10, since 1.57).
                     if (focused) tapOrHoldSteps(holdOne, plusAt = { at -> at.x >= size.width / 2f }, onStep = ::add)
                     else detectTapGestures(onTap = { add(1) }, onLongPress = { onFocus(o.seat) })
@@ -325,7 +355,7 @@ private fun BoxScope.BigCell(g: LiveGame, me: LiveSeat, j: Int, deltas: CmdDelta
 }
 
 /** A counter tile: what it shows and what a tap and a hold do. */
-private class Tile(val icon: ImageVector?, val drawn: String?, val label: String, val value: String?, val onTap: () -> Unit, val onHold: () -> Unit = {})
+private class Tile(val icon: ImageVector?, /** Drawn without an icon: "ko", or a counter's key ([CounterSymbol]). */ val drawn: String?, val label: String, val value: String?, val onTap: () -> Unit, val onHold: () -> Unit = {})
 
 /** The tiles of [s]'s sheet: poison, tax, the table's monarch, initiative and day/night, the other counters, K.O. */
 @Composable
@@ -364,41 +394,40 @@ private fun counterTiles(g: LiveGame, s: LiveSeat, onCustom: () -> Unit, onKo: (
         add(count("experience", "Exp", Icons.Outlined.AutoAwesome))
         add(Tile(null, "rad", "Rad", s.counters["rad"]?.takeIf { it > 0 }?.toString(), { up { LiveGames.counter(it, s.seat, "rad", 1) } }, { up { LiveGames.counter(it, s.seat, "rad", -1) } }))
         add(count("treasure", "Treasure", Icons.Outlined.Diamond))
-        g.counters.filter { it.startsWith(LiveGames.CUSTOM) }.forEach { add(count(it, LiveGames.counterLabel(it), Icons.Outlined.Star)) }
+        g.counters.filter { it.startsWith(LiveGames.CUSTOM) }.forEach { key ->
+            add(Tile(null, key, LiveGames.counterLabel(key), s.counters[key]?.takeIf { it > 0 }?.toString(), { up { LiveGames.counter(it, s.seat, key, 1) } }, { up { LiveGames.counter(it, s.seat, key, -1) } }))
+        }
         add(Tile(null, "ko", "K.O.", null, onKo))
         add(Tile(Icons.Outlined.Add, null, "Custom", null, onCustom))
     }
 }
 
 @Composable
-private fun TileGrid(tiles: List<Tile>, cols: Int, tileW: Dp, modifier: Modifier) {
+private fun TileGrid(tiles: List<Tile>, counters: List<String>, cols: Int, tileW: Dp, modifier: Modifier) {
     Column(modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         tiles.chunked(cols).forEach { row ->
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) { row.forEach { TileView(it, tileW) } }
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) { row.forEach { TileView(it, counters, tileW) } }
         }
-        Text("Hold a tile to take one off.", color = SheetMuted, fontSize = 10.sp)
+        Text("Hold a tile for −", color = SheetMuted, fontSize = 10.sp)
     }
 }
 
 @Composable
-private fun TileView(t: Tile, w: Dp) {
+private fun TileView(t: Tile, counters: List<String>, w: Dp) {
+    val now by rememberUpdatedState(t)
     val on = t.value != null
     val tint = if (on) SheetText else SheetMuted
     val back = if (on) MaterialTheme.colorScheme.surfaceContainerHighest else MaterialTheme.colorScheme.surfaceContainerHigh
     Column(
         Modifier.width(w).height(58.dp).clip(RoundedCornerShape(12.dp)).background(back)
             .then(if (on) Modifier.border(1.5.dp, SheetAccent, RoundedCornerShape(12.dp)) else Modifier)
-            .pointerInput(t) { detectTapGestures(onTap = { t.onTap() }, onLongPress = { t.onHold() }) }.padding(3.dp),
+            .pointerInput(Unit) { detectTapGestures(onTap = { now.onTap() }, onLongPress = { now.onHold() }) }.padding(3.dp),
         horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center,
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             when {
                 t.icon != null -> Icon(t.icon, null, Modifier.size(22.dp), tint = tint)
-                t.drawn == "rad" -> Canvas(Modifier.size(22.dp)) {
-                    for (k in 0 until 3) drawArc(tint, -120f + k * 120f, 60f, true, Offset.Zero, size)
-                    drawCircle(back, size.width * 0.2f)
-                    drawCircle(tint, size.width * 0.12f)
-                }
+                t.drawn != null && t.drawn != "ko" -> CounterSymbol(t.drawn, counters, 22.dp, tint)
                 else -> Skull(Modifier.size(22.dp), tint)
             }
             if (!t.value.isNullOrEmpty()) Text(" ${t.value}", color = SheetText, fontSize = 16.sp, fontWeight = FontWeight.Bold, maxLines = 1)
@@ -432,7 +461,7 @@ private fun PlayerTab(g: LiveGame, s: LiveSeat, look: PanelLook, onPick: () -> U
                 Column(Modifier.weight(1f).padding(start = 10.dp)) {
                     Text(s.deckName.ifBlank { "No deck" }, color = SheetText, fontSize = 15.sp, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     Text(
-                        listOfNotNull(s.commander.ifBlank { null }, s.partner).joinToString(" & ").ifBlank { "Pick a deck to record it" },
+                        listOfNotNull(s.commander.ifBlank { null }, s.partner).joinToString(" & ").ifBlank { "Pick a deck" },
                         color = SheetMuted, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis,
                     )
                 }

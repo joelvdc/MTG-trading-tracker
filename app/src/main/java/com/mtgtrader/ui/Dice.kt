@@ -43,6 +43,7 @@ import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.waitForUpOrCancellation
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
@@ -244,19 +245,23 @@ internal fun opponentPool(g: LiveGame, me: Int): List<LiveSeat> = g.alive.filter
  */
 internal fun Modifier.dieRingGesture(ring: DieRing, onTap: () -> Unit, onOpen: () -> Unit, onPick: (RingChoice) -> Unit): Modifier = composed {
     val coords = remember { arrayOfNulls<LayoutCoordinates>(1) }
+    // The newest ones: the gesture starts once, but who is still in the game changes (since 1.151).
+    val tap by rememberUpdatedState(onTap)
+    val opened by rememberUpdatedState(onOpen)
+    val picked by rememberUpdatedState(onPick)
     onGloballyPositioned { coords[0] = it }.pointerInput(ring) {
         awaitEachGesture {
             val down = awaitFirstDown()
             var up: PointerInputChange? = null
             val early = withTimeoutOrNull(viewConfiguration.longPressTimeoutMillis) { up = waitForUpOrCancellation(); true }
             if (early != null) {
-                if (up != null) onTap()
+                if (up != null) tap()
                 return@awaitEachGesture
             }
             val c = coords[0] ?: return@awaitEachGesture
             ring.centre = c.localToRoot(Offset(size.width / 2f, size.height / 2f))
             ring.finger = c.localToRoot(down.position)
-            onOpen()
+            opened()
             while (true) {
                 val change = awaitPointerEvent().changes.firstOrNull { it.id == down.id } ?: break
                 change.consume()
@@ -265,7 +270,7 @@ internal fun Modifier.dieRingGesture(ring: DieRing, onTap: () -> Unit, onOpen: (
             }
             val pick = ring.lit()
             ring.close()
-            pick?.let(onPick)
+            pick?.let { picked(it) }
         }
     }
 }

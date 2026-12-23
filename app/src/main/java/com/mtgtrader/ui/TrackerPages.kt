@@ -141,12 +141,10 @@ private fun TrackerPageFrame(g: LiveGame, title: String, onClose: () -> Unit, sc
         Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {},
     ) {
         Slivers(g, rows.first())
-        Box(Modifier.fillMaxWidth().height(56.dp).padding(horizontal = 8.dp)) {
-            Icon(
-                Icons.AutoMirrored.Filled.ArrowBack, "Back",
-                Modifier.align(Alignment.CenterStart).clip(CircleShape).clickable(onClick = onClose).padding(10.dp), tint = Ink,
-            )
-            Text(title, color = Ink, fontSize = 22.sp, modifier = Modifier.align(Alignment.Center))
+        // The title at the start, as on the app's other pages (since 1.151).
+        Row(Modifier.fillMaxWidth().height(56.dp).padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+            Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back", Modifier.clip(CircleShape).clickable(onClick = onClose).padding(10.dp), tint = Ink)
+            Text(title, color = Ink, fontSize = 22.sp, modifier = Modifier.padding(start = 8.dp))
         }
         HorizontalDivider(color = Line)
         Column(
@@ -248,9 +246,12 @@ private fun CardLayoutThumb(layout: CardLayout, selected: Boolean, onClick: () -
         contentAlignment = Alignment.Center,
     ) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            if (layout != CardLayout.BIG) Text("Player", color = Ink, fontSize = 8.sp)
-            Text("40", color = Ink, fontSize = if (layout == CardLayout.BIG) 22.sp else 13.sp)
-            if (layout == CardLayout.DEFAULT) Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) { repeat(2) { Box(Modifier.size(5.dp).background(Muted)) } }
+            if (layout != CardLayout.BIG) Text("Player", color = Ink, fontSize = 8.sp, lineHeight = 10.sp)
+            val total = if (layout == CardLayout.BIG) 24.sp else 15.sp
+            Text("40", color = Ink, fontSize = total, lineHeight = total)
+            if (layout == CardLayout.DEFAULT) Column(Modifier.padding(top = 2.dp), verticalArrangement = Arrangement.spacedBy(1.dp)) {
+                repeat(2) { Row(horizontalArrangement = Arrangement.spacedBy(1.dp)) { repeat(2) { Box(Modifier.size(5.dp).background(Muted)) } } }
+            }
         }
     }
     Text(layout.label, color = Muted, fontSize = 12.sp)
@@ -279,26 +280,26 @@ internal fun ColumnScope.TrackerLookSettings() {
     val keepAwake by s.trackerFlag("trackerKeepAwake").collectAsStateWithLifecycle()
     val hideBars by s.trackerFlag("trackerHideBars").collectAsStateWithLifecycle()
     SectionHead("Controls")
-    SettingRow(Icons.Outlined.TouchApp, "Changing life", if (aboveBelow) "Tap above the total for +, below for −" else "Tap left of the total for −, right for +") {
+    SettingRow(Icons.Outlined.TouchApp, "Changing life") {
         Drop(aboveBelow, listOf(false, true), { if (it) "Above / below" else "Left / right" }) { s.setTracker("trackerAboveBelow", it) }
     }
-    SettingRow(Icons.Outlined.PanTool, "Holding", "Keep a finger on the panel") {
+    SettingRow(Icons.Outlined.PanTool, "Holding") {
         Drop(holdOne, listOf(false, true), { if (it) "By 1, fast" else "By 10" }) { s.setTracker("trackerHoldOne", it) }
     }
-    SwitchSetting(Icons.Outlined.Vibration, "Haptic feedback", "A short buzz for life, damage, counters, mana and dice", haptics) { s.setTracker("trackerHaptics", it) }
+    SwitchSetting(Icons.Outlined.Vibration, "Haptic feedback", on = haptics) { s.setTracker("trackerHaptics", it) }
     SectionHead("Appearance")
-    SettingRow(Icons.Outlined.Image, "Backgrounds", "Each player can change their own on their panel") {
+    SettingRow(Icons.Outlined.Image, "Backgrounds") {
         Drop(pictures, listOf(false, true), { if (it) "Commander pictures" else "Colours" }) { s.setTracker("trackerPictures", it) }
     }
-    SwitchSetting(Icons.Outlined.WaterDrop, "Colourise commander mini-grids", "Mini-grids show the players' colours", colourGrids) { s.setTracker("trackerColourGrids", it) }
+    SwitchSetting(Icons.Outlined.WaterDrop, "Colourise commander mini-grids", on = colourGrids) { s.setTracker("trackerColourGrids", it) }
     SettingRow(Icons.Outlined.Dashboard, "Player card layout")
     Row(Modifier.fillMaxWidth().padding(start = 38.dp, bottom = 4.dp), horizontalArrangement = Arrangement.SpaceEvenly) {
         CardLayout.entries.forEach { l -> CardLayoutThumb(l, cardLayout == l) { s.setTrackerCardLayout(l) } }
     }
-    SettingRow(Icons.Outlined.MonitorHeart, "Low life", "A quarter of the starting life or less") {
+    SettingRow(Icons.Outlined.MonitorHeart, "Low life") {
         Drop(lowLife, LowLifeStyle.entries.toList(), { it.label }) { s.setTrackerLowLife(it) }
     }
-    SwitchSetting(Icons.Outlined.VisibilityOff, "Auto-hide menu", "Hides the middle bar until you tap the gap", autoHide) { s.setTracker("trackerAutoHide", it) }
+    SwitchSetting(Icons.Outlined.VisibilityOff, "Auto-hide the middle bar", on = autoHide) { s.setTracker("trackerAutoHide", it) }
     SwitchSetting(Icons.Outlined.Animation, "Dice & randomiser animations", on = animations) { s.setTracker("trackerAnimations", it) }
     SectionHead("Device")
     SwitchSetting(Icons.Outlined.LightMode, "Keep display awake", on = keepAwake) { s.setTracker("trackerKeepAwake", it) }
@@ -319,10 +320,7 @@ fun TrackerSettingsScreen(nav: NavController) {
     ) { pad ->
         Column(Modifier.padding(pad).fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 18.dp)) {
             TrackerLookSettings()
-            Text(
-                "For every game, on all your phones. Players, life and turns are set per game: ⚙ in the middle bar.",
-                color = Muted, fontSize = 12.sp, modifier = Modifier.padding(top = 12.dp, bottom = 16.dp),
-            )
+            Spacer(Modifier.height(16.dp))
         }
     }
 }
@@ -374,7 +372,7 @@ internal fun GameSettingsPage(g: LiveGame, onClose: () -> Unit) {
             }
         }
         if (g.seats.size == 4 || g.seats.size == 6) {
-            SettingRow(Icons.Outlined.GridOn, "Layout", "Side by side, or one at each end") {
+            SettingRow(Icons.Outlined.GridOn, "Layout") {
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     LayoutIcon(g.seats.size, false, !g.ends) { game { it.copy(ends = false) }; s.setTracker("trackerEnds", false) }
                     LayoutIcon(g.seats.size, true, g.ends) { game { it.copy(ends = true) }; s.setTracker("trackerEnds", true) }
@@ -406,34 +404,31 @@ internal fun GameSettingsPage(g: LiveGame, onClose: () -> Unit) {
             onSwap = { a, b -> c.games.swapSeats(a, b) },
         )
         Text(
-            "Tap a seat to change it. Hold and drag onto another to swap.",
+            "Tap to change, hold and drag to swap",
             color = Muted, fontSize = 13.sp, modifier = Modifier.padding(top = 8.dp),
         )
         SectionHead("Gameplay")
-        SwitchSetting(Icons.Outlined.Shield, "Commander damage", "The mini-grids on the panels", g.commanderDamage) { on ->
+        SwitchSetting(Icons.Outlined.Shield, "Commander damage", on = g.commanderDamage) { on ->
             game { it.copy(commanderDamage = on) }; s.setTracker("trackerCommanderDamage", on)
         }
-        SwitchSetting(Icons.Outlined.HeartBroken, "Commander damage life loss", "Commander damage also takes life", g.cmdLifeLoss) { on ->
+        SwitchSetting(Icons.Outlined.HeartBroken, "Commander damage also takes life", on = g.cmdLifeLoss) { on ->
             game { it.copy(cmdLifeLoss = on) }; s.setTracker("trackerCmdLifeLoss", on)
         }
-        SettingRow(Icons.Outlined.HighlightOff, "When a player is down", "0 life, 10 poison or 21 commander damage") {
+        SettingRow(Icons.Outlined.HighlightOff, "When a player is down") {
             Drop(WhenDown.fromKey(g.whenDown), WhenDown.entries.toList(), { it.label }) { w -> game { it.copy(whenDown = w.key) }; s.setTrackerWhenDown(w) }
         }
         val turnChoices = listOf(false to false, false to true, true to false, true to true)
-        SettingRow(Icons.Outlined.Timer, "Turns and clock", "Whose turn it is, rounds, and the time") {
+        SettingRow(Icons.Outlined.Timer, "Turns and clock") {
             Drop(g.turnsOn to g.clock, turnChoices, { (t, k) -> when { t && k -> "Turns and clock"; t -> "Turns"; k -> "Clock"; else -> "Off" } }) { (t, k) ->
                 game { it.copy(turnsOn = t, clock = k, turnStartMs = if (t && !it.turnsOn) it.elapsed(System.currentTimeMillis()) else it.turnStartMs) }
                 s.setTracker("trackerTurns", t); s.setTracker("trackerClock", k)
             }
         }
-        SwitchSetting(Icons.Outlined.BarChart, "Game log", "What happened, in the history (bar: the clock with an arrow)", g.logOn) { on ->
+        SwitchSetting(Icons.Outlined.BarChart, "Game log", on = g.logOn) { on ->
             game { it.copy(logOn = on) }; s.setTracker("trackerLog", on)
         }
         TrackerLookSettings()
-        Text(
-            "These settings follow you to your other phone and are kept for the next game.",
-            color = Muted, fontSize = 12.sp, modifier = Modifier.padding(top = 12.dp, bottom = 16.dp),
-        )
+        Spacer(Modifier.height(16.dp))
     }
     confirm?.let { (what, action) ->
         ConfirmBox(what, "The game so far isn't saved.", "Start over", onCancel = { confirm = null }) { confirm = null; action(); onClose() }
@@ -498,13 +493,13 @@ internal fun DicePage(g: LiveGame, onClose: () -> Unit, onRoll: (Roll) -> Unit, 
     var setting by remember { mutableStateOf(false) }
     TrackerPageFrame(g, "Dice & random", onClose) {
         Spacer(Modifier.height(10.dp))
-        listOf<Triple<@Composable () -> Unit, Pair<String, String>, () -> Unit>>(
-            Triple({ Icon(Icons.Outlined.Shuffle, null, tint = Ink) }, "Random player" to "Spins around the table", onRandomPlayer),
-            Triple({ CrossedSwords(32.dp, colour = Ink) }, "Random opponent" to "Asks who you are, then picks one of the others", onRandomOpponent),
+        listOf<Triple<@Composable () -> Unit, String, () -> Unit>>(
+            Triple({ Icon(Icons.Outlined.Shuffle, null, tint = Ink) }, "Random player", onRandomPlayer),
+            Triple({ CrossedSwords(32.dp, colour = Ink) }, "Random opponent", onRandomOpponent),
         ).forEach { (icon, text, action) ->
             Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).clickable(onClick = action).padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                 Box(Modifier.size(48.dp).clip(RoundedCornerShape(12.dp)).background(Raised), contentAlignment = Alignment.Center) { icon() }
-                Column(Modifier.padding(start = 12.dp)) { Text(text.first, color = Ink, fontSize = 17.sp); Text(text.second, color = Muted, fontSize = 13.sp) }
+                Text(text, color = Ink, fontSize = 17.sp, modifier = Modifier.padding(start = 12.dp))
             }
         }
         Text("Coins & dice", color = Ink, fontSize = 17.sp, modifier = Modifier.align(Alignment.CenterHorizontally).padding(top = 14.dp, bottom = 10.dp))
@@ -528,13 +523,7 @@ internal fun DicePage(g: LiveGame, onClose: () -> Unit, onRoll: (Roll) -> Unit, 
                 r.forEach { d -> DiceButton("Roll d$d", { onRoll(newRoll(d)) }) { DieGlyph(dieGlyph(d, d)!!, 62.dp, colour = Ink) } }
             }
         }
-        Row(Modifier.padding(top = 8.dp).fillMaxWidth().border(1.dp, Line, RoundedCornerShape(14.dp)).padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
-            Icon(Icons.Outlined.Bolt, null, tint = Ink)
-            Column(Modifier.padding(start = 12.dp)) {
-                Text("Quick roll", color = Ink, fontSize = 16.sp)
-                Text("Hold the die in the middle bar, slide to a die and let go to roll it on the table", color = Muted, fontSize = 13.sp)
-            }
-        }
+        Text("Quick roll: hold the die in the middle bar", color = Muted, fontSize = 13.sp, modifier = Modifier.align(Alignment.CenterHorizontally).padding(top = 8.dp))
         Text("Icons via Dicefont", color = Muted, fontSize = 13.sp, modifier = Modifier.align(Alignment.CenterHorizontally).padding(top = 10.dp, bottom = 16.dp))
     }
     if (setting) {
@@ -579,7 +568,7 @@ internal fun ManaPage(g: LiveGame, onClose: () -> Unit) {
 
 /** Game history (since 1.48): this game's log, with undo, pause and (since 1.51) pause and leave, and the games played before. */
 @Composable
-internal fun HistoryPage(g: LiveGame, now: Long, canUndo: Boolean, nav: NavController, onClose: () -> Unit) {
+internal fun HistoryPage(g: LiveGame, now: Long, canUndo: Boolean, nav: NavController, onUndo: () -> Unit = {}, onClose: () -> Unit) {
     val c = LocalContext.current.container
     val scope = rememberCoroutineScope()
     val games by c.games.games.collectAsStateWithLifecycle(emptyList())
@@ -612,7 +601,7 @@ internal fun HistoryPage(g: LiveGame, now: Long, canUndo: Boolean, nav: NavContr
                 }
             }
             Row(Modifier.padding(top = 10.dp).fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                DarkButton("Undo last", icon = Icons.AutoMirrored.Outlined.Undo, enabled = canUndo, modifier = Modifier.weight(1f), onClick = { c.games.undo() })
+                DarkButton("Undo last", icon = Icons.AutoMirrored.Outlined.Undo, enabled = canUndo, modifier = Modifier.weight(1f), onClick = onUndo)
                 DarkButton(
                     if (g.paused) "Go on" else "Pause clock", icon = if (g.paused) Icons.Outlined.PlayArrow else Icons.Outlined.Pause, modifier = Modifier.weight(1f),
                     onClick = { c.games.update(undoable = false) { if (it.paused) LiveGames.resume(it, System.currentTimeMillis()) else LiveGames.pause(it, System.currentTimeMillis()) } },
@@ -623,18 +612,16 @@ internal fun HistoryPage(g: LiveGame, now: Long, canUndo: Boolean, nav: NavContr
                 "Pause game and leave", icon = Icons.AutoMirrored.Outlined.Logout, colour = Accent, textColour = MaterialTheme.colorScheme.onPrimary,
                 modifier = Modifier.padding(top = 10.dp).fillMaxWidth(), onClick = { scope.launch { c.games.pauseAndLeave() } },
             )
-            Text(
-                "Continue it later from the Games tab, on any of your phones.",
-                color = Muted, fontSize = 13.sp, modifier = Modifier.padding(top = 6.dp, bottom = 12.dp),
-            )
-            if (!g.logOn) Text("The game log is off (Game settings → Game log).", color = Muted, fontSize = 14.sp)
+            Spacer(Modifier.height(12.dp))
+            if (!g.logOn) Text("The game log is off.", color = Muted, fontSize = 14.sp)
             else if (g.log.isEmpty()) Text("Nothing has happened yet.", color = Muted, fontSize = 14.sp)
             g.log.asReversed().forEach { e ->
-                Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text(Games.clock(e.at), color = Muted, fontSize = 13.sp, modifier = Modifier.width(52.dp))
+                // A long line goes on under its own start (since 1.151).
+                Row(Modifier.fillMaxWidth().padding(vertical = 6.dp)) {
+                    Text(Games.clock(e.at), color = Muted, fontSize = 13.sp, modifier = Modifier.width(52.dp).alignByBaseline())
                     val colour = g.seats.firstOrNull { it.seat == e.seat }?.colour
-                    Box(Modifier.size(10.dp).clip(CircleShape).background(if (colour != null) seatBrush(colour) else androidx.compose.ui.graphics.SolidColor(Color(0xFF555555))))
-                    Text("  " + LiveGames.logText(e, g), color = Ink, fontSize = 15.sp)
+                    Box(Modifier.padding(top = 7.dp).size(10.dp).clip(CircleShape).background(if (colour != null) seatBrush(colour) else androidx.compose.ui.graphics.SolidColor(Color(0xFF555555))))
+                    Text(LiveGames.logText(e, g), color = Ink, fontSize = 15.sp, modifier = Modifier.weight(1f).padding(start = 8.dp).alignByBaseline())
                 }
             }
             Spacer(Modifier.height(16.dp))
@@ -669,7 +656,7 @@ internal fun EndGameDialog(g: LiveGame, onCancel: () -> Unit, onLeave: () -> Uni
     var draw by remember(g.uid) { mutableStateOf(false) }
     var how by remember(g.uid) { mutableStateOf<WinType?>(null) }
     var discard by remember { mutableStateOf(false) }
-    fun record(): GameRecord = LiveGames.record(g, System.currentTimeMillis(), if (draw) null else winner, if (draw) null else how, null)
+    fun record(): GameRecord = LiveGames.record(g, System.currentTimeMillis(), if (draw) null else winner, if (draw) null else how, null, drawPicked = draw)
     Box(
         Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.6f)).clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, onClick = onCancel),
         contentAlignment = Alignment.Center,
@@ -680,7 +667,7 @@ internal fun EndGameDialog(g: LiveGame, onCancel: () -> Unit, onLeave: () -> Uni
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             Text("End the game", color = Ink, fontSize = 22.sp, fontWeight = FontWeight.Bold)
-            Text("Who won? (optional)", color = Muted, fontSize = 15.sp)
+            Text("Who won?", color = Muted, fontSize = 15.sp)
             g.seats.chunked(2).forEach { row ->
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     row.forEach { p ->
@@ -708,7 +695,7 @@ internal fun EndGameDialog(g: LiveGame, onCancel: () -> Unit, onLeave: () -> Uni
                 Icon(Icons.Outlined.Handshake, null, tint = ink); Text("  Draw", color = ink, fontSize = 16.sp)
             }
             if (!draw) {
-                Text("How? (optional)", color = Muted, fontSize = 15.sp)
+                Text("How?", color = Muted, fontSize = 15.sp)
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     WinType.entries.forEach { t ->
                         val on = how == t
@@ -721,14 +708,7 @@ internal fun EndGameDialog(g: LiveGame, onCancel: () -> Unit, onLeave: () -> Uni
                     }
                 }
             }
-            Text(
-                when {
-                    draw -> "Saved as a draw; life goes back to ${g.startingLife}."
-                    winner == null && g.alive.size > 1 -> "No winner picked: it's saved as a draw. Life goes back to ${g.startingLife}."
-                    else -> "Saved to your games; life goes back to ${g.startingLife}."
-                },
-                color = Muted, fontSize = 14.sp,
-            )
+            if (!draw && winner == null && g.alive.size != 1) Text("No winner picked: saved as a draw", color = Muted, fontSize = 14.sp)
             DarkButton("Save and rematch", icon = Icons.Outlined.Replay, colour = Accent, textColour = MaterialTheme.colorScheme.onPrimary, modifier = Modifier.fillMaxWidth()) {
                 onLeave()
                 val r = record()

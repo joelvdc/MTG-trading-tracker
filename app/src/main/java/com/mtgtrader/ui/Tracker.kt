@@ -50,8 +50,8 @@ import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.outlined.Bolt
 import androidx.compose.material.icons.outlined.Casino
 import androidx.compose.material.icons.outlined.Diamond
+import androidx.compose.material.icons.outlined.Flag
 import androidx.compose.material.icons.outlined.History
-import androidx.compose.material.icons.outlined.Replay
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.outlined.Star
 import androidx.compose.material.icons.outlined.Thunderstorm
@@ -68,6 +68,7 @@ import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -225,6 +226,8 @@ fun TrackerScreen(nav: NavController) {
         Box(Modifier.fillMaxSize().background(Color.Black))
         return
     }
+    // A rematch runs here again: leaving that one steps back like any other (since 1.151; the screen stayed black).
+    LaunchedEffect(g.uid) { leaving = false }
     var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
     LaunchedEffect(Unit) {
         while (true) {
@@ -233,7 +236,7 @@ fun TrackerScreen(nav: NavController) {
         }
     }
     // The change since the last pause in tapping, per seat: shown next to the total for a moment.
-    val deltas = remember { mutableStateMapOf<Int, Pair<Int, Long>>() }
+    val deltas = remember(g.uid) { mutableStateMapOf<Int, Pair<Int, Long>>() }
     fun changeLife(seat: Int, by: Int) {
         val t = System.currentTimeMillis()
         val was = deltas[seat]?.takeIf { t - it.second < DELTA_MS }?.first ?: 0
@@ -241,6 +244,7 @@ fun TrackerScreen(nav: NavController) {
         buzz.tap()
         c.games.update { LiveGames.changeLife(it, seat, by) }
     }
+    fun undoLast() { if (c.games.undo()) { deltas.clear(); buzz.roll() } }
     var sheet by remember { mutableStateOf<SheetFor?>(null) }
     var page by remember { mutableStateOf<TrackerPage?>(null) }
     var picked by rememberSaveable { mutableStateOf<String?>(null) }
@@ -330,7 +334,7 @@ fun TrackerScreen(nav: NavController) {
                 onPause = { c.games.update(undoable = false) { if (it.paused) LiveGames.resume(it, System.currentTimeMillis()) else LiveGames.pause(it, System.currentTimeMillis()) } },
                 onDayNight = { c.games.update { LiveGames.toggleDayNight(it) } },
                 onHistory = { page = TrackerPage.HISTORY },
-                onUndo = { if (c.games.undo()) buzz.roll() },
+                onUndo = ::undoLast,
                 onMana = { page = TrackerPage.MANA },
                 onDice = { page = TrackerPage.DICE },
                 ring = ring,
@@ -364,7 +368,7 @@ fun TrackerScreen(nav: NavController) {
             onRandomOpponent = { page = null; asking = true },
         )
         TrackerPage.MANA -> ManaPage(g, onClose = { page = null })
-        TrackerPage.HISTORY -> HistoryPage(g, now, canUndo, nav, onClose = { page = null })
+        TrackerPage.HISTORY -> HistoryPage(g, now, canUndo, nav, onUndo = ::undoLast, onClose = { page = null })
         null -> {}
     }
     if (ending) EndGameDialog(g, onCancel = { ending = false }, onLeave = { leaving = true }, nav = nav, onDone = { ending = false })
@@ -514,7 +518,7 @@ internal fun MenuBar(
         return
     }
     Row(Modifier.fillMaxWidth().height(58.dp), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
-        BarIcon(Icons.Outlined.Replay, "End the game", onTap = onEnd)
+        BarIcon(Icons.Outlined.Flag, "End the game", onTap = onEnd)
         BarIcon(Icons.Outlined.Settings, "Game settings", onTap = onSettings)
         if (g.turnsOn || g.clock) {
             Row(
@@ -562,14 +566,46 @@ private fun ManaDots(modifier: Modifier) = Canvas(modifier.size(40.dp).padding(2
     }
 }
 
-/** The badge icons of a player's counters, as on the counter tiles. */
-internal fun counterIcon(key: String): ImageVector = when (key) {
+/** The icon of a counter, or null for one that's drawn ([CounterSymbol]). */
+private fun counterIcon(key: String): ImageVector? = when (key) {
+    "poison" -> Icons.Outlined.WaterDrop
+    "tax" -> Icons.Outlined.AddCircleOutline
     "energy" -> Icons.Outlined.Bolt
     "experience" -> Icons.Outlined.AutoAwesome
     "treasure" -> Icons.Outlined.Diamond
     "storm" -> Icons.Outlined.Thunderstorm
     LiveGames.ASCEND -> Icons.Outlined.AccountBalance
-    else -> Icons.Outlined.Star
+    else -> null
+}
+
+/** A custom counter's letter, or its first two when another one of the game's [counters] starts with the same (since 1.151). */
+internal fun customLetters(key: String, counters: List<String>): String {
+    val name = LiveGames.counterLabel(key).uppercase()
+    val shared = counters.any { it != key && it.startsWith(LiveGames.CUSTOM) && LiveGames.counterLabel(it).uppercase().take(1) == name.take(1) }
+    return name.take(if (shared) 2 else 1)
+}
+
+/** A counter's symbol, the same on its tile and on the panel's badge: an icon, the radiation sign, or a custom one's letter (since 1.151). */
+@Composable
+internal fun CounterSymbol(key: String, counters: List<String>, size: Dp, tint: Color) {
+    val icon = counterIcon(key)
+    when {
+        icon != null -> Icon(icon, null, Modifier.size(size), tint = tint)
+        key == "rad" -> Canvas(Modifier.size(size)) {
+            val r = this.size.width / 2
+            for (k in 0 until 3) drawArc(
+                tint, -120f + k * 120f, 60f, false, Offset(r * 0.32f, r * 0.32f), Size(r * 1.36f, r * 1.36f), style = Stroke(r * 0.62f),
+            )
+            drawCircle(tint, r * 0.24f)
+        }
+        else -> {
+            val letters = customLetters(key, counters)
+            Box(Modifier.size(size).border(size * 0.08f, tint, CircleShape), contentAlignment = Alignment.Center) {
+                val font = with(LocalDensity.current) { (size * if (letters.length > 1) 0.45f else 0.6f).toSp() }
+                Text(letters, color = tint, fontSize = font, lineHeight = font, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
+            }
+        }
+    }
 }
 
 /**
@@ -639,7 +675,9 @@ internal fun PlayerPanel(
         val beside = look.layout == CardLayout.DEFAULT && g.commanderDamage && wide && maxHeight < miniGridSize(g, s).second + 110.dp
         val low = LiveGames.lowLife(s, g.startingLife)
         if (low && look.lowLife == LowLifeStyle.EDGE) PulsingEdge(small)
-        if (low && look.lowLife == LowLifeStyle.GHOST) DriftingGhost(small, if (picture) Color.White else PanelInk, sideRoom, onPlusSide = !beside)
+        // As wide as the room beside a two-digit total allows, so it stays clear of it with 5 and 6 players (since 1.151).
+        val ghostRoom = maxWidth / 2 - sideRoom - small * (if (look.layout == CardLayout.BIG) 0.37f else 0.25f)
+        if (low && look.lowLife == LowLifeStyle.GHOST) DriftingGhost(small, minOf(small * 0.26f, ghostRoom).coerceAtLeast(16.dp), if (picture) Color.White else PanelInk, sideRoom, onPlusSide = !beside)
         val active = g.turnsOn && g.active == s.seat && !s.out
         if (active) Box(Modifier.fillMaxSize().border(4.dp, TurnGold, shape))
         if (highlight) Box(Modifier.fillMaxSize().border(6.dp, if (picture) Color.White else PanelInk, shape))
@@ -660,10 +698,12 @@ internal fun PlayerPanel(
             return@BoxWithConstraints
         }
 
-        // Taps and holds change life: left/right or above/below the total, as the player sees it.
+        // Taps and holds change life: left/right or above/below the total, as the player sees it. The gesture starts once,
+        // so it asks for the newest [onLife] at every step.
+        val step by rememberUpdatedState(onLife)
         Box(
             Modifier.fillMaxSize().pointerInput(s.seat, look.aboveBelow, holdOne) {
-                tapOrHoldSteps(holdOne, plusAt = { at -> if (look.aboveBelow) at.y < size.height / 2f else at.x > size.width / 2f }, onStep = onLife)
+                tapOrHoldSteps(holdOne, plusAt = { at -> if (look.aboveBelow) at.y < size.height / 2f else at.x > size.width / 2f }, onStep = { step(it) })
             },
         )
         if (!look.aboveBelow) {
@@ -675,6 +715,8 @@ internal fun PlayerPanel(
         }
         // The label, the total and the mini-grid, one above the other with room between them.
         val panelWidth = maxWidth
+        val asksDead = LiveGames.asksDead(g, s)
+        val deadAside = asksDead && (beside || (look.layout != CardLayout.DEFAULT && maxWidth > maxHeight))
         Column(Modifier.fillMaxSize().padding(vertical = 10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             if (look.layout == CardLayout.BIG) {
                 Box(Modifier.clip(CircleShape).clickable { onSheet(false) }.padding(horizontal = 18.dp, vertical = 6.dp)) {
@@ -693,7 +735,9 @@ internal fun PlayerPanel(
                 // What fits a two-digit total here; a longer one (100 or more) is made smaller on its own panel only.
                 val fits = minOf(maxHeight * if (big) 1f else 0.9f, maxWidth / (0.6f * 2), small * if (big) 0.62f else 0.42f).coerceAtLeast(16.dp)
                 SideEffect { onFits(fits) }
-                val font = minOf(sharedFont?.coerceAtMost(fits) ?: fits, maxWidth / (0.6f * digits)).coerceAtLeast(16.dp)
+                // While "Dead?" stands beside it the total leaves that room, on this panel only.
+                val free = if (deadAside && !beside) (panelWidth / 2 - 72.dp * LocalDensity.current.fontScale) / 0.6f else fits
+                val font = minOf(sharedFont?.coerceAtMost(fits) ?: fits, maxWidth / (0.6f * digits), free).coerceAtLeast(16.dp)
                 val fontSp = with(LocalDensity.current) { font.toSp() }
                 Box {
                     Text(
@@ -723,23 +767,28 @@ internal fun PlayerPanel(
             }
             if (look.layout == CardLayout.DEFAULT && !beside) BottomRow(s, g, look, ink, pill) { onSheet(true) }
         }
-        // On a wide panel (a player at a long side) these go beside the total, else below it.
-        val asidePlace = if (wide) Modifier.align(Alignment.CenterEnd).padding(end = sideRoom) else Modifier.align(Alignment.Center).offset(y = small * 0.28f)
         if (banner != null) {
             Text(
                 banner, color = Color.White, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center,
                 modifier = Modifier.align(Alignment.Center).widthIn(max = maxWidth * 0.8f).background(Color(0xE0111111), RoundedCornerShape(12.dp)).padding(horizontal = 12.dp, vertical = 6.dp),
             )
         }
-        if (LiveGames.asksDead(g, s)) {
-            Column(
-                asidePlace.clip(RoundedCornerShape(16.dp)).background(Color(0xE6111111)).padding(horizontal = 14.dp, vertical = 6.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-            ) {
-                Text("Dead?", color = Color.White, fontWeight = FontWeight.Bold)
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text("Yes", color = Color(0xFFFF8A80), fontWeight = FontWeight.Bold, modifier = Modifier.clip(RoundedCornerShape(8.dp)).clickable { onDead(true) }.padding(10.dp))
-                    Text("No", color = Color.White, modifier = Modifier.clip(RoundedCornerShape(8.dp)).clickable { onDead(false) }.padding(10.dp))
+        if (asksDead) {
+            // Never over the total (since 1.151): one line at the bottom, or at the side of a wide panel without a grid under the total.
+            val box = Modifier.clip(RoundedCornerShape(16.dp)).background(Color(0xF0111111))
+            val answers: @Composable () -> Unit = {
+                Text("Yes", color = Color(0xFFFF8A80), fontWeight = FontWeight.Bold, modifier = Modifier.clip(RoundedCornerShape(8.dp)).clickable { onDead(true) }.padding(horizontal = 12.dp, vertical = 11.dp))
+                Text("No", color = Color.White, modifier = Modifier.clip(RoundedCornerShape(8.dp)).clickable { onDead(false) }.padding(horizontal = 12.dp, vertical = 11.dp))
+            }
+            if (deadAside) {
+                Column(Modifier.align(Alignment.CenterEnd).padding(end = 8.dp).then(box).padding(horizontal = 4.dp, vertical = 4.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                    Text("Dead?", color = Color.White, fontWeight = FontWeight.Bold)
+                    answers()
+                }
+            } else {
+                Row(Modifier.align(Alignment.BottomCenter).padding(bottom = 8.dp).then(box).padding(start = 14.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text("Dead?", color = Color.White, fontWeight = FontWeight.Bold, modifier = Modifier.padding(end = 4.dp))
+                    answers()
                 }
             }
         }
@@ -747,12 +796,12 @@ internal fun PlayerPanel(
         if (first && look.layout == CardLayout.BIG) FirstBadge(Modifier.align(Alignment.TopStart).padding(10.dp))
         if (active && look.layout == CardLayout.BIG) {
             Row(
-                Modifier.align(Alignment.TopStart).padding(10.dp).clip(RoundedCornerShape(10.dp)).background(TurnGold).clickable(onClick = onNextTurn)
-                    .padding(horizontal = 7.dp, vertical = 3.dp),
+                Modifier.align(Alignment.TopStart).padding(10.dp).height(TURN_HEIGHT).clip(RoundedCornerShape(14.dp)).background(TurnGold).clickable(onClick = onNextTurn)
+                    .padding(horizontal = 10.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text(if (g.clock) "Turn ${turnText(g, now)}" else "Your turn", color = Color(0xFF231A00), fontSize = 12.sp, fontWeight = FontWeight.Bold)
-                Icon(Icons.Default.SkipNext, "Next turn", Modifier.size(16.dp), tint = Color(0xFF231A00))
+                Text(if (g.clock) "Turn ${turnText(g, now)}" else "Your turn", color = Color(0xFF231A00), fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                Icon(Icons.Default.SkipNext, "Next turn", Modifier.size(22.dp), tint = Color(0xFF231A00))
             }
         }
     }
@@ -783,6 +832,9 @@ private fun FirstBadge(modifier: Modifier = Modifier) = Text(
     modifier = modifier.clip(RoundedCornerShape(10.dp)).background(TurnGold).padding(horizontal = 7.dp, vertical = 2.dp),
 )
 
+/** The height of the next-turn button, and with turns on of every name label, so the totals stay the same size (since 1.151). */
+private val TURN_HEIGHT = 40.dp
+
 /** The turn's time for the turn badge ("1:42"), or "Turn" without the clock. */
 private fun turnText(g: LiveGame, now: Long) = if (g.clock) Games.clock(g.turnElapsed(now)) else "Turn"
 
@@ -805,18 +857,18 @@ private fun NameLabel(
     onClick: () -> Unit,
 ) {
     Row(
-        Modifier.widthIn(max = maxWidth).clip(RoundedCornerShape(14.dp)).background(pill).clickable(onClick = onClick)
-            .padding(start = if (turn != null || first) 5.dp else 14.dp, end = 14.dp, top = 5.dp, bottom = 5.dp),
+        Modifier.widthIn(max = maxWidth).then(if (g.turnsOn) Modifier.height(TURN_HEIGHT) else Modifier).clip(RoundedCornerShape(14.dp)).background(pill).clickable(onClick = onClick)
+            .then(if (turn != null) Modifier.padding(end = 14.dp) else Modifier.padding(start = if (first) 5.dp else 14.dp, end = 14.dp, top = 5.dp, bottom = 5.dp)),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (turn != null) {
             Row(
-                Modifier.padding(end = 8.dp).clip(RoundedCornerShape(10.dp)).background(TurnGold).clickable(onClick = onNextTurn)
-                    .padding(horizontal = 6.dp, vertical = 2.dp),
+                Modifier.padding(end = 10.dp).fillMaxHeight().clip(RoundedCornerShape(14.dp)).background(TurnGold).clickable(onClick = onNextTurn)
+                    .padding(start = 12.dp, end = 8.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text(turn, color = Color(0xFF231A00), fontSize = 12.sp, fontWeight = FontWeight.Bold, maxLines = 1)
-                Icon(Icons.Default.SkipNext, "Next turn", Modifier.size(15.dp), tint = Color(0xFF231A00))
+                Text(turn, color = Color(0xFF231A00), fontSize = 14.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+                Icon(Icons.Default.SkipNext, "Next turn", Modifier.size(22.dp), tint = Color(0xFF231A00))
             }
         } else if (first) FirstBadge(Modifier.padding(end = 8.dp))
         if (g.monarch == s.seat) Icon(Icons.Default.WorkspacePremium, "Monarch", Modifier.padding(end = 4.dp).size(17.dp), tint = ink)
@@ -842,6 +894,10 @@ private fun miniGridSize(g: LiveGame, s: LiveSeat): Pair<Dp, Dp> {
 /** The space around the mini-grid inside its frame (since 1.49). */
 private val GRID_FRAME = 5.dp
 
+/** A counter badge's height, whatever the text size, and the gap between two (since 1.151). */
+private val BADGE_HEIGHT = 17.dp
+private val BADGE_GAP = 2.dp
+
 /**
  * The mini-grid in its frame, centred under the total, and the badges of the counters in use hanging beside it (since
  * 1.49; [beside]: both next to the total, on a short, wide panel). Tap either for the counters.
@@ -849,9 +905,9 @@ private val GRID_FRAME = 5.dp
 @Composable
 private fun BottomRow(s: LiveSeat, g: LiveGame, look: PanelLook, ink: Color, pill: Color, beside: Boolean = false, onClick: () -> Unit) {
     val badges = buildList {
-        if (s.poison > 0) add(Icons.Outlined.WaterDrop to "${s.poison}")
-        if (s.casts > 0 || s.partnerCasts > 0) add(Icons.Outlined.AddCircleOutline to (if (s.hasPartners) "+${s.tax}/+${s.partnerTax}" else "+${s.tax}"))
-        s.counters.filter { it.value > 0 }.toSortedMap().forEach { (k, v) -> add(counterIcon(k) to if (k == LiveGames.ASCEND) "" else "$v") }
+        if (s.poison > 0) add("poison" to "${s.poison}")
+        if (s.casts > 0 || s.partnerCasts > 0) add("tax" to (if (s.hasPartners) "+${s.tax}/+${s.partnerTax}" else "+${s.tax}"))
+        s.counters.filter { it.value > 0 }.toSortedMap().forEach { (k, v) -> add(k to if (k == LiveGames.ASCEND) "" else "$v") }
     }
     if (!g.commanderDamage && badges.isEmpty()) return
     val tap = Modifier.clip(RoundedCornerShape(10.dp)).clickable(onClick = onClick)
@@ -864,14 +920,19 @@ private fun BottomRow(s: LiveSeat, g: LiveGame, look: PanelLook, ink: Color, pil
             }
         }
     }
+    // As many badges above each other as the grid is high, so they never take room from the total (since 1.151: a third
+    // counter, or larger text, made everyone's total smaller). Without the grid they lie in one line.
+    val gridHeight = miniGridSize(g, s).second + GRID_FRAME * 2
+    val perColumn = if (g.commanderDamage) ((gridHeight + BADGE_GAP) / (BADGE_HEIGHT + BADGE_GAP)).toInt().coerceIn(1, 4) else if (badges.size > 4) 2 else 1
+    val badgeFont = with(LocalDensity.current) { 12.dp.toSp() }
     val side: @Composable () -> Unit = {
-        if (badges.isNotEmpty()) Row(tap.padding(2.dp), horizontalArrangement = Arrangement.spacedBy(3.dp)) {
-            badges.chunked(3).forEach { column ->
-                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    column.forEach { (icon, v) ->
-                        Row(Modifier.clip(RoundedCornerShape(8.dp)).background(pill).padding(horizontal = 5.dp, vertical = 1.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Icon(icon, null, Modifier.size(14.dp), tint = ink)
-                            if (v.isNotEmpty()) Text(" $v", color = ink, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+        if (badges.isNotEmpty()) Row(tap, horizontalArrangement = Arrangement.spacedBy(3.dp)) {
+            badges.chunked(perColumn).forEach { column ->
+                Column(verticalArrangement = Arrangement.spacedBy(BADGE_GAP)) {
+                    column.forEach { (key, v) ->
+                        Row(Modifier.height(BADGE_HEIGHT).clip(RoundedCornerShape(8.dp)).background(pill).padding(horizontal = 5.dp), verticalAlignment = Alignment.CenterVertically) {
+                            CounterSymbol(key, g.counters, 14.dp, ink)
+                            if (v.isNotEmpty()) Text(" $v", color = ink, fontSize = badgeFont, lineHeight = badgeFont, fontWeight = FontWeight.SemiBold, maxLines = 1)
                         }
                     }
                 }
@@ -965,18 +1026,18 @@ internal fun SeatGrid(
 
 /**
  * Low life: a faint ghost drifting up through the panel, over and over. Since 1.50 it rises between the total and
- * the + ([sideRoom] in from the edge), clear of the + and the mini-grid; where the grid sits beside the total it
+ * the + ([sideRoom] in from the edge), [width] wide, clear of the + and the mini-grid; where the grid sits beside the total it
  * takes the − side instead.
  */
 @Composable
-private fun BoxScope.DriftingGhost(small: Dp, colour: Color, sideRoom: Dp, onPlusSide: Boolean) {
+private fun BoxScope.DriftingGhost(small: Dp, width: Dp, colour: Color, sideRoom: Dp, onPlusSide: Boolean) {
     val t = rememberInfiniteTransition(label = "ghost")
     val p by t.animateFloat(0f, 1f, infiniteRepeatable(tween(4_500, easing = LinearEasing)), label = "rise")
     Ghost(
         colour = colour,
         modifier = (if (onPlusSide) Modifier.align(Alignment.BottomEnd).padding(end = sideRoom) else Modifier.align(Alignment.BottomStart).padding(start = sideRoom))
             .graphicsLayer { translationY = -p * (small.toPx() * 1.1f); alpha = (if (p < 0.15f) p / 0.15f else 1f) * (1f - p) }
-            .size(small * 0.26f, small * 0.34f),
+            .size(width, width * 1.3f),
     )
 }
 

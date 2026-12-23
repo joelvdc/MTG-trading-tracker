@@ -49,6 +49,10 @@ data class SeatChoice(
     val colour: Int? = null,
     /** A guest's commander (since 1.58): a guest has no decks, but can play a commander (and partner). */
     val guest: GuestCommander? = null,
+    /** Set by hand during the game and kept for a rematch (since 1.151): two commander damage counts, the background, contrast. */
+    val partners: Boolean? = null,
+    val picture: Boolean? = null,
+    val contrast: Boolean = false,
 )
 
 /** A guest's commander and partner, found on Scryfall (since 1.58). In the stats it counts as a deck of its own. */
@@ -82,9 +86,37 @@ class GameStore(
 
     private val _live = MutableStateFlow(LiveGames.decode(prefs.getString(K_LIVE, null)))
     val live: StateFlow<LiveGame?> = _live
-    private val undo = ArrayDeque<LiveGame>()
+    private val undo = ArrayDeque<Step>()
     private val _canUndo = MutableStateFlow(false)
     val canUndo: StateFlow<Boolean> = _canUndo
+
+    /**
+     * What an undo goes back to: the [game] before a change, the seats [swapped] by that change, and the rematch's
+     * [table] when the change was to who sits where (since 1.151).
+     */
+    private class Step(val game: LiveGame, val swapped: Pair<Int, Int>? = null, val table: TableSetup? = null)
+
+    private fun remember(s: Step) {
+        undo.addLast(s)
+        while (undo.size > UNDO_STEPS) undo.removeFirst()
+        _canUndo.value = true
+    }
+
+    /**
+     * A change that can't be undone (a setting, the mana pool, a background) also goes into the games an undo goes
+     * back to, so undoing a life change before it doesn't take it back (since 1.151). Seats swapped since then are
+     * swapped for the change and back again, so it lands on the same player.
+     */
+    private fun changeSteps(change: (LiveGame) -> LiveGame) {
+        val swaps = ArrayDeque<Pair<Int, Int>>()
+        for (i in undo.indices.reversed()) {
+            val s = undo[i]
+            s.swapped?.let { swaps.addFirst(it) }
+            val asNow = swaps.fold(s.game) { g, (a, b) -> LiveGames.swapSeats(g, a, b) }
+            val changed = swaps.reversed().fold(change(asNow)) { g, (a, b) -> LiveGames.swapSeats(g, a, b) }
+            undo[i] = Step(changed, s.swapped, s.table)
+        }
+    }
 
     private fun save(g: LiveGame?) {
         _live.value = g
@@ -94,16 +126,13 @@ class GameStore(
     /**
      * Changes the game; [undoable] changes can be taken back (the last [UNDO_STEPS]). Since 1.48 every change is
      * settled too ([LiveGames.settle]): written to the log, and players who are down go out when the game says so.
+     * [seating]: another player or deck in a seat, so an undo takes the rematch's table back too.
      */
-    fun update(undoable: Boolean = true, change: (LiveGame) -> LiveGame) {
+    fun update(undoable: Boolean = true, seating: Boolean = false, change: (LiveGame) -> LiveGame) {
         val g = _live.value ?: return
         val next = LiveGames.settle(g, change(g), System.currentTimeMillis())
         if (next == g) return
-        if (undoable) {
-            undo.addLast(g)
-            while (undo.size > UNDO_STEPS) undo.removeFirst()
-            _canUndo.value = true
-        }
+        if (undoable) remember(Step(g, table = if (seating) lastTable else null)) else changeSteps(change)
         save(next)
     }
 
@@ -115,16 +144,16 @@ class GameStore(
         val g = _live.value ?: return
         val next = LiveGames.swapSeats(g, a, b)
         if (next == g) return
-        undo.addLast(g)
-        while (undo.size > UNDO_STEPS) undo.removeFirst()
-        _canUndo.value = true
+        remember(Step(g, swapped = a to b, table = lastTable))
         save(next)
         lastTable?.takeIf { a in it.seats.indices && b in it.seats.indices }?.let { t -> lastTable = t.copy(seats = t.seats.indices.map { t.seats[when (it) { a -> b; b -> a; else -> it }] }, firstSeat = t.firstSeat?.let { when (it) { a -> b; b -> a; else -> it } }) }
     }
 
     fun undo(): Boolean {
-        val prev = undo.removeLastOrNull() ?: return false
+        val step = undo.removeLastOrNull() ?: return false
+        val prev = step.game
         _canUndo.value = undo.isNotEmpty()
+        step.table?.let { t -> lastTable = lastTable?.copy(seats = t.seats, firstSeat = t.firstSeat) }
         // The clock keeps running: only the players' state goes back.
         val now = _live.value
         save(if (now == null) prev else prev.copy(pausedAt = now.pausedAt, pausedMs = now.pausedMs))

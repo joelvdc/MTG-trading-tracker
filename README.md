@@ -143,7 +143,8 @@ turn on two-step login with an authenticator app.
 **Games**
 - A life tracker for 2 to 6 players with commander damage, poison, counters, turns, dice and a game clock; every
   player's total is the same size, and changes to life and commander damage show as +3 or −2 for a moment; its menus
-  follow the app's theme.
+  follow the app's theme. Changes to players can be undone, a game can be paused and continued on another phone, and with
+  turns on the monarch, the initiative and the mana pool follow the rules.
 - Every game is saved, with win rates per deck and player, head to head and an overview.
 
 **Website** ([mtgtrader.vercel.app](https://mtgtrader.vercel.app))

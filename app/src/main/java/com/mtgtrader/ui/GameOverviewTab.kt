@@ -53,7 +53,7 @@ fun LazyListScope.gameOverviewTab(shown: List<GameRecord>, period: StatsPeriod, 
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 StatTile(o.avgMs?.let { Games.duration(it) } ?: "–", "average game", Modifier.weight(1f))
-                StatTile(o.avgRounds?.let { "%.1f".format(Locale.ENGLISH, it) } ?: "–", "average turns", Modifier.weight(1f))
+                StatTile(o.avgRounds?.let { "%.1f".format(Locale.ENGLISH, it) } ?: "–", "average rounds", Modifier.weight(1f))
             }
         }
     }

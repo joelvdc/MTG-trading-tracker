@@ -14,18 +14,20 @@ How to use this file:
 (Trimmed on 2026-11-02 and tidied on 2026-11-12: finished plans and design notes were removed; they are in the git
 history, the release notes and `web/README.md`.)
 
-## Right now (2026-12-23, app 1.150)
-- **Newest: app 1.150 + website (2026-12-23):** win-turn simulator v30 (phase 7, by Opus alone): which opening hands are
-  kept. No database, sync or screen change.
+## Right now (2026-12-23, app 1.151)
+- **Newest: app 1.151 (2026-12-23):** the life tracker's review: 11 bugs, the design points, the monarch, the initiative
+  and the mana pool (`Release1151Test` has a test for each). No database, sync or website change. The website still
+  writes a game's length as "7 turns" where the app now says "7 rounds".
+- **Before that: app 1.150 + website (2026-12-23):** win-turn simulator v30 (phase 7): which opening hands are kept.
 - **Safety net:** `WinSimCoverageTest` reads 7,098 cards; `docs/win-turn-coverage.md` lists by mechanic what isn't read
   yet (3,274 of 10,789 lines; 622 cards about the turn were added).
 - **Win turn:** all planned phases (1-7) are done; what isn't read yet is in the coverage list.
 - **Helpers:** never Claude models; Vibe first (Mistral 5 Flash, then DeepSeek on Mistral), OpenCode Go only backup.
-- **Health check (1.150):** only User-Agent 1.150; no new field or address.
-- **Waiting on the owner:** update phones to 1.150 and look at the new light theme and the ⋮ menu; from before: the collection search, Browse cards by price ↓ with
+- **Health check (1.151):** only User-Agent 1.151; no new field or address.
+- **Waiting on the owner:** update phones to 1.151 and try the life tracker in a real game; look at the new light theme and the ⋮ menu; from before: the collection search, Browse cards by price ↓ with
   "I own", 3-player table, Kept chats, Neon/Vercel usage (`bytesOut.yesterday.top` on `/api/health`), Zur's combo
   share, playtester checks, email/"Forgot password?", Archidekt Compare.
-- **Expected to look odd:** win turns recompute once per deck (model v30), so some show ↻/old numbers until done; nearly every deck wins a little sooner; decks
+- **Expected to look odd:** a game paused on 1.150 keeps its monarch with a player who is out until someone takes it; win turns recompute once per deck (model v30), so some show ↻/old numbers until done; nearly every deck wins a little sooner; decks
   that draw many cards without lifting the hand limit get slower (seven cards are kept); decks
   with creatures that keep others home (Stormtide Leviathan) get slower; decks that
   pay or lose a lot of their own life get slower, and some games are lost to it; decks
@@ -211,6 +213,8 @@ decks lose in ways a real player would avoid (Shrine Gate Win by turn 12: 96% �
   full-screen pictures. The life tracker stays on the phone.
 
 ## Done
+- 1.151 (2026-12-23): life tracker review: a running game is never replaced unasked, undo leaves settings alone, "Dead?" and
+  draws, totals that keep their size, bigger next-turn button, symbols, less text, monarch, initiative and mana pool.
 - 1.150 (2026-12-23): win turn v30: opening hands judged as a whole, the least useful cards put back, cards that begin the
   game on the battlefield.
 - 1.149 (2026-12-23): win turn v29: the turn: a second main phase, seven cards in hand, monarch, initiative and dungeons,

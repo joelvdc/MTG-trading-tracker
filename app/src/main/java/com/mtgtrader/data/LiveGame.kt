@@ -272,7 +272,9 @@ object LiveGames {
      * once if the game says so, and the changes are written to the log.
      */
     fun settle(before: LiveGame, after: LiveGame, now: Long): LiveGame {
-        var g = after
+        // A "No" to "Dead?" is forgotten once the player's state changes, so coming back to 0 asks again (since 1.151).
+        var g = if (after.seats.none { it.notDead != null && it.notDead != deathKey(it) }) after
+            else after.copy(seats = after.seats.map { if (it.notDead != null && it.notDead != deathKey(it)) it.copy(notDead = null) else it })
         if (g.whenDown == WhenDown.AUTO.key) {
             g.seats.filter { asksDead(it) }.forEach { s -> g = knockOut(g, s.seat, now) }
         }
@@ -361,6 +363,9 @@ object LiveGames {
         if (partner) it.copy(partnerCasts = (it.partnerCasts + by).coerceAtLeast(0)) else it.copy(casts = (it.casts + by).coerceAtLeast(0))
     }
 
+    /** Takes the custom counter [key] out of the game, from every player (since 1.151). */
+    fun removeCustom(g: LiveGame, key: String): LiveGame = g.copy(counters = g.counters - key, seats = g.seats.map { it.copy(counters = it.counters - key) })
+
     fun counter(g: LiveGame, seat: Int, key: String, by: Int): LiveGame = g.seat(seat) { s ->
         val now = ((s.counters[key] ?: 0) + by).coerceAtLeast(0)
         s.copy(counters = if (now == 0) s.counters - key else s.counters + (key to now))
@@ -371,8 +376,11 @@ object LiveGames {
         val after = g.seat(seat) { s ->
             s.copy(out = true, outRound = g.round, outReason = (reason ?: outCause(s) ?: OutReason.OTHER).key, outAtMs = g.elapsed(now), notDead = null)
         }
-        // The turn passes on when the player whose turn it was goes out; the monarch and initiative stay where they are.
-        return if (g.turnsOn && g.active == seat && after.alive.isNotEmpty()) nextTurn(after, now) else after
+        if (!g.turnsOn || after.alive.isEmpty()) return after
+        // The turn passes on when the player whose turn it was goes out. The monarch and the initiative go to the player
+        // whose turn it is then (rules 725.4 and 726.4; since 1.151); without turns the app can't tell who that is.
+        val next = if (g.active == seat) nextTurn(after, now) else after
+        return next.copy(monarch = if (g.monarch == seat) next.active else g.monarch, initiative = if (g.initiative == seat) next.active else g.initiative)
     }
 
     /** "No" to "Dead?": not asked again until something changes. */
@@ -381,7 +389,7 @@ object LiveGames {
     /** "Undo" on an out player's panel: back in the game. */
     fun bringBack(g: LiveGame, seat: Int): LiveGame = g.seat(seat) { it.copy(out = false, outRound = null, outReason = null, outAtMs = null, notDead = deathKey(it)) }
 
-    /** Ends the current turn: the next player still in, clockwise; a new round when it passes the first player's seat. */
+    /** Ends the current turn: the next player still in, clockwise; a new round when it passes the first player's seat. The mana pool and the storm count start empty (since 1.151). */
     fun nextTurn(g: LiveGame, now: Long): LiveGame {
         val order = g.seats.map { it.seat }
         val n = order.size
@@ -398,7 +406,7 @@ object LiveGames {
         val round = if (steps > 0 && passesFirst(order, at, steps, g.firstSeat)) g.round + 1 else g.round
         val elapsed = g.elapsed(now)
         val record = TurnTime(g.round, g.active, (elapsed - g.turnStartMs).coerceAtLeast(0))
-        return g.copy(active = next, round = round, turnStartMs = elapsed, turns = g.turns + record)
+        return emptyPool(g).copy(active = next, round = round, turnStartMs = elapsed, turns = g.turns + record)
     }
 
     /** Whether moving [steps] seats on from index [at] reaches or passes the first player's seat. */
@@ -436,13 +444,17 @@ object LiveGames {
 
     /**
      * The places when the game ends: players still in share the top (the winner first when there's one), then
-     * those who went out, the last one out highest. [winnerSeat] null with more than one player still in is a draw.
+     * those who went out, the last one out highest. [winnerSeat] null with more than one player still in, or with
+     * [draw] (since 1.151: also with one player left), is a draw; with nobody left the last ones out share it.
      */
-    fun places(g: LiveGame, winnerSeat: Int?): Map<Int, Int?> {
-        val alive = g.seats.filter { !it.out }
-        val out = g.seats.filter { it.out }.sortedWith(compareByDescending<LiveSeat> { it.outRound ?: 0 }.thenByDescending { it.outAtMs ?: 0 })
+    fun places(g: LiveGame, winnerSeat: Int?, draw: Boolean = false): Map<Int, Int?> {
+        val wentOut = g.seats.filter { it.out }.sortedWith(compareByDescending<LiveSeat> { it.outRound ?: 0 }.thenByDescending { it.outAtMs ?: 0 })
+        val lastOut = if (winnerSeat == null && g.alive.isEmpty()) wentOut.firstOrNull()?.outAtMs else null
+        val together = wentOut.filter { lastOut != null && it.outRound == wentOut.first().outRound && lastOut - (it.outAtMs ?: 0) <= TOGETHER_MS }
+        val alive = g.alive + together
+        val out = wentOut - together.toSet()
         val result = HashMap<Int, Int?>()
-        val winner = winnerSeat ?: alive.singleOrNull()?.seat
+        val winner = if (draw) null else winnerSeat ?: g.alive.singleOrNull()?.seat
         if (winner != null) {
             result[winner] = 1
             var place = 2
@@ -457,10 +469,13 @@ object LiveGames {
         return result
     }
 
-    /** The record of a game that ended at [now]. */
-    fun record(g: LiveGame, now: Long, winnerSeat: Int?, winType: WinType?, note: String?): GameRecord {
-        val places = places(g, winnerSeat)
-        val draw = winnerSeat == null && g.alive.size != 1
+    /** Players who go out within this time of the last one, with nobody left, went out together. */
+    private const val TOGETHER_MS = 10_000L
+
+    /** The record of a game that ended at [now]; [drawPicked]: "Draw" was picked, whoever is still in (since 1.151). */
+    fun record(g: LiveGame, now: Long, winnerSeat: Int?, winType: WinType?, note: String?, drawPicked: Boolean = false): GameRecord {
+        val places = places(g, winnerSeat, drawPicked)
+        val draw = drawPicked || (winnerSeat == null && g.alive.size != 1)
         val finalTurns = if (g.turnsOn) g.turns + TurnTime(g.round, g.active, g.turnElapsed(now)) else emptyList()
         return GameRecord(
             startedAt = g.startedAt,
