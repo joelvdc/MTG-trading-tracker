@@ -199,7 +199,7 @@ class WinSim140Test {
         better("Take an extra turn after this one.", "Sorcery", oxen)
         better("Target player takes two extra turns after this one.", "Sorcery", oxen)
         better("Whenever Subject deals combat damage to a player, take an extra turn after this one.", "Creature — Goat", oxen)
-        same("Take an extra turn after this one. At the beginning of that turn's end step, you lose the game.", "Sorcery", oxen)
+        // Since 1.149 the turn that loses the game is taken when it wins (see WinSim149Test).
         same("Target opponent takes an extra turn after this one.", "Sorcery", oxen)
         assertEquals("Its own cost line doesn't matter", 1, read("Buyback—Sacrifice three Islands.\nTarget player takes an extra turn after this one.", "Sorcery").onEnter.extraTurns)
         assertTrue(read("Subject can't attack during extra turns.", "Creature — Goat").noExtraAttack)

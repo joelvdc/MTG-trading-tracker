@@ -40,7 +40,7 @@ class WinSimCoverageTest {
 
     /** Words of a line that can matter for the turn a deck wins. */
     private val matters = Regex(
-        "damage|draw|token|defender|can.t attack|exalted|attacks? alone|vigilance|exert|untap (all|each|it|that|this|target)|combat phase|(double|triple) strike|discards? (their|your) hand|\\bpays? .*\\blife|life total|life you|lost life|or (less|more) life|loses? the game|\\+\\d+/|\\+x/|counter|loses? |double|additional|extra turn|onto the battlefield|add \\{|win the game|" +
+        "damage|draw|token|monarch|initiative|venture into|dungeon|maximum hand size|additional (upkeep|beginning|main)|postcombat|defender|can.t attack|exalted|attacks? alone|vigilance|exert|untap (all|each|it|that|this|target)|combat phase|(double|triple) strike|discards? (their|your) hand|\\bpays? .*\\blife|life total|life you|lost life|or (less|more) life|loses? the game|\\+\\d+/|\\+x/|counter|loses? |double|additional|extra turn|onto the battlefield|add \\{|win the game|" +
             "from your graveyard|costs? .*less|gain.* life|infect|toxic|instead|haste|copy|search your library|without paying|lifelink|transform|convert|daybound|" +
             "prepared|unlock|^(disturb|craft with|aftermath)\\b|manifest|cloak|face up|face-down|time counter|^(mega)?morph|^(disguise|evoke|warp|impending|suspend|foretell|plot|prototype|offspring|bestow|mutate|level up|embalm|eternalize|encore)\\b",
         RegexOption.IGNORE_CASE,
@@ -63,7 +63,7 @@ class WinSimCoverageTest {
 
     /** Not the card's own text and name, nor values worked out from the others, nor whether a loss is damage (an effect by itself it isn't). */
     private fun fields(c: Class<*>) = known.getOrPut(c) {
-        c.declaredFields.filter { !Modifier.isStatic(it.modifiers) && it.name !in setOf("name", "key", "frozen", "text", "index", "card", "burn", "side", "front", "combatLines", "otherLines") && "\$delegate" !in it.name }
+        c.declaredFields.filter { !Modifier.isStatic(it.modifiers) && it.name !in setOf("name", "key", "frozen", "text", "index", "card", "burn", "side", "front", "combatLines", "otherLines", "steps") && "\$delegate" !in it.name }
             .onEach { it.isAccessible = true }
     }
 

@@ -21,7 +21,9 @@ Accursed Marauder | 1 | When this creature enters, each player sacrifices a nont
 Accursed Witch // Infectious Curse | 1 | Spells your opponents cast that target this creature cost {1} less to cast.
 Accursed Witch // Infectious Curse | 5 | Spells you cast that target enchanted player cost {1} less to cast.
 Accursed Witch // Infectious Curse | 6 | At the beginning of enchanted player's upkeep, that player loses 1 life and you gain 1 life.
+Acererak the Archlich | 1 | When Acererak enters, if you haven't completed Tomb of Annihilation, return Acererak to its owner's hand and venture into the dungeon.
 Aclazotz, Deepest Betrayal // Temple of the Dead | 2 | Whenever Aclazotz attacks, each opponent discards a card. For each opponent who can't, you draw a card.
+Acrobatic Cheerleader | 1 | Survival — At the beginning of your second main phase, if this creature is tapped, put a flying counter on it. This ability triggers only once.
 Act of Aggression | 2 | Gain control of target creature an opponent controls until end of turn. Untap that creature. It gains haste until end of turn.
 Act of Treason | 1 | Gain control of target creature until end of turn. Untap that creature. It gains haste until end of turn.
 Adagia, Windswept Bastion | 2 | {T}: Add {W}.
@@ -31,6 +33,7 @@ Adanto Vanguard | 2 | Pay 4 life: This creature gains indestructible until end o
 Adarkar Wastes | 1 | {T}: Add {C}.
 Advanced Reconstruction | 4 | Whenever one or more cards leave your graveyard, this Class deals 2 damage to each opponent.
 Advanced Reconstruction | 6 | Spells you cast from anywhere other than your hand cost {2} less to cast.
+Adventurer's Airship | 2 | Whenever this Vehicle attacks, draw a card, then discard a card.
 Adventurer's Inn | 2 | {T}: Add {C}.
 Aerial Extortionist | 2 | Whenever this creature enters or deals combat damage to a player, exile up to one target nonland permanent. For as long as that card remains exiled, its owner may cast it.
 Aether Membrane | 1 | Defender; reach
@@ -59,12 +62,12 @@ Alexios, Deimos of Kosmos | 2 | Alexios attacks each combat if able, can't be sa
 Alexios, Deimos of Kosmos | 3 | At the beginning of each player's upkeep, that player gains control of Alexios, untaps it, and puts a +1/+1 counter on it. It gains haste until end of turn.
 Allosaurus Shepherd | 1 | This spell can't be countered.
 Allosaurus Shepherd | 2 | Green spells you control can't be countered.
-Alluring Suitor // Deadly Dancer | 4 | When this creature transforms into Deadly Dancer, add {R}{R}. Until end of turn, you don't lose this mana as steps and phases end.
 Alrund, God of the Cosmos // Hakka, Whispering Raven | 5 | Whenever Hakka deals combat damage to a player, return it to its owner's hand, then scry 2.
 Altar of the Goyf | 1 | Whenever a creature you control attacks alone, it gets +X/+X until end of turn, where X is the number of card types among cards in all graveyards.
 Altar of the Wretched // Wretched Bonemass | 1 | When this artifact enters, you may sacrifice a nontoken creature. If you do, draw X cards, then mill X cards, where X is that creature's power.
 Altar of the Wretched // Wretched Bonemass | 3 | {2}{B}: Return this card from your graveyard to your hand.
 Altar of the Wretched // Wretched Bonemass | 6 | This creature has flying as long as an exiled card used to craft it has flying. The same is true for first strike, double strike, deathtouch, haste, hexproof, indestructible, lifelink, menace, protection, reach, trample, and vigilance.
+Altaïr Ibn-La'Ahad | 2 | Whenever Altaïr attacks, exile up to one target Assassin creature card from your graveyard with a memory counter on it. Then for each creature card you own in exile with a memory counter on it, create a tapped and attacking token that's a copy of it. Exile those tokens at end of combat.
 Amalia Benavides Aguirre | 1 | Ward—Pay 3 life.
 Amalia Benavides Aguirre | 2 | Whenever you gain life, Amalia Benavides Aguirre explores. Then destroy all other creatures if its power is exactly 20.
 Ambulatory Edifice | 1 | When this creature enters, you may pay 2 life. When you do, target creature gets -1/-1 until end of turn.
@@ -78,7 +81,6 @@ Ancestral Katana | 1 | Whenever a Samurai or Warrior you control attacks alone, 
 Ancient Brass Dragon | 2 | Whenever this creature deals combat damage to a player, roll a d20. When you do, put any number of target creature cards with total mana value X or less from graveyards onto the battlefield under your control, where X is the result.
 Ancient Copper Dragon | 2 | Whenever this creature deals combat damage to a player, roll a d20. You create a number of Treasure tokens equal to the result.
 Ancient Den | 1 | {T}: Add {W}.
-Ancient Silver Dragon | 2 | Whenever this creature deals combat damage to a player, roll a d20. Draw cards equal to the result. You have no maximum hand size for the rest of the game.
 Anep, Vizier of Hazoret | 2 | You may exert Anep as it attacks. When you do, exile the top two cards of your library. Until the end of your next turn, you may play those cards.
 Angel of Condemnation | 3 | {2}{W}, {T}, Exert this creature: Exile another target creature until this creature leaves the battlefield.
 Angel of Destiny | 2 | Whenever a creature you control deals combat damage to a player, you and that player each gain that much life.
@@ -104,6 +106,7 @@ Apocalypse | 1 | Exile all permanents. You discard your hand.
 Apostle of Invasion | 2 | Corrupted — As long as an opponent has three or more poison counters, this creature has double strike.
 Appeal // Authority | 4 | Tap up to two target creatures your opponents control. Creatures you control gain vigilance until end of turn.
 Aquamorph Entity | 1 | As this creature enters or is turned face up, it becomes your choice of 5/1 or 1/5.
+Aragorn, King of Gondor | 3 | Whenever Aragorn attacks, up to one target creature can't block this turn. If you're the monarch, creatures can't block this turn.
 Arashin War Beast | 1 | Whenever this creature deals combat damage to one or more blocking creatures, manifest the top card of your library.
 Arbiter of the Ideal | 2 | Inspired — Whenever this creature becomes untapped, reveal the top card of your library. If it's an artifact, creature, or land card, you may put it onto the battlefield with a manifestation counter on it. That permanent is an enchantment in addition to its other types.
 Arboria | 1 | Creatures can't attack a player unless that player cast a spell or put a nontoken permanent onto the battlefield during their last turn.
@@ -124,9 +127,14 @@ Archetype of Imagination | 2 | Creatures your opponents control lose flying and 
 Archfiend of Despair | 2 | Your opponents can't gain life.
 Archfiend of Despair | 3 | At the beginning of each end step, each opponent loses life equal to the life that player lost this turn.
 Archfiend of Ifnir | 2 | Whenever you cycle or discard another card, put a -1/-1 counter on each creature your opponents control.
+Archfiend of the Dross | 2 | This creature enters with four oil counters on it.
+Archfiend of the Dross | 4 | Whenever a creature an opponent controls dies, its controller loses 2 life.
+Archivist of Gondor | 1 | When your commander deals combat damage to a player, if there is no monarch, you become the monarch.
+Archivist of Gondor | 2 | At the beginning of the monarch's end step, that player draws a card.
 Archivist of Oghma | 2 | Whenever an opponent searches their library, you gain 1 life and draw a card.
 Archmage's Charm | 2 | • Counter target spell.
 Archon of Absolution | 3 | Creatures can't attack you or planeswalkers you control unless their controller pays {1} for each of those creatures.
+Archon of Coronation | 3 | As long as you're the monarch, damage doesn't cause you to lose life.
 Archway of Innovation | 2 | {T}: Add {U}.
 Arco-Flagellant | 3 | Endurant — Pay 3 life: This creature gains indestructible until end of turn.
 Arena of Glory | 2 | {T}: Add {R}.
@@ -138,10 +146,12 @@ Arixmethes, Slumbering Isle | 3 | Whenever you cast a spell, you may remove a sl
 Ark of Hunger | 1 | Whenever one or more cards leave your graveyard, this artifact deals 1 damage to each opponent and you gain 1 life.
 Armed with Proof | 2 | Clues you control are Equipment in addition to their other types and have "Equipped creature gets +2/+0" and equip {2}.
 Army of the Damned | 1 | Create thirteen tapped 2/2 black Zombie creature tokens.
+Arthur, Marigold Knight | 2 | Whenever Arthur and at least one other creature attack, look at the top six cards of your library. You may put a creature card from among them onto the battlefield tapped and attacking. Put the rest on the bottom of your library in a random order. Return that creature to its owner's hand at end of combat.
 Artist's Talent | 4 | Noncreature spells you cast cost {1} less to cast.
 Artist's Talent | 6 | If a source you control would deal noncombat damage to an opponent or a permanent an opponent controls, it deals that much damage plus 2 instead.
 Arwen, Weaver of Hope | 1 | Each other creature you control enters with a number of additional +1/+1 counters on it equal to Arwen's toughness.
 Ascend from Avernus | 1 | Return all creature and planeswalker cards with mana value X or less from your graveyard to the battlefield. Exile Ascend from Avernus.
+Ascendant Spirit | 2 | {S}{S}{S}: If this creature is a Warrior, put a flying counter on it and it becomes a Spirit Warrior Angel with base power and toughness 4/4.
 Ash Barrens | 1 | {T}: Add {C}.
 Ashaya, Soul of the Wild | 2 | Nontoken creatures you control are Forest lands in addition to their other types.
 Ashling, Flame Dancer | 1 | You don't lose unspent red mana as steps and phases end.
@@ -156,6 +166,7 @@ Astral Cornucopia | 1 | This artifact enters with X charge counters on it.
 Asylum Visitor | 1 | At the beginning of each player's upkeep, if that player has no cards in hand, you draw a card and you lose 1 life.
 Athreos, God of Passage | 3 | Whenever another creature you own dies, return it to your hand unless target opponent pays 3 life.
 Atraxa's Skitterfang | 1 | This creature enters with three oil counters on it.
+Attuma, Atlantean Warlord | 1 | Other Merfolk you control get +1/+1.
 Augusta, Order Returned | 2 | Whenever Augusta attacks, each player exiles a card from their graveyard. When one or more nonland cards are exiled this way, put that many +1/+1 counters on target attacking creature.
 Aurelia's Vindicator | 3 | When this creature is turned face up, exile up to X other target creatures from the battlefield and/or creature cards from graveyards.
 Auspicious Starrix | 2 | Whenever this creature mutates, exile cards from the top of your library until you exile X permanent cards, where X is the number of times this creature has mutated. Put those permanent cards onto the battlefield.
@@ -165,6 +176,7 @@ Avacyn, Angel of Horror | 2 | Whenever Avacyn or another nontoken creature you c
 Avacynian Missionaries // Lunarch Inquisitors | 3 | When this creature transforms into Lunarch Inquisitors, you may exile another target creature until this creature leaves the battlefield.
 Avatar Aang // Aang, Master of Elements | 5 | Spells you cast cost {W}{U}{B}{R}{G} less to cast.
 Avatar Aang // Aang, Master of Elements | 6 | At the beginning of each upkeep, you may transform Aang, Master of Elements. If you do, you gain 4 life, draw four cards, put four +1/+1 counters on him, and he deals 4 damage to each opponent.
+Avatar Roku, Firebender | 1 | Whenever a player attacks, add six {R}. Until end of combat, you don't lose this mana as steps end.
 Avatar of Hope | 1 | If you have 3 or less life, this spell costs {6} less to cast.
 Avatar of Slaughter | 1 | All creatures have double strike and attack each combat if able.
 Aveline de Grandpré | 2 | Whenever a creature you control with deathtouch deals combat damage to a player, put that many +1/+1 counters on that creature.
@@ -175,10 +187,13 @@ Awaken the Sleeper | 1 | Gain control of target creature until end of turn. Unta
 Ayli, Eternal Pilgrim | 2 | {1}, Sacrifice another creature: You gain life equal to the sacrificed creature's toughness.
 Ayli, Eternal Pilgrim | 3 | {1}{W}{B}, Sacrifice another creature: Exile target nonland permanent. Activate only if you have at least 10 life more than your starting life total.
 Azor's Gateway // Sanctum of the Sun | 4 | {T}: Add X mana of any one color, where X is your life total.
+Azor, the Lawbringer | 3 | Whenever Azor attacks, you may pay {X}{W}{U}{U}. If you do, you gain X life and draw X cards.
 Azorius Guildgate | 2 | {T}: Add {W} or {U}.
+Azure Fleet Admiral | 2 | This creature can't be blocked by creatures the monarch controls.
 Ba Sing Se | 2 | {T}: Add {G}.
 Backstreet Bruiser | 2 | As long as there are two or more counters among creatures you control, this creature can attack as though it didn't have defender.
 Badgermole Cub | 2 | Whenever you tap a creature for mana, add an additional {G}.
+Baeloth Barrityl, Entertainer | 2 | Whenever a goaded attacking or blocking creature dies, you create a Treasure token.
 Baird, Steward of Argive | 2 | Creatures can't attack you or planeswalkers you control unless their controller pays {1} for each of those creatures.
 Baithook Angler // Hook-Haunt Drifter | 4 | If Hook-Haunt Drifter would be put into a graveyard from anywhere, exile it instead.
 Bala Ged Recovery // Bala Ged Sanctuary | 4 | {T}: Add {G}.
@@ -200,6 +215,7 @@ Barkchannel Pathway // Tidechannel Pathway | 1 | {T}: Add {G}.
 Barkchannel Pathway // Tidechannel Pathway | 3 | {T}: Add {U}.
 Barren Moor | 2 | {T}: Add {B}.
 Barrowgoyf | 3 | Whenever this creature deals combat damage to a player, you may mill that many cards. If you do, you may put a creature card from among them into your hand.
+Barrowin of Clan Undurr | 2 | Whenever Barrowin attacks, return up to one creature card with mana value 3 or less from your graveyard to the battlefield if you've completed a dungeon.
 Basalt Monolith | 3 | {3}: Untap this artifact.
 Basilisk Gate | 1 | {T}: Add {C}.
 Battalion Foot Soldier | 1 | When this creature enters, you may search your library for any number of cards named Battalion Foot Soldier, reveal them, put them into your hand, then shuffle.
@@ -214,7 +230,6 @@ Beast Within | 1 | Destroy target permanent. Its controller creates a 3/3 green 
 Beastmaster Ascension | 1 | Whenever a creature you control attacks, you may put a quest counter on this enchantment.
 Beastmaster Ascension | 2 | As long as this enchantment has seven or more quest counters on it, creatures you control get +5/+5.
 Become Anonymous | 1 | Exile target nontoken creature you own and the top two cards of your library in a face-down pile, shuffle that pile, then cloak those cards. They enter tapped.
-Belbe, Corrupted Observer | 1 | At the beginning of each postcombat main phase, the active player adds {C}{C} for each of your opponents who lost life this turn.
 Beledros Witherbloom | 3 | Pay 10 life: Untap all lands you control. Activate only once each turn.
 Bellowing Saddlebrute | 1 | Raid — When this creature enters, you lose 4 life unless you attacked this turn.
 Beloved Beggar // Generous Soul | 4 | If Generous Soul would be put into a graveyard from anywhere, exile it instead.
@@ -282,7 +297,6 @@ Bloodghast | 3 | Landfall — Whenever a land you control enters, you may return
 Bloodletter Quill | 1 | {2}, {T}, Put a blood counter on this artifact: Draw a card, then you lose 1 life for each blood counter on this artifact.
 Bloodletter Quill | 2 | {U}{B}: Remove a blood counter from this artifact.
 Bloodline Pretender | 3 | Whenever another creature you control of the chosen type enters, put a +1/+1 counter on this creature.
-Bloodsoaked Insight // Sanguine Morass | 1 | This spell costs {1} less to cast for each 1 life your opponents have lost this turn.
 Bloodsoaked Insight // Sanguine Morass | 5 | {T}: Add {B} or {R}.
 Bloodtithe Collector | 2 | When this creature enters, if an opponent lost life this turn, each opponent discards a card.
 Bloodtracker | 3 | When this creature leaves the battlefield, draw a card for each +1/+1 counter on it.
@@ -290,6 +304,7 @@ Blooming Marsh | 2 | {T}: Add {B} or {G}.
 Blossoming Sands | 3 | {T}: Add {G} or {W}.
 Blossoming Tortoise | 2 | Activated abilities of lands you control cost {1} less to activate.
 Blue Sun's Zenith | 1 | Target player draws X cards. Shuffle Blue Sun's Zenith into its owner's library.
+Body of Knowledge | 3 | Whenever this creature is dealt damage, draw that many cards.
 Boggart Trawler // Boggart Bog | 4 | {T}: Add {B}.
 Bojuka Bog | 3 | {T}: Add {B}.
 Boltbender | 2 | When this creature is turned face up, you may choose new targets for any number of other spells and/or abilities.
@@ -328,6 +343,7 @@ Branded Brawlers | 1 | This creature can't attack if defending player controls a
 Brash Taunter | 2 | Whenever this creature is dealt damage, it deals that much damage to target opponent.
 Brass's Tunnel-Grinder // Tecutlan, the Searing Rift | 1 | When Brass's Tunnel-Grinder enters, discard any number of cards, then draw that many cards plus one.
 Brave the Sands | 2 | Each creature you control can block an additional creature each combat.
+Brazen Cannonade | 2 | Raid — At the beginning of each of your postcombat main phases, if you attacked this turn, exile the top card of your library. Until end of combat on your next turn, you may play that card.
 Break of Day | 2 | Fateful hour — If you have 5 or less life, those creatures gain indestructible until end of turn.
 Breaking // Entering | 4 | Put a creature card from a graveyard onto the battlefield under your control. It gains haste until end of turn.
 Breath of Fury | 2 | When enchanted creature deals combat damage to a player, sacrifice it and attach this Aura to a creature you control. If you do, untap all creatures you control and after this phase, there is an additional combat phase.
@@ -361,6 +377,7 @@ Budoka Gardener // Dokai, Weaver of Life | 3 | {4}{G}{G}, {T}: Create an X/X gre
 Budoka Pupil // Ichiga, Who Topples Oaks | 1 | Whenever you cast a Spirit or Arcane spell, you may put a ki counter on this creature.
 Budoka Pupil // Ichiga, Who Topples Oaks | 2 | At the beginning of the end step, if there are two or more ki counters on this creature, you may flip it.
 Budoka Pupil // Ichiga, Who Topples Oaks | 5 | Remove a ki counter from Ichiga: Target creature gets +2/+2 until end of turn.
+Burakos, Party Leader | 2 | Whenever Burakos attacks, defending player loses X life and you create X Treasure tokens, where X is the number of creatures in your party.
 Burgeoning | 1 | Whenever an opponent plays a land, you may put a land card from your hand onto the battlefield.
 Buried Alive | 1 | Search your library for up to three creature cards, put them into your graveyard, then shuffle.
 Buried Ruin | 1 | {T}: Add {C}.
@@ -390,6 +407,7 @@ Captain Marvel, Apex Avenger | 2 | Whenever you put one or more counters on anot
 Captivating Crew | 1 | {3}{R}: Gain control of target creature an opponent controls until end of turn. Untap that creature. It gains haste until end of turn. Activate only as a sorcery.
 Captive Audience | 4 | • Discard your hand.
 Captive Audience | 5 | • Each opponent creates five 2/2 black Zombie creature tokens.
+Careening Mine Cart | 1 | Whenever this Vehicle attacks, create a Treasure token.
 Caretaker's Talent | 4 | When this Class becomes level 2, create a token that's a copy of target token you control.
 Carnifex Demon | 3 | {B}, Remove a -1/-1 counter from this creature: Put a -1/-1 counter on each other creature.
 Carnival of Souls | 1 | Whenever a creature enters, you lose 1 life and add {B}.
@@ -418,6 +436,7 @@ Cavern of Souls | 2 | {T}: Add {C}.
 Cavern of Souls | 3 | {T}: Add one mana of any color. Spend this mana only to cast a creature spell of the chosen type, and that spell can't be countered.
 Cavern-Hoard Dragon | 1 | This spell costs {X} less to cast, where X is the greatest number of artifacts an opponent controls.
 Cavern-Hoard Dragon | 3 | Whenever this creature deals combat damage to a player, you create a Treasure token for each artifact that player controls.
+Caves of Chaos Adventurer | 3 | Whenever this creature attacks, exile the top card of your library. If you've completed a dungeon, you may play that card this turn without paying its mana cost. Otherwise, you may play that card this turn.
 Caves of Koilos | 1 | {T}: Add {C}.
 Cecil, Dark Knight // Cecil, Redeemed Paladin | 2 | Darkness — Whenever Cecil deals damage, you lose that much life. Then if your life total is less than or equal to half your starting life total, untap Cecil and transform it.
 Cecil, Dark Knight // Cecil, Redeemed Paladin | 4 | Lifelink
@@ -472,28 +491,48 @@ Clifftop Retreat | 2 | {T}: Add {R} or {W}.
 Clinging Mists | 1 | Prevent all combat damage that would be dealt this turn.
 Clinging Mists | 2 | Fateful hour — If you have 5 or less life, tap all attacking creatures. Those creatures don't untap during their controller's next untap step.
 Clock of Omens | 1 | Tap two untapped artifacts you control: Untap target artifact.
+Clockwork Avian | 2 | This creature enters with four +1/+0 counters on it.
+Clockwork Avian | 3 | At end of combat, if this creature attacked or blocked this combat, remove a +1/+0 counter from it.
+Clockwork Avian | 4 | {X}, {T}: Put up to X +1/+0 counters on this creature. This ability can't cause the total number of +1/+0 counters on this creature to be greater than four. Activate only during your upkeep.
+Clockwork Beast | 1 | This creature enters with seven +1/+0 counters on it.
+Clockwork Beast | 2 | At end of combat, if this creature attacked or blocked this combat, remove a +1/+0 counter from it.
+Clockwork Beast | 3 | {X}, {T}: Put up to X +1/+0 counters on this creature. This ability can't cause the total number of +1/+0 counters on this creature to be greater than seven. Activate only during your upkeep.
+Clockwork Beetle | 2 | Whenever this creature attacks or blocks, remove a +1/+1 counter from it at end of combat.
+Clockwork Condor | 3 | Whenever this creature attacks or blocks, remove a +1/+1 counter from it at end of combat.
+Clockwork Dragon | 2 | This creature enters with six +1/+1 counters on it.
+Clockwork Dragon | 3 | Whenever this creature attacks or blocks, remove a +1/+1 counter from it at end of combat.
 Clockwork Droid | 1 | You may exert this creature as it attacks. When you do, it can't be blocked this turn and you scry 1.
+Clockwork Steed | 1 | This creature enters with four +1/+0 counters on it.
+Clockwork Steed | 3 | At end of combat, if this creature attacked or blocked this combat, remove a +1/+0 counter from it.
+Clockwork Steed | 4 | {X}, {T}: Put up to X +1/+0 counters on this creature. This ability can't cause the total number of +1/+0 counters on this creature to be greater than four. Activate only during your upkeep.
+Clockwork Swarm | 1 | This creature enters with four +1/+0 counters on it.
+Clockwork Swarm | 3 | At end of combat, if this creature attacked or blocked this combat, remove a +1/+0 counter from it.
+Clockwork Swarm | 4 | {X}, {T}: Put up to X +1/+0 counters on this creature. This ability can't cause the total number of +1/+0 counters on this creature to be greater than four. Activate only during your upkeep.
+Clockwork Vorrac | 3 | Whenever this creature attacks or blocks, remove a +1/+1 counter from it at end of combat.
 Cloud, Planet's Champion | 1 | During your turn, as long as Cloud is equipped, it has double strike and indestructible.
 Cloud, Planet's Champion | 2 | Equip abilities you activate that target Cloud cost {2} less to activate.
 Cloudsteel Kirin | 2 | Equipped creature has flying and "You can't lose the game and your opponents can't win the game."
 Coiling Oracle | 1 | When this creature enters, reveal the top card of your library. If it's a land card, put it onto the battlefield. Otherwise, put that card into your hand.
+Coin of Fate | 2 | {3}{W}, {T}, Exile two creature cards from your graveyard, Sacrifice this artifact: An opponent chooses one of the exiled cards. You put that card on the bottom of your library and return the other to the battlefield tapped. You become the monarch.
 Coin of Mastery | 1 | Each creature you control enters with an additional +1/+1 counter on it for each mana from an artifact source spent to cast it.
 Collation Trimatrix | 1 | Tap three untapped artifact creatures you control: You draw a card and lose 1 life.
 Collective Restraint | 1 | Domain — Creatures can't attack you unless their controller pays {X} for each creature they control that's attacking you, where X is the number of basic land types among lands you control.
 Colossal Grave-Reaver | 3 | Whenever one or more creature cards are put into your graveyard from your library, put one of them onto the battlefield.
+Colossal Plow | 1 | Whenever this Vehicle attacks, add {W}{W}{W} and you gain 3 life. Until end of turn, you don't lose this mana as steps and phases end.
 Colossus of Akros | 3 | As long as this creature is monstrous, it has trample and can attack as though it didn't have defender.
 Combat Calligrapher | 2 | Inklings can't attack you or planeswalkers you control.
 Combat Calligrapher | 3 | Whenever a player attacks one of your opponents, that attacking player creates a tapped 2/1 white and black Inkling creature token with flying that's attacking that opponent.
+Combat Research | 3 | As long as enchanted creature is legendary, it gets +1/+1 and has ward {1}.
 Comet Storm | 2 | Choose any target, then choose another target for each time this spell was kicked. Comet Storm deals X damage to each of them.
 Command Beacon | 1 | {T}: Add {C}.
 Commander Raffi Musiker | 2 | • Exile up to one target card from a graveyard. You gain 2 life.
 Commander William Riker | 2 | {1}, {T}: You and target opponent each draw two cards.
+Commence the Endgame | 1 | This spell can't be countered.
 Concealed Courtyard | 2 | {T}: Add {W} or {B}.
 Concealed Weapon | 3 | When this Equipment is turned face up, attach it to target creature you control.
 Concealing Curtains // Revealing Eye | 5 | When this creature transforms into Revealing Eye, target opponent reveals their hand. You may choose a nonland card from it. If you do, that player discards that card, then draws a card.
 Concerted Effort | 1 | At the beginning of each upkeep, creatures you control gain flying until end of turn if a creature you control has flying. The same is true for fear, first strike, double strike, landwalk, protection, trample, and vigilance.
 Conduit Pylons | 2 | {T}: Add {C}.
-Conduit of Storms // Conduit of Emrakul | 1 | Whenever this creature attacks, add {R} at the beginning of your next main phase this turn.
 Conformer Shuriken | 1 | Equipped creature has "Whenever this creature attacks, tap target creature defending player controls. If that creature has greater power than this creature, put a number of +1/+1 counters on this creature equal to the difference."
 Connecting the Dots | 2 | {1}{R}, Discard your hand, Sacrifice this enchantment: Put all cards exiled with this enchantment into their owners' hands.
 Conquering Manticore | 2 | When this creature enters, gain control of target creature an opponent controls until end of turn. Untap that creature. It gains haste until end of turn.
@@ -503,6 +542,8 @@ Conspiracy Theorist | 2 | Whenever you discard one or more nonland cards, you ma
 Contagion | 1 | You may pay 1 life and exile a black card from your hand rather than pay this spell's mana cost.
 Contagion | 2 | Distribute two -2/-1 counters among one or two target creatures.
 Contaminated Landscape | 1 | {T}: Add {C}.
+Cool but Rude | 4 | Whenever you discard a card, this Class deals 2 damage to each opponent.
+Cool but Rude | 6 | When this Class becomes level 3, search your library for a card, put it into your hand, shuffle, then discard a card at random.
 Copperline Gorge | 2 | {T}: Add {R} or {G}.
 Coral Colony | 2 | {1}{U}, {T}: Target player mills X cards, where X is the number of creatures you control with defender.
 Coral Trickster | 2 | When this creature is turned face up, you may tap or untap target permanent.
@@ -523,6 +564,7 @@ Coveted Falcon | 4 | When this creature is turned face up, target opponent gains
 Coveted Jewel | 3 | Whenever one or more creatures an opponent controls attack you and aren't blocked, that player draws three cards and gains control of this artifact. Untap it.
 Covetous Castaway // Ghostly Castigator | 5 | When this creature enters, you may shuffle up to three target cards from your graveyard into your library.
 Covetous Castaway // Ghostly Castigator | 6 | If Ghostly Castigator would be put into a graveyard from anywhere, exile it instead.
+Cowed by Wisdom | 2 | Enchanted creature can't attack or block unless its controller pays {1} for each card in your hand.
 Crackle with Power | 1 | Crackle with Power deals five times X damage to each of up to X targets.
 Cragcrown Pathway // Timbercrown Pathway | 1 | {T}: Add {R}.
 Cragcrown Pathway // Timbercrown Pathway | 3 | {T}: Add {G}.
@@ -549,6 +591,8 @@ Cunning Bandit // Azamuki, Treachery Incarnate | 1 | Whenever you cast a Spirit 
 Cunning Bandit // Azamuki, Treachery Incarnate | 2 | At the beginning of the end step, if there are two or more ki counters on this creature, you may flip it.
 Cunning Bandit // Azamuki, Treachery Incarnate | 4 | Remove a ki counter from Azamuki: Gain control of target creature until end of turn.
 Curator Beastie | 2 | Colorless creatures you control enter with two additional +1/+1 counters on them.
+Curie, Emergent Intelligence | 1 | Whenever Curie deals combat damage to a player, draw cards equal to its base power.
+Curie, Emergent Intelligence | 2 | {1}{U}, Exile another nontoken artifact creature you control: Curie becomes a copy of the exiled creature, except it has "Whenever this creature deals combat damage to a player, draw cards equal to its base power."
 Curse of Bounty | 2 | Whenever enchanted player is attacked, untap all nonland permanents you control. Each opponent attacking that player untaps all nonland permanents they control.
 Curse of Leeches // Leeching Lurker | 2 | As this permanent transforms into Curse of Leeches, attach it to a player.
 Curse of Leeches // Leeching Lurker | 3 | At the beginning of enchanted player's upkeep, they lose 1 life and you gain 1 life.
@@ -558,19 +602,25 @@ Curse of Opulence | 2 | Whenever enchanted player is attacked, create a Gold tok
 Curse of the Cabal | 3 | At the beginning of each player's upkeep, if this card is suspended, that player may sacrifice a permanent of their choice. If the player does, put two time counters on this card.
 Curse of the Swine | 1 | Exile X target creatures. For each creature exiled this way, its controller creates a 2/2 green Boar creature token.
 Cursed Mirror | 2 | As this artifact enters, you may have it become a copy of any creature on the battlefield until end of turn, except it has haste.
+Cursed Rack | 2 | The chosen player's maximum hand size is four.
 Cursed Recording | 1 | Whenever you cast an instant or sorcery spell, put a time counter on this artifact. Then if there are seven or more time counters on it, remove those counters and it deals 20 damage to you.
+Custodi Lich | 2 | Whenever you become the monarch, target player sacrifices a creature of their choice.
 Cut a Deal | 1 | Each opponent draws a card, then you draw a card for each opponent who drew a card this way.
 Cut of the Profits | 2 | You draw X cards and you lose X life.
 Cyan, Vengeful Samurai | 3 | Whenever one or more creature cards leave your graveyard, put a +1/+1 counter on Cyan.
+Cynical Loner | 2 | Survival — At the beginning of your second main phase, if this creature is tapped, you may search your library for a card, put it into your graveyard, then shuffle.
+Círdan the Shipwright | 2 | Secret council — Whenever Círdan enters or attacks, each player secretly votes for a player, then those votes are revealed. Each player draws a card for each vote they received. Each player who received no votes may put a permanent card from their hand onto the battlefield.
 Dakmor Salvage | 2 | {T}: Add {B}.
 Damning Verdict | 1 | Destroy all creatures with no counters on them.
 Dance of the Dead | 4 | At the beginning of the upkeep of enchanted creature's controller, that player may pay {1}{B}. If the player does, untap that creature.
 Dance of the Manse | 1 | Return up to X target artifact and/or non-Aura enchantment cards each with mana value X or less from your graveyard to the battlefield. If X is 6 or more, those permanents are 4/4 creatures in addition to their other types.
+Daredevil Dragster | 1 | At end of combat, if this Vehicle attacked or blocked this combat, put a velocity counter on it. Then if it has two or more velocity counters on it, sacrifice it and draw two cards.
 Dark Deal | 1 | Each player discards all the cards in their hand, then draws that many cards minus one.
 Dark Depths | 1 | Dark Depths enters with ten ice counters on it.
 Dark Depths | 2 | {3}: Remove an ice counter from Dark Depths.
 Dark Depths | 3 | When Dark Depths has no ice counters on it, sacrifice it. If you do, create Marit Lage, a legendary 20/20 black Avatar creature token with flying and indestructible.
 Dark Knight's Greatsword | 3 | Chaosbringer — Equip—Pay 3 life. Activate only once each turn.
+Dark Suspicions | 1 | At the beginning of each opponent's upkeep, that player loses X life, where X is the number of cards in that player's hand minus the number of cards in your hand.
 Darkbore Pathway // Slitherbore Pathway | 1 | {T}: Add {B}.
 Darkbore Pathway // Slitherbore Pathway | 3 | {T}: Add {G}.
 Darkmoss Bridge | 3 | {T}: Add {B} or {G}.
@@ -593,6 +643,7 @@ Dawn Charm | 2 | • Prevent all combat damage that would be dealt this turn.
 Dawn Charm | 4 | • Counter target spell that targets you.
 Dawn of a New Age | 1 | This enchantment enters with a hope counter on it for each creature you control.
 Dawnfluke | 2 | When this creature enters, prevent the next 3 damage that would be dealt to any target this turn.
+Dawnglade Regent | 2 | As long as you're the monarch, permanents you control have hexproof.
 Dawnhand Dissident | 3 | During your turn, you may cast creature spells from among cards you own exiled with this creature by removing three counters from among creatures you control in addition to paying their other costs.
 Dawning Purist | 1 | Whenever this creature deals combat damage to a player, you may destroy target enchantment that player controls.
 Dawnray Archer | 2 | {W}, {T}: This creature deals 1 damage to target attacking or blocking creature.
@@ -624,12 +675,16 @@ Demon Wall | 3 | As long as this creature has a counter on it, it can attack as 
 Demon of Death's Gate | 1 | You may pay 6 life and sacrifice three black creatures rather than pay this spell's mana cost.
 Demon of Fate's Design | 3 | {2}{B}, Sacrifice another enchantment: This creature gets +X/+0 until end of turn, where X is the sacrificed enchantment's mana value.
 Demonic Counsel | 2 | Delirium — If there are four or more card types among cards in your graveyard, instead search your library for any card, put it into your hand, then shuffle.
+Demonic Pact | 5 | • You lose the game.
 Demonic Ruckus | 3 | When this Aura is put into a graveyard from the battlefield, draw a card.
+Denethor, Stone Seer | 2 | {3}{R}, {T}, Sacrifice Denethor: Target player becomes the monarch. Denethor deals 3 damage to any target.
 Dennick, Pious Apprentice // Dennick, Pious Apparition | 7 | If Dennick would be put into a graveyard from anywhere, exile it instead.
 Denry Klin, Editor in Chief | 1 | Denry Klin enters with your choice of a +1/+1, first strike, or vigilance counter on it.
 Denry Klin, Editor in Chief | 2 | Whenever a nontoken creature you control enters, if Denry Klin has counters on it, put the same number of each kind of counter on that creature.
 Depth Charge Colossus | 3 | {3}: Untap this creature.
 Dermoplasm | 3 | When this creature is turned face up, you may put a creature card with a morph ability from your hand onto the battlefield face up. If you do, return this creature to its owner's hand.
+Desert | 1 | {T}: Add {C}.
+Desert | 2 | {T}: This land deals 1 damage to target attacking creature. Activate only during the end of combat step.
 Desert Were-Worm | 2 | Whenever you attack with creatures with total power 12 or greater for the first time each turn, untap all attacking creatures. After this phase, there is an additional combat phase.
 Deserted Beach | 2 | {T}: Add {W} or {U}.
 Deserted Temple | 1 | {T}: Add {C}.
@@ -662,6 +717,8 @@ Distracting Geist // Clever Distraction | 6 | If Clever Distraction would be put
 Disturbing Mirth | 2 | When you sacrifice this enchantment, manifest dread.
 Divine Congregation | 1 | You gain 2 life for each creature target player controls.
 Diviner of Victory // Unwind History | 2 | Whenever you scry or surveil, this creature gets +1/+1 until end of turn.
+Diviner's Portent | 2 | 1—14 | Draw X cards.
+Diviner's Portent | 3 | 15+ | Scry X, then draw X cards.
 Djeru and Hazoret | 2 | Whenever Djeru and Hazoret attacks, look at the top six cards of your library. You may exile a legendary creature card from among them. Put the rest on the bottom of your library in a random order. Until end of turn, you may cast the exiled card without paying its mana cost.
 Doctor Strange, Surgeon | 3 | At the beginning of each combat, if you have at least 10 life more than your starting life total, creatures you control get +2/+2 and gain vigilance until end of turn.
 Dog Umbra | 3 | As long as another player controls enchanted creature, it can't attack or block. Otherwise, this Aura has umbra armor.
@@ -678,10 +735,12 @@ Dovin's Veto | 2 | Counter target noncreature spell.
 Dowsing Dagger // Lost Vale | 1 | When this Equipment enters, target opponent creates two 0/2 green Plant creature tokens with defender.
 Dragon's Eye Savants | 2 | When this creature is turned face up, look at target opponent's hand.
 Dragon's Hoard | 2 | {T}, Remove a gold counter from this artifact: Draw a card.
+Dragon-Cursed Halls | 1 | {T}: Add {C}.
 Dragonlord Dromoka | 1 | This spell can't be countered.
 Dragonskull Summit | 2 | {T}: Add {B} or {R}.
 Dread Presence | 3 | • This creature deals 2 damage to any target and you gain 2 life.
 Dread Tiller | 2 | Whenever a creature with a -1/-1 counter on it dies, you may put a land card from your hand or graveyard onto the battlefield tapped.
+Dread Wight | 1 | At end of combat, put a paralyzation counter on each creature blocking or blocked by this creature and tap those creatures. Each of those creatures doesn't untap during its controller's untap step for as long as it has a paralyzation counter on it. Each of those creatures gains "{4}: Remove a paralyzation counter from this creature."
 Dreadhorde Invasion | 2 | Whenever a Zombie token you control with power 6 or greater attacks, it gains lifelink until end of turn.
 Dream Harvest | 1 | Each opponent exiles cards from the top of their library until they have exiled cards with total mana value 5 or greater this way. Until end of turn, you may cast cards exiled this way without paying their mana costs.
 Dreamroot Cascade | 2 | {T}: Add {G} or {U}.
@@ -702,13 +761,16 @@ Drownyard Temple | 2 | {3}: Return this card from your graveyard to the battlefi
 Druid Class | 6 | When this Class becomes level 3, target land you control becomes a creature with haste and "This creature's power and toughness are each equal to the number of lands you control." It's still a land.
 Drumbellower | 2 | Untap all creatures you control during each other player's untap step.
 Dual Strike | 1 | When you next cast an instant or sorcery spell with mana value 4 or less this turn, copy that spell. You may choose new targets for the copy.
+Duggan, Private Detective | 3 | The Most Important Punch in History — {1}{G}, {T}: Duggan deals damage equal to twice its power to another target creature. Activate only once.
 Dunes of the Dead | 1 | {T}: Add {C}.
-Dungeon Delver | 1 | Commander creatures you own have "Room abilities of dungeons you own trigger an additional time."
+Dungeon Descent | 2 | {T}: Add {C}.
+Dungeon Descent | 3 | {4}, {T}, Tap an untapped legendary creature you control: Venture into the dungeon. Activate only as a sorcery.
 Dusk // Dawn | 4 | Return all creature cards with power 2 or less from your graveyard to your hand.
 Dusk Urchins | 1 | Whenever this creature attacks or blocks, put a -1/-1 counter on it.
 Duskshell Crawler | 2 | Each creature you control with a +1/+1 counter on it has trample.
 Dust Animus | 2 | If you control five or more untapped lands, this creature enters with two +1/+1 counters and a lifelink counter on it.
 Dwarven Forge-Chanter | 1 | Ward—Pay 2 life.
+Dyadrine, Synthesis Amalgam | 2 | Dyadrine enters with a number of +1/+1 counters on it equal to the amount of mana spent to cast it.
 Dystopia | 1 | Cumulative upkeep—Pay 1 life.
 Dáin Ironfoot | 1 | When Dáin enters, create a colorless Equipment artifact token named Axe with "Equipped creature gets +1/+0" and equip {2}. When you do, attach it to target creature you control.
 Dáin, Lord of the Iron Hills | 3 | As long as you have an enduring story, creatures can't attack you unless their controller pays {1} for each of those creatures.
@@ -716,6 +778,7 @@ Earth, Sector 001 | 3 | {T}: Add {G} or {U}.
 Eater of Virtue | 3 | As long as a card exiled with Eater of Virtue has flying, equipped creature has flying. The same is true for first strike, double strike, deathtouch, haste, hexproof, indestructible, lifelink, menace, protection, reach, trample, and vigilance.
 Ebon Drake | 2 | Whenever a player casts a spell, you lose 1 life.
 Ebonblade Reaper | 2 | Whenever this creature deals combat damage to a player, that player loses half their life, rounded up.
+Eccentric Apprentice | 3 | At the beginning of combat on your turn, if you've completed a dungeon, up to one target creature becomes a Bird with base power and toughness 1/1 and flying until end of turn.
 Echo Mage | 4 | {U}{U}, {T}: Copy target instant or sorcery spell. You may choose new targets for the copy.
 Echo Mage | 7 | {U}{U}, {T}: Copy target instant or sorcery spell twice. You may choose new targets for the copies.
 Echo Tracer | 2 | When this creature is turned face up, return target creature to its owner's hand.
@@ -737,6 +800,7 @@ Eirdu, Carrier of Dawn // Isilu, Carrier of Twilight | 6 | Each other nontoken c
 Eladamri, Korvecdal | 3 | {G}, {T}, Tap two untapped creatures you control: Reveal a card from your hand or the top card of your library. If you reveal a creature card this way, put it onto the battlefield. Activate only during your turn.
 Elbrus, the Binding Blade // Withengar Unbound | 2 | When equipped creature deals combat damage to a player, unattach Elbrus, then transform it.
 Elbrus, the Binding Blade // Withengar Unbound | 6 | Whenever a player loses the game, put thirteen +1/+1 counters on Withengar Unbound.
+Elder Brain | 2 | Whenever this creature attacks a player, exile all cards from that player's hand, then they draw that many cards. You may play lands and cast spells from among the exiled cards for as long as they remain exiled. If you cast a spell this way, you may spend mana as though it were mana of any color to cast it.
 Elder Land Wurm | 2 | When this creature blocks, it loses defender.
 Elderscale Wurm | 2 | When this creature enters, if your life total is less than 7, your life total becomes 7.
 Elderscale Wurm | 3 | As long as you have 7 or more life, damage that would reduce your life total to less than 7 reduces it to 7 instead.
@@ -753,9 +817,11 @@ Elephant Grass | 2 | Black creatures can't attack you.
 Elephant Grass | 3 | Nonblack creatures can't attack you unless their controller pays {2} for each creature they control that's attacking you.
 Elesh Norn // The Argent Etchings | 2 | Whenever a source an opponent controls deals damage to you or a permanent you control, that source's controller loses 2 life unless they pay {1}.
 Elesh Norn // The Argent Etchings | 6 | I — Incubate 2 five times, then transform all Incubator tokens you control.
+Ellivere of the Wild Court | 1 | Whenever Ellivere enters or attacks, create a Virtuous Role token attached to another target creature you control.
 Elvish Pioneer | 1 | When this creature enters, you may put a basic land card from your hand onto the battlefield tapped.
 Elvish Spirit Guide | 1 | Exile this card from your hand: Add {G}.
 Emberwilde Caliph | 3 | Whenever this creature deals damage, you lose that much life.
+Emberwilde Captain | 2 | Whenever an opponent attacks you while you're the monarch, this creature deals damage to that player equal to the number of cards in their hand.
 Emergence Zone | 1 | {T}: Add {C}.
 Emergency Eject | 1 | Destroy target nonland permanent. Its controller creates a Lander token.
 Emergency Powers | 2 | Addendum — If you cast this spell during your main phase, you may put a permanent card with mana value 7 or less from your hand onto the battlefield.
@@ -766,6 +832,7 @@ Emeria, the Sky Ruin | 2 | At the beginning of your upkeep, if you control seven
 Emeria, the Sky Ruin | 3 | {T}: Add {W}.
 Emet-Selch, Unsundered // Hades, Sorcerer of Eld | 6 | Echo of the Lost — During your turn, you may play cards from your graveyard.
 Emet-Selch, Unsundered // Hades, Sorcerer of Eld | 7 | If a card or token would be put into your graveyard from anywhere, exile it instead.
+Emissary Green | 1 | Whenever Emissary Green attacks, starting with you, each player votes for profit or security. You create a number of Treasure tokens equal to twice the number of profit votes. Put a number of +1/+1 counters on each creature you control equal to the number of security votes.
 Emrakul, the Promised End | 2 | When you cast this spell, you gain control of target opponent during that player's next turn. After that turn, that player takes an extra turn.
 Endbringer | 1 | Untap this creature during each other player's untap step.
 Endbringer | 3 | {C}, {T}: Target creature can't attack or block this turn.
@@ -776,6 +843,8 @@ Enduring Angel // Angelic Enforcer | 8 | Whenever this creature attacks, double 
 Ensnaring Bridge | 1 | Creatures with power greater than the number of cards in your hand can't attack.
 Enthralling Victor | 1 | When this creature enters, gain control of target creature an opponent controls with power 2 or less until end of turn. Untap that creature. It gains haste until end of turn.
 Entomb | 1 | Search your library for a card, put that card into your graveyard, then shuffle.
+Entourage of Trest | 2 | This creature can block an additional creature each combat as long as you're the monarch.
+Eon Frolicker | 2 | When this creature enters, if you cast it, target opponent takes an extra turn after this one. Until your next turn, you and planeswalkers you control gain protection from that player.
 Erebos's Emissary | 3 | Enchanted creature gets +3/+3.
 Erebos, God of the Dead | 3 | Your opponents can't gain life.
 Eriette of the Charmed Apple | 1 | Each creature that's enchanted by an Aura you control can't attack you or planeswalkers you control.
@@ -790,6 +859,7 @@ Esper Origins // Summon: Esper Maduin | 7 | III — Other creatures you control 
 Esper Sentinel | 1 | Whenever an opponent casts their first noncreature spell each turn, draw a card unless that player pays {X}, where X is this creature's power.
 Essence Channeler | 3 | When this creature dies, put its counters on target creature you control.
 Essence of Antiquity | 2 | When this creature is turned face up, creatures you control gain hexproof until end of turn. Untap them.
+Estinien Varlineau | 2 | At the beginning of your second main phase, you draw X cards and lose X life, where X is the number of your opponents who were dealt combat damage by Estinien Varlineau or a Dragon this turn.
 Etali, Primal Conqueror // Etali, Primal Sickness | 2 | When Etali enters, each player exiles cards from the top of their library until they exile a nonland card. You may cast any number of spells from among the nonland cards exiled this way without paying their mana costs.
 Etali, Primal Conqueror // Etali, Primal Sickness | 6 | Whenever Etali deals combat damage to a player, they get that many poison counters.
 Etali, Primal Storm | 1 | Whenever Etali attacks, exile the top card of each player's library, then you may cast any number of spells from among those cards without paying their mana costs.
@@ -801,6 +871,8 @@ Etrata, Deadly Fugitive | 3 | Whenever an Assassin you control deals combat dama
 Eumidian Hatchery | 2 | When this land is put into a graveyard from the battlefield, for each hatchling counter on it, create a 1/1 black Insect creature token with flying.
 Evendo, Waking Haven | 2 | {T}: Add {G}.
 Evendo, Waking Haven | 4 | 12+ | {G}, {T}: Add {G} for each creature you control.
+Ever-Watching Threshold | 1 | Whenever an opponent attacks, if they attacked you and/or a planeswalker you control, draw a card.
+Everett K. Ross, Hapless Attaché | 2 | Whenever an opponent attacks you with two or more creatures, draw a card.
 Everflame Eidolon | 3 | Enchanted creature gets +1/+1.
 Everflowing Chalice | 2 | This artifact enters with a charge counter on it for each time it was kicked.
 Everlasting Torment | 1 | Players can't gain life.
@@ -839,6 +911,7 @@ Faithful Squire // Kaiso, Memory of Loyalty | 1 | Whenever you cast a Spirit or 
 Faithful Squire // Kaiso, Memory of Loyalty | 2 | At the beginning of the end step, if there are two or more ki counters on this creature, you may flip it.
 Faithful Squire // Kaiso, Memory of Loyalty | 5 | Remove a ki counter from Kaiso: Prevent all damage that would be dealt to target creature this turn.
 Falcon, Joaquin Torres | 2 | Battalion — Whenever Falcon and at least two other creatures attack, put a +1/+1 counter on him and scry 1.
+Fall from Favor | 3 | Enchanted creature doesn't untap during its controller's untap step unless that player is the monarch.
 Familiar Beeble Mascot | 1 | {TK}{TK} — Whenever this creature attacks, untap target permanent.
 Familiar Beeble Mascot | 2 | {TK}{TK}{TK}{TK} — Whenever a creature enters under your control, creatures you control get +1/+1 until end of turn.
 Familiar's Ruse | 1 | As an additional cost to cast this spell, return a creature you control to its owner's hand.
@@ -846,12 +919,14 @@ Familiar's Ruse | 2 | Counter target spell.
 Famished Foragers | 1 | When this creature enters, if an opponent lost life this turn, add {R}{R}{R}.
 Fanatic of Rhonas | 2 | Ferocious — {T}: Add {G}{G}{G}{G}. Activate only if you control a creature with power 4 or greater.
 Fangorn, Tree Shepherd | 3 | You don't lose unspent green mana as steps and phases end.
+Faramir, Steward of Gondor | 1 | Whenever a legendary creature you control with mana value 4 or greater enters, you become the monarch.
 Fate Unraveler | 1 | Whenever an opponent draws a card, this creature deals 1 damage to that player.
 Fathom Fleet Boarder | 1 | When this creature enters, you lose 2 life unless you control another Pirate.
 Fathom Fleet Swordjack | 1 | Whenever this creature attacks, it deals damage to the player or planeswalker it's attacking equal to the number of artifacts you control.
 Fauna Shaman | 1 | {G}, {T}, Discard a creature card: Search your library for a creature card, reveal it, put it into your hand, then shuffle.
 Favor of the Overbeing | 2 | As long as enchanted creature is green, it gets +1/+1 and has vigilance.
 Favor of the Overbeing | 3 | As long as enchanted creature is blue, it gets +1/+1 and has flying.
+Fealty to the Realm | 3 | The monarch controls enchanted creature.
 Fealty to the Realm | 4 | Enchanted creature attacks each combat if able and can't attack you.
 Fear of Sleep Paralysis | 3 | Stun counters can't be removed from permanents your opponents control.
 Feed the Infection | 2 | Corrupted — Each opponent who has three or more poison counters loses 3 life.
@@ -865,6 +940,7 @@ Fervent Paincaster | 2 | {T}, Exert this creature: It deals 1 damage to target c
 Festival | 2 | Creatures can't attack this turn.
 Fetid Heath | 1 | {T}: Add {C}.
 Fetid Heath | 2 | {W/B}, {T}: Add {W}{W}, {W}{B}, or {B}{B}.
+Fickle Efreet | 1 | Whenever this creature attacks or blocks, flip a coin at end of combat. If you lose the flip, an opponent gains control of this creature.
 Field of Ruin | 1 | {T}: Add {C}.
 Field of Ruin | 2 | {2}, {T}, Sacrifice this land: Destroy target nonbasic land an opponent controls. Each player searches their library for a basic land card, puts it onto the battlefield, then shuffles.
 Field of the Dead | 2 | {T}: Add {C}.
@@ -874,16 +950,19 @@ Fierce Guardianship | 2 | Counter target noncreature spell.
 Fiery Confluence | 2 | • Fiery Confluence deals 1 damage to each creature.
 Fiery Islet | 2 | {1}, {T}, Sacrifice this land: Draw a card.
 Filthy Cur | 1 | Whenever this creature is dealt damage, you lose that much life.
-Final Fortune | 1 | Take an extra turn after this one. At the beginning of that turn's end step, you lose the game.
 Final Showdown | 2 | + {1} — All creatures lose all abilities until end of turn.
 Finale of Revelation | 1 | Draw X cards. If X is 10 or more, instead shuffle your graveyard into your library, draw X cards, untap up to five lands, and you have no maximum hand size for the rest of the game.
+Find the Path | 3 | Enchanted land has "{T}: Add {G}{G}."
 Fire Covenant | 1 | As an additional cost to cast this spell, pay X life.
 Fire Covenant | 2 | Fire Covenant deals X damage divided as you choose among any number of target creatures.
+Fire Lord Ozai | 1 | Whenever Fire Lord Ozai attacks, you may sacrifice another creature. If you do, add an amount of {R} equal to the sacrificed creature's power. Until end of combat, you don't lose this mana as steps end.
+Fire Lord Ozai | 2 | {6}: Exile the top card of each opponent's library. Until end of turn, you may play one of those cards without paying its mana cost.
 Fire Nation Palace | 2 | {T}: Add {R}.
 Fire-Lit Thicket | 1 | {T}: Add {C}.
 Fire-Lit Thicket | 2 | {R/G}, {T}: Add {R}{R}, {R}{G}, or {G}{G}.
 Firedrinker Satyr | 1 | Whenever this creature is dealt damage, it deals that much damage to you.
 Fireglass Mentor | 1 | At the beginning of your second main phase, if an opponent lost life this turn, exile the top two cards of your library. Choose one of them. Until end of turn, you may play that card.
+Firkraag, Cunning Instigator | 3 | Whenever a creature deals combat damage to one of your opponents, if that creature had to attack this combat, you put a +1/+1 counter on Firkraag and you draw a card.
 Five Hundred Year Diary | 3 | {2}, Sacrifice Five Hundred Year Diary: Draw a card.
 Fix What's Broken | 1 | As an additional cost to cast this spell, pay X life.
 Fix What's Broken | 2 | Return each artifact and creature card with mana value X from your graveyard to the battlefield.
@@ -892,6 +971,7 @@ Flame Channeler // Embodiment of Flame | 3 | Whenever a spell you control deals 
 Flame Channeler // Embodiment of Flame | 4 | {1}, Remove a flame counter from this creature: Exile the top card of your library. You may play that card this turn.
 Flame of Anor | 4 | • Flame of Anor deals 5 damage to target creature.
 Flamecache Gecko | 1 | When this creature enters, if an opponent lost life this turn, add {B}{R}.
+Flamerush Rider | 1 | Whenever this creature attacks, create a token that's a copy of another target attacking creature and that's tapped and attacking. Exile the token at end of combat.
 Flamescroll Celebrant // Revel in Silence | 1 | Whenever an opponent activates an ability that isn't a mana ability, this creature deals 1 damage to that player.
 Flamewar, Brash Veteran // Flamewar, Streetwise Operative | 3 | {1}, Discard your hand: Put all exiled cards you own with intel counters on them into your hand.
 Flare of Denial | 1 | You may sacrifice a nontoken blue creature rather than pay this spell's mana cost.
@@ -904,6 +984,7 @@ Flayer of Loyalties | 1 | When you cast this spell, gain control of target creat
 Flesh // Blood | 4 | Target creature you control deals damage equal to its power to any target.
 Flesh Reaver | 1 | Whenever this creature deals damage to a creature or opponent, this creature deals that much damage to you.
 Fleshless Gladiator | 1 | Corrupted — {2}{B}: Return this card from your graveyard to the battlefield tapped. You lose 1 life. Activate only if an opponent has three or more poison counters.
+Flitterwing Nuisance | 3 | {2}{U}, Remove a counter from this creature: Whenever a creature you control deals combat damage to a player or planeswalker this turn, draw a card.
 Flood of Tears | 1 | Return all nonland permanents to their owners' hands. If you return four or more nontoken permanents you control this way, you may put a permanent card from your hand onto the battlefield.
 Floodchaser | 1 | This creature enters with six +1/+1 counters on it.
 Floodchaser | 3 | {U}, Remove a +1/+1 counter from this creature: Target land becomes an Island until end of turn.
@@ -926,6 +1007,8 @@ Fog Bank | 3 | Prevent all combat damage that would be dealt to and dealt by thi
 Fog on the Barrow-Downs | 2 | Enchanted creature is a Spirit and can't attack or block.
 Fomori Vault | 1 | {T}: Add {C}.
 Foot Chopper | 3 | Whenever equipped creature deals combat damage to a player, you may sacrifice it. If you do, draw cards equal to its power.
+Forbidden Crypt | 1 | If you would draw a card, return a card from your graveyard to your hand instead. If you can't, you lose the game.
+Forbidden Crypt | 2 | If a card would be put into your graveyard from anywhere, exile that card instead.
 Forbidden Orchard | 2 | Whenever you tap this land for mana, target opponent creates a 1/1 colorless Spirit creature token.
 Forbidding Spirit | 1 | When this creature enters, until your next turn, creatures can't attack you or planeswalkers you control unless their controller pays {2} for each of those creatures.
 Force of Negation | 2 | Counter target noncreature spell. If that spell is countered this way, exile it instead of putting it into its owner's graveyard.
@@ -941,6 +1024,7 @@ Forgotten Monument | 1 | {T}: Add {C}.
 Foriysian Interceptor | 3 | This creature can block an additional creature each combat.
 Form of the Dragon | 3 | Creatures without flying can't attack you.
 Forsaken Monument | 2 | Whenever you tap a permanent for {C}, add an additional {C}.
+Forth Eorlingas! | 2 | Whenever one or more creatures you control deal combat damage to one or more players this turn, you become the monarch.
 Fortified Village | 2 | {T}: Add {G} or {W}.
 Forum Necroscribe | 2 | Repartee — Whenever you cast an instant or sorcery spell that targets a creature, return target creature card from your graveyard to the battlefield.
 Foul Familiar | 2 | {B}, Pay 1 life: Return this creature to its owner's hand.
@@ -956,6 +1040,7 @@ Frontline Medic | 2 | Sacrifice this creature: Counter target spell with {X} in 
 Frontline Strategist | 2 | When this creature is turned face up, prevent all combat damage non-Soldier creatures would deal this turn.
 Frostboil Snarl | 2 | {T}: Add {U} or {R}.
 Frostcliff Siege | 2 | • Jeskai — Whenever one or more creatures you control deal combat damage to a player, draw a card.
+Frostweb Spider | 2 | Whenever this creature blocks a creature with flying, put a +1/+1 counter on this creature at end of combat.
 Fume Spitter | 1 | Sacrifice this creature: Put a -1/-1 counter on target creature.
 Fumigate | 1 | Destroy all creatures. You gain 1 life for each creature destroyed this way.
 Fungal Behemoth | 1 | Fungal Behemoth's power and toughness are each equal to the number of +1/+1 counters on creatures you control.
@@ -973,6 +1058,8 @@ Gallowbraid | 2 | Cumulative upkeep—Pay 1 life.
 Game Trail | 2 | {T}: Add {R} or {G}.
 Garenbrig Squire | 1 | Whenever you cast a creature spell that has an Adventure, this creature gets +1/+1 until end of turn.
 Garland, Knight of Cornelia // Chaos, the Endless | 2 | {3}{B}{B}{R}{R}: Return this card from your graveyard to the battlefield transformed. Activate only as a sorcery.
+Garland, Royal Kidnapper | 2 | Whenever an opponent becomes the monarch, gain control of target creature that player controls for as long as they're the monarch.
+Garland, Royal Kidnapper | 3 | Creatures you control but don't own get +2/+2 and can't be sacrificed.
 Garruk Relentless // Garruk, the Veil-Cursed | 1 | When Garruk has two or fewer loyalty counters on him, transform him.
 Garruk Relentless // Garruk, the Veil-Cursed | 5 | +1: Create a 1/1 black Wolf creature token with deathtouch.
 Garruk Relentless // Garruk, the Veil-Cursed | 6 | −1: Sacrifice a creature. If you do, search your library for a creature card, reveal it, put it into your hand, then shuffle.
@@ -983,6 +1070,7 @@ Gauntlets of Light | 3 | Enchanted creature has "{2}{W}: Untap this creature."
 Gavel of the Righteous | 4 | Equip—Pay {3} or remove a counter from this Equipment.
 Gavony Township | 1 | {T}: Add {C}.
 Geier Reach Sanitarium | 1 | {T}: Add {C}.
+Gemini Engine | 1 | Whenever this creature attacks, create a colorless Construct artifact creature token named Twin that's attacking. Its power is equal to this creature's power and its toughness is equal to this creature's toughness. Sacrifice the token at end of combat.
 Gemstone Caverns | 1 | If this card is in your opening hand and you're not the starting player, you may begin the game with Gemstone Caverns on the battlefield with a luck counter on it. If you do, exile a card from your hand.
 Gemstone Caverns | 2 | {T}: Add {C}. If Gemstone Caverns has a luck counter on it, instead add one mana of any color.
 Generous Gift | 1 | Destroy target permanent. Its controller creates a 3/3 green Elephant creature token.
@@ -991,6 +1079,8 @@ Genesis Wave | 1 | Reveal the top X cards of your library. You may put any numbe
 Genku, Future Shaper | 1 | Whenever another nontoken permanent you control leaves the battlefield, choose one that hasn't been chosen this turn. Create a creature token with those characteristics.
 Genku, Future Shaper | 2 | • 2/2 white Fox with vigilance.
 Genku, Future Shaper | 4 | • 1/1 black Rat with lifelink.
+Geralf's Masterpiece | 3 | {3}{U}, Discard three cards: Return this card from your graveyard to the battlefield tapped.
+Gerrard's Hourglass Pendant | 2 | If a player would begin an extra turn, that player skips that turn instead.
 Get Lost | 1 | Destroy target creature, enchantment, or planeswalker. Its controller creates two Map tokens.
 Gev, Scaled Scorch | 1 | Ward—Pay 2 life.
 Gev, Scaled Scorch | 2 | Other creatures you control enter with an additional +1/+1 counter on them for each opponent who lost life this turn.
@@ -1037,7 +1127,6 @@ Glimpse of Tomorrow | 2 | Shuffle all permanents you own into your library, then
 Glint-Horn Buccaneer | 2 | Whenever you discard a card, this creature deals 1 damage to each opponent.
 Glissa Sunslayer | 5 | • Remove up to three counters from target permanent.
 Glitch Interpreter | 1 | When this creature enters, if you control no face-down permanents, return this creature to its owner's hand and manifest dread.
-Gloom Stalker | 1 | As long as you've completed a dungeon, this creature has double strike.
 Gloomlake Verge | 1 | {T}: Add {U}.
 Gloomlake Verge | 2 | {T}: Add {B}. Activate only if you control an Island or a Swamp.
 Glorifier of Dusk | 1 | Pay 2 life: This creature gains flying until end of turn.
@@ -1045,6 +1134,8 @@ Glorifier of Dusk | 2 | Pay 2 life: This creature gains vigilance until end of t
 Glorybringer | 2 | You may exert this creature as it attacks. When you do, it deals 4 damage to target non-Dragon creature an opponent controls.
 Glyph Elemental | 2 | Landfall — Whenever a land you control enters, put a +1/+1 counter on this permanent.
 Glyph Keeper | 2 | Whenever this creature becomes the target of a spell or ability for the first time each turn, counter that spell or ability.
+Glyph of Destruction | 1 | Target blocking Wall you control gets +10/+0 until end of combat. Prevent all damage that would be dealt to it this turn. Destroy it at the beginning of the next end step.
+Gnat Miser | 1 | Each opponent's maximum hand size is reduced by one.
 Goatnap | 1 | Gain control of target creature until end of turn. Untap that creature. It gains haste until end of turn. If that creature is a Goat, it also gets +3/+0 until end of turn.
 Goblin Mutant | 2 | This creature can't attack if defending player controls an untapped creature with power 3 or greater.
 God-Eternal Rhonas | 2 | When God-Eternal Rhonas enters, double the power of each other creature you control until end of turn. Those creatures gain vigilance until end of turn.
@@ -1054,7 +1145,9 @@ Goldbug, Humanity's Ally // Goldbug, Scrappy Scout | 6 | Human spells you contro
 Goldenglow Moth | 2 | Whenever this creature blocks, you may gain 4 life.
 Goldmire Bridge | 3 | {T}: Add {W} or {B}.
 Golgari Guildgate | 2 | {T}: Add {B} or {G}.
+Gollum, Scheming Guide | 1 | Whenever Gollum attacks, look at the top two cards of your library, put them back in any order, then choose land or nonland. An opponent guesses whether the top card of your library is the chosen kind. Reveal that card. If they guessed right, remove Gollum from combat. Otherwise, you draw a card and Gollum can't be blocked this turn.
 Gond Gate | 2 | {T}: Add {C}.
+Gonti's Aether Heart | 2 | Pay eight {E}, Exile Gonti's Aether Heart: Take an extra turn after this one.
 Gonti's Machinations | 1 | Whenever you lose life for the first time each turn, you get {E}.
 Gonti's Machinations | 2 | Pay {E}{E}, Sacrifice this enchantment: Each opponent loses 3 life. You gain life equal to the life lost this way.
 Grab the Prize | 1 | As an additional cost to cast this spell, discard a card.
@@ -1073,10 +1166,12 @@ Great Hall of the Biblioplex | 1 | {T}: Add {C}.
 Great Hall of the Biblioplex | 3 | {5}: If this land isn't a creature, it becomes a 2/4 Wizard creature with "Whenever you cast an instant or sorcery spell, this creature gets +1/+0 until end of turn." It's still a land.
 Great Hall of the Citadel | 1 | {T}: Add {C}.
 Greater Gargadon | 2 | Sacrifice an artifact, creature, or land: Remove a time counter from this card. Activate only if this card is suspended.
+Greater Werewolf | 1 | At end of combat, put a -0/-2 counter on each creature blocking or blocked by this creature.
 Green Slime | 2 | When this creature enters, counter target activated or triggered ability from an artifact or enchantment source. If a permanent's ability is countered this way, destroy that permanent.
 Grenzo, Havoc Raiser | 1 | Whenever a creature you control deals combat damage to a player, choose one —
 Greymond, Avacyn's Stalwart | 1 | As Greymond, Avacyn's Stalwart enters, choose two abilities from among first strike, vigilance, and lifelink.
 Grief | 3 | Evoke—Exile a black card from your hand.
+Grilka, Widowed Warrior | 1 | When Grilka enters, gain control of target creature an opponent controls until end of turn. Untap it. Until end of turn, it gains trample, haste, and "Whenever this creature deals combat damage to a player, create that many tapped Treasure tokens."
 Grim Feast | 2 | Whenever a creature is put into an opponent's graveyard from the battlefield, you gain life equal to its toughness.
 Grim Monolith | 3 | {4}: Untap this artifact.
 Grind // Dust | 4 | Exile any number of target creatures that have -1/-1 counters on them.
@@ -1095,6 +1190,7 @@ Guard Gomazoa | 2 | Prevent all combat damage that would be dealt to this creatu
 Guardian Naga // Banishing Coils | 2 | During your turn, prevent all damage that would be dealt to this creature.
 Guardian of the Ages | 2 | When a creature attacks you or a planeswalker you control, if this creature has defender, it loses defender and gains trample.
 Guide of Souls | 2 | Whenever you attack, you may pay {E}{E}{E}. When you do, put two +1/+1 counters and a flying counter on target attacking creature. It becomes an Angel in addition to its other types.
+Guild Artisan | 1 | Commander creatures you own have "Whenever this creature attacks a player, if no opponent has more life than that player, you create two Treasure tokens."
 Gul Dukat, Colonial Prefect | 2 | At the beginning of each end step, each opponent loses life equal to the life that player lost this turn. You gain life equal to the life lost this way.
 Gumato | 2 | {T}: Add {G}{G}{G}.
 Gumdrop Poisoner // Tempt with Treats | 2 | When this creature enters, up to one target creature gets -X/-X until end of turn, where X is the amount of life you gained this turn.
@@ -1104,6 +1200,8 @@ Gutterbones | 2 | {1}{B}: Return this card from your graveyard to your hand. Act
 Gwafa Hazid, Profiteer | 2 | Creatures with bribery counters on them can't attack or block.
 Gwen Stacy // Ghost-Spider | 5 | Whenever you play a land from exile or cast a spell from exile, put a +1/+1 counter on Ghost-Spider.
 Gwen Stacy // Ghost-Spider | 6 | Remove two counters from Ghost-Spider: Exile the top card of your library. You may play that card this turn.
+Gyrus, Waker of Corpses | 1 | Gyrus enters with a number of +1/+1 counters on it equal to the amount of mana spent to cast it.
+Gyrus, Waker of Corpses | 2 | Whenever Gyrus attacks, you may exile target creature card with lesser power from your graveyard. If you do, create a token that's a copy of that card and that's tapped and attacking. Exile the token at end of combat.
 Haakon, Stromgald Scourge | 1 | You may cast this card from your graveyard, but not from anywhere else.
 Haakon, Stromgald Scourge | 2 | As long as Haakon is on the battlefield, you may cast Knight spells from your graveyard.
 Hadana's Climb // Winged Temple of Orazca | 5 | {1}{G}{U}, {T}: Target creature you control gains flying and gets +X/+X until end of turn, where X is its power.
@@ -1117,7 +1215,6 @@ Halls of Mist | 2 | Creatures that attacked during their controller's last turn 
 Halo Fountain | 2 | {W}{W}, {T}, Untap two tapped creatures you control: Draw a card.
 Halo Fountain | 3 | {W}{W}{W}{W}{W}, {T}, Untap fifteen tapped creatures you control: You win the game.
 Halvar, God of Battle // Sword of the Realms | 1 | Creatures you control that are enchanted or equipped have double strike.
-Hama Pashar, Ruin Seeker | 1 | Room abilities of dungeons you own trigger an additional time.
 Hand of Vecna | 2 | Equip—Pay 1 life for each card in your hand.
 Happily Ever After | 1 | When this enchantment enters, each player gains 5 life and draws a card.
 Harold and Bob, First Numens | 2 | When Harold and Bob dies, if it was a creature, return it to the battlefield. It's an Aura enchantment with enchant Forest you control and "Enchanted Forest has '{T}: Add three mana of any one color. You get two rad counters.'" Harold and Bob loses all other abilities.
@@ -1141,6 +1238,8 @@ Haywire Mite | 1 | When this creature dies, you gain 2 life.
 Headhunter | 1 | Whenever this creature deals combat damage to a player, that player discards a card.
 Heap Gate | 1 | {T}: Add {C}.
 Heap Gate | 3 | {1}, {T}, Tap an untapped Gate you control: Create a Treasure token.
+Heart-Shaped Herb | 1 | If a source an opponent controls would deal damage to you, prevent 1 of that damage.
+Heart-Shaped Herb | 2 | {2}, {T}, Sacrifice this artifact: You may sacrifice a creature. If you do, return that card to the battlefield under its owner's control with three +1/+1 counters on it and you become the monarch.
 Hearthhull, the Worldseed | 3 | 8+ | Flying, vigilance, haste
 Heat Wave | 3 | Nonblue creatures can't block creatures you control unless their controller pays 1 life for each blocking creature they control.
 Heaven // Earth | 4 | Earth deals X damage to each creature without flying.
@@ -1185,6 +1284,7 @@ Hired Muscle // Scarmaker | 2 | At the beginning of the end step, if there are t
 Hired Muscle // Scarmaker | 4 | Remove a ki counter from Scarmaker: Target creature gains fear until end of turn.
 Hit the Mother Lode | 1 | Discover 10. If the discovered card's mana value is less than 10, create a number of tapped Treasure tokens equal to the difference.
 Hive Mind Coprocessor | 1 | Artifact creatures you control have "Whenever this creature deals combat damage to a player, you may pay 1 life. If you do, draw a card."
+Hoard Hauler | 2 | Whenever this Vehicle deals combat damage to a player, create a Treasure token for each artifact they control.
 Hoarder's Overflow | 1 | When this enchantment enters and whenever you expend 4, put a stash counter on it.
 Hoarder's Overflow | 2 | {1}{R}, Sacrifice this enchantment: Discard your hand, then draw cards equal to the number of stash counters on this enchantment.
 Hoarding Broodlord | 3 | When this creature enters, search your library for a card, exile it face down, then shuffle. For as long as that card remains exiled, you may play it.
@@ -1222,6 +1322,8 @@ Hypergenesis | 2 | Starting with you, each player may put an artifact, creature,
 Icatian Moneychanger | 1 | This creature enters with three credit counters on it.
 Icatian Moneychanger | 4 | Sacrifice this creature: You gain 1 life for each credit counter on this creature. Activate only during your upkeep.
 Icefeather Aven | 3 | When this creature is turned face up, you may return another target creature to its owner's hand.
+Ichormoon Gauntlet | 1 | Planeswalkers you control have "[0]: Proliferate" and "[−12]: Take an extra turn after this one."
+Ichormoon Gauntlet | 2 | Whenever you cast a noncreature spell, choose a counter on target permanent. Put an additional counter of that kind on that permanent.
 Idolized | 2 | Enchanted creature has "Whenever this creature attacks alone, it gets +X/+X until end of turn, where X is the number of nonland permanents you control."
 Idyllic Grange | 3 | When this land enters untapped, put a +1/+1 counter on target creature you control.
 Ifnir Deadlands | 1 | {T}: Add {C}.
@@ -1232,8 +1334,11 @@ Illuna, Apex of Wishes | 3 | Whenever this creature mutates, exile cards from th
 Illusionist's Bracers | 1 | Whenever an ability of equipped creature is activated, if it isn't a mana ability, copy that ability. You may choose new targets for the copy.
 Illusions of Grandeur | 3 | When this enchantment leaves the battlefield, you lose 20 life.
 Immersturm Predator | 2 | Whenever this creature becomes tapped, exile up to one target card from a graveyard and put a +1/+1 counter on this creature.
+Immortal Coil | 2 | If damage would be dealt to you, prevent that damage. Exile a card from your graveyard for each 1 damage prevented this way.
+Immortal Coil | 3 | When there are no cards in your graveyard, you lose the game.
 Immortal Obligation | 1 | Return target creature card from an opponent's graveyard to the battlefield under their control with a duty counter on it. For as long as that creature has a duty counter on it, it is goaded, can't attack you or a permanent you control, and can't block creatures you control.
 Immovable Rod | 1 | You may choose not to untap this artifact during your untap step.
+Immovable Rod | 2 | Whenever this artifact becomes untapped, venture into the dungeon.
 Immovable Rod | 3 | {3}{W}, {T}: For as long as this artifact remains tapped, another target permanent loses all abilities and can't attack or block.
 Imp's Mischief | 1 | Change the target of target spell with a single target. You lose life equal to that spell's mana value.
 Impending Flux | 1 | Paradox — Impending Flux deals X damage to each opponent and each creature they control, where X is 1 plus the number of spells you've cast from anywhere other than your hand this turn.
@@ -1248,6 +1353,7 @@ Indominus Rex, Alpha | 1 | As Indominus Rex enters, discard any number of creatu
 Inevitable Betrayal | 2 | Search target opponent's library for a creature card and put that card onto the battlefield under your control. Then that player shuffles.
 Infernal Caretaker | 2 | When this creature is turned face up, return all Zombie cards from all graveyards to their owners' hands.
 Infernal Offering | 1 | Choose an opponent. You and that player each sacrifice a creature. Each player who sacrificed a creature this way draws two cards.
+Infinite Authority | 2 | Whenever enchanted creature blocks or becomes blocked by a creature with toughness 3 or less, destroy the other creature at end of combat. At the beginning of the next end step, if that creature was destroyed this way, put a +1/+1 counter on the first creature.
 Inga and Esika | 1 | Creatures you control have vigilance and "{T}: Add one mana of any color. Spend this mana only to cast a creature spell."
 Ingenious Artillerist | 1 | Whenever one or more artifacts you control enter, this creature deals that much damage to each opponent.
 Initiate of Blood // Goka the Unjust | 1 | {T}: This creature deals 1 damage to target creature that was dealt damage this turn. When that creature dies this turn, flip this creature.
@@ -1268,6 +1374,7 @@ Intercessor's Arrest | 2 | Enchanted permanent can't attack, block, or crew Vehi
 Interface Ace | 2 | Whenever this creature becomes tapped during your turn, untap it. This ability triggers only once each turn.
 Intermediate Chirography | 4 | Whenever you lose life for the first time each turn, put a +1/+1 counter on target creature you control.
 Intermediate Chirography | 6 | At the beginning of each end step, if a modified creature died under your control this turn, create a 2/1 white and black Inkling creature token with flying.
+Intervention Pact | 1 | The next time a source of your choice would deal damage to you this turn, prevent that damage. You gain life equal to the damage prevented this way.
 Intimidation Bolt | 1 | Intimidation Bolt deals 3 damage to target creature. Other creatures can't attack this turn.
 Into the Flood Maw | 2 | Return target creature an opponent controls to its owner's hand. If the gift was promised, instead return target nonland permanent an opponent controls to its owner's hand.
 Intruder Alarm | 2 | Whenever a creature enters, untap all creatures.
@@ -1308,6 +1415,7 @@ Ivorytusk Fortress | 1 | Untap each creature you control with a +1/+1 counter on
 Izzet Charm | 2 | • Counter target noncreature spell unless its controller pays {2}.
 Izzet Charm | 3 | • Izzet Charm deals 2 damage to target creature.
 Izzet Guildgate | 2 | {T}: Add {U} or {R}.
+J. Jonah Jameson | 2 | Whenever a creature you control with menace attacks, create a Treasure token.
 Jace, Multiverse Architect | 1 | At the beginning of combat on each opponent's turn, they may pay {2}. If they don't, creatures they control can't attack Jaces you control this turn.
 Jace, Wielder of Mysteries | 1 | If you would draw a card while your library has no cards in it, you win the game instead.
 Jack of Hearts, Volatile Hero | 2 | When Jack of Hearts dies, he deals damage equal to his power to each creature.
@@ -1317,6 +1425,7 @@ Jade Seedstones // Jadeheart Attendant | 1 | When this artifact enters, distribu
 Jadzi, Oracle of Arcavios // Journey to the Oracle | 2 | Magecraft — Whenever you cast or copy an instant or sorcery spell, reveal the top card of your library. If it's a nonland card, you may cast it by paying {1} rather than paying its mana cost. If it's a land card, put it onto the battlefield.
 Jangling Automaton | 1 | Whenever this creature attacks, untap all creatures defending player controls.
 Jarad, Golgari Lich Lord | 3 | Sacrifice a Swamp and a Forest: Return this card from your graveyard to your hand.
+Jared Carthalion, True Heir | 2 | If damage would be dealt to Jared Carthalion while you're the monarch, prevent that damage and put that many +1/+1 counters on it.
 Jarl of the Forsaken | 2 | When this creature enters, destroy target creature or planeswalker an opponent controls that was dealt damage this turn.
 Jeering Instigator | 2 | When this creature is turned face up, if it's your turn, gain control of another target creature until end of turn. Untap that creature. It gains haste until end of turn.
 Jennifer Walters // The Sensational She-Hulk | 6 | Whenever a creature you control is dealt damage, you may have The Sensational She-Hulk deal that much damage to any target. Do this only once each turn.
@@ -1329,13 +1438,16 @@ Jetfire, Ingenious Scientist // Jetfire, Air Guardian | 3 | Remove one or more +
 Jetfire, Ingenious Scientist // Jetfire, Air Guardian | 7 | {U}{U}{U}: Convert Jetfire, then adapt 3.
 Jetmir, Nexus of Revels | 2 | Creatures you control also get +1/+0 and have trample as long as you control six or more creatures.
 Jin Sakai, Ghost of Tsushima | 3 | • Standoff — It gains double strike until end of turn.
-Jin-Gitaxias // The Great Synthesis | 6 | I — Draw cards equal to the number of cards in your hand. You have no maximum hand size for as long as you control this Saga.
+Jin-Gitaxias, Core Augur | 3 | Each opponent's maximum hand size is reduced by seven.
 Jin-Gitaxias, Progress Tyrant | 1 | Whenever you cast an artifact, instant, or sorcery spell, copy that spell. You may choose new targets for the copy. This ability triggers only once each turn.
 Jin-Gitaxias, Progress Tyrant | 2 | Whenever an opponent casts an artifact, instant, or sorcery spell, counter that spell. This ability triggers only once each turn.
 Jinnie Fay, Jetmir's Second | 1 | If you would create one or more tokens, you may instead create that many 2/2 green Cat creature tokens with haste or that many 3/1 green Dog creature tokens with vigilance.
 Jinxed Ring | 1 | Whenever a nontoken permanent is put into your graveyard from the battlefield, this artifact deals 1 damage to you.
+Jolene, the Plunder Queen | 1 | Whenever a player attacks one or more of your opponents, that attacking player creates a Treasure token.
+Jolene, the Plunder Queen | 3 | Sacrifice five Treasures: Put five +1/+1 counters on Jolene.
 Joraga Treespeaker | 7 | Elves you control have "{T}: Add {G}{G}."
 Joshua, Phoenix's Dominant // Phoenix, Warden of Fire | 1 | When Joshua enters, discard up to two cards, then draw that many cards.
+Joven's Ferrets | 1 | Whenever this creature attacks, it gets +0/+2 until end of turn.
 Jugan Defends the Temple // Remnant of the Rising Star | 3 | II — Put a +1/+1 counter on each of up to two target creatures.
 Jugan Defends the Temple // Remnant of the Rising Star | 8 | As long as you control five or more modified creatures, this creature gets +5/+5 and has trample.
 Jungle Hollow | 3 | {T}: Add {B} or {G}.
@@ -1348,6 +1460,7 @@ Kadena's Silencer | 1 | When this creature is turned face up, counter all abilit
 Kaervek the Merciless | 1 | Whenever an opponent casts a spell, Kaervek deals damage equal to that spell's mana value to any target.
 Kaervek's Spite | 1 | As an additional cost to cast this spell, sacrifice all permanents you control and discard your hand.
 Kaervek, the Punisher | 1 | Whenever you commit a crime, exile up to one target black card from your graveyard and copy it. You may cast the copy. If you do, you lose 2 life.
+Kain, Traitorous Dragoon | 2 | Whenever Kain deals combat damage to a player, that player gains control of Kain. If they do, you draw that many cards, create that many tapped Treasure tokens, then lose that much life.
 Kaito, Bane of Nightmares | 2 | During your turn, as long as Kaito has one or more loyalty counters on him, he's a 3/4 Ninja creature and has hexproof.
 Kaito, Dancing Shadow | 1 | Whenever one or more creatures you control deal combat damage to a player, you may return one of them to its owner's hand. If you do, you may activate loyalty abilities of Kaito twice this turn rather than only once.
 Kalemne, Disciple of Iroas | 2 | Whenever you cast a creature spell with mana value 5 or greater, you get an experience counter.
@@ -1360,17 +1473,23 @@ Kambal, Profiteering Mayor | 1 | Whenever one or more tokens your opponents cont
 Kami of False Hope | 1 | Sacrifice this creature: Prevent all combat damage that would be dealt this turn.
 Kangee's Lieutenant | 2 | Whenever this creature attacks, attacking creatures with flying get +1/+1 until end of turn.
 Karazikar, the Eye Tyrant | 2 | Whenever an opponent attacks another one of your opponents, you and the attacking player each draw a card and lose 1 life.
+Kari Zev, Skyship Raider | 2 | Whenever Kari Zev attacks, create Ragavan, a legendary 2/1 red Monkey creature token. Ragavan enters tapped and attacking. Exile that token at end of combat.
 Karlov Watchdog | 2 | Permanents your opponents control can't be turned face up during your turn.
 Karn's Bastion | 1 | {T}: Add {C}.
 Karona's Zealot | 2 | When this creature is turned face up, all damage that would be dealt to it this turn is dealt to target creature instead.
 Karplusan Forest | 1 | {T}: Add {C}.
+Kassandra, Eagle Bearer | 2 | When Kassandra enters, search your graveyard, hand, and library for a card named The Spear of Leonidas, put it onto the battlefield, then shuffle.
 Katabatic Winds | 2 | Creatures with flying can't attack or block, and their activated abilities with {T} in their costs can't be activated.
+Katara, Waterbending Master | 1 | Whenever you cast a spell during an opponent's turn, you get an experience counter.
 Katilda, Dawnhart Martyr // Katilda's Rising Dawn | 7 | If Katilda's Rising Dawn would be put into a graveyard from anywhere, exile it instead.
 Kayla's Command | 5 | • You gain 2 life and scry 2.
 Kazandu Mammoth // Kazandu Valley | 4 | {T}: Add {G}.
 Kazuul's Fury // Kazuul's Cliffs | 5 | {T}: Add {R}.
+Keen-Eared Sentry | 2 | Each opponent can't venture into the dungeon more than once each turn.
+Keeper of Keys | 2 | At the beginning of your upkeep, if you're the monarch, creatures you control can't be blocked this turn.
 Keeper of the Accord | 2 | At the beginning of each opponent's end step, if that player controls more lands than you, you may search your library for a basic Plains card, put it onto the battlefield tapped, then shuffle.
 Kefka, Court Mage // Kefka, Ruler of Ruin | 5 | Whenever an opponent loses life during your turn, you draw that many cards.
+Keldon Battlewagon | 4 | Tap an untapped creature you control: This creature gets +X/+0 until end of turn, where X is the power of the creature tapped this way.
 Keldon Overseer | 3 | When this creature enters, if it was kicked, gain control of target creature until end of turn. Untap that creature. It gains haste until end of turn.
 Kellan Joins Up | 2 | Whenever a legendary creature you control enters, put a +1/+1 counter on each creature you control.
 Kellan, Planar Trailblazer | 1 | {1}{R}: If Kellan is a Scout, it becomes a Human Faerie Detective and gains "Whenever Kellan deals combat damage to a player, exile the top card of your library. You may play that card this turn."
@@ -1379,8 +1498,6 @@ Kelsien, the Plague | 2 | Kelsien gets +1/+1 for each experience counter you hav
 Kenrith's Transformation | 3 | Enchanted creature loses all abilities and is a green Elk creature with base power and toughness 3/3.
 Kessig Forgemaster // Flameheart Werewolf | 1 | Whenever this creature blocks or becomes blocked by a creature, this creature deals 1 damage to that creature.
 Kessig Forgemaster // Flameheart Werewolf | 4 | Whenever this creature blocks or becomes blocked by a creature, this creature deals 2 damage to that creature.
-Kessig Naturalist // Lord of the Ulvenwald | 1 | Whenever this creature attacks, add {R} or {G}. Until end of turn, you don't lose this mana as steps and phases end.
-Kessig Naturalist // Lord of the Ulvenwald | 5 | Whenever this creature attacks, add {R} or {G}. Until end of turn, you don't lose this mana as steps and phases end.
 Kessig Wolf Run | 1 | {T}: Add {C}.
 Keys to the House | 1 | {1}, {T}, Sacrifice this artifact: Search your library for a basic land card, reveal it, put it into your hand, then shuffle.
 Keys to the House | 2 | {3}, {T}, Sacrifice this artifact: Lock or unlock a door of target Room you control. Activate only as a sorcery.
@@ -1392,19 +1509,31 @@ Kheru Dreadmaw | 2 | {1}{G}, Sacrifice another creature: You gain life equal to 
 Kheru Spellsnatcher | 2 | When this creature is turned face up, counter target spell. If that spell is countered this way, exile it instead of putting it into its owner's graveyard. You may cast that card without paying its mana cost for as long as it remains exiled.
 Kianne, Dean of Substance // Imbraham, Dean of Theory | 5 | {X}{U}{U}, {T}: Exile the top X cards of your library and put a study counter on each of them. Then you may put a card you own in exile with a study counter on it into your hand.
 Killing Wave | 1 | For each creature, its controller sacrifices it unless they pay X life.
+Killmonger, Ruthless Usurper | 2 | Whenever Killmonger attacks, he gets +1/+0 until end of turn for each artifact defending player controls.
 Kindly Ancestor // Ancestor's Embrace | 6 | If Ancestor's Embrace would be put into a graveyard from anywhere, exile it instead.
 King Macar, the Gold-Cursed | 1 | Inspired — Whenever King Macar becomes untapped, you may exile target creature. If you do, create a Gold token.
+King Solomon's Frogs | 2 | When King Solomon's Frogs enters, if you cast it, for each opponent, exile up to one target permanent that player controls with mana value 3 or greater. For each permanent exiled this way, its controller draws a card.
+King Solomon's Frogs | 3 | {3}, {T}, Exile King Solomon's Frogs: You become the monarch.
 King T'Challa // Black Panther, Hope Enduring | 7 | Prevent all damage that would be dealt to Black Panther.
 Kinnan, Bonder Prodigy | 2 | {5}{G}{U}: Look at the top five cards of your library. You may put a non-Human creature card from among them onto the battlefield. Put the rest on the bottom of your library in a random order.
+Kirri, Talented Sprout | 1 | Other Plants and Treefolk you control get +2/+0.
+Kirri, Talented Sprout | 2 | At the beginning of each of your postcombat main phases, return target Plant, Treefolk, or land card from your graveyard to your hand.
 Kitsa, Otterball Elite | 4 | {2}, {T}: Copy target instant or sorcery spell you control. You may choose new targets for the copy. Activate only if Kitsa's power is 3 or greater.
+Kitsune Loreweaver | 1 | {1}{W}: This creature gets +0/+X until end of turn, where X is the number of cards in your hand.
+Kiyomaro, First to Stand | 3 | Whenever Kiyomaro deals damage, if you have seven or more cards in hand, you gain 7 life.
 Knighted Myr | 2 | Whenever one or more +1/+1 counters are put on this creature, it gains double strike until end of turn.
+Knights of the Black Rose | 2 | Whenever an opponent becomes the monarch, if you were the monarch as the turn began, that player loses 2 life and you gain 2 life.
 Knollspine Dragon | 2 | When this creature enters, you may discard your hand and draw cards equal to the damage dealt to target opponent this turn.
 Knowledge Vault | 2 | {0}: Sacrifice this artifact. If you do, discard your hand, then put all cards exiled with this artifact into their owner's hand.
+Kobayashi Maru Scenario | 5 | • Abandon Ship — You lose the game.
 Kogla and Yidaro | 4 | {2}{R}{G}, Discard this card: Destroy up to one target artifact or enchantment. Shuffle this card into your library from your graveyard, then draw a card.
 Koh, the Face Stealer | 2 | Whenever another nontoken creature dies, you may exile it.
 Koh, the Face Stealer | 3 | Pay 1 life: Choose a creature card exiled with Koh.
 Koma, Cosmos Serpent | 1 | This spell can't be countered.
+Kona, Rescue Beastie | 1 | Survival — At the beginning of your second main phase, if Kona is tapped, you may put a permanent card from your hand onto the battlefield.
 Kor Duelist | 1 | As long as this creature is equipped, it has double strike.
+Korvold, Gleeful Glutton | 1 | This spell costs {1} less to cast for each card type among permanents you've sacrificed this turn.
+Kosei, Penitent Warlord | 1 | As long as Kosei is enchanted, equipped, and has a counter on it, Kosei has "Whenever Kosei deals combat damage to an opponent, you draw that many cards and Kosei deals that much damage to each other opponent."
 Koskun Falls | 2 | Creatures can't attack you unless their controller pays {2} for each creature they control that's attacking you.
 Kozilek's Command | 2 | • Target player creates X 0/1 colorless Eldrazi Spawn creature tokens with "Sacrifice this token: Add {C}."
 Kozilek's Translator | 2 | Pay 1 life: Add {C}. Activate only once each turn.
@@ -1415,6 +1544,7 @@ Kratos, God of War | 3 | At the beginning of each player's end step, Kratos deal
 Krosan Verge | 2 | {T}: Add {C}.
 Krovikan Whispers | 4 | When this Aura is put into a graveyard from the battlefield, you lose 2 life for each age counter on it.
 Krumar Initiate | 1 | {X}{B}, {T}, Pay X life: This creature endures X. Activate only as a sorcery.
+Kruphix, God of Horizons | 4 | If you would lose unspent mana, that mana becomes colorless instead.
 Kulrath Knight | 3 | Creatures your opponents control with counters on them can't attack or block.
 Kumano Faces Kakkazan // Etching of Kumano | 3 | II — When you next cast a creature spell this turn, that creature enters with an additional +1/+1 counter on it.
 Kumano Faces Kakkazan // Etching of Kumano | 7 | If a creature dealt damage this turn by a source you controlled would die, exile it instead.
@@ -1424,6 +1554,8 @@ Kyren Archive | 2 | {5}, Discard your hand, Sacrifice this artifact: Put all car
 Laboratory Maniac | 1 | If you would draw a card while your library has no cards in it, you win the game instead.
 Laelia, the Blade Reforged | 3 | Whenever one or more cards are put into exile from your library and/or your graveyard, put a +1/+1 counter on Laelia.
 Lantern Bearer // Lanterns' Lift | 6 | If Lanterns' Lift would be put into a graveyard from anywhere, exile it instead.
+Lara Croft, Tomb Raider | 2 | Whenever Lara Croft attacks, exile up to one target legendary artifact card or legendary land card from a graveyard and put a discovery counter on it. You may play a card from exile with a discovery counter on it this turn.
+Lara Croft, Tomb Raider | 3 | Raid — At end of combat on your turn, if you attacked this turn, create a Treasure token.
 Last March of the Ents | 1 | This spell can't be countered.
 Last March of the Ents | 2 | Draw cards equal to the greatest toughness among creatures you control, then put any number of creature cards from your hand onto the battlefield.
 Lattice-Blade Mantis | 1 | This creature enters with two oil counters on it.
@@ -1432,10 +1564,13 @@ Lazotep Quarry | 1 | {T}: Add {C}.
 Leave // Chance | 4 | Discard any number of cards, then draw that many cards.
 Legion Leadership // Legion Stronghold | 4 | {T}: Add {R} or {W}.
 Legion Loyalist | 2 | Battalion — Whenever this creature and at least two other creatures attack, creatures you control gain first strike and trample until end of turn and can't be blocked by creature tokens this turn.
+Legolas Greenleaf | 3 | Whenever another legendary creature you control enters, put a +1/+1 counter on Legolas.
+Leitmotif Composer | 2 | Whenever you cast an instant or sorcery spell with mana value 5 or greater, create a token that's a copy of this creature.
 Leonardo, Sewer Samurai | 3 | During your turn, you may cast creature spells with power or toughness 1 or less from your graveyard. If you cast a spell this way, that creature enters with a finality counter on it.
 Leonardo, the Balance | 2 | {W}{U}{B}{R}{G}: Creatures you control gain menace, trample, and lifelink until end of turn.
 Let the Galaxy Burn | 2 | Let the Galaxy Burn deals X plus 2 damage to each creature that didn't enter this turn.
 Liberator, Urza's Battlethopter | 4 | Whenever you cast a spell, if the amount of mana spent to cast that spell is greater than Liberator's power, put a +1/+1 counter on Liberator.
+Library of Leng | 2 | If an effect causes you to discard a card, discard it, but you may put it on top of your library instead of into your graveyard.
 Lich | 1 | As this enchantment enters, you lose life equal to your life total.
 Lich | 3 | If you would gain life, draw that many cards instead.
 Lich | 4 | Whenever you're dealt damage, sacrifice that many nontoken permanents. If you can't, you lose the game.
@@ -1471,15 +1606,18 @@ Live Long and Prosper | 1 | This spell can't be countered.
 Lively Dirge | 3 | + {2} — Return up to two creature cards with total mana value 4 or less from your graveyard to the battlefield.
 Llanowar Wastes | 1 | {T}: Add {C}.
 Lluwen, Exchange Student // Pest Friend | 2 | Exile a creature card from your graveyard: Lluwen becomes prepared. Activate only as a sorcery.
+Locust Miser | 1 | Each opponent's maximum hand size is reduced by two.
 Lodestone Needle // Guidestone Compass | 2 | When this artifact enters, tap up to one target artifact or creature and put two stun counters on it.
 Loki's Scepter | 1 | When Loki's Scepter enters, gain control of target creature until end of turn. Untap that creature. Until end of turn, it becomes a Villain in addition to its other types and gains haste.
 Loki, God of Lies | 1 | Whenever you cast a spell that targets only a single creature, gain control of that creature until end of turn. If it's your turn, untap that creature and it gains haste until end of turn.
+Loki, the Deceiver | 1 | Whenever Loki attacks, create a tapped and attacking token that's a copy of another target Villain you control, except it isn't legendary and it's an Illusion in addition to its other types. Sacrifice that token at the beginning of the next end step.
 Lolth, Spider Queen | 1 | Whenever a creature you control dies, put a loyalty counter on Lolth.
 Lonely Sandbar | 2 | {T}: Add {U}.
 Long Rest | 1 | Return X target cards with different mana values from your graveyard to your hand. If eight or more cards were returned to your hand this way, your life total becomes equal to your starting life total. Exile Long Rest.
 Long River's Pull | 2 | Counter target creature spell. If the gift was promised, instead counter target spell.
 Long-Lost Lances | 2 | During your turn, creatures you control that are equipped have first strike and vigilance.
 Lonis, Genetics Expert | 2 | Whenever one or more +1/+1 counters are put on Lonis, investigate that many times.
+Loot Dispute | 2 | Whenever you attack the player who has the initiative, create a Treasure token.
 Loot, Exuberant Explorer | 2 | {4}{G}{G}, {T}: Look at the top six cards of your library. You may reveal a creature card with mana value less than or equal to the number of lands you control from among them and put it onto the battlefield. Put the rest on the bottom in a random order.
 Lord Skitter's Blessing | 1 | When this enchantment enters, create a Wicked Role token attached to target creature you control.
 Lord of Shatterskull Pass | 6 | Whenever this creature attacks, it deals 6 damage to each creature defending player controls.
@@ -1488,6 +1626,10 @@ Lorehold Charm | 2 | • Each opponent sacrifices a nontoken artifact of their c
 Lorehold Charm | 3 | • Return target artifact or creature card with mana value 2 or less from your graveyard to the battlefield.
 Lose Calm | 1 | Gain control of target creature until end of turn. Untap that creature. It gains haste and menace until end of turn.
 Losheel, Clockwork Scholar | 1 | Prevent all combat damage that would be dealt to attacking artifact creatures you control.
+Lost Isle Calling | 1 | Whenever you scry, put a verse counter on this enchantment.
+Lost Isle Calling | 2 | {4}{U}{U}, Exile this enchantment: Draw a card for each verse counter on this enchantment. If it had seven or more verse counters on it, take an extra turn after this one. Activate only as a sorcery.
+Lost Monarch of Ifnir | 3 | At the beginning of your second main phase, if a player was dealt combat damage by a Zombie this turn, mill three cards, then you may return a creature card from your graveyard to your hand.
+Lowland Basilisk | 1 | Whenever this creature deals damage to a creature, destroy that creature at end of combat.
 Loxodon Lifechanter | 1 | When this creature enters, you may have your life total become the total toughness of creatures you control.
 Loyal Warhound | 2 | When this creature enters, if an opponent controls more lands than you, search your library for a basic Plains card, put it onto the battlefield tapped, then shuffle.
 Lucky Clover | 1 | Whenever you cast an Adventure instant or sorcery spell, copy it. You may choose new targets for the copy.
@@ -1499,8 +1641,10 @@ Lumbering Laundry | 1 | {2}: Until end of turn, you may look at face-down creatu
 Luminous Broodmoth | 2 | Whenever a creature you control without flying dies, return it to the battlefield under its owner's control with a flying counter on it.
 Lunarch Veteran // Luminous Phantom | 6 | If Luminous Phantom would be put into a graveyard from anywhere, exile it instead.
 Lurking Evil | 1 | Pay half your life, rounded up: This enchantment becomes a 4/4 Phyrexian Horror creature with flying.
+Luxurious Locomotive | 1 | Whenever this Vehicle attacks, create a Treasure token for each creature that crewed it this turn.
 Luxury Suite | 2 | {T}: Add {B} or {R}.
 Lyse Hext | 3 | As long as you've cast two or more noncreature spells this turn, Lyse Hext has double strike.
+M'Baku, Jabari Chieftain | 2 | Whenever a creature attacks one of your opponents, if that player is the monarch, that creature gets +1/+1 and gains trample until end of turn.
 M.O.D.O.K. | 2 | Mental Organism — Pay 3 life: M.O.D.O.K. connives. Activate only during your turn.
 Ma Chao, Western Warrior | 2 | Whenever Ma Chao attacks alone, it can't be blocked this combat.
 Mabel, Heir to Cragflame | 1 | Other Mice you control get +1/+1.
@@ -1509,9 +1653,16 @@ Maddening Cacophony | 2 | Each opponent mills eight cards. If this spell was kic
 Maelstrom Djinn | 3 | When this creature is turned face up, put two time counters on it and it gains vanishing.
 Maelstrom of the Spirit Dragon | 1 | {T}: Add {C}.
 Maelstrom of the Spirit Dragon | 3 | {4}, {T}, Sacrifice this land: Search your library for a Dragon card, reveal it, put it into your hand, then shuffle.
+Maeve, Insidious Singer | 1 | {2}{U}: Goad target creature. Whenever that creature attacks one of your opponents this turn, you draw a card.
 Magda, Brazen Outlaw | 2 | Whenever a Dwarf you control becomes tapped, create a Treasure token.
 Magda, Brazen Outlaw | 3 | Sacrifice five Treasures: Search your library for an artifact or Dragon card, put that card onto the battlefield, then shuffle.
 Magda, the Hoardmaster | 1 | Whenever you commit a crime, create a tapped Treasure token. This ability triggers only once each turn.
+Magistrate's Scepter | 1 | {4}, {T}: Put a charge counter on this artifact.
+Magmatic Galleon | 1 | When this Vehicle enters, it deals 5 damage to target creature an opponent controls.
+Magmatic Galleon | 2 | Whenever one or more creatures your opponents control are dealt excess noncombat damage, create a Treasure token.
+Magosi, the Waterveil | 2 | {T}: Add {U}.
+Magosi, the Waterveil | 3 | {U}, {T}: Put an eon counter on this land. Skip your next turn.
+Magosi, the Waterveil | 4 | {T}, Remove an eon counter from this land and return it to its owner's hand: Take an extra turn after this one.
 Makindi Stampede // Makindi Mesas | 4 | {T}: Add {W}.
 Malakir Rebirth // Malakir Mire | 4 | {T}: Add {B}.
 Malakir Soothsayer | 1 | Cohort — {T}, Tap an untapped Ally you control: You draw a card and you lose 1 life.
@@ -1532,6 +1683,11 @@ Manor Gargoyle | 2 | This creature has indestructible as long as it has defender
 Manor Gate | 3 | {T}: Add {G} or one mana of the chosen color.
 Mantle of the Ancients | 2 | When this Aura enters, return any number of target Aura and/or Equipment cards from your graveyard to the battlefield attached to enchanted creature.
 March of Swirling Mist | 1 | As an additional cost to cast this spell, you may exile any number of blue cards from your hand. This spell costs {2} less to cast for each card exiled this way.
+Marchesa's Decree | 2 | Whenever a creature attacks you or a planeswalker you control, that creature's controller loses 1 life.
+Marching Duodrone | 1 | Whenever this creature attacks, each player creates a Treasure token.
+Mardu Warshrieker | 1 | Raid — When this creature enters, if you attacked this turn, add {R}{W}{B}.
+Mari, the Killing Quill | 1 | Whenever a creature an opponent controls dies, exile it with a hit counter on it.
+Mari, the Killing Quill | 2 | Assassins, Mercenaries, and Rogues you control have deathtouch and "Whenever this creature deals combat damage to a player, you may remove a hit counter from a card that player owns in exile. If you do, draw a card and create two Treasure tokens."
 Marina Vendrell's Grimoire | 3 | Whenever you gain life, draw that many cards.
 Marina Vendrell's Grimoire | 4 | Whenever you lose life, discard that many cards. Then if you have no cards in hand, you lose the game.
 Marjhan | 2 | {U}{U}, Sacrifice a creature: Untap this creature. Activate only during your upkeep.
@@ -1599,8 +1755,11 @@ Mines of Moria | 2 | {T}: Add {R}.
 Minion of the Mighty | 2 | Pack tactics — Whenever this creature attacks, if you attacked with creatures with total power 6 or greater this combat, you may put a Dragon creature card from your hand onto the battlefield tapped and attacking.
 Minion of the Wastes | 2 | As this creature enters, pay any amount of life.
 Mirage Mirror | 1 | {2}: This artifact becomes a copy of target artifact, creature, enchantment, or land until end of turn.
+Mirage Phalanx | 2 | As long as Mirage Phalanx is paired with another creature, each of those creatures has "At the beginning of combat on your turn, create a token that's a copy of this creature, except it has haste and loses soulbond. Exile it at end of combat."
 Mirrex | 1 | {T}: Add {C}.
 Mirror Box | 3 | Each nontoken creature you control gets +1/+1 for each other creature you control with the same name as that creature.
+Mirror Match | 2 | For each creature attacking you or a planeswalker you control, create a token that's a copy of that creature and that's blocking that creature. Exile those tokens at end of combat.
+Mirror-Style Master | 2 | Whenever this creature attacks, for each attacking modified creature you control, create a tapped and attacking token that's a copy of that creature. Exile those tokens at end of combat.
 Mirrorhall Mimic // Ghastly Mimicry | 6 | If Ghastly Mimicry would be put into a graveyard from anywhere, exile it instead.
 Mischievous Catgeist // Catlike Curiosity | 6 | If Catlike Curiosity would be put into a graveyard from anywhere, exile it instead.
 Mischievous Poltergeist | 2 | Pay 1 life: Regenerate this creature.
@@ -1632,7 +1791,6 @@ Monument to Endurance | 3 | • Create a Treasure token.
 Monument to Endurance | 4 | • Each opponent loses 3 life.
 Monumental Henge | 2 | {T}: Add {W}.
 Moonlight Bargain | 1 | Look at the top five cards of your library. For each card, put that card into your graveyard unless you pay 2 life. Then put the rest into your hand.
-Moonshae Pixie // Pixie Dust | 2 | When this creature enters, draw cards equal to the number of opponents who were dealt combat damage this turn.
 Moonsilver Key | 1 | {1}, {T}, Sacrifice this artifact: Search your library for an artifact card with a mana ability or a basic land card, reveal it, put it into your hand, then shuffle.
 Moraug, Fury of Akoum | 1 | Each creature you control gets +1/+0 for each time it has attacked this turn.
 Morgul-Knife Wound | 2 | Enchanted creature gets -3/-0 and has "At the beginning of your upkeep, exile this creature unless you pay 2 life."
@@ -1649,6 +1807,8 @@ Mosswort Bridge | 3 | {T}: Add {G}.
 Mosswort Bridge | 4 | {G}, {T}: You may play the exiled card without paying its mana cost if creatures you control have total power 10 or greater.
 Mourning Patrol // Morning Apparition | 5 | If Morning Apparition would be put into a graveyard from anywhere, exile it instead.
 Mox Diamond | 1 | If this artifact would enter, you may discard a land card instead. If you do, put this artifact onto the battlefield. If you don't, put it into its owner's graveyard.
+Mr. Foxglove | 2 | Whenever Mr. Foxglove attacks, draw cards equal to the number of cards in defending player's hand minus the number of cards in your hand. If you didn't draw cards this way, you may put a creature card from your hand onto the battlefield.
+Ms. Marvel, Kamala Khan | 3 | Embiggen Fist — Whenever you cast a spell that targets a creature you control, draw a card. Until end of turn, Ms. Marvel gains "Ms. Marvel's base power is equal to the number of cards in your hand."
 Muddle the Mixture | 1 | Counter target instant or sorcery spell.
 Muldrotha, the Gravetide | 1 | During each of your turns, you may play a land and cast a permanent spell of each permanent type from your graveyard.
 Multani, Yavimaya's Avatar | 2 | Multani gets +1/+1 for each land you control and each land card in your graveyard.
@@ -1657,6 +1817,7 @@ Muraganda Raceway | 2 | {T}: Add {C}.
 Muraganda Raceway | 3 | Max speed — {T}: Add {C}{C}.
 Murasa Rootgrazer | 2 | {T}: You may put a basic land card from your hand onto the battlefield.
 Murderous Betrayal | 1 | {B}{B}, Pay half your life, rounded up: Destroy target nonblack creature. It can't be regenerated.
+Murk Dwellers | 1 | Whenever this creature attacks and isn't blocked, it gets +2/+0 until end of combat.
 Mutagen Man, Living Ooze | 2 | Activated abilities of artifact tokens you control cost {1} less to activate.
 Mutavault | 1 | {T}: Add {C}.
 My Precious // Allure of Power | 2 | Equip—{2}, Pay 2 life.
@@ -1669,6 +1830,7 @@ Myriad Landscape | 2 | {T}: Add {C}.
 Myrkul, Lord of Bones | 1 | As long as your life total is less than or equal to half your starting life total, Myrkul has indestructible.
 Myrkul, Lord of Bones | 2 | Whenever another nontoken creature you control dies, you may exile it. If you do, create a token that's a copy of that card, except it's an enchantment and loses all other card types.
 Mysterious Pathlighter | 2 | Each creature you control that has an Adventure enters with an additional +1/+1 counter on it.
+Mystery Key | 1 | When equipped creature deals combat damage to a player, sacrifice this Equipment. If you do, draw three cards.
 Mystic Confluence | 2 | • Counter target spell unless its controller pays {3}.
 Mystic Gate | 1 | {T}: Add {C}.
 Mystic Gate | 2 | {W/U}, {T}: Add {W}{W}, {W}{U}, or {U}{U}.
@@ -1678,6 +1840,7 @@ Mystic Sanctuary | 3 | When this land enters untapped, you may put target instan
 Mythos of Vadrok | 1 | Mythos of Vadrok deals 5 damage divided as you choose among any number of target creatures and/or planeswalkers. If {W}{U} was spent to cast this spell, until your next turn, those permanents can't attack or block and their activated abilities can't be activated.
 Nahiri's Binding | 2 | Enchanted permanent can't attack or block, and its activated abilities can't be activated.
 Nahiri, Forged in Fury | 2 | Whenever an equipped creature you control attacks, exile the top card of your library. You may play that card this turn. You may cast Equipment spells this way without paying their mana costs.
+Nakia, Wakandan Operative | 2 | Whenever your commander enters, you become the monarch.
 Nameless Race | 2 | As this creature enters, pay any amount of life. The amount you pay can't be more than the total number of white nontoken permanents your opponents control plus the total number of white cards in their graveyards.
 Nantuko Vigilante | 2 | When this creature is turned face up, destroy target artifact or enchantment.
 Narset, Parter of Veils | 1 | Each opponent can't draw more than one card each turn.
@@ -1695,17 +1858,21 @@ Necropotence | 2 | Whenever you discard a card, exile that card from your gravey
 Necroskitter | 2 | Whenever a creature an opponent controls with a -1/-1 counter on it dies, you may return that card to the battlefield under your control.
 Needleverge Pathway // Pillarverge Pathway | 1 | {T}: Add {R}.
 Needleverge Pathway // Pillarverge Pathway | 3 | {T}: Add {W}.
+Nefarious Lich | 1 | If damage would be dealt to you, exile that many cards from your graveyard instead. If you can't, you lose the game.
+Nefarious Lich | 2 | If you would gain life, draw that many cards instead.
+Nefarious Lich | 3 | When this enchantment leaves the battlefield, you lose the game.
 Nefarox, Overlord of Grixis | 3 | Whenever Nefarox attacks alone, defending player sacrifices a creature of their choice.
 Negate | 1 | Counter target noncreature spell.
 Neglected Heirloom // Ashmouth Blade | 2 | When equipped creature transforms, transform this Equipment.
 Neglected Heirloom // Ashmouth Blade | 5 | Equipped creature gets +3/+3 and has first strike.
-Neheb, the Eternal | 2 | At the beginning of each of your postcombat main phases, add {R} for each 1 life your opponents have lost this turn.
+Nerd Rage | 3 | Enchanted creature has "You have no maximum hand size" and "Whenever this creature attacks, if you have ten or more cards in hand, it gets +10/+10 until end of turn."
 Neriv, Crackling Vanguard | 3 | Whenever Neriv attacks, exile a number of cards from the top of your library equal to the number of differently named tokens you control. During any turn you attacked with a commander, you may play those cards.
 Nervous Gardener | 2 | When this creature is turned face up, search your library for a land card with a basic land type, reveal it, put it into your hand, then shuffle.
 Nesting Grounds | 1 | {T}: Add {C}.
 Nesting Grounds | 2 | {1}, {T}: Move a counter from target permanent you control onto a second target permanent. Activate only as a sorcery.
 Nethroi, Apex of Death | 3 | Whenever this creature mutates, return any number of target creature cards with total power 10 or less from your graveyard to the battlefield.
 Netter en-Dal | 1 | {W}, {T}, Discard a card: Target creature can't attack this turn.
+Nexus of Fate | 2 | If Nexus of Fate would be put into a graveyard from anywhere, reveal Nexus of Fate and shuffle it into its owner's library instead.
 Neyali, Suns' Vanguard | 2 | Whenever one or more tokens you control attack a player, exile the top card of your library. During any turn you attacked with a token, you may play that card.
 Nezahal, Primal Tide | 1 | This spell can't be countered.
 Nezahal, Primal Tide | 3 | Whenever an opponent casts a noncreature spell, draw a card.
@@ -1722,10 +1889,15 @@ Nils, Discipline Enforcer | 2 | Each creature with one or more counters on it ca
 Nimbus Maze | 1 | {T}: Add {C}.
 Nimbus Maze | 2 | {T}: Add {W}. Activate only if you control an Island.
 Nimbus Maze | 3 | {T}: Add {U}. Activate only if you control a Plains.
+Nine Lives | 2 | If a source would deal damage to you, prevent that damage and put an incarnation counter on this enchantment.
+Nine Lives | 3 | When there are nine or more incarnation counters on this enchantment, exile it.
+Nine Lives | 4 | When this enchantment leaves the battlefield, you lose the game.
 Nine-Fingers Keene | 2 | Ward—Pay 9 life.
 Nine-Fingers Keene | 3 | Whenever Nine-Fingers Keene deals combat damage to a player, look at the top nine cards of your library. You may put a Gate card from among them onto the battlefield. Then if you control nine or more Gates, put the rest into your hand. Otherwise, put the rest on the bottom of your library in a random order.
 Nissa, Leyline Tamer | 2 | Landfall — Whenever a land you control enters, draw a card. Then if this is the first time this ability has resolved this turn, reveal cards from the top of your library until you reveal a creature card. Put that card onto the battlefield and the rest on the bottom of your library in a random order.
+Niv-Mizzet, Guildpact | 2 | Whenever Niv-Mizzet deals combat damage to a player, it deals X damage to any target, target player draws X cards, and you gain X life, where X is the number of different color pairs among permanents you control that are exactly two colors.
 Niv-Mizzet, Parun | 1 | This spell can't be countered.
+Niv-Mizzet, Visionary | 3 | Whenever a source you control deals noncombat damage to an opponent, you draw that many cards.
 No Mercy | 1 | Whenever a creature deals damage to you, destroy it.
 Nocturnal Hunger | 2 | Destroy target creature. If the gift wasn't promised, you lose 2 life.
 Nomad Outpost | 2 | {T}: Add {R}, {W}, or {B}.
@@ -1734,6 +1906,7 @@ Non-Human Cannonball | 1 | When this creature dies, roll a six-sided die. If the
 Norika Yamazaki, the Poet | 2 | Whenever a Samurai or Warrior you control attacks alone, you may cast target enchantment card from your graveyard this turn.
 Norman Osborn // Green Goblin | 2 | Whenever Norman Osborn deals combat damage to a player, he connives.
 Norn's Annex | 2 | Creatures can't attack you or planeswalkers you control unless their controller pays {W/P} for each of those creatures.
+Norn's Decree | 1 | Whenever one or more creatures an opponent controls deal combat damage to you, that opponent gets a poison counter.
 Not Dead After All | 1 | Until end of turn, target creature you control gains "When this creature dies, return it to the battlefield tapped under its owner's control, then create a Wicked Role token attached to it."
 Nothic | 2 | 1—9 | You draw a card and you lose 1 life.
 Nothic | 3 | 10—19 | You draw two cards and you lose 2 life.
@@ -1747,6 +1920,7 @@ Null Elemental Blast | 2 | • Counter target multicolored spell.
 Numai Outcast | 2 | {B}, Pay 5 life: Regenerate this creature.
 Nurturing Peatland | 2 | {1}, {T}, Sacrifice this land: Draw a card.
 Nykthos, Shrine to Nyx | 1 | {T}: Add {C}.
+Nyssa of Traken | 2 | Sonic Booster — Whenever Nyssa of Traken attacks, sacrifice any number of artifacts. When you sacrifice one or more artifacts this way, tap up to that many target creatures and draw that many cards.
 Nyx Weaver | 3 | {1}{B}{G}, Exile this creature: Return target card from your graveyard to your hand.
 Nyxborn Hydra | 1 | Bestow {X}{G}{G}
 Nyxborn Hydra | 4 | Enchanted creature gets +1/+1 for each +1/+1 counter on this Aura and has reach and trample.
@@ -1763,7 +1937,9 @@ Obsessive Pursuit | 2 | Whenever you attack, put X +1/+1 counters on target atta
 Obsidian Fireheart | 1 | {1}{R}{R}: Put a blaze counter on target land without a blaze counter on it. For as long as that land has a blaze counter on it, it has "At the beginning of your upkeep, this land deals 1 damage to you."
 Off Balance | 1 | Target creature can't attack or block this turn.
 Oft-Nabbed Goat | 2 | When this creature dies, if it had one or more -1/-1 counters on it, its owner draws that many cards and each other player loses that much life.
+Ognis, the Dragon's Lash | 2 | Whenever a creature you control with haste attacks, create a tapped Treasure token.
 Ogre-Head Helm | 2 | Whenever this creature or equipped creature deals combat damage to a player, you may sacrifice it. If you do, discard your hand, then draw three cards.
+Ohran Viper | 1 | Whenever this creature deals combat damage to a creature, destroy that creature at end of combat.
 Ojer Axonil, Deepest Might // Temple of Power | 2 | If a red source you control would deal an amount of noncombat damage less than Ojer Axonil's power to an opponent, that source deals damage equal to Ojer Axonil's power instead.
 Ojer Kaslem, Deepest Growth // Temple of Cultivation | 2 | Whenever Ojer Kaslem deals combat damage to a player, reveal that many cards from the top of your library. You may put a creature card and/or a land card from among them onto the battlefield. Put the rest on the bottom in a random order.
 Oketra's Avenger | 1 | You may exert this creature as it attacks. When you do, prevent all combat damage that would be dealt to it this turn.
@@ -1783,6 +1959,7 @@ Opal Palace | 2 | {1}, {T}: Add one mana of any color in your commander's color 
 Opal-Eye, Konda's Yojimbo | 4 | {1}{W}: Prevent the next 1 damage that would be dealt to Opal-Eye this turn.
 Open the Way | 2 | Reveal cards from the top of your library until you reveal X land cards. Put those land cards onto the battlefield tapped and the rest on the bottom of your library in a random order.
 Opportunistic Dragon | 2 | When this creature enters, choose target Human or artifact an opponent controls. For as long as this creature remains on the battlefield, gain control of that permanent, it loses all abilities, and it can't attack or block.
+Oppressive Will | 1 | Counter target spell unless its controller pays {1} for each card in your hand.
 Opulent Palace | 2 | {T}: Add {B}, {G}, or {U}.
 Oran-Rief, the Vastwood | 2 | {T}: Add {G}.
 Oran-Rief, the Vastwood | 3 | {T}: Put a +1/+1 counter on each green creature that entered this turn.
@@ -1806,6 +1983,7 @@ Osgir, the Reconstructor | 3 | {X}, {T}, Exile an artifact card with mana value 
 Otawara, Soaring City | 1 | {T}: Add {U}.
 Otawara, Soaring City | 2 | Channel — {3}{U}, Discard this card: Return target artifact, creature, enchantment, or planeswalker to its owner's hand. This ability costs {1} less to activate for each legendary creature you control.
 Otrimi, the Ever-Playful | 3 | Whenever this creature deals combat damage to a player, return target creature card with mutate from your graveyard to your hand.
+Out of the Tombs | 2 | If you would draw a card while your library has no cards in it, instead return a creature card from your graveyard to the battlefield. If you can't, you lose the game.
 Overencumbered | 2 | When this Aura enters, enchanted opponent creates a Clue token, a Food token, and a Junk token.
 Overencumbered | 3 | At the beginning of combat on enchanted opponent's turn, that player may pay {1} for each artifact they control. If they don't, creatures can't attack this combat.
 Overflowing Basin | 1 | {1}, {T}: Add {G}{U}.
@@ -1818,6 +1996,7 @@ Overwhelming Encounter | 2 | 1—9 | Creatures you control get +2/+2 until end o
 Overwhelming Encounter | 4 | 20 | Put four +1/+1 counters on each creature you control.
 Ovika, Enigma Goliath | 2 | Ward—{3}, Pay 3 life.
 Owlin Shieldmage | 2 | Ward—Pay 3 life.
+Ox Drover | 3 | Whenever this creature enters or attacks, target opponent creates a 2/4 white Ox creature token and you draw a card.
 Ox of Agonas | 2 | Escape—{R}{R}, Exile eight other cards from your graveyard.
 Ox of Agonas | 3 | This creature escapes with a +1/+1 counter on it.
 Ozolith, the Shattered Spire | 2 | {1}{G}, {T}: Put a +1/+1 counter on target artifact or creature you control. Activate only as a sorcery.
@@ -1828,6 +2007,7 @@ Padishah Emperor Shaddam IV | 2 | Whenever another nontoken creature dies while 
 Pain Seer | 1 | Inspired — Whenever this creature becomes untapped, reveal the top card of your library and put that card into your hand. You lose life equal to that card's mana value.
 Painful Quandary | 1 | Whenever an opponent casts a spell, that player loses 5 life unless they discard a card.
 Painter's Studio // Defaced Gallery | 1 | When you unlock this door, exile the top two cards of your library. You may play them until the end of your next turn.
+Palace Jailer | 2 | When this creature enters, exile target creature an opponent controls until an opponent becomes the monarch.
 Paladin Class | 6 | Whenever you attack, until end of turn, target attacking creature gets +1/+1 for each other attacking creature and gains double strike.
 Paladin of Atonement | 2 | When this creature dies, you gain life equal to its toughness.
 Paleontologist's Pick-Axe // Dinosaur Headdress | 7 | Equipped creature is a copy of the last chosen card.
@@ -1838,6 +2018,9 @@ Pardic Dragon | 4 | Whenever an opponent casts a spell, if this card is suspende
 Parnesse, the Subtle Brush | 1 | Whenever you or a permanent you control becomes the target of a spell or ability an opponent controls, counter that spell or ability unless that player pays 4 life.
 Parnesse, the Subtle Brush | 2 | Whenever you copy a spell, up to one target opponent may also copy that spell. They may choose new targets for that copy.
 Parting Gust | 2 | Exile target nontoken creature. If the gift wasn't promised, return that card to the battlefield under its owner's control with a +1/+1 counter on it at the beginning of the next end step.
+Party Dude | 2 | When this Class enters, each player creates a Food token.
+Party Dude | 4 | Whenever an artifact an opponent controls is put into a graveyard from the battlefield, draw a card.
+Party Dude | 6 | Whenever one or more of your opponents are attacked, up to one target attacking creature gets +X/+X until end of turn, where X is the number of cards in your hand.
 Path of Mettle // Metzali, Tower of Triumph | 1 | When Path of Mettle enters, it deals 1 damage to each creature that doesn't have first strike, double strike, vigilance, or haste.
 Path of Mettle // Metzali, Tower of Triumph | 6 | {1}{R}, {T}: Metzali deals 2 damage to each opponent.
 Path to Exile | 1 | Exile target creature. Its controller may search their library for a basic land card, put that card onto the battlefield tapped, then shuffle.
@@ -1858,10 +2041,15 @@ Perplex | 1 | Counter target spell unless its controller discards their hand.
 Persistent Constrictor | 1 | At the beginning of each opponent's upkeep, they lose 1 life and you put a -1/-1 counter on up to one target creature they control.
 Pestilent Cauldron // Restorative Burst | 2 | {1}, {T}: Each opponent mills cards equal to the amount of life you gained this turn.
 Petrify | 2 | Enchanted permanent can't attack or block, and its activated abilities can't be activated.
+Phage the Untouchable | 1 | When Phage enters, if you didn't cast it from your hand, you lose the game.
+Phage the Untouchable | 2 | Whenever Phage deals combat damage to a creature, destroy that creature. It can't be regenerated.
+Phage the Untouchable | 3 | Whenever Phage deals combat damage to a player, that player loses the game.
 Phalanx Formation | 2 | Any number of target creatures each gain double strike until end of turn.
+Phantom Steed | 3 | Whenever this creature attacks, create a tapped and attacking token that's a copy of the exiled card, except it's an Illusion in addition to its other types. Sacrifice that token at end of combat.
 Pheres-Band Tromper | 1 | Inspired — Whenever this creature becomes untapped, put a +1/+1 counter on it.
 Phial of Galadriel | 1 | If you would draw a card while you have no cards in hand, draw two cards instead.
 Phoenix Chick | 3 | Whenever you attack with three or more creatures, you may pay {R}{R}. If you do, return this card from your graveyard to the battlefield tapped and attacking with a +1/+1 counter on it.
+Phosphorescent Feast | 1 | Chroma — Reveal any number of cards in your hand. You gain 2 life for each green mana symbol in those cards' mana costs.
 Phthisis | 1 | Destroy target creature. Its controller loses life equal to its power plus its toughness.
 Phyrexian Colossus | 2 | Pay 8 life: Untap this creature.
 Phyrexian Etchings | 3 | When this enchantment is put into a graveyard from the battlefield, you lose 2 life for each age counter on it.
@@ -1898,9 +2086,11 @@ Platypus-Bear | 3 | As long as there is a Lesson card in your graveyard, this cr
 Plaza of Harmony | 1 | When this land enters, if you control two or more Gates, you gain 3 life.
 Plaza of Harmony | 2 | {T}: Add {C}.
 Plaza of Heroes | 1 | {T}: Add {C}.
+Plea for Power | 1 | Will of the council — Starting with you, each player votes for time or knowledge. If time gets more votes, take an extra turn after this one. If knowledge gets more votes or the vote is tied, draw three cards.
 Plumb the Forbidden | 1 | As an additional cost to cast this spell, you may sacrifice one or more creatures. When you do, copy this spell for each creature sacrificed this way.
 Plunge into Darkness | 2 | • Sacrifice any number of creatures. You gain 3 life for each creature sacrificed this way.
 Plunge into Darkness | 3 | • Pay any amount of life, then look at that many cards from the top of your library. Put one of those cards into your hand and exile the rest.
+Poetic Ingenuity | 1 | Whenever one or more Dinosaurs you control attack, create that many Treasure tokens.
 Polluted Cistern // Dim Oubliette | 1 | Whenever one or more cards are put into your graveyard from your library, each opponent loses 1 life for each card type among those cards.
 Pollywog Prodigy | 2 | Whenever an opponent casts a noncreature spell with mana value less than this creature's power, draw a card.
 Polygraph Orb | 2 | {2}, {T}, Collect evidence 3: Each opponent loses 3 life unless they discard a card or sacrifice a creature.
@@ -1913,8 +2103,10 @@ Portcullis Vine | 2 | {2}, {T}, Sacrifice a creature with defender: Draw a card.
 Portent of Betrayal | 1 | Gain control of target creature until end of turn. Untap that creature. It gains haste until end of turn. Scry 1.
 Possession Engine | 1 | When this Vehicle enters, gain control of target creature an opponent controls for as long as you control this Vehicle. That creature can't attack or block for as long as you control this Vehicle.
 Power Depot | 2 | {T}: Add {C}.
+Precipitous Drop | 3 | Enchanted creature gets -2/-2. It gets -5/-5 instead as long as you've completed a dungeon.
 Press into Service | 2 | Gain control of target creature until end of turn. Untap that creature. It gains haste until end of turn.
 Preston Garvey, Minuteman | 2 | Whenever Preston Garvey attacks, untap each enchanted permanent you control.
+Price of Knowledge | 2 | At the beginning of each opponent's upkeep, this enchantment deals damage to that player equal to the number of cards in that player's hand.
 Price of Loyalty | 1 | Gain control of target creature until end of turn. Untap that creature. It gains haste until end of turn. If mana from a Treasure was spent to cast this spell, that creature gets +2/+0 until end of turn.
 Pride Guardian | 2 | Whenever this creature blocks, you gain 3 life.
 Primordial Mist | 2 | Exile a face-down permanent you control face up: You may play that card this turn.
@@ -1929,6 +2121,7 @@ Promise of Loyalty | 1 | Each player puts a vow counter on a creature they contr
 Propaganda | 1 | Creatures can't attack you unless their controller pays {2} for each creature they control that's attacking you.
 Prophetic Flamespeaker | 2 | Whenever this creature deals combat damage to a player, exile the top card of your library. You may play it this turn.
 Protective Sphere | 1 | {1}, Pay 1 life: Prevent all damage that would be dealt to you this turn by a source of your choice that shares a color with the mana spent on this activation cost.
+Protector of the Crown | 2 | All damage that would be dealt to you is dealt to this creature instead.
 Proteus Machine | 2 | When this creature is turned face up, it becomes the creature type of your choice.
 Providence | 1 | You may reveal this card from your opening hand. If you do, at the beginning of the first upkeep, your life total becomes 26.
 Providence | 2 | Your life total becomes 26.
@@ -1952,7 +2145,11 @@ Queen Mother Ramonda | 2 | As long as you're the monarch, creatures with power 2
 Quest for Renewal | 1 | Whenever a creature you control becomes tapped, you may put a quest counter on this enchantment.
 Quest for Renewal | 2 | As long as there are four or more quest counters on this enchantment, untap all creatures you control during each other player's untap step.
 Quintorius, Loremaster | 3 | {1}{R}{W}, {T}, Sacrifice a Spirit: Choose target card exiled with Quintorius. You may cast that card this turn without paying its mana cost. If that spell would be put into a graveyard, put it on the bottom of its owner's library instead.
+RMS Titanic | 2 | When RMS Titanic deals combat damage to a player, sacrifice it and create that many Treasure tokens.
+Radha, Heir to Keld | 1 | Whenever Radha attacks, you may add {R}{R}.
 Radiant Fountain | 2 | {T}: Add {C}.
+Radiant Solar | 2 | Whenever this creature or another nontoken creature you control enters, venture into the dungeon.
+Radiant Solar | 3 | {W}, Discard this card: Venture into the dungeon and you gain 3 life.
 Rageform | 2 | Enchanted creature has double strike.
 Raggadragga, Goreguts Boss | 1 | Each creature you control with a mana ability gets +2/+2.
 Raggadragga, Goreguts Boss | 2 | Whenever a creature you control with a mana ability attacks, untap it.
@@ -1971,13 +2168,16 @@ Ral, Monsoon Mage // Ral, Leyline Prodigy | 7 | −8: Exile the top eight cards 
 Ram Through | 1 | Target creature you control deals damage equal to its power to target creature you don't control. If the creature you control has trample, excess damage is dealt to that creature's controller instead.
 Rampaging Soulrager | 1 | This creature gets +3/+0 as long as there are two or more unlocked doors among Rooms you control.
 Ramunap Ruins | 1 | {T}: Add {C}.
+Ranger's Hawk | 2 | {3}, {T}, Tap another untapped creature you control: Venture into the dungeon. Activate only as a sorcery.
 Rankle, Master of Pranks | 2 | Whenever Rankle deals combat damage to a player, choose any number —
 Rankle, Master of Pranks | 4 | • Each player loses 1 life and draws a card.
+Rapacious One | 2 | Whenever this creature deals combat damage to a player, create that many 0/1 colorless Eldrazi Spawn creature tokens. They have "Sacrifice this token: Add {C}."
 Raph & Leo, Sibling Rivals | 1 | Whenever Raph & Leo attack, if it's the first combat phase of the turn, untap one or two target attacking creatures. After this phase, there is an additional combat phase.
 Rapid Hybridization | 1 | Destroy target creature. It can't be regenerated. That creature's controller creates a 3/3 green Frog Lizard creature token.
 Rasaad yn Bashir | 2 | Whenever Rasaad yn Bashir attacks, if you have the initiative, double the toughness of each creature you control until end of turn.
 Raven Guild Master | 1 | Whenever this creature deals combat damage to a player, that player exiles the top ten cards of their library.
 Ravenform | 1 | Exile target artifact or creature. Its controller creates a 1/1 blue Bird creature token with flying.
+Ravenloft Adventurer | 2 | If a creature an opponent controls would die, instead exile it and put a hit counter on it.
 Raving Oni-Slave | 1 | When this creature enters or leaves the battlefield, you lose 3 life if you don't control a Demon.
 Razorgrass Ambush // Razorgrass Field | 4 | {T}: Add {W}.
 Razorkin Needlehead | 2 | Whenever an opponent draws a card, this creature deals 1 damage to them.
@@ -1994,6 +2194,10 @@ Reclamation | 1 | Black creatures can't attack unless their controller sacrifice
 Reconnaissance | 1 | {0}: Remove target attacking creature you control from combat and untap it.
 Red Elemental Blast | 2 | • Counter target blue spell.
 Redshift, Rocketeer Chief | 3 | Exhaust — {10}{R}{G}: Put any number of permanent cards from your hand onto the battlefield.
+Reed Richards, Smartest Man | 3 | The first time you would draw a card each turn except the first card you draw during each of your draw steps, you draw four cards instead.
+Regal Behemoth | 3 | Whenever you tap a land for mana while you're the monarch, add an additional one mana of any color.
+Regal Sliver | 1 | Sliver creatures you control have "When this creature enters, Slivers you control get +1/+1 until end of turn if you're the monarch. Otherwise, you become the monarch."
+Regenerations Restored | 2 | Whenever one or more time counters are removed from this enchantment, scry 1 and you gain 1 life. Then if this enchantment has no time counters on it, exile it. When you do, take an extra turn after this one.
 Reidane, God of the Worthy // Valkmira, Protector's Shield | 5 | If a source an opponent controls would deal damage to you or a permanent you control, prevent 1 of that damage.
 Reidane, God of the Worthy // Valkmira, Protector's Shield | 6 | Whenever you or another permanent you control becomes the target of a spell or ability an opponent controls, counter that spell or ability unless its controller pays {1}.
 Reins of Power | 1 | Untap all creatures you control and all creatures target opponent controls. You and that opponent each gain control of all creatures the other controls until end of turn. Those creatures gain haste until end of turn.
@@ -2002,6 +2206,8 @@ Relic Bane | 2 | Enchanted artifact has "At the beginning of your upkeep, you lo
 Relic Robber | 2 | Whenever this creature deals combat damage to a player, that player creates a 0/1 colorless Goblin Construct artifact creature token with "This token can't block" and "At the beginning of your upkeep, this token deals 1 damage to you."
 Relic of Progenitus | 2 | {1}, Exile this artifact: Exile all graveyards. Draw a card.
 Reliquary Tower | 2 | {T}: Add {C}.
+Reluctant Role Model | 1 | Survival — At the beginning of your second main phase, if this creature is tapped, put a flying, lifelink, or +1/+1 counter on it.
+Reluctant Role Model | 2 | Whenever this creature or another creature you control dies, if it had counters on it, put those counters on up to one target creature.
 Requisition Raid | 4 | + {1} — Put a +1/+1 counter on each creature target player controls.
 Resculpt | 1 | Exile target artifact or creature. Its controller creates a 4/4 blue and red Elemental creature token.
 Resilient Khenra | 1 | When this creature enters, you may have target creature get +X/+X until end of turn, where X is this creature's power.
@@ -2015,6 +2221,8 @@ Restless Anchorage | 4 | Whenever this land attacks, create a Map token.
 Restless Ridgeline | 2 | {T}: Add {R} or {G}.
 Restless Ridgeline | 4 | Whenever this land attacks, another target attacking creature gets +2/+0 until end of turn. Untap that creature.
 Restless Spire | 2 | {T}: Add {U} or {R}.
+Restless Vents | 2 | {T}: Add {B} or {R}.
+Restless Vents | 4 | Whenever this land attacks, you may discard a card. If you do, draw a card.
 Restoration Magic | 4 | • Curaga — {3}{W} — Permanents you control gain hexproof and indestructible until end of turn. You gain 6 life.
 Restricted Office // Lecture Hall | 1 | When you unlock this door, destroy all creatures with power 3 or greater.
 Resurgent Belief | 2 | Return all enchantment cards from your graveyard to the battlefield.
@@ -2034,6 +2242,8 @@ Rhythm of the Wild | 1 | Creature spells you control can't be countered.
 Riftstone Portal | 1 | {T}: Add {C}.
 Riftstone Portal | 2 | As long as this card is in your graveyard, lands you control have "{T}: Add {G} or {W}."
 Righteous Aura | 1 | {W}, Pay 2 life: The next time a source of your choice would deal damage to you this turn, prevent that damage.
+Rigo, Streetwise Mentor | 1 | Rigo enters with a shield counter on it.
+Rilsa Rael, Kingpin | 3 | Whenever you attack, target attacking creature gains deathtouch until end of turn. If you've completed a dungeon, that creature also gets +5/+0 and gains first strike and menace until end of turn.
 Ring of the Lucii | 2 | {2}, {T}, Pay 1 life: Tap target nonland permanent.
 Riptide Chronologist | 1 | {U}, Sacrifice this creature: Untap all creatures of the creature type of your choice.
 Riptide Entrancer | 1 | Whenever this creature deals combat damage to a player, you may sacrifice it. If you do, gain control of target creature that player controls.
@@ -2041,6 +2251,7 @@ Riptide Laboratory | 1 | {T}: Add {C}.
 Riptide Pilferer | 1 | Whenever this creature deals combat damage to a player, that player discards a card.
 Risa | 3 | {T}: Add {G} or {W}.
 Rise of the Dark Realms | 1 | Put all creature cards from all graveyards onto the battlefield under your control.
+Rise of the Eldrazi | 1 | This spell can't be countered.
 Rise of the Witch-king | 1 | Each player sacrifices a creature of their choice. If you sacrificed a creature this way, you may return another permanent card from your graveyard to the battlefield.
 Rishkar, Peema Renegade | 1 | When Rishkar enters, put a +1/+1 counter on each of up to two target creatures.
 Rishkar, Peema Renegade | 2 | Each creature you control with a counter on it has "{T}: Add {G}."
@@ -2060,6 +2271,8 @@ Rix Maadi Guildmage | 2 | {B}{R}: Target player who lost life this turn loses 1 
 Road // Ruin | 4 | Ruin deals damage to target creature equal to the number of lands you control.
 Roar of the Kha | 3 | • Untap all creatures you control.
 Roaring Furnace // Steaming Sauna | 1 | When you unlock this door, this Room deals damage equal to the number of cards in your hand to target creature an opponent controls.
+Rocketeer Boostbuggy | 1 | Whenever this Vehicle attacks, create a Treasure token.
+Rocketeer Boostbuggy | 2 | Exhaust — {3}: This Vehicle becomes an artifact creature. Put a +1/+1 counter on it.
 Rockfall Vale | 2 | {T}: Add {R} or {G}.
 Rogue's Passage | 1 | {T}: Add {C}.
 Rohirrim Chargers | 1 | You may exert this creature as it attacks.
@@ -2070,6 +2283,8 @@ Ronin, Shadow Stalker | 1 | Pay 2 life: Add two mana of any one color. Spend thi
 Root Elemental | 2 | When this creature is turned face up, you may put a creature card from your hand onto the battlefield.
 Rootbound Crag | 2 | {T}: Add {R} or {G}.
 Rootwire Amalgam | 2 | {3}{G}{G}, Sacrifice this creature: Create an X/X colorless Golem artifact creature token, where X is three times this creature's power. It gains haste until end of turn. Activate only as a sorcery.
+Rose, Cutthroat Raider | 2 | Raid — At end of combat on your turn, if you attacked this turn, create a Junk token for each opponent you attacked.
+Rose, Cutthroat Raider | 3 | Whenever you sacrifice a Junk, add {R}.
 Roshan, Hidden Magister | 2 | Face-down creatures you control have menace.
 Rosie Cotton of South Lane | 2 | Whenever you create a token, put a +1/+1 counter on target creature you control other than Rosie Cotton.
 Rot-Curse Rakshasa | 3 | Renew — {X}{B}{B}, Exile this card from your graveyard: Put a decayed counter on each of X target creatures. Activate only as a sorcery.
@@ -2096,11 +2311,14 @@ Rush of Inspiration // Crackling Falls | 4 | {T}: Add {U} or {R}.
 Rustler Rampage | 2 | + {1} — Untap all creatures target player controls.
 Rustvale Bridge | 3 | {T}: Add {R} or {W}.
 Sabin, Master Monk | 3 | You may cast this card from your graveyard using its blitz ability.
+Sage of Hours | 1 | Heroic — Whenever you cast a spell that targets this creature, put a +1/+1 counter on it.
+Sage of Hours | 2 | Remove all +1/+1 counters from this creature: For each five counters removed this way, take an extra turn after this one.
 Sage of the Maze | 3 | Tap an untapped Gate you control: Untap this creature.
 Sailors' Bane | 1 | This spell costs {1} less to cast for each card you own in exile and in your graveyard that's an instant card, a sorcery card, or a card that has an Adventure.
 Sakashima of a Thousand Faces | 1 | You may have Sakashima enter as a copy of another creature you control, except it has Sakashima's other abilities.
 Salt Flats | 2 | {T}: Add {C}.
 Sanctuary Wall | 2 | {2}{W}, {T}: Tap target creature. You may put a stun counter on it. If you do, put a stun counter on this creature.
+Sanctuary Warden | 2 | This creature enters with two shield counters on it.
 Sanctum of Shattered Heights | 1 | {1}, Discard a land card or Shrine card: Sanctum of Shattered Heights deals X damage to target creature or planeswalker, where X is the number of Shrines you control.
 Sanctum of Tranquil Light | 1 | {5}{W}: Tap target creature. This ability costs {1} less to activate for each Shrine you control.
 Sand Scout | 2 | Whenever one or more land cards are put into your graveyard from anywhere, create a 1/1 red, green, and white Sand Warrior creature token. This ability triggers only once each turn.
@@ -2112,15 +2330,18 @@ Sandwurm Convergence | 1 | Creatures with flying can't attack you or planeswalke
 Sangromancer | 2 | Whenever a creature an opponent controls dies, you may gain 3 life.
 Sangromancer | 3 | Whenever an opponent discards a card, you may gain 3 life.
 Sanguine Savior | 3 | When this creature is turned face up, another target creature you control gains lifelink until end of turn.
+Sarevok's Tome | 3 | {3}, {T}: Exile cards from the top of your library until you exile a nonland card. You may cast that card without paying its mana cost. Activate only if you've completed a dungeon.
 Sasaya, Orochi Ascendant // Sasaya's Essence | 3 | Whenever a land you control is tapped for mana, add an additional one mana of any type that land produced for each other land you control with the same name as it.
 Sash and Waistcoat, Unmen | 1 | Whenever a face-down creature attacks one of your opponents, it can't be blocked this combat.
+Sassy Gremlin Blood | 1 | {TK}{TK} — Whenever this creature attacks, create a Treasure token.
 Sauron, the Dark Lord | 3 | Whenever an Army you control deals combat damage to a player, the Ring tempts you.
 Sauron, the Dark Lord | 4 | Whenever the Ring tempts you, you may discard your hand. If you do, draw four cards.
 Savage Beating | 4 | • Untap all creatures you control. After this phase, there is an additional combat phase.
 Savage Lands | 2 | {T}: Add {B}, {R}, or {G}.
-Savage Ventmaw | 2 | Whenever this creature attacks, add {R}{R}{R}{G}{G}{G}. Until end of turn, you don't lose this mana as steps and phases end.
+Savior of the Small | 1 | Survival — At the beginning of your second main phase, if this creature is tapped, return target creature card with mana value 3 or less from your graveyard to your hand.
 Savra, Queen of the Golgari | 1 | Whenever you sacrifice a black creature, you may pay 2 life. If you do, each other player sacrifices a creature of their choice.
 Saw It Coming | 1 | Counter target spell.
+Sawtooth Ogre | 1 | Whenever this creature blocks or becomes blocked by a creature, this creature deals 1 damage to that creature at end of combat.
 Sawtusk Demolisher | 3 | Whenever this creature mutates, destroy target noncreature permanent. Its controller creates a 3/3 green Beast creature token.
 Scabland | 2 | {T}: Add {C}.
 Scapeshift | 1 | Sacrifice any number of lands. Search your library for up to that many land cards, put them onto the battlefield tapped, then shuffle.
@@ -2135,6 +2356,7 @@ Sea Gate Restoration // Sea Gate, Reborn | 4 | {T}: Add {U}.
 Sea of Clouds | 2 | {T}: Add {W} or {U}.
 Seachrome Coast | 2 | {T}: Add {W} or {U}.
 Search Party Captain | 1 | This spell costs {1} less to cast for each creature you attacked with this turn.
+Search the City | 2 | Whenever you play a card with the same name as one of the exiled cards, you may put one of those cards with that name into its owner's hand. Then if there are no cards exiled with this enchantment, sacrifice it. If you do, take an extra turn after this one.
 Seaside Citadel | 2 | {T}: Add {G}, {W}, or {U}.
 Season of Gathering | 2 | {P} — Put a +1/+1 counter on a creature you control. It gains vigilance and trample until end of turn.
 Season of Weaving | 4 | {P}{P}{P} — Return each nonland, nontoken permanent to its owner's hand.
@@ -2151,6 +2373,7 @@ Sedgemoor Witch | 2 | Ward—Pay 3 life.
 See Double | 3 | • Copy target spell. You may choose new targets for the copy.
 Seedborn Muse | 1 | Untap all permanents you control during each other player's untap step.
 Seething Landscape | 1 | {T}: Add {C}.
+Sefris of the Hidden Ways | 1 | Whenever one or more creature cards are put into your graveyard from anywhere, venture into the dungeon. This ability triggers only once each turn.
 Seifer Almasy | 2 | Fire Cross — Whenever Seifer Almasy deals combat damage to a player, you may cast target instant or sorcery card with mana value 3 or less from your graveyard without paying its mana cost. If that spell would be put into your graveyard, exile it instead.
 Seize the Spoils | 1 | As an additional cost to cast this spell, discard a card.
 Sejiri Shelter // Sejiri Glacier | 4 | {T}: Add {W}.
@@ -2161,6 +2384,7 @@ Selfless Samurai | 1 | Whenever a Samurai or Warrior you control attacks alone, 
 Selvala, Heart of the Wilds | 1 | Whenever another creature enters, its controller may draw a card if its power is greater than each other creature's power.
 Semblance Anvil | 2 | Spells you cast that share a card type with the exiled card cost {2} less to cast.
 Senator Peacock | 1 | Artifacts you control are Clues in addition to their other types and have "{2}, Sacrifice this artifact: Draw a card."
+Sensational Spider-Man | 1 | Whenever Sensational Spider-Man attacks, tap target creature defending player controls and put a stun counter on it. Then you may remove up to three stun counters from among all permanents. Draw cards equal to the number of stun counters removed this way.
 Sentinel Sarah Lyons | 2 | As long as an artifact entered the battlefield under your control this turn, creatures you control get +2/+2.
 Sentinel's Eyes | 3 | Escape—{W}, Exile two other cards from your graveyard.
 Sentry of the Underworld | 2 | {W}{B}, Pay 3 life: Regenerate this creature.
@@ -2221,6 +2445,7 @@ Shredder, Shadow Master | 1 | Whenever Shredder attacks a player, for each other
 Shredder, Shadow Master | 2 | Whenever Shredder deals combat damage to a player, that player loses half their life, rounded up.
 Shrine of the Forsaken Gods | 1 | {T}: Add {C}.
 Shrine of the Forsaken Gods | 2 | {T}: Add {C}{C}. Spend this mana only to cast colorless spells. Activate only if you control seven or more lands.
+Sidar Jabari of Zhalfir | 3 | Whenever Sidar Jabari deals combat damage to a player, return target Knight creature card from your graveyard to the battlefield.
 Sidequest: Catch a Fish // Cooking Campsite | 3 | {T}: Add {W}.
 Sidequest: Catch a Fish // Cooking Campsite | 4 | {3}, {T}, Sacrifice an artifact: Put a +1/+1 counter on each creature you control. Activate only as a sorcery.
 Sidequest: Play Blitzball // World Champion, Celestial Weapon | 2 | At the end of combat on your turn, if a player was dealt 6 or more combat damage this turn, transform this enchantment, then attach it to a creature you control.
@@ -2238,6 +2463,7 @@ Silverblade Paladin | 2 | As long as this creature is paired with another creatu
 Silverbluff Bridge | 3 | {T}: Add {U} or {R}.
 Simian Spirit Guide | 1 | Exile this card from your hand: Add {R}.
 Simic Ascendancy | 2 | Whenever one or more +1/+1 counters are put on a creature you control, put that many growth counters on this enchantment.
+Simic Basilisk | 2 | {1}{G}: Until end of turn, target creature with a +1/+1 counter on it gains "Whenever this creature deals combat damage to a creature, destroy that creature at end of combat."
 Simic Guildgate | 2 | {T}: Add {G} or {U}.
 Sinister Concoction | 1 | {B}, Pay 1 life, Mill a card, Discard a card, Sacrifice this enchantment: Destroy target creature.
 Sink into Stupor // Soporific Springs | 4 | {T}: Add {U}.
@@ -2294,6 +2520,8 @@ Solitude | 4 | Evoke—Exile a white card from your hand.
 Solphim, Mayhem Dominus | 2 | {1}{R/P}{R/P}, Discard two cards: Put an indestructible counter on Solphim.
 Song of Serenity | 1 | Creatures that are enchanted can't attack or block.
 Song-Mad Treachery // Song-Mad Ruins | 4 | {T}: Add {R}.
+Soramaro, First to Dream | 3 | {4}, Return a land you control to its owner's hand: Draw a card.
+Sosuke, Son of Seshiro | 2 | Whenever a Warrior you control deals combat damage to a creature, destroy that creature at end of combat.
 Soul Channeling | 2 | Pay 2 life: Regenerate enchanted creature.
 Soul Collector | 2 | Whenever a creature dealt damage by this creature this turn dies, return that card to the battlefield under your control.
 Soul Echo | 1 | This enchantment enters with X echo counters on it.
@@ -2369,11 +2597,14 @@ Step Between Worlds | 1 | Each player may shuffle their hand and graveyard into 
 Sterling Grove | 2 | {1}, Sacrifice this enchantment: Search your library for an enchantment card, reveal it, then shuffle and put that card on top.
 Stinging Study | 1 | You draw X cards and you lose X life, where X is the mana value of a commander you own on the battlefield or in the command zone.
 Stitch Together | 2 | Threshold — Return that card from your graveyard to the battlefield instead if there are seven or more cards in your graveyard.
+Stitch in Time | 1 | Flip a coin. If you win the flip, take an extra turn after this one.
 Stoic Farmer | 1 | When this creature enters, search your library for a basic Plains card and reveal it. If an opponent controls more lands than you, put it onto the battlefield tapped. Otherwise, put it into your hand. Then shuffle.
+Stone-Tongue Basilisk | 1 | Whenever this creature deals combat damage to a creature, destroy that creature at end of combat.
 Stoneforge Mystic | 2 | {1}{W}, {T}: You may put an Equipment card from your hand onto the battlefield.
 Storm, Windrider | 2 | Creatures with flying can't attack you or block creatures you control.
 Storm-Kiln Artist | 1 | This creature gets +1/+0 for each artifact you control.
 Stormcarved Coast | 2 | {T}: Add {U} or {R}.
+Stranglehold | 2 | If an opponent would begin an extra turn, that player skips that turn instead.
 Stratus Dancer | 3 | When this creature is turned face up, counter target instant or sorcery spell.
 Strax, Sontaran Nurse | 3 | Glory of Battle — Whenever Strax deals damage to a creature, put a +1/+1 counter on Strax.
 Street Wraith | 2 | Cycling—Pay 2 life.
@@ -2400,6 +2631,7 @@ Summon: Titan | 3 | II — Return all land cards from your graveyard to the batt
 Sunbaked Canyon | 2 | {1}, {T}, Sacrifice this land: Draw a card.
 Sunbillow Verge | 1 | {T}: Add {W}.
 Sunbillow Verge | 2 | {T}: Add {R}. Activate only if you control a Mountain or a Plains.
+Sunbringer's Touch | 1 | Bolster X, where X is the number of cards in your hand. Each creature you control with a +1/+1 counter on it gains trample until end of turn.
 Sundering Eruption // Volcanic Fissure | 4 | {T}: Add {R}.
 Sundown Pass | 2 | {T}: Add {R} or {W}.
 Sunforger | 2 | {R}{W}, Unattach this Equipment: Search your library for a red or white instant card with mana value 4 or less and cast that card without paying its mana cost. Then shuffle.
@@ -2415,6 +2647,8 @@ Suppression Bonds | 2 | Enchanted permanent can't attack or block, and its activ
 Suppression Ray // Orderly Plaza | 4 | {T}: Add {W} or {U}.
 Supreme Verdict | 1 | This spell can't be countered.
 Surge Engine | 3 | {2}{U}: This creature becomes blue and has base power and toughness 5/4. Activate only if this creature doesn't have defender.
+Surrakar Spellblade | 1 | Whenever you cast an instant or sorcery spell, you may put a charge counter on this creature.
+Surrakar Spellblade | 2 | Whenever this creature deals combat damage to a player, you may draw X cards, where X is the number of charge counters on it.
 Surveillance Phantasm | 2 | As long as you've scried or surveilled this turn, this creature can attack as though it didn't have defender.
 Survivors' Encampment | 1 | {T}: Add {C}.
 Susur Secundi, Void Altar | 2 | {T}: Add {B}.
@@ -2428,6 +2662,7 @@ Swiftwater Cliffs | 3 | {T}: Add {U} or {R}.
 Swinging Ship | 1 | Visit — After the first combat phase this turn, there's an additional combat phase. At the beginning of that combat, untap all creatures that attacked this turn.
 Swooping Pteranodon | 2 | Whenever this creature or another Dinosaur you control with flying enters, gain control of target creature an opponent controls until end of turn. Untap that creature. It gains flying and haste until end of turn. At the beginning of the next end step, target land deals 3 damage to that creature.
 Sword of Feast and Famine | 2 | Whenever equipped creature deals combat damage to a player, that player discards a card and you untap all lands you control.
+Sword of War and Peace | 2 | Whenever equipped creature deals combat damage to a player, this Equipment deals damage to that player equal to the number of cards in their hand and you gain 1 life for each card in your hand.
 Sword-Point Diplomacy | 1 | Reveal the top three cards of your library. For each of those cards, put that card into your hand unless any opponent pays 3 life. Then exile the rest.
 Swords to Plowshares | 1 | Exile target creature. Its controller gains life equal to its power.
 Sygg, Wanderwine Wisdom // Sygg, Wanderbrine Shield | 6 | Whenever this creature transforms into Sygg, Wanderbrine Shield, target creature you control gains protection from each color until your next turn.
@@ -2513,6 +2748,8 @@ Terrain Generator | 1 | {T}: Add {C}.
 Terrain Generator | 2 | {2}, {T}: You may put a basic land card from your hand onto the battlefield tapped.
 Terrasymbiosis | 1 | Whenever you put one or more +1/+1 counters on a creature you control, you may draw that many cards. Do this only once each turn.
 Terror of the Peaks | 2 | Spells your opponents cast that target this creature cost an additional 3 life to cast.
+Tesak, Judith's Hellhound | 3 | Creatures you control with counters on them have haste.
+Tesak, Judith's Hellhound | 4 | Whenever Tesak attacks, add {R} for each attacking creature.
 Test of Identity | 2 | • I Am Klingon — Target Klingon gets +1/+1 and gains double strike until end of turn.
 Tethered Skirge | 2 | Whenever this creature becomes the target of a spell or ability, you lose 1 life.
 Tetsuko Umezawa, Pursuer | 3 | Whenever a creature an opponent controls with power or toughness 1 or less blocks, Tetsuko Umezawa deals 1 damage to that creature's controller.
@@ -2528,10 +2765,13 @@ Thaumatic Compass // Spires of Orazca | 6 | {T}: Untap target attacking creature
 Thaumaton Torpedo | 1 | {6}, {T}, Sacrifice this artifact: Destroy target nonland permanent. This ability costs {3} less to activate if you attacked with a Spacecraft this turn.
 The Aetherspark | 1 | As long as The Aetherspark is attached to a creature, The Aetherspark can't be attacked and has "Whenever equipped creature deals combat damage during your turn, put that many loyalty counters on The Aetherspark."
 The Ancient One | 1 | Descend 8 — The Ancient One can't attack or block unless there are eight or more permanent cards in your graveyard.
+The Archimandrite | 2 | Whenever you gain life, each Advisor, Artificer, and Monk you control gains vigilance and gets +X/+0 until end of turn, where X is the amount of life you gained.
+The Archimandrite | 3 | Tap three untapped Advisors, Artificers, and/or Monks you control: Draw a card.
 The Black Gate | 2 | {T}: Add {B}.
 The Book of Exalted Deeds | 2 | {W}{W}{W}, {T}, Exile The Book of Exalted Deeds: Put an enlightened counter on target Angel. It gains "You can't lose the game and your opponents can't win the game." Activate only as a sorcery.
 The Cabbage Merchant | 1 | Whenever an opponent casts a noncreature spell, create a Food token.
 The Cabbage Merchant | 2 | Whenever a creature deals combat damage to you, sacrifice a Food token.
+The Clone Saga | 3 | II — When you next cast a creature spell this turn, copy it, except the copy isn't legendary.
 The Creation of Avacyn | 2 | I — Search your library for a card, exile it face down, then shuffle.
 The Creation of Avacyn | 3 | II — Turn the exiled card face up. If it's a creature card, you lose life equal to its mana value.
 The Darkness Crystal | 2 | If a nontoken creature an opponent controls would die, instead exile it and you gain 2 life.
@@ -2540,6 +2780,7 @@ The Deck of Many Things | 1 | {2}, {T}: Roll a d20 and subtract the number of ca
 The Deck of Many Things | 2 | 1—9 | Return a card at random from your graveyard to your hand.
 The Deck of Many Things | 3 | 10—19 | Draw two cards.
 The Deck of Many Things | 4 | 20 | Put a creature card from any graveyard onto the battlefield under your control. When that creature dies, its owner loses the game.
+The Destined Thief | 3 | Whenever one or more creatures you control deal combat damage to one or more players, draw a card, then discard a card. If you have a full party, instead draw three cards.
 The Earth Crystal | 3 | {4}{G}{G}, {T}: Distribute two +1/+1 counters among one or two target creatures you control.
 The Enigma Jewel // Locus of Enlightenment | 3 | Craft with four or more nonlands with activated abilities {8}{U}
 The Enigma Jewel // Locus of Enlightenment | 6 | Whenever you activate an ability that isn't a mana ability, copy it. You may choose new targets for the copy.
@@ -2550,9 +2791,11 @@ The Flame of Keld | 2 | I — Discard your hand.
 The Foretold Soldier | 3 | Whenever this creature deals damage, exile it face down. It becomes foretold.
 The Gitrog, Ravenous Ride | 2 | Whenever The Gitrog deals combat damage to a player, you may sacrifice a creature that saddled it this turn. If you do, draw X cards, then put up to X land cards from your hand onto the battlefield tapped, where X is the sacrificed creature's power.
 The Golden Throne | 1 | Arcane Life-support — If you would lose the game, instead exile The Golden Throne and your life total becomes 1.
+The Goose Mother | 3 | When The Goose Mother enters, create half X Food tokens, rounded up.
 The Great Henge | 2 | {T}: Add {G}{G}. You gain 2 life.
 The Grey Havens | 2 | {T}: Add {C}.
 The Guardian of Forever | 2 | {4}, Sacrifice another nontoken creature: Return that card to the battlefield under its owner's control at the beginning of the next end step.
+The Indomitable | 4 | You may cast this card from your graveyard as long as you control three or more tapped Pirates and/or Vehicles.
 The Kami War // O-Kagachi Made Manifest | 6 | O-Kagachi Made Manifest is all colors.
 The Kami War // O-Kagachi Made Manifest | 8 | Whenever this creature attacks, defending player chooses a nonland card in your graveyard. Return that card to your hand. This creature gets +X/+0 until end of turn, where X is the mana value of that card.
 The Kenriths' Royal Funeral | 1 | When The Kenriths' Royal Funeral enters, exile up to two target legendary creature cards from your graveyard. You draw X cards and you lose X life, where X is the greatest mana value among cards exiled this way.
@@ -2568,6 +2811,7 @@ The Meep | 1 | Ward—Pay 3 life.
 The Moment | 3 | {3}, {T}: Destroy each nonland permanent with mana value less than or equal to the number of time counters on The Moment. Then sacrifice The Moment. Activate only as a sorcery.
 The Mycosynth Gardens | 1 | {T}: Add {C}.
 The Mycosynth Gardens | 3 | {X}, {T}: This land becomes a copy of target nontoken artifact you control with mana value X.
+The Odd Acorn Gang | 2 | Squirrels you control have "{T}: Target Squirrel gets +2/+2 and gains trample until end of turn. Activate only as a sorcery."
 The Ozolith | 1 | Whenever a creature you control leaves the battlefield, if it had counters on it, put those counters on The Ozolith.
 The Pride of Hull Clade | 1 | This spell costs {X} less to cast, where X is the total toughness of creatures you control.
 The Reaper, King No More | 2 | Whenever a creature an opponent controls with a -1/-1 counter on it dies, you may put that card onto the battlefield under your control. Do this only once each turn.
@@ -2576,10 +2820,13 @@ The Shattered States Era // Nameless Conqueror | 2 | I — Gain control of targe
 The Shire | 2 | {T}: Add {G}.
 The Shire | 3 | {1}{G}, {T}, Tap an untapped creature you control: Create a Food token.
 The Skullspore Nexus | 2 | Whenever one or more nontoken creatures you control die, create a green Fungus Dinosaur creature token with base power and toughness each equal to the total power of those creatures.
+The Spear of Bashenga | 3 | Whenever equipped creature attacks the monarch, destroy target tapped nonland permanent that player controls.
 The Spear of Leonidas | 3 | • Summon — Create Phobos, a legendary 3/2 red Horse creature token.
 The Spot's Portal | 1 | Put target creature on the bottom of its owner's library. You lose 2 life unless you control a Villain.
 The Theorist, Jace Beleren | 1 | At the beginning of each opponent's draw step, you draw a card.
 The Thirteenth Doctor | 1 | Paradox — Whenever you cast a spell from anywhere other than your hand, put a +1/+1 counter on target creature.
+The Ur-Dragon | 1 | Eminence — As long as The Ur-Dragon is in the command zone or on the battlefield, other Dragon spells you cast cost {1} less to cast.
+The Ur-Dragon | 3 | Whenever one or more Dragons you control attack, draw that many cards, then you may put a permanent card from your hand onto the battlefield.
 The Water Crystal | 2 | If an opponent would mill one or more cards, they mill that many cards plus four instead.
 The Wind Crystal | 3 | {4}{W}{W}, {T}: Creatures you control gain flying and lifelink until end of turn.
 The World Tree | 2 | {T}: Add {G}.
@@ -2615,6 +2862,8 @@ Thriving Moor | 2 | {T}: Add {B} or one mana of the chosen color.
 Throne of the Grim Captain // The Grim Captain | 2 | Craft with a Dinosaur, a Merfolk, a Pirate, and a Vampire {4}
 Throne of the Grim Captain // The Grim Captain | 4 | Menace, trample, lifelink, hexproof
 Throne of the Grim Captain // The Grim Captain | 5 | Whenever The Grim Captain attacks, each opponent sacrifices a nonland permanent of their choice. Then you may put an exiled creature card used to craft The Grim Captain onto the battlefield under your control tapped and attacking.
+Throne of the High City | 1 | {T}: Add {C}.
+Throne of the High City | 2 | {4}, {T}, Sacrifice this land: You become the monarch.
 Thundermane Dragon | 3 | You may cast creature spells with power 4 or greater from the top of your library. If you cast a creature spell this way, it gains haste until end of turn.
 Tibalt's Trickery | 1 | Counter target spell. Choose 1, 2, or 3 at random. Its controller mills that many cards, then exiles cards from the top of their library until they exile a nonland card with a different name than that spell. They may cast that card without paying its mana cost. Then they put the exiled cards on the bottom of their library in a random order.
 Tidal Control | 2 | Pay 2 life or {2}: Counter target red or green spell. Any player may activate this ability.
@@ -2629,6 +2878,7 @@ Timebender | 3 | • Remove two time counters from target permanent or suspended
 Timebender | 4 | • Put two time counters on target permanent with a time counter on it or suspended card.
 Timeless Lotus | 2 | {T}: Add {W}{U}{B}{R}{G}.
 Timeline Culler | 2 | You may cast this card from your graveyard using its warp ability.
+Timestream Navigator | 2 | {2}{U}{U}, {T}, Put this creature on the bottom of its owner's library: Take an extra turn after this one. Activate only if you have the city's blessing.
 Tinder Wall | 2 | Sacrifice this creature: Add {R}{R}.
 Tinder Wall | 3 | {R}, Sacrifice this creature: It deals 2 damage to target creature it's blocking.
 Tinybones Joins Up | 2 | Whenever a legendary creature you control enters, any number of target players each mill a card and lose 1 life.
@@ -2640,11 +2890,13 @@ Tivit, Seller of Secrets | 2 | Council's dilemma — Whenever Tivit enters or de
 Tivit, Seller of Secrets | 3 | While voting, you may vote an additional time.
 Toby, Beastie Befriender | 2 | As long as you control four or more creature tokens, creature tokens you control have flying.
 Toil // Trouble | 4 | Trouble deals damage to target player equal to the number of cards in that player's hand.
+Tomb of Horrors Adventurer | 2 | Whenever you cast your second spell each turn, copy it. If you've completed a dungeon, copy that spell twice instead. You may choose new targets for the copies.
 Tomb of Urami | 2 | {2}{B}{B}, {T}, Sacrifice all lands you control: Create Urami, a legendary 5/5 black Demon Spirit creature token with flying.
 Tomb of the Spirit Dragon | 1 | {T}: Add {C}.
 Tome of Legends | 1 | This artifact enters with a page counter on it.
 Tome of Legends | 2 | Whenever your commander enters or attacks, put a page counter on this artifact.
 Tome of Legends | 3 | {1}, {T}, Remove a page counter from this artifact: Draw a card.
+Tomik, Wielder of Law | 3 | Whenever an opponent attacks with creatures, if two or more of those creatures are attacking you and/or planeswalkers you control, that opponent loses 3 life and you draw a card.
 Toralf, God of Fury // Toralf's Hammer | 2 | Whenever a creature or planeswalker an opponent controls is dealt excess noncombat damage, Toralf deals damage equal to the excess to any target other than that permanent.
 Toralf, God of Fury // Toralf's Hammer | 4 | Equipped creature has "{1}{R}, {T}, Unattach Toralf's Hammer: It deals 3 damage to any target. Return Toralf's Hammer to its owner's hand."
 Tormenting Voice | 1 | As an additional cost to cast this spell, discard a card.
@@ -2656,6 +2908,7 @@ Toski, Bearer of Secrets | 1 | This spell can't be countered.
 Tovolar, Dire Overlord // Tovolar, the Midnight Scourge | 6 | {X}{R}{G}: Target Wolf or Werewolf you control gets +X/+0 and gains trample until end of turn.
 Toxic Deluge | 1 | As an additional cost to cast this spell, pay X life.
 Tragic Slip | 2 | Morbid — That creature gets -13/-13 until end of turn instead if a creature died this turn.
+Trailblazer's Torch | 2 | Whenever equipped creature becomes blocked, it deals 2 damage to each creature blocking it.
 Trailtracker Scout | 2 | Whenever you expend 8, return up to one target permanent card from your graveyard to your hand.
 Training Center | 2 | {T}: Add {U} or {R}.
 Training Grounds | 1 | Activated abilities of creatures you control cost {2} less to activate. This effect can't reduce the mana in that cost to less than one mana.
@@ -2667,6 +2920,7 @@ Tranquil Thicket | 2 | {T}: Add {G}.
 Transcendence | 1 | You don't lose the game for having 0 or less life.
 Transcendence | 3 | Whenever you lose life, you gain 2 life for each 1 life you lost.
 Traproot Kami | 1 | Defender; reach
+Trash the Town | 2 | + {2} — Put two +1/+1 counters on target creature.
 Treacherous Blessing | 2 | Whenever you cast a spell, you lose 1 life.
 Treacherous Vampire | 2 | Whenever this creature attacks or blocks, sacrifice it unless you exile a card from your graveyard.
 Treasonous Ogre | 2 | Pay 3 life: Add {R}.
@@ -2705,7 +2959,6 @@ Twisted Fealty | 1 | Gain control of target creature until end of turn. Untap th
 Twisted Fealty | 2 | Create a Wicked Role token attached to up to one target creature.
 Twisted Landscape | 1 | {T}: Add {C}.
 Twists and Turns // Mycoid Maze | 1 | If a creature you control would explore, instead you scry 1, then that creature explores.
-Tymna the Weaver | 2 | At the beginning of each of your postcombat main phases, you may pay X life, where X is the number of opponents that were dealt combat damage this turn. If you do, draw X cards.
 Tyrannize | 1 | Target player discards their hand unless they pay 7 life.
 Tyrite Sanctum | 1 | {T}: Add {C}.
 Tyrite Sanctum | 2 | {2}, {T}: Target legendary creature becomes a God in addition to its other types. Put a +1/+1 counter on it.
@@ -2716,6 +2969,8 @@ Ugin's Nexus | 2 | If Ugin's Nexus would be put into a graveyard from the battle
 Ulamog, the Defiler | 3 | Ulamog enters with a number of +1/+1 counters on it equal to the greatest mana value among cards in exile.
 Ulamog, the Defiler | 4 | Ulamog has annihilator X, where X is the number of +1/+1 counters on it.
 Ulrich of the Krallenhorde // Ulrich, Uncontested Alpha | 4 | Whenever this creature transforms into Ulrich, Uncontested Alpha, you may have it fight target non-Werewolf creature you don't control.
+Ultima, Origin of Oblivion | 2 | Whenever Ultima attacks, put a blight counter on target land. For as long as that land has a blight counter on it, it loses all land types and abilities and has "{T}: Add {C}."
+Ultima, Origin of Oblivion | 3 | Whenever you tap a land for {C}, add an additional {C}.
 Ultimate Magic: Holy | 1 | Permanents you control gain indestructible until end of turn. If this spell was cast from exile, prevent all damage that would be dealt to you this turn.
 Ultimate Magic: Meteor | 1 | Ultimate Magic: Meteor deals 7 damage to each creature. If this spell was cast from exile, for each opponent, choose an artifact or land that player controls. Destroy the chosen permanents.
 Ultra Magnus, Tactician // Ultra Magnus, Armored Carrier | 3 | Whenever Ultra Magnus attacks, you may put an artifact creature card from your hand onto the battlefield tapped and attacking. If you do, convert Ultra Magnus at end of combat.
@@ -2768,6 +3023,7 @@ Uthros, Titanic Godcore | 2 | {T}: Add {U}.
 Uthros, Titanic Godcore | 4 | 12+ | {U}, {T}: Add {U} for each artifact you control.
 Utopia Sprawl | 3 | Whenever enchanted Forest is tapped for mana, its controller adds an additional one mana of the chosen color.
 Uvilda, Dean of Perfection // Nassari, Dean of Expression | 4 | Whenever you cast a spell from exile, put a +1/+1 counter on Nassari.
+Vaan, Street Thief | 2 | Whenever you cast a spell you don't own, put a +1/+1 counter on each Scout, Pirate, and Rogue you control.
 Vadrok, Apex of Thunder | 3 | Whenever this creature mutates, you may cast target noncreature card with mana value 3 or less from your graveyard without paying its mana cost.
 Valakut Awakening // Valakut Stoneforge | 4 | {T}: Add {R}.
 Valakut, the Molten Pinnacle | 2 | Whenever a Mountain you control enters, if you control at least five other Mountains, you may have this land deal 3 damage to any target.
@@ -2779,7 +3035,6 @@ Valgavoth, Terror Eater | 3 | If a card you didn't control would be put into an 
 Valgavoth, Terror Eater | 4 | During your turn, you may play cards exiled with Valgavoth. If you cast a spell this way, pay life equal to its mana value rather than pay its mana cost.
 Valki, God of Lies // Tibalt, Cosmic Impostor | 2 | {X}: Choose a creature card exiled with Valki with mana value X. Valki becomes a copy of that card.
 Valley Floodcaller | 3 | Whenever you cast a noncreature spell, Birds, Frogs, Otters, and Rats you control get +1/+1 until end of turn. Untap them.
-Vampire Socialite | 2 | When this creature enters, if an opponent lost life this turn, put a +1/+1 counter on each other Vampire you control.
 Vampire Socialite | 3 | As long as an opponent lost life this turn, each other Vampire you control enters with an additional +1/+1 counter on it.
 Vanish into Memory | 1 | Exile target creature. You draw cards equal to that creature's power. At the beginning of your next upkeep, return that card to the battlefield under its owner's control. If you do, discard cards equal to that creature's toughness.
 Vannifar, Evolved Enigma | 2 | • Cloak a card from your hand.
@@ -2799,14 +3054,19 @@ Vengeful Creeper | 2 | When this creature is turned face up, destroy target arti
 Venomspout Brackus | 1 | {1}{G}, {T}: This creature deals 5 damage to target attacking or blocking creature with flying.
 Venser, Fervent Forger | 3 | • Copy target instant or sorcery spell an opponent controls twice. You may choose new targets for the copies.
 Vent Sentinel | 2 | {1}{R}, {T}: This creature deals damage to target player or planeswalker equal to the number of creatures you control with defender.
+Venus, Torn Between Worlds | 1 | Whenever Venus is dealt damage, put that many +1/+1 counters on her.
 Verdant Mastery | 2 | Search your library for up to four basic land cards and reveal them. Put one of them onto the battlefield tapped under an opponent's control if the {3}{G} cost was paid. Put two of them onto the battlefield tapped under your control and the rest into your hand. Then shuffle.
+Verity Circle | 1 | Whenever a creature an opponent controls becomes tapped, if it isn't being declared as an attacker, you may draw a card.
+Veronica, Dissident Scribe | 3 | Whenever you discard one or more nonland cards for the first time each turn, create a Junk token.
 Vesperlark | 2 | When this creature leaves the battlefield, return target creature card with power 1 or less from your graveyard to the battlefield.
 Vesuva | 1 | You may have this land enter tapped as a copy of any land on the battlefield.
 Vesuvan Shapeshifter | 1 | As this creature enters or is turned face up, you may choose another creature on the battlefield. If you do, until this creature is turned face down, it becomes a copy of that creature, except it has "At the beginning of your upkeep, you may turn this creature face down."
 Veteran Adventurer | 2 | This spell costs {1} less to cast for each creature in your party.
 Veteran Brawlers | 1 | This creature can't attack if defending player controls an untapped land.
 Veteran Cathar | 1 | {3}{W}: Target Human gains double strike until end of turn.
+Veteran Survivor | 2 | As long as there are three or more cards exiled with this creature, it gets +3/+3 and has hexproof.
 Vexing Bauble | 1 | Whenever a player casts a spell, if no mana was spent to cast it, counter that spell.
+Vicious Battlerager | 2 | Spiked Retribution — Whenever this creature becomes blocked by a creature, that creature's controller loses 5 life.
 Vicious Rivalry | 1 | As an additional cost to cast this spell, pay X life.
 Vigor | 2 | If damage would be dealt to another creature you control, prevent that damage. Put a +1/+1 counter on that creature for each 1 damage prevented this way.
 Vildin-Pack Outcast // Dronepack Kindred | 2 | {R}: This creature gets +1/-1 until end of turn.
@@ -2829,6 +3089,7 @@ Vito, Thorn of the Dusk Rose | 2 | {3}{B}{B}: Creatures you control gain lifelin
 Vizier of the True | 1 | You may exert this creature as it attacks.
 Vizier of the True | 2 | Whenever you exert a creature, tap target creature an opponent controls.
 Vizkopa Confessor | 2 | When this creature enters, pay any amount of life. Target opponent reveals that many cards from their hand. You choose one of them and exile it.
+Vnwxt, Verbose Host | 3 | Max speed — If you would draw a card, draw two cards instead.
 Vodalian War Machine | 2 | Tap an untapped Merfolk you control: This creature can attack this turn as though it didn't have defender.
 Vodalian War Machine | 3 | Tap an untapped Merfolk you control: This creature gets +2/+1 until end of turn.
 Vohar, Vodalian Desecrator | 2 | {2}, Sacrifice Vohar: You may cast target instant or sorcery card from your graveyard this turn. If that spell would be put into your graveyard, exile it instead. Activate only as a sorcery.
@@ -2837,6 +3098,7 @@ Voice of the Blessed | 3 | As long as this creature has ten or more +1/+1 counte
 Void Rend | 1 | This spell can't be countered.
 Voidmage Apprentice | 2 | When this creature is turned face up, counter target spell.
 Voidmage Prodigy | 1 | {U}{U}, Sacrifice a Wizard: Counter target spell.
+Voja, Jaws of the Conclave | 1 | Vigilance, trample, ward {3}
 Volatile Arsonist // Dire-Strain Anarchist | 2 | Whenever this creature attacks, it deals 1 damage to each of up to one target creature, up to one target player, and/or up to one target planeswalker.
 Volatile Arsonist // Dire-Strain Anarchist | 6 | Whenever this creature attacks, it deals 2 damage to each of up to one target creature, up to one target player, and/or up to one target planeswalker.
 Volcano Hellion | 1 | This creature has echo {X}, where X is your life total.
@@ -2851,6 +3113,7 @@ Vona's Hunger | 2 | Each opponent sacrifices a creature of their choice. If you 
 Voracious Tome-Skimmer | 2 | Whenever you cast a spell during an opponent's turn, you may pay 1 life. If you do, draw a card.
 Vorinclex // The Grand Evolution | 7 | II — Distribute seven +1/+1 counters among any number of target creatures you control.
 Vorinclex, Monstrous Raider | 3 | If an opponent would put one or more counters on a permanent or player, they put half that many of each of those kinds of counters on that permanent or player instead, rounded down.
+Vraska Joins Up | 1 | When Vraska Joins Up enters, put a deathtouch counter on each creature you control.
 Vraska's Final Mercy | 3 | • You lose 2 life. Empower Jace 6.
 Vulcan | 3 | {T}: Add {W} or {U}.
 Wake the Dead | 2 | Return X target creature cards from your graveyard to the battlefield. Sacrifice those creatures at the beginning of the next end step.
@@ -2876,6 +3139,7 @@ Wandering Mage | 1 | {W}, Pay 1 life: Prevent the next 2 damage that would be de
 Wandering Mage | 2 | {U}: Prevent the next 1 damage that would be dealt to target Cleric or Wizard creature this turn.
 Wandering Mage | 3 | {B}, Put a -1/-1 counter on a creature you control: Prevent the next 2 damage that would be dealt to target player or planeswalker this turn.
 Wandermare | 1 | Whenever you cast a creature spell that has an Adventure, put a +1/+1 counter on this creature.
+Wanderwine Prophets | 2 | Whenever this creature deals combat damage to a player, you may sacrifice a Merfolk. If you do, take an extra turn after this one.
 War Room | 1 | {T}: Add {C}.
 War Room | 2 | {3}, {T}, Pay life equal to the number of colors in your commanders' color identity: Draw a card.
 War Tax | 1 | {X}{U}: This turn, creatures can't attack unless their controller pays {X} for each attacking creature they control.
@@ -2919,6 +3183,7 @@ Whiplash Wordsmith // Vicious Verse | 2 | As long as an opponent was dealt nonco
 Whisperwood Elemental | 2 | Sacrifice this creature: Until end of turn, face-up nontoken creatures you control gain "When this creature dies, manifest the top card of your library."
 White Lotus Hideout | 1 | {T}: Add {C}.
 White Plume Adventurer | 2 | At the beginning of each opponent's upkeep, untap a creature you control. If you've completed a dungeon, untap all creatures you control instead.
+Wicker Warcrawler | 1 | Whenever this creature attacks or blocks, put a -1/-1 counter on it at end of combat.
 Wickerbough Elder | 2 | {G}, Remove a -1/-1 counter from this creature: Destroy target artifact or enchantment.
 Wild Growth | 2 | Whenever enchanted land is tapped for mana, its controller adds an additional {G}.
 Wild Magic Surge | 1 | Destroy target permanent an opponent controls. Its controller reveals cards from the top of their library until they reveal a permanent card that shares a card type with that permanent. They put that card onto the battlefield and the rest on the bottom of their library in a random order.
@@ -2938,9 +3203,11 @@ Winding Constrictor | 2 | If you would get one or more counters, you get that ma
 Winds of Abandon | 1 | Exile target creature you don't control. For each creature exiled this way, its controller searches their library for a basic land card. Those players put those cards onto the battlefield tapped, then shuffle.
 Wingbeat Warrior | 3 | When this creature is turned face up, target creature gains first strike until end of turn.
 Wingmantle Chaplain | 3 | Whenever another creature you control with defender enters, create a 1/1 white Bird creature token with flying.
+Winter's Chill | 3 | Choose X target attacking creatures. For each of those creatures, its controller may pay {1} or {2}. If that player doesn't, destroy that creature at end of combat. If that player pays only {1}, prevent all combat damage that would be dealt to and dealt by that creature this combat.
 Winter, Cursed Rider | 1 | Ward—Pay 2 life.
 Winter, Cursed Rider | 2 | Artifacts you control have "Ward—Pay 2 life."
 Winter, Cursed Rider | 3 | Exhaust — {2}{U}{B}, {T}, Exile X artifact cards from your graveyard: Each other nonartifact creature gets -X/-X until end of turn.
+Winter, Misanthropic Guide | 3 | Delirium — As long as there are four or more card types among cards in your graveyard, each opponent's maximum hand size is equal to seven minus the number of those card types.
 Wirecat | 1 | This creature can't attack or block if an enchantment is on the battlefield.
 Wishclaw Talisman | 1 | This artifact enters with three wish counters on it.
 Wishclaw Talisman | 2 | {1}, {T}, Remove a wish counter from this artifact: Search your library for a card, put it into your hand, then shuffle. An opponent gains control of this artifact. Activate only during your turn.
@@ -2965,6 +3232,7 @@ Wooded Bastion | 2 | {G/W}, {T}: Add {G}{G}, {G}{W}, or {W}{W}.
 Woodland Cemetery | 2 | {T}: Add {B} or {G}.
 Word of Seizing | 2 | Untap target permanent and gain control of it until end of turn. It gains haste until end of turn.
 World Shaper | 2 | When this creature dies, return all land cards from your graveyard to the battlefield tapped.
+Wormfang Manta | 3 | When this creature leaves the battlefield, you take an extra turn after this one.
 Wormwood Dryad | 1 | {G}: This creature gains forestwalk until end of turn and deals 1 damage to you.
 Wormwood Dryad | 2 | {B}: This creature gains swampwalk until end of turn and deals 1 damage to you.
 Wormwood Treefolk | 1 | {G}{G}: This creature gains forestwalk until end of turn and deals 2 damage to you.
@@ -2977,15 +3245,16 @@ Wretched Anurid | 1 | Whenever another creature enters, you lose 1 life.
 Wydwen, the Biting Gale | 3 | {U}{B}, Pay 1 life: Return Wydwen to its owner's hand.
 Xantcha, Sleeper Agent | 2 | Xantcha attacks each combat if able and can't attack its owner or planeswalkers its owner controls.
 Yahenni, Undying Partisan | 2 | Whenever a creature an opponent controls dies, put a +1/+1 counter on Yahenni.
+Yarus, Roar of the Old Gods | 3 | Whenever a face-down creature you control dies, return it to the battlefield face down under its owner's control if it's a permanent card, then turn it face up.
 Yavimaya Coast | 1 | {T}: Add {C}.
 Yes Man, Personal Securitron | 2 | Wild Card — When Yes Man leaves the battlefield, its owner creates a tapped 1/1 white Soldier creature token for each quest counter on it.
 Yuan Shao's Infantry | 1 | Whenever this creature attacks alone, this creature can't be blocked this combat.
-Yuan-Ti Malison | 2 | Whenever this creature deals combat damage to a player, venture into the dungeon.
 Yue, the Moon Spirit | 2 | Waterbend {5}, {T}: You may cast a noncreature spell from your hand without paying its mana cost.
 Yurlok of Scorch Thrash | 2 | A player losing unspent mana causes that player to lose that much life.
 Zacama, Primal Calamity | 2 | When Zacama enters, if you cast it, untap all lands you control.
 Zacama, Primal Calamity | 3 | {2}{R}: Zacama deals 3 damage to target creature.
 Zack Fair | 2 | {1}, Sacrifice Zack Fair: Target creature you control gains indestructible until end of turn. Put Zack Fair's counters on that creature and attach an Equipment that was attached to Zack Fair to that creature.
+Zalto, Fire Giant Duke | 2 | Whenever Zalto is dealt damage, venture into the dungeon.
 Zenos yae Galvus // Shinryu, Transcendent Rival | 2 | When the chosen creature leaves the battlefield, transform Zenos yae Galvus.
 Zenos yae Galvus // Shinryu, Transcendent Rival | 5 | As this creature transforms into Shinryu, choose an opponent.
 Zenos yae Galvus // Shinryu, Transcendent Rival | 6 | Burning Chains — When the chosen player loses the game, you win the game.
@@ -3000,6 +3269,6 @@ Zuko, Conflicted | 3 | • Put a +1/+1 counter on Zuko.
 Zuko, Conflicted | 4 | • Add {R}.
 Zul Ashur, Lich Lord | 1 | Ward—Pay 2 life.
 Zur's Weirding | 2 | If a player would draw a card, they reveal it instead. Then any other player may pay 2 life. If a player does, put that card into its owner's graveyard. Otherwise, that player draws a card.
-Éomer, King of Rohan | 3 | When Éomer enters, target player becomes the monarch. Éomer deals damage equal to its power to any target.
+Zurzoth, Chaos Rider | 2 | Whenever one or more Devils you control attack one or more players, you and those players each draw a card, then discard a card at random.
 Éomer, Marshal of Rohan | 2 | Whenever one or more other attacking legendary creatures you control die, untap all creatures you control. After this phase, there is an additional combat phase. This ability triggers only once each turn.
 Éowyn, Lady of Rohan | 2 | Equip abilities you activate cost {1} less to activate.

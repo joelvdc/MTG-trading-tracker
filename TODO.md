@@ -14,18 +14,19 @@ How to use this file:
 (Trimmed on 2026-11-02 and tidied on 2026-11-12: finished plans and design notes were removed; they are in the git
 history, the release notes and `web/README.md`.)
 
-## Right now (2026-12-22, app 1.148)
-- **Newest: app 1.148 + website (2026-12-22):** win-turn simulator v28 (phase 6, release A, by Opus alone): combat. No
-  database, sync or screen change. Same day, 1.147: design clean-up of the app and the website (another session).
-- **Safety net:** `WinSimCoverageTest` reads 6,476 cards; `docs/win-turn-coverage.md` lists by mechanic what isn't read
-  yet (3,005 of 9,881 lines; 1,378 cards about combat and drawing seven were added).
-- **Next for the win turn:** phase 6, release B, "the turn" (1.149, under "Collecting"); it waits for a green light.
+## Right now (2026-12-23, app 1.149)
+- **Newest: app 1.149 + website (2026-12-23):** win-turn simulator v29 (phase 6, release B, by Opus alone): the turn. No
+  database, sync or screen change.
+- **Safety net:** `WinSimCoverageTest` reads 7,098 cards; `docs/win-turn-coverage.md` lists by mechanic what isn't read
+  yet (3,274 of 10,789 lines; 622 cards about the turn were added).
+- **Next for the win turn:** phase 7, mulligans (under "Collecting"); it needs its own plan and a green light.
 - **Helpers:** never Claude models; Vibe first (Mistral 5 Flash, then DeepSeek on Mistral), OpenCode Go only backup.
-- **Health check (1.148):** only User-Agent 1.148; no new field or address.
-- **Waiting on the owner:** update phones to 1.148 and look at the new light theme and the ⋮ menu; from before: the collection search, Browse cards by price ↓ with
+- **Health check (1.149):** only User-Agent 1.149; no new field or address.
+- **Waiting on the owner:** update phones to 1.149 and look at the new light theme and the ⋮ menu; from before: the collection search, Browse cards by price ↓ with
   "I own", 3-player table, Kept chats, Neon/Vercel usage (`bytesOut.yesterday.top` on `/api/health`), Zur's combo
   share, playtester checks, email/"Forgot password?", Archidekt Compare.
-- **Expected to look odd:** win turns recompute once per deck (model v28), so some show ↻/old numbers until done; decks
+- **Expected to look odd:** win turns recompute once per deck (model v29), so some show ↻/old numbers until done; decks
+  that draw many cards without lifting the hand limit get slower (seven cards are kept); decks
   with creatures that keep others home (Stormtide Leviathan) get slower; decks that
   pay or lose a lot of their own life get slower, and some games are lost to it; decks
   with artifacts or enchantments that become a land get slightly slower (they were played as lands before); the chance to
@@ -61,33 +62,22 @@ working as before: card wording, never names; a test with the condition met and 
 deck measured before and after at 10,000 games. In this order, each with its own plan and green light:
 1. **Cards with two sides** (phase 4 below): done (1.143, 1.144, 1.145).
 2. **The own life total** (phase 5 below): done (1.146).
-3. **Combat and turn structure** (phase 6 below): combat done (1.148); "the turn" waits for a green light.
+3. **Combat and turn structure** (phase 6 below): done (1.148, 1.149).
 4. **Mulligans.** (Opponents' cards and removal: out, the simulator assumes zero interaction; owner, 2026-12-22.)
 - **Left over from phase 3, still unread:** rolling a d20, "loses half their life", counters towards a goal
-  (Beastmaster Ascension), impulse draws on a hit, sacrificing a land or token from a land (Fountainport), mana after
-  combat (Neheb), threshold on rituals (Cabal Ritual), Urza's lands.
+  (Beastmaster Ascension), impulse draws on a hit, sacrificing a land or token from a land (Fountainport), threshold on rituals (Cabal Ritual), Urza's lands.
 
-### Win-turn simulator, phase 6: combat and turn structure (A DONE in 1.148; B waits for a green light)
-Now: everything is cast before combat, and what combat brings (cards, mana) waits for the next turn. Zero interaction stays the rule (owner,
+### Win-turn simulator, phase 6: combat and turn structure (DONE in 1.148 and 1.149)
+Zero interaction stays the rule (owner,
 2026-12-22): no blockers, no attacks on us, nobody takes the monarchy. So flying, menace and goad keep doing nothing.
 **Release A, "combat": DONE in 1.148 (win turn v28).** Still unread, for later: "can't attack unless" about a player's
   lands, spells cast or other attackers' colours (such a creature stays home), pumps for eight or more attackers, "base
   power and toughness", discarding the hand on expend or when the Ring tempts, strength given for the turn by a saga's
   "whenever you cast". A card that only holds creatures back is never cast.
-**Release B, "the turn" (1.149, win turn v29):**
-5. **A second main phase:** cards drawn and mana or Treasures made in combat can be used the same turn, and "postcombat
-   main phase" mana (Neheb). A creature still goes before combat when it has haste or helps the attack.
-6. **Hand size:** down to seven at the end of the turn, the least useful cards first (they reach the graveyard); "no
-   maximum hand size" lifts it.
-7. **Monarch, initiative and dungeons:** however a card gives them (now only the monarchy, and only on entering).
-8. **Extra upkeeps, draw steps and end steps,** and an extra turn that loses the game at its end (Final Fortune) is only
-   taken when it wins.
-- **Tests:** each effect with the condition met and not met; first add public cards for these themes to the safety net and
-  record what is unread; every active deck and new theme decks before and after at 10,000 games, speed old against new.
-- **Risk:** B changes the order of every deck's turn, so many decks will move; that is why it is a release of its own. Real
-  extra combats and a second main phase cost time: the aim is at most 10% slower per release.
-- **Changes with it:** win-turn version, website copy and fixtures, release notes. No screens, no database or sync change,
-  no new outside field: the health check only needs the new app version.
+**Release B, "the turn": DONE in 1.149 (win turn v29).** Still unread, for later: picking from exiled cards after combat
+  (Florian, Fireglass Mentor), a permanent from the hand (Kona), "dealt damage by a Zombie" (Lost Monarch of Ifnir),
+  venturing when creature cards reach the graveyard (Sefris) or an artifact untaps (Immovable Rod). Only Lost Mine of
+  Phandelver and the Undercity are played, by one fixed way through. Rolling dice, coin flips and taking creatures: out.
 - **Out:** rolling dice, coin flips, taking creatures from opponents. Afterwards: mulligans (phase 7).
 
 ### Win-turn simulator, phase 5: the own life total (DONE in 1.146)
@@ -215,6 +205,8 @@ decks lose in ways a real player would avoid (Shrine Gate Win by turn 12: 96% �
   full-screen pictures. The life tracker stays on the phone.
 
 ## Done
+- 1.149 (2026-12-23): win turn v29: the turn: a second main phase, seven cards in hand, monarch, initiative and dungeons,
+  extra steps, Final Fortune (phase 6, release B)
 - 1.148 (2026-12-22): win turn v28: combat: who may attack, extra combats really played, strikes, one or many attackers,
   vigilance, exert, whole new hands (phase 6, release A)
 - 1.147 + website (2026-12-22): design clean-up: app and website look alike, less text, one currency, grouped ⋮ menu.

@@ -89,23 +89,27 @@ class WinOddsRealDecksTest {
         const val TURNS = 15
         const val SPEED_LIMIT_MS = 20_000L
         val json = Json { ignoreUnknownKeys = true }
+        // Version 29: Quintorius, Auntie Plague and Terra moved a percent or two by the main phase after combat (cards drawn
+        // and mana made in it are used the same turn) and the seven cards kept at the end of the turn.
+        // Terra's damage also varied from run to run until then: a tie for the creature to untap (Fear of Missing Out) was
+        // settled by memory order, now by the board's.
         val PINS = mapOf(
             "Quintorius (upgraded precon)" to Triple(
-                listOf(0, 0, 0, 0, 0, 0, 3, 29, 68, 89, 98, 99, 99, 99, 100),
+                listOf(0, 0, 0, 0, 0, 0, 4, 30, 70, 90, 98, 99, 99, 100, 100),
                 List(TURNS) { 0 },
                 mapOf("combat" to 99, "drain" to 1)),
             "Auntie Plague" to Triple(
-                listOf(0, 0, 0, 0, 0, 2, 5, 9, 17, 34, 61, 82, 92, 96, 98),
-                listOf(0, 0, 0, 0, 0, 2, 5, 8, 14, 21, 28, 33, 35, 36, 37),
-                mapOf("combat" to 62, "commander" to 24, "drain" to 13)),
+                listOf(0, 0, 0, 0, 0, 2, 5, 9, 17, 33, 61, 82, 93, 96, 98),
+                listOf(0, 0, 0, 0, 0, 2, 5, 9, 14, 22, 29, 34, 36, 37, 37),
+                mapOf("combat" to 63, "commander" to 24, "drain" to 13)),
             "Poly Jace" to Triple(
                 listOf(0, 0, 0, 0, 0, 0, 1, 4, 15, 37, 64, 85, 95, 98, 99),
                 List(TURNS) { 0 },
                 mapOf("combat" to 95, "drain" to 5)),
             "Terra" to Triple(
-                listOf(0, 0, 0, 0, 0, 0, 2, 18, 56, 88, 97, 99, 99, 99, 100),
+                listOf(0, 0, 0, 0, 0, 0, 2, 18, 57, 89, 97, 99, 99, 99, 99),
                 List(TURNS) { 0 },
-                mapOf("combat" to 76, "commander" to 17, "drain" to 6)),
+                mapOf("combat" to 76, "commander" to 18, "drain" to 6)),
         )
     }
 }
