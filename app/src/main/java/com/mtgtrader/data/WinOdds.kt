@@ -100,8 +100,8 @@ data class WinCounted(
 /**
  * Plays a Commander deck alone many times ("goldfishing") to see by which turn it wins: all three opponents
  * from 40 to 0, 21 commander damage from one commander knocking a player out, or a combo that wins on its own.
- * The mana works as for the commander odds ([ManaOddsCalc]: Karsten's mulligans, a land a turn, mana rocks,
- * creatures and land ramp). Then each turn the deck:
+ * The mana works as for the commander odds ([ManaOddsCalc]: a land a turn, mana rocks, creatures
+ * and land ramp); which opening hands are kept is its own rule since 1.150 ([Openings]). Then each turn the deck:
  * - casts its commander, creatures, token makers, equipment, auras and the cards that deal damage, the most
  *   expensive it can pay for first (with a "first spell each turn" trigger, the biggest spell leads);
  * - puts equipment and auras on its commander (or else its biggest creature) and keeps pump spells for combat;
@@ -241,9 +241,11 @@ object WinOddsCalc {
      * looks at it and what losing it sets off (1.146). 28: combat: who may attack, every extra combat played, triple strike,
      * damage by toughness, attacking alone or with many, vigilance, exert, and drawing a whole new hand (1.148). 29: the
      * turn: a second main phase after combat, seven cards in hand at its end, the monarch, the initiative and dungeons,
-     * extra upkeeps, beginning phases and end steps, and an extra turn that loses the game only when it wins (1.149).
+     * extra upkeeps, beginning phases and end steps, and an extra turn that loses the game only when it wins (1.149). 30:
+     * opening hands are judged by lands, cheap mana, colours and what they can cast, the least useful cards go to the bottom
+     * of the library, and cards that begin the game on the battlefield (1.150).
      */
-    const val VERSION = 29
+    const val VERSION = 30
 
     private const val OPPONENTS = 3
     private const val LIFE = 40
@@ -1429,6 +1431,8 @@ object WinOddsCalc {
         val events = ArrayList<Pair<Event, Ability>>()
         /** No maximum hand size (as long as [noHandNeed] holds), another one, or so many more. */
         var noHandMax = false
+        /** It may begin the game on the battlefield from the opening hand (the Leylines; since 1.150). */
+        var startsOut = false
         var noHandNeed: Need? = null
         var handMax = 0
         var handMore = 0
@@ -2023,6 +2027,7 @@ object WinOddsCalc {
         text = readConditions(w, text)
         w.aura = "Aura" in type && "enchant creature" in text.lowercase() && "enchant creature card in a graveyard" !in text.lowercase()
         w.text = text.lowercase()
+        w.startsOut = startsOutText.containsMatchIn(w.text)
         // The modes under a trigger ("At the beginning of your first main phase, choose one or more — • …") are read with
         // the trigger; a Class's later levels aren't counted (they cost more). Since 1.55. A "choose one" reads only its
         // first mode that does something (since 1.124); the ability word ("Landfall — ") stays part of the trigger.
@@ -3320,6 +3325,7 @@ object WinOddsCalc {
     private val afterCombatText = Regex("^at the beginning of (?:your (?:second|postcombat) main phase|each (?:of (?:your|enchanted player's) )?postcombat main phases?)(?: each turn)?, (.+)$", I)
     private val stepText = Regex("^at the beginning of (?:your|each|the) (?:upkeep|draw step|end step), (.+)$", I)
     private val eventText = Regex("^whenever (you become the monarch|you take the initiative|you venture into the dungeon|you complete a dungeon), (.+)$", I)
+    private val startsOutText = Regex("^if this card is in your opening hand, you may begin the game with (?:it|this card) on the battlefield\\b", RegexOption.MULTILINE)
     private val noHandText = Regex("(?:^|\\. |\\bas long as ([^,]+), )(?:you|players) have no maximum hand size(?! until| for the rest)\\b", I)
     private val moreDamage = Regex("(deals? \\d+ damage)( to (?:any target|each opponent|target opponent|target player))(\\. if [^,.]+, (?:it|this [a-z]+) deals \\d+ damage) instead", I)
     private val handMaxText = Regex("^your maximum hand size is (?:(increased|reduced) by )?([a-z]+)\\.?$", I)
@@ -5585,6 +5591,9 @@ object WinOddsCalc {
         random: Random = Random(52),
         // Asked between games: true stops the games and gives null (the deck page was left; since 1.122).
         stop: () -> Boolean = { false },
+        // What a hand has to be worth to be kept, when the deck doesn't decide ([Openings.bars]; since 1.150): with
+        // [KEEP_ALL] the first seven cards are always kept, so a test can compare two decks over the same hands.
+        keep: IntArray? = null,
     ): WinOdds? {
         val commanders = cards.filter { it.commander }
         val library = cards.filterNot { it.commander }
@@ -5651,13 +5660,14 @@ object WinOddsCalc {
         // The games are played in [BATCHES] batches side by side (on phones with more cores), each with its own seed
         // from [random], so the results don't depend on the phone. Since 1.55.
         val batches = minOf(BATCHES, games)
+        val bars = keep ?: Openings(deck, leaders, features.fodder).bars
         val seeds = List(batches) { random.nextLong() }
         val results = arrayOfNulls<Batch>(batches)
         val failed = arrayOfNulls<Throwable>(batches)
         val threads = (0 until batches).map { b ->
             Thread {
                 try {
-                    results[b] = playBatch(games / batches + if (b < games % batches) 1 else 0, Random(seeds[b]), deck, leaders, own, plans, features, turns, stop)
+                    results[b] = playBatch(games / batches + if (b < games % batches) 1 else 0, Random(seeds[b]), deck, leaders, own, plans, features, bars, turns, stop)
                 } catch (e: Throwable) {
                     failed[b] = e
                 }
@@ -5727,8 +5737,128 @@ object WinOddsCalc {
 
     private val CREATURE_TYPES = setOf("Creature")
 
+    internal val KEEP_ALL = intArrayOf(0, 0, 0)
+
     /** How many batches of games are played side by side (see [calculate]). */
     private const val BATCHES = 4
+
+    /**
+     * The hands that are kept (since 1.150): what a hand is worth, in hundredths of how much a deck's win turn varies.
+     * Measured over random hands of twenty decks of all kinds and checked on twenty others; one rule for every deck. A
+     * hand is kept when it's worth at least what the next one is on average, which the deck itself gives ([bars]): so the
+     * free mulligan is taken sooner than one that costs a card, and five cards are always kept.
+     */
+    internal class Openings(private val deck: List<WinCard>, leaders: List<WinCard>, fodder: Boolean = false, known: IntArray? = null) {
+        /** What counts of a card in an opening hand. */
+        private class Look(c: WinCard, fodder: Boolean) {
+            val card = c
+            val land = c.land
+            val free = c.startsOut
+            val makes = if (c.mana.kind == ManaOddsCalc.Kind.RAMP) 31 else mask(c.mana.colours)
+            val fast = !c.land && c.manaValue <= 3 && c.mana.kind != ManaOddsCalc.Kind.SPELL
+            val cost = c.manaValue
+            /** What each coloured symbol can be paid with, and the sources a colour asked for twice needs. */
+            val pips = c.cost.pips.map { mask(it) }.distinct().toIntArray()
+            val twice = c.cost.pips.filter { it.size == 1 }.groupingBy { it }.eachCount().filterValues { it > 1 }.keys.map { COLOURS.indexOf(it.first()) }.filter { it >= 0 }.toIntArray()
+            val worth = 10 + (if (free || useful(c, false, false, fodder)) 9 else 0) - (if (free || cost < 3) 0 else if (cost < 6) 6 else 7)
+            /** Between hands worth the same: the card that does more, the land with more colours that comes in untapped. */
+            val tie = if (c.land) 2 * c.mana.colours.size + (if (c.mana.tapped) 0 else 1) else minOf(c.side + c.sideEnter, 12)
+            val combo = c.combo
+        }
+
+        private val looks = HashMap<WinCard, Look>().also { m -> (deck + leaders).forEach { c -> m.getOrPut(c) { Look(c, fodder) } } }
+        private val command = leaders.map { looks.getValue(it) }
+        private val sources = IntArray(COLOURS.length)
+
+        private fun castable(c: Look): Boolean = c.free || c.pips.all { p -> sources.indices.any { sources[it] > 0 && p shr it and 1 == 1 } } && c.twice.all { sources[it] > 1 }
+
+        private fun add(c: Look) { for (i in sources.indices) if (c.makes shr i and 1 == 1) sources[i]++ }
+
+        private fun looks(hand: List<WinCard>) = Array(hand.size) { looks.getValue(hand[it]) }
+
+        fun worth(hand: List<WinCard>): Int = worth(looks(hand), -1, -1)
+
+        /** The [away] least useful cards of a hand, the ones that go to the bottom. */
+        fun bottom(hand: List<WinCard>, away: Int): List<WinCard> = best(looks(hand), away).filter { it >= 0 }.map { hand[it] }
+
+        /** What a hand is worth without the cards at [a] and [b]. */
+        private fun worth(hand: Array<Look>, a: Int, b: Int): Int {
+            sources.fill(0)
+            var lands = 0
+            for (i in hand.indices) if (i != a && i != b && hand[i].land) { lands++; add(hand[i]) }
+            var sum = LANDS[minOf(lands, LANDS.size - 1)]
+            // The mana makers it can cast, the cheapest first: they bring colours too.
+            var fast = 0
+            var used = 0
+            if (lands > 0) for (cost in 0..3) for (i in hand.indices) {
+                val c = hand[i]
+                if (i == a || i == b || !c.fast || c.cost != cost || cost > lands + fast || !castable(c)) continue
+                fast++
+                used = used or (1 shl i)
+                add(c)
+                sum += (if (cost == 1) 35 else if (cost == 2) 10 else 0) + (if (lands <= 2) 10 else 0)
+            }
+            if (lands == 1 && fast > 0) sum += 30
+            for (i in hand.indices) if (i != a && i != b) {
+                val c = hand[i]
+                // A legend that's already in the hand is no use twice.
+                val second = c.card.legendary && !c.land && (0 until i).any { it != a && it != b && hand[it] === c }
+                sum += if (c.land || used shr i and 1 == 1 || second || !castable(c)) 10 else c.worth
+            }
+            if (lands > 0 && command.all { castable(it) }) sum += 14
+            return sum
+        }
+
+        /** The hand of seven without its [away] least useful cards (at most two; pieces of a combo stay longer), and those cards. */
+        private fun best(hand: Array<Look>, away: Int): IntArray {
+            var pick = intArrayOf(-1, -1)
+            if (away == 0) return pick
+            var most = Int.MIN_VALUE
+            for (a in hand.indices) for (b in if (away == 1) -1..-1 else a + 1 until hand.size) {
+                fun loss(i: Int) = if (i < 0) 0 else hand[i].tie + if (hand[i].combo) 4_000 else 0
+                val now = 100 * worth(hand, a, b) - loss(a) - loss(b)
+                if (now > most) { most = now; pick = intArrayOf(a, b) }
+            }
+            return pick
+        }
+
+        /** What a hand has to be worth to be kept: the first one, the one after the free mulligan, and six cards. */
+        val bars: IntArray = known ?: run {
+            val random = Random(BAR_SEED)
+            val hands = List(BAR_HANDS) { deck.shuffled(random).take(7).map { looks.getValue(it) }.toTypedArray() }
+            fun mean(away: Int, bar: Int) = hands.sumOf { h -> best(h, away).let { (a, b) -> maxOf(worth(h, a, b), bar) } } / hands.size
+            val five = mean(2, 0)
+            val six = mean(1, five)
+            intArrayOf(mean(0, six), six, five)
+        }
+
+        /** The hand that's kept and the library, with the cards put back at the bottom. */
+        fun deal(random: Random): Pair<MutableList<WinCard>, MutableList<WinCard>> {
+            var attempt = 0
+            while (true) {
+                val shuffled = deck.shuffled(random)
+                val hand = shuffled.take(7).map { looks.getValue(it) }.toTypedArray()
+                val (a, b) = best(hand, (attempt - 1).coerceAtLeast(0))
+                if (attempt == bars.size || worth(hand, a, b) >= bars[attempt]) {
+                    val kept = hand.indices.filter { it != a && it != b }.mapTo(ArrayList()) { hand[it].card }
+                    val rest = ArrayList(shuffled.subList(minOf(7, shuffled.size), shuffled.size))
+                    if (a >= 0) rest += hand[a].card
+                    if (b >= 0) rest += hand[b].card
+                    return kept to rest
+                }
+                attempt++
+            }
+        }
+
+        companion object {
+            private const val COLOURS = "WUBRGC"
+            private val LANDS = intArrayOf(0, 75, 120, 145, 149, 145, 132)
+            private const val BAR_HANDS = 300
+            private const val BAR_SEED = 150
+
+            private fun mask(colours: Set<Char>) = colours.sumOf { c -> COLOURS.indexOf(c).let { if (it < 0) 0 else 1 shl it } }
+        }
+    }
 
     private fun playBatch(
         count: Int,
@@ -5738,15 +5868,17 @@ object WinOddsCalc {
         own: Set<Char>,
         plans: List<ComboPlan>,
         features: Features,
+        bars: IntArray,
         turns: Int,
         stop: () -> Boolean,
     ): Batch {
         val mutated = HashMap<Pair<WinCard, WinCard>, WinCard?>()
+        val openings = Openings(deck, leaders, features.fodder, bars)
         val r = Batch(turns)
         repeat(count) {
             if (stop()) return r
-            val (hand, rest) = ManaOddsCalc.keepHand(deck, random) { it.mana }
-            val game = Game(hand, rest.toMutableList(), leaders, own, plans, features, mutated, random)
+            val (hand, rest) = openings.deal(random)
+            val game = Game(hand, rest, leaders, own, plans, features, mutated, random)
             val turn = game.play(turns)
             if (turn > 0) {
                 r.won[turn]++
@@ -5957,6 +6089,7 @@ object WinOddsCalc {
         /** Since 1.62. */
         val rituals = cards.any { it.ritual.isNotEmpty() }
         val spellLands = cards.any { it.spellSide != null }
+        val startsOut = cards.any { it.startsOut }
         /** Since 1.63. */
         val xCreature = cards.any { it.xCreature != null }
         val proliferate = cards.any { c -> c.landfallProliferate > 0 || c.effects().any { it.proliferate > 0 } }
@@ -9053,6 +9186,7 @@ object WinOddsCalc {
             // [round] is the turn that's reported; [t] also counts the extra turns taken in it (since 1.140).
             var round = 0
             var t = 0
+            if (f.startsOut) hand.filter { it.startsOut }.forEach { hand.remove(it); enter(it, cheated = true) }
             while (t < turns + MAX_EXTRA) {
                 inExtra = extraTurns > 0
                 if (inExtra) extraTurns-- else if (round == turns) break else round++

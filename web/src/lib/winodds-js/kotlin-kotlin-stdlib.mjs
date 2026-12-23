@@ -365,6 +365,9 @@ function sum(_this__u8e3s4) {
   }
   return sum;
 }
+function get_indices_1(_this__u8e3s4) {
+  return new IntRange(0, get_lastIndex_1(_this__u8e3s4));
+}
 function maxOrNull(_this__u8e3s4) {
   // Inline function 'kotlin.collections.isEmpty' call
   if (_this__u8e3s4.length === 0)
@@ -382,9 +385,6 @@ function maxOrNull(_this__u8e3s4) {
     }
      while (!(i === last));
   return max;
-}
-function get_indices_1(_this__u8e3s4) {
-  return new IntRange(0, get_lastIndex_1(_this__u8e3s4));
 }
 function min(_this__u8e3s4) {
   // Inline function 'kotlin.collections.isEmpty' call
@@ -940,6 +940,28 @@ function sum_0(_this__u8e3s4) {
   }
   return sum;
 }
+function toIntArray(_this__u8e3s4) {
+  var result = new Int32Array(_this__u8e3s4.p());
+  var index = 0;
+  var tmp0_iterator = _this__u8e3s4.m();
+  while (tmp0_iterator.n()) {
+    var element = tmp0_iterator.o();
+    var tmp1 = index;
+    index = tmp1 + 1 | 0;
+    result[tmp1] = element;
+  }
+  return result;
+}
+function first_0(_this__u8e3s4) {
+  if (isInterface(_this__u8e3s4, KtList))
+    return first(_this__u8e3s4);
+  else {
+    var iterator = _this__u8e3s4.m();
+    if (!iterator.n())
+      throw NoSuchElementException_init_$Create$_0('Collection is empty.');
+    return iterator.o();
+  }
+}
 function sortedDescending(_this__u8e3s4) {
   return sortedWith(_this__u8e3s4, reverseOrder());
 }
@@ -1012,16 +1034,6 @@ function last_0(_this__u8e3s4) {
     while (iterator.n())
       last_0 = iterator.o();
     return last_0;
-  }
-}
-function first_0(_this__u8e3s4) {
-  if (isInterface(_this__u8e3s4, KtList))
-    return first(_this__u8e3s4);
-  else {
-    var iterator = _this__u8e3s4.m();
-    if (!iterator.n())
-      throw NoSuchElementException_init_$Create$_0('Collection is empty.');
-    return iterator.o();
   }
 }
 function indexOf_5(_this__u8e3s4, element) {
@@ -13675,6 +13687,7 @@ export {
   firstOrNull as firstOrNull1982767dljvdy,
   firstOrNull_0 as firstOrNullf6vlo6vdgu1e,
   first as first58ocm7j58k3q,
+  first_0 as first28gmhyvs4kf06,
   flatten as flatten2dh4kibw1u0qq,
   getOrNull_0 as getOrNull1go7ef9ldk0df,
   getValue as getValue48kllevslyh6,
@@ -13717,6 +13730,7 @@ export {
   take as take3onnpy6q7ctcz,
   toBooleanArray as toBooleanArray2u3qw7fjwsmuh,
   toHashSet as toHashSet1qrcsl3g8ugc8,
+  toIntArray as toIntArray2d4xwvtjb01mq,
   toList_0 as toList2z3tifmtru5ra,
   toList_1 as toList1gki15lkq3qne,
   toList_2 as toList3jhuyej2anx2q,

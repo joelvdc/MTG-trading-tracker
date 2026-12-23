@@ -93,21 +93,22 @@ class WinOddsRealDecksTest {
         // and mana made in it are used the same turn) and the seven cards kept at the end of the turn.
         // Terra's damage also varied from run to run until then: a tie for the creature to untap (Fear of Missing Out) was
         // settled by memory order, now by the board's.
+        // Version 30: opening hands are judged as a whole, a point or three sooner for each deck.
         val PINS = mapOf(
             "Quintorius (upgraded precon)" to Triple(
-                listOf(0, 0, 0, 0, 0, 0, 4, 30, 70, 90, 98, 99, 99, 100, 100),
+                listOf(0, 0, 0, 0, 0, 0, 5, 34, 73, 91, 98, 99, 99, 100, 100),
                 List(TURNS) { 0 },
                 mapOf("combat" to 99, "drain" to 1)),
             "Auntie Plague" to Triple(
-                listOf(0, 0, 0, 0, 0, 2, 5, 9, 17, 33, 61, 82, 93, 96, 98),
-                listOf(0, 0, 0, 0, 0, 2, 5, 9, 14, 22, 29, 34, 36, 37, 37),
-                mapOf("combat" to 63, "commander" to 24, "drain" to 13)),
+                listOf(0, 0, 0, 0, 0, 2, 6, 10, 18, 35, 64, 83, 93, 96, 98),
+                listOf(0, 0, 0, 0, 0, 2, 5, 9, 15, 23, 30, 36, 39, 39, 39),
+                mapOf("combat" to 61, "commander" to 25, "drain" to 14)),
             "Poly Jace" to Triple(
-                listOf(0, 0, 0, 0, 0, 0, 1, 4, 15, 37, 64, 85, 95, 98, 99),
+                listOf(0, 0, 0, 0, 0, 0, 1, 3, 15, 38, 66, 86, 95, 99, 99),
                 List(TURNS) { 0 },
                 mapOf("combat" to 95, "drain" to 5)),
             "Terra" to Triple(
-                listOf(0, 0, 0, 0, 0, 0, 2, 18, 57, 89, 97, 99, 99, 99, 99),
+                listOf(0, 0, 0, 0, 0, 0, 3, 20, 60, 90, 98, 99, 100, 100, 100),
                 List(TURNS) { 0 },
                 mapOf("combat" to 76, "commander" to 18, "drain" to 6)),
         )

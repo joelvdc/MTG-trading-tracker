@@ -74,9 +74,9 @@ class WinSimPhase1Test {
         println("P1 byTurn=${o.byTurn} byCombo=${o.byCombo} damage=${o.damage}")
         // Pre-fix (main) the same scenario reached its plateau a turn later: main-phase completions were only
         // noticed at the next turn's check.
-        assertEquals(listOf(0, 48, 57, 94, 99, 99, 99, 99, 99, 99, 99, 99, 99, 99, 99), o.byTurn)
+        assertEquals(listOf(0, 53, 62, 96, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100), o.byTurn)
         assertEquals(o.byTurn, o.byCombo)
-        assertEquals(mapOf("combat" to 17, "commander" to 83), o.damage)
+        assertEquals(mapOf("combat" to 22, "commander" to 78), o.damage)
     }
 
     @Test fun p2WalkerCommander() {
@@ -101,7 +101,7 @@ class WinSimPhase1Test {
         println("P3c byTurn=${o.byTurn} byCombo=${o.byCombo} damage=${o.damage}")
         // Pre-fix (main): all zeros — myriad copies of legendaries were not modelled at all. Post-fix the copies
         // enter and die to the legend rule (the drains fire) and the originals deal their own damage too.
-        assertEquals(listOf(0, 0, 0, 0, 0, 0, 0, 26, 28, 55, 64, 77, 82, 93, 98), o.byTurn)
+        assertEquals(listOf(0, 0, 0, 0, 0, 0, 0, 25, 28, 56, 69, 81, 86, 96, 99), o.byTurn)
         assertEquals(mapOf("combat" to 5, "commander" to 13, "drain" to 83), o.damage)
     }
 
@@ -111,7 +111,7 @@ class WinSimPhase1Test {
         // With the review's bug (the legendary branch never added the original's own hit) this deck never won:
         // all zeros. The originals must deal their damage like any other attacker.
         assertTrue("a non-commander legendary myriad creature must win by attacking", o.byTurn.last() > 0)
-        assertEquals(listOf(0, 0, 0, 0, 0, 0, 0, 4, 18, 47, 67, 88, 95, 98, 99), o.byTurn)
+        assertEquals(listOf(0, 0, 0, 0, 0, 0, 0, 4, 18, 43, 64, 85, 92, 97, 99), o.byTurn)
         assertEquals(mapOf("combat" to 92, "commander" to 8), o.damage)
     }
 

@@ -28,7 +28,7 @@ class WinSim145Test {
     private fun goats(n: Int) = card("Billy", "Creature — Goat", "{1}", 1, "", "1/1", n)
     private fun mill(n: Int) = card("Sluice", "Sorcery", "{R}", 1, "Mill four cards.", qty = n)
 
-    private fun speed(vararg cards: StatsCard): Int = WinOddsCalc.calculate(listOf(leader) + cards, "R", emptyList(), games = 200)!!.byTurn.sum()
+    private fun speed(vararg cards: StatsCard): Int = WinOddsCalc.calculate(listOf(leader) + cards, "R", emptyList(), games = 200, keep = WinOddsCalc.KEEP_ALL)!!.byTurn.sum()
 
     private fun faces(
         types: Pair<String, String>, costs: Pair<String, String>, cmc: Int, front: String = "", behind: String = "", pt: String? = null, back: String? = "", qty: Int = 20, produced: String = "",
@@ -219,7 +219,7 @@ class WinSim145Test {
     @Test
     fun commandersWithTwoSides() {
         fun leading(cost: String) = StatsCard("Upside // Downside", "x", 1, 9.0, "Legendary Creature — God // Legendary Creature — God", true, "Legendary Creature — God // Legendary Creature — God", "{9} // $cost", "", CardInfo.FACE_BREAK, null, "9/9", null, "7/7")
-        fun game(cost: String) = WinOddsCalc.calculate(listOf(leading(cost), mountains(50), card("Idle", "Artifact", "{1}", 1, "", null, 49)), "R", emptyList(), games = 200)!!.byTurn.sum()
+        fun game(cost: String) = WinOddsCalc.calculate(listOf(leading(cost), mountains(50), card("Idle", "Artifact", "{1}", 1, "", null, 49)), "R", emptyList(), games = 200, keep = WinOddsCalc.KEEP_ALL)!!.byTurn.sum()
         faster(game("{40}"), game("{3}"))
     }
 }

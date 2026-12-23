@@ -14,18 +14,18 @@ How to use this file:
 (Trimmed on 2026-11-02 and tidied on 2026-11-12: finished plans and design notes were removed; they are in the git
 history, the release notes and `web/README.md`.)
 
-## Right now (2026-12-23, app 1.149)
-- **Newest: app 1.149 + website (2026-12-23):** win-turn simulator v29 (phase 6, release B, by Opus alone): the turn. No
-  database, sync or screen change.
+## Right now (2026-12-23, app 1.150)
+- **Newest: app 1.150 + website (2026-12-23):** win-turn simulator v30 (phase 7, by Opus alone): which opening hands are
+  kept. No database, sync or screen change.
 - **Safety net:** `WinSimCoverageTest` reads 7,098 cards; `docs/win-turn-coverage.md` lists by mechanic what isn't read
   yet (3,274 of 10,789 lines; 622 cards about the turn were added).
-- **Next for the win turn:** phase 7, mulligans (under "Collecting"); it needs its own plan and a green light.
+- **Win turn:** all planned phases (1-7) are done; what isn't read yet is in the coverage list.
 - **Helpers:** never Claude models; Vibe first (Mistral 5 Flash, then DeepSeek on Mistral), OpenCode Go only backup.
-- **Health check (1.149):** only User-Agent 1.149; no new field or address.
-- **Waiting on the owner:** update phones to 1.149 and look at the new light theme and the ⋮ menu; from before: the collection search, Browse cards by price ↓ with
+- **Health check (1.150):** only User-Agent 1.150; no new field or address.
+- **Waiting on the owner:** update phones to 1.150 and look at the new light theme and the ⋮ menu; from before: the collection search, Browse cards by price ↓ with
   "I own", 3-player table, Kept chats, Neon/Vercel usage (`bytesOut.yesterday.top` on `/api/health`), Zur's combo
   share, playtester checks, email/"Forgot password?", Archidekt Compare.
-- **Expected to look odd:** win turns recompute once per deck (model v29), so some show ↻/old numbers until done; decks
+- **Expected to look odd:** win turns recompute once per deck (model v30), so some show ↻/old numbers until done; nearly every deck wins a little sooner; decks
   that draw many cards without lifting the hand limit get slower (seven cards are kept); decks
   with creatures that keep others home (Stormtide Leviathan) get slower; decks that
   pay or lose a lot of their own life get slower, and some games are lost to it; decks
@@ -63,9 +63,15 @@ deck measured before and after at 10,000 games. In this order, each with its own
 1. **Cards with two sides** (phase 4 below): done (1.143, 1.144, 1.145).
 2. **The own life total** (phase 5 below): done (1.146).
 3. **Combat and turn structure** (phase 6 below): done (1.148, 1.149).
-4. **Mulligans.** (Opponents' cards and removal: out, the simulator assumes zero interaction; owner, 2026-12-22.)
+4. **Mulligans** (phase 7): done (1.150). (Opponents' cards and removal: out, the simulator assumes zero interaction; owner, 2026-12-22.)
 - **Left over from phase 3, still unread:** rolling a d20, "loses half their life", counters towards a goal
   (Beastmaster Ascension), impulse draws on a hit, sacrificing a land or token from a land (Fountainport), threshold on rituals (Cabal Ritual), Urza's lands.
+
+### Win-turn simulator, phase 7: mulligans (DONE in 1.150, win turn v30)
+`Openings` in `WinOdds.kt`: one rule for every deck. The weights come from 8,000 random hands on each of 40 decks (set on half, checked
+on the other half: 23% of the win turn explained against 15% for counting lands). The bar is what the next hand is worth on
+average for that deck. Decks keep seven cards in 73-86% of the games, six in 10-18%, five in 2-8%.
+Left out: Gemstone Caverns and the like (who starts isn't known), digging for a combo.
 
 ### Win-turn simulator, phase 6: combat and turn structure (DONE in 1.148 and 1.149)
 Zero interaction stays the rule (owner,
@@ -78,7 +84,7 @@ Zero interaction stays the rule (owner,
   (Florian, Fireglass Mentor), a permanent from the hand (Kona), "dealt damage by a Zombie" (Lost Monarch of Ifnir),
   venturing when creature cards reach the graveyard (Sefris) or an artifact untaps (Immovable Rod). Only Lost Mine of
   Phandelver and the Undercity are played, by one fixed way through. Rolling dice, coin flips and taking creatures: out.
-- **Out:** rolling dice, coin flips, taking creatures from opponents. Afterwards: mulligans (phase 7).
+- **Out:** rolling dice, coin flips, taking creatures from opponents.
 
 ### Win-turn simulator, phase 5: the own life total (DONE in 1.146)
 - **Rule (owner, 2026-12-22):** the simulator assumes zero interaction from opponents, so nothing they do costs life. "40
@@ -205,6 +211,8 @@ decks lose in ways a real player would avoid (Shrine Gate Win by turn 12: 96% �
   full-screen pictures. The life tracker stays on the phone.
 
 ## Done
+- 1.150 (2026-12-23): win turn v30: opening hands judged as a whole, the least useful cards put back, cards that begin the
+  game on the battlefield.
 - 1.149 (2026-12-23): win turn v29: the turn: a second main phase, seven cards in hand, monarch, initiative and dungeons,
   extra steps, Final Fortune (phase 6, release B)
 - 1.148 (2026-12-22): win turn v28: combat: who may attack, extra combats really played, strikes, one or many attackers,

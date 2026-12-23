@@ -85,7 +85,8 @@ class WinOddsBaselineTest {
         assertEquals(GOLDEN_GAMES, o.games)
         assertEquals(TURNS, o.byTurn.size)
         // Version 22 had 11, 23, 34, 48, 60, 73 from turn 10: since 23 mana as much as a creature's power counts its bonuses.
-        assertEquals(listOf(0, 0, 0, 0, 0, 0, 0, 0, 4, 12, 24, 35, 49, 62, 76), o.byTurn)
+        // Version 30 judges opening hands for real decks: this one (20 lands in 27 cards) had 24, 35, 49, 62, 76 from turn 11.
+        assertEquals(listOf(0, 0, 0, 0, 0, 0, 0, 0, 4, 12, 23, 32, 45, 58, 72), o.byTurn)
         assertEquals(List(TURNS) { 0 }, o.byCombo)
         assertEquals(0, o.commanderKnockouts)
         assertEquals(mapOf("combat" to 83, "commander" to 17), o.damage)
@@ -98,7 +99,7 @@ class WinOddsBaselineTest {
         assertEquals(TURNS, o.byTurn.size)
         // Main (version 19) had 99 at turn 10; the one-point move is the intended planeswalker-commander return
         // (Elspeth recast from the command zone, P2/P2b), not the reverted decking loss.
-        assertEquals(listOf(0, 0, 0, 0, 0, 0, 0, 0, 46, 93, 100, 100, 100, 100, 100), o.byTurn)
+        assertEquals(listOf(0, 0, 0, 0, 0, 0, 0, 0, 44, 91, 100, 100, 100, 100, 100), o.byTurn)
         assertEquals(List(TURNS) { 0 }, o.byCombo)
         assertEquals(0, o.commanderKnockouts)
         assertEquals(mapOf("combat" to 100), o.damage)

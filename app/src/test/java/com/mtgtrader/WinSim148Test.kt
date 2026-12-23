@@ -22,7 +22,7 @@ class WinSim148Test {
     private fun beast(text: String = "", pt: String = "4/4", qty: Int = 20, cost: String = "{2}") = card("Brute", "Creature — Beast", cost, 2, text, pt, qty)
     private fun aura(text: String, qty: Int = 4, cost: String = "{1}") = card("Banner", "Enchantment", cost, 1, text, qty = qty)
 
-    private fun result(vararg cards: StatsCard) = WinOddsCalc.calculate(listOf(leader) + cards, "B", emptyList(), games = 200)!!
+    private fun result(vararg cards: StatsCard) = WinOddsCalc.calculate(listOf(leader) + cards, "B", emptyList(), games = 200, keep = WinOddsCalc.KEEP_ALL)!!
     private fun speed(vararg cards: StatsCard): Int = result(*cards).byTurn.sum()
     private fun with(subject: StatsCard, vararg extra: StatsCard) = speed(subject, swamps(), *(if (extra.isEmpty()) arrayOf(goats()) else extra))
     private fun read(subject: StatsCard) = WinOddsCalc.classify(subject, setOf('B'), emptyList(), emptySet())

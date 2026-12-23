@@ -92,4 +92,6 @@ comparison itself since 1.92 and stops before publishing if they differ; the loc
   --tests "*WinSimCoverageTest*"`, then look at the git diff: lines should only disappear from that file.
 - A change to `WinOdds.kt` that alters answers raises `WinOddsCalc.VERSION`, and needs the pins in
   `WinOddsRealDecksTest`, `./gradlew -p web/winodds-kt copyToWeb` and the two sample files in `web/test/fixtures`.
+- Opening hands: `WinOddsCalc.Openings` (weights measured over random hands of many decks). A test that compares two cards
+  passes `keep = WinOddsCalc.KEEP_ALL`, so both decks play the same hands.
 - Kotlin/JS doesn't accept a property and a function without parameters of the same name in the simulator's classes.

@@ -782,12 +782,12 @@
     0,
     0,
     0,
-    1,
-    9,
-    33,
+    3,
+    14,
+    36,
     54,
-    70,
-    81
+    68,
+    79
    ],
    "byCombo": [
     0,
@@ -811,7 +811,7 @@
     "commander": 32,
     "drain": 6
    },
-   "commanderKnockouts": 31,
+   "commanderKnockouts": 38,
    "counted": {
     "creatures": 10,
     "tokenMakers": 0,

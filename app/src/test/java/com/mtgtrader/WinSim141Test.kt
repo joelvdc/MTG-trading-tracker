@@ -26,7 +26,7 @@ class WinSim141Test {
     private fun cantrip(n: Int, text: String = "Scry 1.") = card("Trick", "Instant", "{R}", 1, text, qty = n)
 
     /** The chances to have won by each turn, all together: higher is faster. */
-    private fun speed(vararg cards: StatsCard): Int = WinOddsCalc.calculate(listOf(leader) + cards, "R", emptyList(), games = 200)!!.byTurn.sum()
+    private fun speed(vararg cards: StatsCard): Int = WinOddsCalc.calculate(listOf(leader) + cards, "R", emptyList(), games = 200, keep = WinOddsCalc.KEEP_ALL)!!.byTurn.sum()
 
     private fun with(text: String, type: String, cost: String, cmc: Int, pt: String, extra: List<StatsCard>) =
         speed(card("Subject", type, cost, cmc, text, pt = if ("Creature" in type) pt else null, qty = 15), mountains(40), *extra.toTypedArray())

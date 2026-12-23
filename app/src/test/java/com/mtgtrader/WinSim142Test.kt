@@ -26,7 +26,7 @@ class WinSim142Test {
     private fun brutes(n: Int) = card("Brute", "Creature — Ogre", "{4}", 4, "", "6/6", n)
 
     /** The chances to have won by each turn, all together: higher is faster. */
-    private fun speed(vararg cards: StatsCard): Int = WinOddsCalc.calculate(listOf(leader) + cards, "R", emptyList(), games = 200)!!.byTurn.sum()
+    private fun speed(vararg cards: StatsCard): Int = WinOddsCalc.calculate(listOf(leader) + cards, "R", emptyList(), games = 200, keep = WinOddsCalc.KEEP_ALL)!!.byTurn.sum()
 
     private fun with(text: String, type: String, cost: String, cmc: Int, pt: String, extra: List<StatsCard>) =
         speed(card("Subject", type, cost, cmc, text, pt = if ("Creature" in type) pt else null, qty = 15), mountains(40), *extra.toTypedArray())
