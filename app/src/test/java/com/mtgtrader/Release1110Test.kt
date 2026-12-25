@@ -44,7 +44,7 @@ class Release1110Test {
     }
 
     @After
-    fun tearDown() = db.close()
+    fun tearDown() = db.closeWhenOpen()
 
     private val card = CardRef("sol-ring", "Sol Ring", "cmm", "A set", "400", "rare", null, null, 1.0, 1.0, true, true)
 

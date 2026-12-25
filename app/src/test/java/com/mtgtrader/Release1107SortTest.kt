@@ -65,7 +65,7 @@ class Release1107SortTest {
 
     @After
     fun tearDown() {
-        db.close()
+        db.closeWhenOpen()
         Money.display = DisplayCurrency()
     }
 

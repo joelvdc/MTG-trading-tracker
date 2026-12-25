@@ -105,7 +105,7 @@ class Release192Test {
     @After
     fun tearDown() {
         scope.cancel()
-        c.db.close()
+        c.db.closeWhenOpen()
     }
 
     private fun manager(debounceMs: Long = 60_000) = SyncManager(
