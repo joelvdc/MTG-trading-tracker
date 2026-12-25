@@ -77,8 +77,7 @@ check; "Otherwise, …" then does happen; what only costs us something stays), `
 `WinSimCoverageTest.noConditionIsIgnored` tries every condition on 11,314 cards and fails when one makes no difference; its
 exceptions each have a reason. `WinSim155Test` has the conditions met and not met.
 - **Counted as not met, so too slow at worst:** what an opponent has (three creatures, a full graveyard), "last turn", which mana
-  was spent (a Treasure's), whether a creature "wasn't cast", the colour of an enchanted creature, Luminarch Ascension, the card types among what was
-  sacrificed (Baba Lysaga; before, it drew three cards a turn without sacrificing anything).
+  was spent (a Treasure's), whether a creature "wasn't cast", the colour of an enchanted creature, Luminarch Ascension.
 
 ### Win-turn simulator, phase 10: what was left out (DONE in 1.154, win turn v33)
 Owner: "Plan to include what's not included"; "Green light for both, one release". In `WinOdds.kt`: `words154` (rewording, made
