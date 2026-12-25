@@ -62,7 +62,7 @@ class WinSim140Test {
         // What it can't tell stays as it was: the opponents' side, and kinds the battlefield doesn't know.
         listOf(
             "you control a snow permanent",
-            "you control the creature with the greatest power", "you do", "able",
+            "you do", "able",
         ).forEach { assertNull(it, need(it)) }
     }
 

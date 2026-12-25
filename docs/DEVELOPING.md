@@ -90,6 +90,10 @@ comparison itself since 1.92 and stops before publishing if they differ; the loc
 - `WinSimCoverageTest` reads about 11,300 saved cards and compares which lines the win turn uses with
   `app/src/test/resources/win-sim-unread.txt`. After an intended change: `RECORD_WIN_SIM=1 ./gradlew testDebugUnitTest
   --tests "*WinSimCoverageTest*"`, then look at the git diff: lines should only disappear from that file.
+- Conditions (since 1.155): `settled` in `WinOdds.kt` leaves out every effect behind an "if" or "as long as" that `needOf` can't
+  check, so it never happens. A condition with a reader of its own goes on `elsewhere` or `linesElsewhere`, one that changes
+  nothing on `notAsked`, a known one in a place that doesn't look at it on `nowhere`. `noConditionIsIgnored` in
+  `WinSimCoverageTest` fails when a condition is passed over; its exceptions each have a reason.
 - A change to `WinOdds.kt` that alters answers raises `WinOddsCalc.VERSION`, and needs the pins in
   `WinOddsRealDecksTest`, `./gradlew -p web/winodds-kt copyToWeb` and the two sample files in `web/test/fixtures`.
 - Opening hands: `WinOddsCalc.Openings` (weights measured over random hands of many decks). A test that compares two cards

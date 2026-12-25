@@ -12,6 +12,7 @@ import java.util.zip.GZIPInputStream
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.json.Json
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -188,7 +189,7 @@ class WinSimCoverageTest {
         }
         val before = file.readLines().toSet()
         val lost = unread.map { it.id }.filter { it !in before }
-        assertTrue("Lines the win turn no longer reads (${lost.size}):\n" + lost.take(40).joinToString("\n"), lost.isEmpty())
+        assertTrue("Lines the win turn no longer reads (${lost.size}):\n" + lost.joinToString("\n"), lost.isEmpty())
         val now = unread.map { it.id }.toSet()
         val gained = before.filter { it !in now }
         assertTrue("Lines the win turn reads now; record them (see the class comment), so they can't be lost again:\n" + gained.take(40).joinToString("\n"), gained.isEmpty())
@@ -230,5 +231,74 @@ class WinSimCoverageTest {
                 append("| $name | ${lines.size} | ${lines.map { it.card.name.substringBefore(" // ") }.distinct().take(5).joinToString("; ")} |\n")
             }
         }
+    }
+
+    // Since 1.155: no condition may be passed over.
+
+    private val asides = Regex(" ?\\([^)]*\\)")
+    private val quotes = Regex("\"[^\"]*\"")
+    private val condition = listOf(
+        "^(?:[^—]{1,40} — )?At [^,]+, (if ([^,]+(?:, and/or [^,]+|, or [^,]+)?), )",
+        "^(?:[^—]{1,40} — )?When(?:ever)? [^,]+(?:, [^,]+)??, (if ([^,]+), )",
+        "(?:\\. |: |^|• )((?:then )?if ([^,]+), )",
+        "(?:^|, |\\. )(as long as ([^,]+), )",
+        "((?<! for) (?:as long as|(?<!only )if) ([^,.]+))(?=\\.)",
+        "( Activate only (?:as a sorcery and only )?if ([^,.]+)\\.)",
+    ).map { Regex(it, RegexOption.IGNORE_CASE) }
+
+    /** Conditions that change nothing in these games, by reason; a line whose words or whose text match may pass over them. */
+    private val harmless = mapOf(
+        "What we or an opponent choose, and how the step before it went" to
+            "^(?:you|they|it) (?:do|does|don't|doesn't|pay)$|^able\\b|^you paid life this way$|^the gift was promised$|^you don't cast it$|^it's an artifact card$|^you control (?:that creature|this saga)$|^it's attacking the player with the most life|is paired with another creature$",
+        "A replacement with a reader of its own" to " would |^you lose the flip$|^it isn't a mana ability$|^it wasn't cast this way$|^you tap an? |^this creature hasn't been exerted this turn$|^it didn't have decayed$|or fewer [a-z]+ counters on it$|^it(?: isn't|'s not) a token$|has counters on it$|^it was an? [a-z]+ card$|^an? [a-z]+ card was (?:exiled|milled) this way$|^there are cards exiled with this enchantment$|^it's a creature$",
+        "Always so when we get there" to
+            "in the command zone or on the battlefield$|^it's not their turn$|^it's on the battlefield$|remains on the battlefield$|^this artifact is untapped$|isn't prepared$|any rad counters$|^it doesn't have the same name as another creature you control|^it wasn't put onto the battlefield with this ability$|^that spell's mana value is 8 or less$|^you cast it(?: from your hand)?$|^(?:\\{[wubrg]\\})+ was spent to cast ",
+        "It only costs us something" to "^you didn't attack with a creature this turn$|^this creature didn't attack this turn$|^you don't control an ogre$|^you don't control a creature named |^there are no echo counters on it$",
+    ).mapValues { Regex(it.value, RegexOption.IGNORE_CASE) }
+
+    /** Lines read right though the words of the condition make no difference to the reader, each with its reason. */
+    private val read155 = mapOf(
+        "Gray Slaad // Entropic Decay" to "menace and deathtouch don't count here",
+        "Prison Barricade" to "a creature with defender",
+        "Proft's Eidetic Memory" to "with one card drawn it puts no counters",
+        "Bonecache Overseer" to "both halves of the \"or\" go together",
+        "Happily Ever After" to "the win isn't read at all",
+        "Helix Pinnacle" to "the win isn't read at all",
+        "The Creation of Avacyn" to "the card it exiles is ours to choose",
+        "Springheart Nantuko" to "the copy isn't made, so the Insect is",
+        "Currency Converter" to "its own reader makes the right one of the two",
+        "Archdruid's Charm" to "only whether the card comes in tapped",
+        "Lily Bowen, Raging Grandma" to "without the condition its \"Otherwise\" isn't read either",
+        "Shelinda, Yevon Acolyte" to "a counter either way",
+        "Katara, Bending Prodigy" to "\"put a counter on her\" isn't read in the shorter line",
+        "Worship" to "the condition is part of what the game checks for a floor under our life",
+        "Strength-Testing Hammer" to "the card isn't drawn in either reading",
+    )
+
+    /** A condition that makes no difference while its effect does is one that's ignored: the card would be too good. */
+    @Test
+    fun noConditionIsIgnored() {
+        val ignored = java.util.Collections.synchronizedList(ArrayList<String>())
+        cards.parallelStream().filter { it.name !in read155 }.forEach { c ->
+            val lines = c.text.split("\n")
+            val whole by lazy { read(c, c.text) }
+            lines.forEachIndexed { i, raw ->
+                val line = raw.replace(asides, "")
+                if (!line.contains("if ", true) && !line.contains("as long as ", true)) return@forEachIndexed
+                fun with(l: String?) = read(c, lines.mapIndexedNotNull { k, x -> if (k == i) l else x }.joinToString("\n"))
+                val seen = line.replace(quotes) { "\"" + "_".repeat(it.value.length - 2) + "\"" }
+                for (re in condition) for (m in re.findAll(seen)) {
+                    if (harmless.values.any { it.containsMatchIn(m.groupValues[2].trim()) }) continue
+                    val at = m.groups[1]!!.range
+                    val before = line.substring(0, at.first)
+                    val after = line.substring(at.last + 1)
+                    if (with(before + if (before.isEmpty() || before.trimEnd().last() in ".•") after.replaceFirstChar { it.uppercase() } else after) != whole) continue
+                    val from = before.lastIndexOf(". ").let { if (it < 0) before.lastIndexOf(": ").let { k -> if (k < 0) 0 else k + 2 } else it + 1 }
+                    val to = line.indexOf('.', maxOf(at.first, at.last - 1)).let { if (it < 0) line.length else it + 1 }
+                    if (with(line.removeRange(from, to).trim().ifEmpty { null }) != whole) ignored += "${c.name}: ${m.groupValues[2]} | $line"
+                }
+            }
+        }
+        assertEquals("Conditions that make no difference", "", ignored.sorted().joinToString("\n"))
     }
 }

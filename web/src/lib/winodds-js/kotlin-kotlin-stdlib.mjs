@@ -7329,6 +7329,45 @@ function endsWith(_this__u8e3s4, suffix, ignoreCase) {
   } else
     return regionMatches(_this__u8e3s4, _this__u8e3s4.length - suffix.length | 0, suffix, 0, suffix.length, ignoreCase);
 }
+function repeat(_this__u8e3s4, n) {
+  // Inline function 'kotlin.require' call
+  // Inline function 'kotlin.contracts.contract' call
+  if (!(n >= 0)) {
+    // Inline function 'kotlin.text.repeat.<anonymous>' call
+    var message = "Count 'n' must be non-negative, but was " + n + '.';
+    throw IllegalArgumentException_init_$Create$_0(toString_1(message));
+  }
+  var tmp;
+  switch (n) {
+    case 0:
+      tmp = '';
+      break;
+    case 1:
+      tmp = toString_1(_this__u8e3s4);
+      break;
+    default:
+      var result = '';
+      // Inline function 'kotlin.text.isEmpty' call
+
+      if (!(charSequenceLength(_this__u8e3s4) === 0)) {
+        var s = toString_1(_this__u8e3s4);
+        var count = n;
+        $l$loop: while (true) {
+          if ((count & 1) === 1) {
+            result = result + s;
+          }
+          count = count >>> 1 | 0;
+          if (count === 0) {
+            break $l$loop;
+          }
+          s = s + s;
+        }
+      }
+
+      return result;
+  }
+  return tmp;
+}
 function startsWith_0(_this__u8e3s4, prefix, startIndex, ignoreCase) {
   ignoreCase = ignoreCase === VOID ? false : ignoreCase;
   if (!ignoreCase) {
@@ -11005,7 +11044,7 @@ function removeSuffix(_this__u8e3s4, suffix) {
 }
 function substringAfterLast(_this__u8e3s4, delimiter, missingDelimiterValue) {
   missingDelimiterValue = missingDelimiterValue === VOID ? _this__u8e3s4 : missingDelimiterValue;
-  var index = lastIndexOf(_this__u8e3s4, delimiter);
+  var index = lastIndexOf_0(_this__u8e3s4, delimiter);
   var tmp;
   if (index === -1) {
     tmp = missingDelimiterValue;
@@ -11020,7 +11059,7 @@ function substringAfterLast(_this__u8e3s4, delimiter, missingDelimiterValue) {
 }
 function substringAfterLast_0(_this__u8e3s4, delimiter, missingDelimiterValue) {
   missingDelimiterValue = missingDelimiterValue === VOID ? _this__u8e3s4 : missingDelimiterValue;
-  var index = lastIndexOf_0(_this__u8e3s4, delimiter);
+  var index = lastIndexOf(_this__u8e3s4, delimiter);
   var tmp;
   if (index === -1) {
     tmp = missingDelimiterValue;
@@ -11030,6 +11069,25 @@ function substringAfterLast_0(_this__u8e3s4, delimiter, missingDelimiterValue) {
     var endIndex = _this__u8e3s4.length;
     // Inline function 'kotlin.js.asDynamic' call
     tmp = _this__u8e3s4.substring(startIndex, endIndex);
+  }
+  return tmp;
+}
+function lastIndexOf(_this__u8e3s4, string, startIndex, ignoreCase) {
+  startIndex = startIndex === VOID ? get_lastIndex_4(_this__u8e3s4) : startIndex;
+  ignoreCase = ignoreCase === VOID ? false : ignoreCase;
+  var tmp;
+  var tmp_0;
+  if (ignoreCase) {
+    tmp_0 = true;
+  } else {
+    tmp_0 = !(typeof _this__u8e3s4 === 'string');
+  }
+  if (tmp_0) {
+    tmp = indexOf_8(_this__u8e3s4, string, startIndex, 0, ignoreCase, true);
+  } else {
+    // Inline function 'kotlin.text.nativeLastIndexOf' call
+    // Inline function 'kotlin.js.asDynamic' call
+    tmp = _this__u8e3s4.lastIndexOf(string, startIndex);
   }
   return tmp;
 }
@@ -11276,7 +11334,7 @@ function endsWith_0(_this__u8e3s4, suffix, ignoreCase) {
     return regionMatchesImpl(_this__u8e3s4, charSequenceLength(_this__u8e3s4) - charSequenceLength(suffix) | 0, suffix, 0, charSequenceLength(suffix), ignoreCase);
   }
 }
-function lastIndexOf(_this__u8e3s4, char, startIndex, ignoreCase) {
+function lastIndexOf_0(_this__u8e3s4, char, startIndex, ignoreCase) {
   startIndex = startIndex === VOID ? get_lastIndex_4(_this__u8e3s4) : startIndex;
   ignoreCase = ignoreCase === VOID ? false : ignoreCase;
   var tmp;
@@ -11296,25 +11354,6 @@ function lastIndexOf(_this__u8e3s4, char, startIndex, ignoreCase) {
     var str = toString(char);
     // Inline function 'kotlin.js.asDynamic' call
     tmp = _this__u8e3s4.lastIndexOf(str, startIndex);
-  }
-  return tmp;
-}
-function lastIndexOf_0(_this__u8e3s4, string, startIndex, ignoreCase) {
-  startIndex = startIndex === VOID ? get_lastIndex_4(_this__u8e3s4) : startIndex;
-  ignoreCase = ignoreCase === VOID ? false : ignoreCase;
-  var tmp;
-  var tmp_0;
-  if (ignoreCase) {
-    tmp_0 = true;
-  } else {
-    tmp_0 = !(typeof _this__u8e3s4 === 'string');
-  }
-  if (tmp_0) {
-    tmp = indexOf_8(_this__u8e3s4, string, startIndex, 0, ignoreCase, true);
-  } else {
-    // Inline function 'kotlin.text.nativeLastIndexOf' call
-    // Inline function 'kotlin.js.asDynamic' call
-    tmp = _this__u8e3s4.lastIndexOf(string, startIndex);
   }
   return tmp;
 }
@@ -11425,7 +11464,7 @@ protoOf(DelimitedRangesSequence).m = function () {
 function findAnyOf(_this__u8e3s4, strings, startIndex, ignoreCase, last) {
   if (!ignoreCase && strings.p() === 1) {
     var string = single_0(strings);
-    var index = !last ? indexOf_7(_this__u8e3s4, string, startIndex) : lastIndexOf_0(_this__u8e3s4, string, startIndex);
+    var index = !last ? indexOf_7(_this__u8e3s4, string, startIndex) : lastIndexOf(_this__u8e3s4, string, startIndex);
     return index < 0 ? null : to(index, string);
   }
   var indices = !last ? numberRangeToNumber(coerceAtLeast(startIndex, 0), charSequenceLength(_this__u8e3s4)) : downTo(coerceAtMost(startIndex, get_lastIndex_4(_this__u8e3s4)), 0);
@@ -14224,10 +14263,11 @@ export {
   isBlank as isBlank1dvkhjjvox3p0,
   isDigit as isDigit3mimrri4wkzop,
   get_lastIndex_4 as get_lastIndexld83bqhfgcdd,
-  lastIndexOf_0 as lastIndexOf2d52xhix5ymjr,
+  lastIndexOf as lastIndexOf2d52xhix5ymjr,
   last_1 as last2n4gf5az1lkn4,
   removePrefix as removePrefix279df90bhrqqg,
   removeSuffix as removeSuffix3d61x5lsuvuho,
+  repeat as repeat2w4c6j8zoq09o,
   replaceRange as replaceRange3dxn5ggz41yko,
   replace as replace3le3ie7l9k8aq,
   replace_0 as replaceqbix900hl8kl,

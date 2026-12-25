@@ -14,22 +14,24 @@ How to use this file:
 (Trimmed on 2026-11-02 and tidied on 2026-11-12: finished plans and design notes were removed; they are in the git
 history, the release notes and `web/README.md`.)
 
-## Right now (2026-12-25, app 1.154)
-- **Newest: app 1.154 + website (2026-12-25):** win-turn simulator v33: opponents who play their own game, dice and coins, lands
-  with a condition and hundreds more lines (see "phase 10" below).
+## Right now (2026-12-25, app 1.155)
+- **Newest: app 1.155 + website (2026-12-25):** win-turn simulator v34: an "if …" the app can't check counts as not met (before:
+  always met, about 260 cards), some forty more conditions checked, "you win the game" cards with such a condition really win
+  (see "phase 11" below).
+- **Before that:** 1.154 (opponents who play their own game, dice, lands with a condition).
 - **The website's win turn failed for most decks in 1.152 and 1.153** (a text pattern only Android knows); repaired on 2026-12-25
   before 1.154. `web/test/winodds-allcards.test.ts` now plays all saved cards through the website's build.
-- **Before that:** 1.152 and 1.153 (more card lines), 1.151 (2026-12-23, the life tracker's review). The website still writes a
+- **Earlier:** 1.152 and 1.153 (more card lines), 1.151 (2026-12-23, the life tracker's review). The website still writes a
   game's length as "7 turns" where the app now says "7 rounds".
 - **Safety net:** `WinSimCoverageTest` reads 11,314 cards; `docs/win-turn-coverage.md` lists by mechanic what isn't read yet
-  (2,671 of 13,283 lines that can matter).
-- **Win turn:** all planned phases (1-10) are done; what's left is a long tail of cards that are each almost one of a kind.
+  (2,758 of 13,283 lines that can matter; 87 more than in 1.154, on purpose: they used to be read without their condition).
+- **Win turn:** all planned phases (1-11) are done; what's left is a long tail of cards that are each almost one of a kind.
 - **Helpers:** never Claude models; Vibe first (Mistral 5 Flash, then DeepSeek on Mistral), OpenCode Go only backup.
-- **Health check (1.154):** only User-Agent 1.154; no new field or address.
-- **Waiting on the owner:** update phones to 1.154; try the life tracker in a real game; look at the new light theme and the ⋮
+- **Health check (1.155):** only User-Agent 1.155; no new field or address.
+- **Waiting on the owner:** update phones to 1.155; try the life tracker in a real game; look at the new light theme and the ⋮
   menu; from before: the collection search, Browse cards by price ↓ with "I own", 3-player table, Kept chats, Neon/Vercel usage
   (`bytesOut.yesterday.top` on `/api/health`), Zur's combo share, playtester checks, email/"Forgot password?", Archidekt Compare.
-- **Expected to look odd:** win turns recompute once per deck (model v33), so some show ↻/old numbers until done; decks with
+- **Expected to look odd:** win turns recompute once per deck (model v34), so some show ↻/old numbers until done; a deck with such cards can get slightly slower; decks with
   "whenever a creature enters, draw a card" or looting get slightly slower (they drew too much before); a game paused on 1.150
   keeps its monarch with a player who is out until someone takes it; decks with artifacts or enchantments that become a land:
   the chance to cast the commander on time still counts such cards as lands; "I own"/"I don't own" on Browse cards read "N
@@ -67,6 +69,16 @@ deck measured before and after at 10,000 games. In this order, each with its own
 4. **Mulligans** (phase 7): done (1.150). (Opponents' cards and removal: out, the simulator assumes zero interaction; owner, 2026-12-22.)
 5. **The cards most played that weren't read** (phases 8 and 9 below): done (1.152, 1.153).
 6. **What was still left out** (phase 10 below): done (1.154).
+7. **Conditions that were passed over** (phase 11 below): done (1.155).
+
+### Win-turn simulator, phase 11: conditions that were passed over (DONE in 1.155, win turn v34)
+Owner: "Plan to fix the conditions counted as met". In `WinOdds.kt`: `settled` (leaves out what waits for a condition nobody can
+check; "Otherwise, …" then does happen; what only costs us something stays), `needOf155` (the new conditions), `say155` (rewording).
+`WinSimCoverageTest.noConditionIsIgnored` tries every condition on 11,314 cards and fails when one makes no difference; its
+exceptions each have a reason. `WinSim155Test` has the conditions met and not met.
+- **Counted as not met, so too slow at worst:** what an opponent has (three creatures, a full graveyard), "last turn", which mana
+  was spent (a Treasure's), whether a creature "wasn't cast", the colour of an enchanted creature, Luminarch Ascension, the card types among what was
+  sacrificed (Baba Lysaga; before, it drew three cards a turn without sacrificing anything).
 
 ### Win-turn simulator, phase 10: what was left out (DONE in 1.154, win turn v33)
 Owner: "Plan to include what's not included"; "Green light for both, one release". In `WinOdds.kt`: `words154` (rewording, made
@@ -78,8 +90,8 @@ has each effect with its condition met and not met.
 - **Can't change the win turn**, so not counted as unread (each with its reason in `WinSimCoverageTest.cantMatter`): ward,
   vigilance, "can't be countered", what only slows opponents, and the like.
 - **Still unread:** cards cast from an opponent's library or graveyard, rad counters, mana kept between phases, damage to every
-  creature and player at once, X in a cycling cost (Shark Typhoon), copies of lands, and many cards that are one of a kind. An "if …" at the
-  beginning of a step that the reader doesn't know (about 120 cards) counts as met.
+  creature and player at once, X in a cycling cost (Shark Typhoon), copies of lands, and many cards that are one of a kind. (An "if …"
+  the reader didn't know counted as met; fixed in phase 11.)
 
 ### Win-turn simulator, phase 9: a wider test and the old leftovers (DONE in 1.153, win turn v32)
 The test's cards went from 7,098 to 11,314 (the most played Commander cards). The new lines are read in `say153` (rewording),
@@ -237,6 +249,8 @@ decks lose in ways a real player would avoid (Shrine Gate Win by turn 12: 96% �
   full-screen pictures. The life tracker stays on the phone.
 
 ## Done
+- 1.155 (2026-12-25): win turn v34: an "if …" the app can't check counts as not met, some forty more conditions checked, win cards
+  with a condition (phase 11).
 - 1.154 (2026-12-25): win turn v33: opponents who play their own game, dice and coins, lands with a condition, cycling and
   channel, stations, Scapeshift, The Ozolith and more (phase 10); the website's win turn repaired (failed since 1.152).
 - 1.153 (2026-12-25): win turn v32: tests with 11,314 cards; free and cheaper spells, exile and graveyard, creatures from the

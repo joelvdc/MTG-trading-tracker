@@ -83,7 +83,7 @@ class WinOddsRealDecksTest {
     // creature and without delirium, and Alesha's reanimation didn't need an attack.
     // Since version 23 General Leo Cristophe's counters are counted (before: [0,0,0,0,0,0,1,14,51,85,97,99,99,99,99]).
     // Since version 28 extra combats are played, with what attacking sets off (before: [0,0,0,0,0,0,1,16,55,88,97,99,99,99,100]).
-    // Version 32 moves one point.
+    // Version 32 moves one point. Version 34: Mog's token needs a creature card discarded (before: one every turn).
     @Test fun terra() = run("Terra")
 
     private companion object {
@@ -114,7 +114,7 @@ class WinOddsRealDecksTest {
                 List(TURNS) { 0 },
                 mapOf("combat" to 87, "drain" to 13)),
             "Terra" to Triple(
-                listOf(0, 0, 0, 0, 0, 0, 2, 22, 60, 90, 98, 99, 99, 100, 100),
+                listOf(0, 0, 0, 0, 0, 0, 2, 21, 59, 89, 98, 99, 99, 100, 100),
                 List(TURNS) { 0 },
                 mapOf("combat" to 76, "commander" to 18, "drain" to 6)),
         )
