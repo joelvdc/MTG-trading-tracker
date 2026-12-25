@@ -72,6 +72,18 @@ class WinSim155Test {
         )) assertEquals(line, left(line))
     }
 
+    /** A condition with a reader of its own is known too (Baba Lysaga, Mechanized Production, The Reality Chip, Great Train Heist). */
+    @Test
+    fun aConditionWithItsOwnReaderStays() {
+        for (line in listOf(
+            "{T}, Sacrifice up to three permanents: If there were three or more card types among the sacrificed permanents, each opponent loses 3 life, you gain 3 life, and you draw three cards.",
+            "At the beginning of your upkeep, create a token that's a copy of enchanted artifact. Then if you control eight or more artifacts with the same name as one another, you win the game.",
+            "As long as this Equipment is attached to a creature, you may cast creature spells from the top of your library.",
+            "As long as Banner is attached to a creature, you may play lands and cast spells from the top of your library.",
+            "+ {2}{R} — Untap all creatures you control. If it's your combat phase, there is an additional combat phase after this phase.",
+        )) assertEquals(line, left(line))
+    }
+
     // Conditions it can check.
 
     @Test

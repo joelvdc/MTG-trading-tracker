@@ -4214,7 +4214,7 @@ object WinOddsCalc {
         "^this artifact is untapped$", "^you haven't been dealt combat damage since your last turn$",
         // True for nearly every deck with one of each card, or ours to choose.
         "^it doesn't have the same name as another creature you control", "^it wasn't put onto the battlefield with this ability$", "^it's attacking the player with the most life",
-        "^it isn't a mana ability$", "^it's on the battlefield$", "in your opening hand$", "^it wasn't cast this way$",
+        "^it isn't a mana ability$", "^it's your combat phase$", "^it's on the battlefield$", "in your opening hand$", "^it wasn't cast this way$",
         // Counters with a name.
         "(?:^| )(?:no|$MANY155 or more) [a-z]+ counters? on (?:it|this [a-z]+|them)\\b",
     ).map { Regex(it) }
@@ -4227,9 +4227,11 @@ object WinOddsCalc {
         "twenty or more counters on it or ", "and at least two other creatures attacked this combat$", "^you control at least five other mountains$",
         "^this creature hasn't been exerted this turn$", "^you control an urza's .+ and an urza's ", "^you didn't cast it from your hand$", "^you discarded an instant or sorcery card this way$", "^you tap an? .*for mana$", "^it didn't have decayed$", "has counters on it$", "^there are cards exiled with this enchantment$", "is paired with another creature$", "or fewer [a-z]+ counters on it$", "^it's a spell with lesser mana value$",
         "^it shares a creature type with this creature$", "^that spell's mana value is ", "^target player has fewer than nine poison counters$",
+        "card types among the sacrificed permanents$", "^you control eight or more artifacts with the same name as one another$",
         "another spell named ", "^this card is in your graveyard and you control ", "^you have fewer than \\w+ cards in hand$", "^this land entered this turn or ",
     ).map { Regex(it) }
     private val linesElsewhere = listOf(
+        "^As long as [^,]+ is attached to a creature, you may (?:play|cast) ",
         "if it had counters on it, put those counters on ", "^When this creature dies, if it had (?:no|an?) (?:[a-z]+ |[-+]1/[-+]1 )?counters? on it, return ",
         "^Whenever a creature dies, if it had a -1/-1 counter on it, put ", "^When this creature (?:enters|dies), if it(?: isn't|'s not) a token, create ", "^III — You may put the exiled card onto the battlefield if it's a creature card", "top card of your library\\. If it's a land card, (?:you may )?put it onto the battlefield", "Put it onto the battlefield tapped if it's a land card", "is turned face up, if it's a creature, ", "^\\{T\\}: Put a card exiled with this artifact into its owner's graveyard\\. If it's a land card, ", "exile (?:up to one )?target card from a graveyard\\. If ", "each player mills a card\\. If a land card was milled this way, ",
     ).map { Regex(it, I) }

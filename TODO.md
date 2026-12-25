@@ -24,7 +24,7 @@ history, the release notes and `web/README.md`.)
 - **Earlier:** 1.152 and 1.153 (more card lines), 1.151 (2026-12-23, the life tracker's review). The website still writes a
   game's length as "7 turns" where the app now says "7 rounds".
 - **Safety net:** `WinSimCoverageTest` reads 11,314 cards; `docs/win-turn-coverage.md` lists by mechanic what isn't read yet
-  (2,758 of 13,283 lines that can matter; 87 more than in 1.154, on purpose: they used to be read without their condition).
+  (2,756 of 13,283 lines that can matter; 85 more than in 1.154, on purpose: they used to be read without their condition).
 - **Win turn:** all planned phases (1-11) are done; what's left is a long tail of cards that are each almost one of a kind.
 - **Helpers:** never Claude models; Vibe first (Mistral 5 Flash, then DeepSeek on Mistral), OpenCode Go only backup.
 - **Health check (1.155):** only User-Agent 1.155; no new field or address.

@@ -93,7 +93,11 @@ comparison itself since 1.92 and stops before publishing if they differ; the loc
 - Conditions (since 1.155): `settled` in `WinOdds.kt` leaves out every effect behind an "if" or "as long as" that `needOf` can't
   check, so it never happens. A condition with a reader of its own goes on `elsewhere` or `linesElsewhere`, one that changes
   nothing on `notAsked`, a known one in a place that doesn't look at it on `nowhere`. `noConditionIsIgnored` in
-  `WinSimCoverageTest` fails when a condition is passed over; its exceptions each have a reason.
+  `WinSimCoverageTest` fails when a condition is passed over; its exceptions each have a reason. It doesn't notice the
+  opposite, a condition dropped though a reader knows it (Baba Lysaga, just before the release): the older `Release…Test`
+  classes do, so run all unit tests after a change here, not only `WinSim*`.
+- A test run that is silent for more than 15 minutes is probably stuck: `Release1107SortTest` can deadlock while closing its
+  database (seen once, 2026-12-25). `jcmd <pid> Thread.print` on the Gradle test worker shows it; stop that worker and rerun.
 - A change to `WinOdds.kt` that alters answers raises `WinOddsCalc.VERSION`, and needs the pins in
   `WinOddsRealDecksTest`, `./gradlew -p web/winodds-kt copyToWeb` and the two sample files in `web/test/fixtures`.
 - Opening hands: `WinOddsCalc.Openings` (weights measured over random hands of many decks). A test that compares two cards

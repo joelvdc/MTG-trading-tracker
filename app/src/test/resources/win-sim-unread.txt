@@ -169,7 +169,6 @@ Ayula, Queen Among Bears | 2 | • Put two +1/+1 counters on target Bear.
 Azami, Lady of Scrolls | 1 | Tap an untapped Wizard you control: Draw a card.
 Azor, the Lawbringer | 3 | Whenever Azor attacks, you may pay {X}{W}{U}{U}. If you do, you gain X life and draw X cards.
 Azula, Cunning Usurper | 2 | When Azula enters, target opponent exiles a nontoken creature they control, then they exile a nonland card from their graveyard.
-Baba Lysaga, Night Witch | 1 | {T}, Sacrifice up to three permanents: If there were three or more card types among the sacrificed permanents, each opponent loses 3 life, you gain 3 life, and you draw three cards.
 Backstreet Bruiser | 2 | As long as there are two or more counters among creatures you control, this creature can attack as though it didn't have defender.
 Badgermole | 2 | Creatures you control with +1/+1 counters on them have trample.
 Baeloth Barrityl, Entertainer | 2 | Whenever a goaded attacking or blocking creature dies, you create a Treasure token.
@@ -969,7 +968,6 @@ Gravepurge | 1 | Put any number of target creature cards from your graveyard on 
 Great Arashin City | 3 | {1}{B}, {T}, Exile a creature card from your graveyard: Create a 1/1 white Spirit creature token.
 Great Hall of the Biblioplex | 3 | {5}: If this land isn't a creature, it becomes a 2/4 Wizard creature with "Whenever you cast an instant or sorcery spell, this creature gets +1/+0 until end of turn." It's still a land.
 Great Oak Guardian | 3 | When this creature enters, creatures target player controls get +2/+2 until end of turn. Untap them.
-Great Train Heist | 2 | + {2}{R} — Untap all creatures you control. If it's your combat phase, there is an additional combat phase after this phase.
 Greater Gargadon | 2 | Sacrifice an artifact, creature, or land: Remove a time counter from this card. Activate only if this card is suspended.
 Greater Werewolf | 1 | At end of combat, put a -0/-2 counter on each creature blocking or blocked by this creature.
 Greatsword of Tyr | 1 | Whenever equipped creature attacks, put a +1/+1 counter on it and tap up to one target creature defending player controls.

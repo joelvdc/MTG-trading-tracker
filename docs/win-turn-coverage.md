@@ -1,6 +1,6 @@
 # What the win turn doesn't read yet
 
-Written by `WinSimCoverageTest` (RECORD_WIN_SIM=1); don't edit by hand. Out of 13283 lines that can matter on 11314 cards, 2758 aren't read.
+Written by `WinSimCoverageTest` (RECORD_WIN_SIM=1); don't edit by hand. Out of 13283 lines that can matter on 11314 cards, 2756 aren't read.
 
 | Mechanic | Lines | Examples |
 |---|---|---|
@@ -10,7 +10,7 @@ Written by `WinSimCoverageTest` (RECORD_WIN_SIM=1); don't edit by hand. Out of 1
 | Removal and theft (no opponents' cards here) | 247 | Aberrant; Aberrant Return; Acolyte Hybrid; Aerial Extortionist; Afflicted Deserter |
 | Own life paid or lost | 183 | Aether Storm; Ambulatory Edifice; Anavolver; Angel of Jubilation; Asmodeus the Archfiend |
 | Graveyard | 177 | Abhorrent Oculus; Adéwalé, Breaker of Chains; Altar of the Goyf; Ancestral Anger; Archenemy's Charm |
-| Own life gain and lifelink | 164 | Aang, the Last Airbender; Abzan Battle Priest; Accursed Witch; Ajani Resolute; Altar of the Wretched |
+| Own life gain and lifelink | 163 | Aang, the Last Airbender; Abzan Battle Priest; Accursed Witch; Ajani Resolute; Altar of the Wretched |
 | Drawing cards | 130 | Abundance; Adrestia; Aerial Extortionist; Alandra, Sky Dreamer; All-Fates Scroll |
 | Tokens | 105 | Aeve, Progenitor Ooze; Anafenza, Kin-Tree Spirit; Anafenza, Unyielding Lineage; Anje, Maid of Dishonor; Ashaya, Soul of the Wild |
 | Copies | 96 | Archmage of Echoes; Arna Kennerüd, Skycaptain; Ashling, the Limitless; Battlemage's Bracers; Bramble Sovereign |
@@ -25,5 +25,5 @@ Written by `WinSimCoverageTest` (RECORD_WIN_SIM=1); don't edit by hand. Out of 1
 | Infect, toxic, poison | 13 | Bloodroot Apothecary; Etali, Primal Conqueror; Feed the Infection; Fleshless Gladiator; Glistening Sphere |
 | More tokens | 10 | Draconic Visitor; Emet-Selch, Unsundered; Esix, Fractal Bloom; Mirrormind Crown; Moonlit Meditation |
 | More counters | 9 | Bane's Contingency; Blade of the Bloodchief; Fated Firepower; Kheru Spellsnatcher; Stubborn Denial |
-| Extra combats | 8 | Balthier and Fran; Breath of Fury; Desert Were-Worm; Great Train Heist; Raph & Leo, Sibling Rivals |
+| Extra combats | 7 | Balthier and Fran; Breath of Fury; Desert Were-Worm; Raph & Leo, Sibling Rivals; Savage Beating |
 | Triggers happening twice | 6 | Felix Five-Boots; Gandalf the White; Krang, the All-Powerful; The Masamune; Windcrag Siege |
