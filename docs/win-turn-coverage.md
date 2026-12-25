@@ -1,29 +1,29 @@
 # What the win turn doesn't read yet
 
-Written by `WinSimCoverageTest` (RECORD_WIN_SIM=1); don't edit by hand. Out of 9320 lines that can matter on 7098 cards, 1950 aren't read.
+Written by `WinSimCoverageTest` (RECORD_WIN_SIM=1); don't edit by hand. Out of 13769 lines that can matter on 11314 cards, 3209 aren't read.
 
 | Mechanic | Lines | Examples |
 |---|---|---|
-| Other | 396 | Abaddon the Despoiler; Academic Probation; Acererak the Archlich; Ahn-Crop Crasher; Akron Legionnaire |
-| Pumps and counters | 309 | Aang, Swift Savior; Abzan Charm; Abzan Falconer; Acrobatic Cheerleader; Adanto Vanguard |
-| Removal and theft (no opponents' cards here) | 198 | Aberrant Return; Abstergo Entertainment; Act of Aggression; Act of Treason; Aerial Extortionist |
-| Own life paid or lost | 185 | Aether Storm; Ambulatory Edifice; Asmodeus the Archfiend; Asylum Visitor; Bellowing Saddlebrute |
-| What opponents do | 176 | Accursed Marauder; Accursed Witch; Akki Lavarunner; Alexios, Deimos of Kosmos; Angel of Destiny |
-| Graveyard | 116 | Abhorrent Oculus; Altar of the Goyf; Ancient Brass Dragon; Ascend from Avernus; Black Sun's Twilight |
-| Own life gain and lifelink | 113 | Accursed Witch; Akroma's Will; Altar of the Wretched; Amalia Benavides Aguirre; Arguel's Blood Fast |
-| Drawing cards | 88 | Abundance; Aclazotz, Deepest Betrayal; Aerial Extortionist; Alandra, Sky Dreamer; Altar of the Wretched |
-| Tokens | 86 | Ancient Copper Dragon; Ashaya, Soul of the Wild; Avacyn, Angel of Horror; Baeloth Barrityl, Entertainer; Blaster, Combat DJ |
-| Copies | 53 | Adagia, Windswept Bastion; Curie, Emergent Intelligence; Cursed Mirror; Delina, Wild Mage; Dual Strike |
-| Lower costs and free spells | 49 | Accursed Witch; Avatar Aang; Avatar of Hope; Beluna Grandsquall; Blaster Hulk |
-| Haste and double strike | 37 | Arena of Glory; Balan, Wandering Knight; Bayek of Siwa; Bushi Tenderfoot; Cloud, Planet's Champion |
-| Mana abilities (counted elsewhere) | 28 | Azor's Gateway; Blazemire Verge; Bleachbone Verge; Cabal Stronghold; Floodfarm Verge |
-| More damage | 26 | Akki Lavarunner; Angel of Grace; Angel's Grace; Anthem of Rakdos; Chandra, Awakened Inferno |
-| Onto the battlefield | 17 | Ao, the Dawn Sky; Auspicious Starrix; Chaos Warp; Dermoplasm; Eladamri, Korvecdal |
+| Pumps and counters | 591 | Aang, Airbending Master; Aang, Swift Savior; Abzan Charm; Abzan Falconer; Acrobatic Cheerleader |
+| Other | 563 | Abaddon the Despoiler; Abomination of Llanowar; Abyssal Persecutor; Academic Probation; Acererak the Archlich |
+| What opponents do | 360 | Aboleth Spawn; Accursed Marauder; Accursed Witch; Afterlife from the Loam; Akki Lavarunner |
+| Removal and theft (no opponents' cards here) | 325 | Aberrant; Aberrant Return; Act of Aggression; Act of Treason; Aerial Extortionist |
+| Own life gain and lifelink | 197 | Aang, the Last Airbender; Abigale, Eloquent First-Year; Abzan Battle Priest; Accursed Witch; Ajani Resolute |
+| Graveyard | 190 | Abhorrent Oculus; Adéwalé, Breaker of Chains; Altar of the Goyf; Ancestral Anger; Ancient Brass Dragon |
+| Own life paid or lost | 188 | Aether Storm; Ambulatory Edifice; Angel of Jubilation; Asmodeus the Archfiend; Asylum Visitor |
+| Tokens | 137 | Aeve, Progenitor Ooze; Anafenza, Kin-Tree Spirit; Anafenza, Unyielding Lineage; Ancient Copper Dragon; Anje, Maid of Dishonor |
+| Drawing cards | 128 | Abundance; Aclazotz, Deepest Betrayal; Aerial Extortionist; Alandra, Sky Dreamer; All-Fates Scroll |
+| Copies | 103 | Adagia, Windswept Bastion; Archmage of Echoes; Arna Kennerüd, Skycaptain; Ashling, the Limitless; Battlemage's Bracers |
+| Lower costs and free spells | 91 | Accursed Witch; Agatha of the Vile Cauldron; Aminatou's Augury; Avatar Aang; Avatar of Hope |
+| More damage | 52 | Aether Revolt; Akki Lavarunner; Ancient Adamantoise; Angel of Grace; Angel's Grace |
+| Haste and double strike | 50 | Agility Bobblehead; Arena of Glory; Balan, Wandering Knight; Blur Sliver; Bushi Tenderfoot |
+| Onto the battlefield | 45 | Ao, the Dawn Sky; Atarka's Command; Auspicious Starrix; Averna, the Chaos Bloom; Birthing Ritual |
+| Mana abilities (counted elsewhere) | 45 | Azor's Gateway; Blazemire Verge; Bleachbone Verge; Cabal Stronghold; Crucible of the Spirit Dragon |
+| Searching the library | 43 | Academy Rector; Aerial Surveyor; Armillary Sphere; Battalion Foot Soldier; Bilbo, Birthday Celebrant |
+| More counters | 22 | Blade of the Bloodchief; Dazzling Denial; Defabricate; Delay; Delaying Shield |
+| Kicker and other ways to cast | 21 | Anavolver; Consult the Star Charts; Detective's Phoenix; Divine Resilience; Dream Devourer |
 | Extra turns | 17 | Eon Frolicker; Gerrard's Hourglass Pendant; Gonti's Aether Heart; Ichormoon Gauntlet; Lighthouse Chronologist |
-| Kicker and other ways to cast | 16 | Anavolver; Detective's Phoenix; Endurance; Fury; Galadriel's Dismissal |
-| Searching the library | 14 | Battalion Foot Soldier; Bilbo, Birthday Celebrant; Disciple of Deceit; Garruk Relentless; Grozoth |
+| Infect, toxic, poison | 14 | Apostle of Invasion; Etali, Primal Conqueror; Feed the Infection; Fleshless Gladiator; Glistening Sphere |
+| More tokens | 11 | Containment Priest; Draconic Visitor; Emet-Selch, Unsundered; Esix, Fractal Bloom; Mirrormind Crown |
 | Extra combats | 10 | Anzrag, the Quake-Mole; Balthier and Fran; Breath of Fury; Bruce Banner; Desert Were-Worm |
-| Infect, toxic, poison | 6 | Apostle of Invasion; Etali, Primal Conqueror; Feed the Infection; Fleshless Gladiator; Phyrexian Unlife |
-| More counters | 6 | Delaying Shield; Force of Negation; Kheru Spellsnatcher; Long River's Pull; Stubborn Denial |
-| More tokens | 3 | Emet-Selch, Unsundered; Necrodominance; Runo Stromkirk |
-| Triggers happening twice | 1 | Windcrag Siege |
+| Triggers happening twice | 6 | Felix Five-Boots; Gandalf the White; Krang, the All-Powerful; The Masamune; Windcrag Siege |

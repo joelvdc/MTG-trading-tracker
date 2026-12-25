@@ -68,6 +68,7 @@ class WinOddsRealDecksTest {
     // The combo check after the main phase moves a point here and there, nothing more. Since version 22 deaths and
     // sacrifices give more on the way, so a few games end before the combo does.
     // Version 23 moves a point here and there again. Version 27: Yawgmoth's life is paid (a few games end with the combo instead of its drains).
+    // Version 32 (energy, cards that come back, mana for life) moves one point.
     @Test fun auntiePlague() = run("Auntie Plague")
 
     // Before: identical arrays — this planeswalker commander's abilities never reach 0 loyalty in these games.
@@ -82,6 +83,7 @@ class WinOddsRealDecksTest {
     // creature and without delirium, and Alesha's reanimation didn't need an attack.
     // Since version 23 General Leo Cristophe's counters are counted (before: [0,0,0,0,0,0,1,14,51,85,97,99,99,99,99]).
     // Since version 28 extra combats are played, with what attacking sets off (before: [0,0,0,0,0,0,1,16,55,88,97,99,99,99,100]).
+    // Version 32 moves one point.
     @Test fun terra() = run("Terra")
 
     private companion object {
@@ -102,15 +104,15 @@ class WinOddsRealDecksTest {
                 List(TURNS) { 0 },
                 mapOf("combat" to 98, "drain" to 2)),
             "Auntie Plague" to Triple(
-                listOf(0, 0, 0, 0, 0, 2, 5, 10, 18, 39, 67, 85, 93, 96, 98),
-                listOf(0, 0, 0, 0, 0, 2, 5, 9, 15, 22, 28, 33, 35, 35, 36),
+                listOf(0, 0, 0, 0, 0, 2, 5, 10, 18, 40, 67, 85, 93, 96, 98),
+                listOf(0, 0, 0, 0, 0, 2, 5, 9, 15, 23, 28, 33, 35, 36, 36),
                 mapOf("combat" to 61, "commander" to 26, "drain" to 13)),
             "Poly Jace" to Triple(
                 listOf(0, 0, 0, 0, 0, 0, 1, 3, 18, 43, 73, 90, 97, 99, 99),
                 List(TURNS) { 0 },
                 mapOf("combat" to 87, "drain" to 13)),
             "Terra" to Triple(
-                listOf(0, 0, 0, 0, 0, 0, 3, 23, 60, 90, 98, 99, 100, 100, 100),
+                listOf(0, 0, 0, 0, 0, 0, 3, 23, 61, 90, 98, 99, 100, 100, 100),
                 List(TURNS) { 0 },
                 mapOf("combat" to 76, "commander" to 18, "drain" to 6)),
         )

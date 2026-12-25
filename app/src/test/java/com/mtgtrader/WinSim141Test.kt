@@ -50,8 +50,10 @@ class WinSim141Test {
         assertEquals(Who(listOf(listOf("nontoken", "zombie")), other = true), WinOddsCalc.whoOf("nontoken Zombie you control", other = true))
         assertEquals(Who(listOf(listOf("artifact"), listOf("creature"))), WinOddsCalc.whoOf("artifact or creature"))
         assertEquals(Who(listOf(listOf("creature")), minPower = 4), WinOddsCalc.whoOf("creature you control with power 4 or greater"))
+        // Since 1.153 the battlefield knows who flies.
+        assertEquals(Who(listOf(listOf("creature", "flying"))), WinOddsCalc.whoOf("creature with flying"))
         // What the battlefield here can't tell isn't guessed.
-        listOf("creature an opponent controls", "creature with flying", "creature dealt damage this turn", "snow permanent").forEach { assertNull(it, WinOddsCalc.whoOf(it)) }
+        listOf("creature an opponent controls", "creature with hexproof", "creature dealt damage this turn", "snow permanent").forEach { assertNull(it, WinOddsCalc.whoOf(it)) }
     }
 
     @Test

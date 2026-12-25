@@ -16,7 +16,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * The win turn's safety net (since 1.140): about 2.900 cards (the most played Commander cards and those of a number of
+ * The win turn's safety net (since 1.140): about 11,300 cards (since 1.153; the most played Commander cards and those of a number of
  * real decks), read line by line. A line is "read" when leaving it out changes what the win turn knows about the card.
  * The lines about winning that aren't read are listed in win-sim-unread.txt; the test fails when a line that was read no
  * longer is. It never goes online.
@@ -65,6 +65,8 @@ class WinSimCoverageTest {
         """^(?:•\s*)?(?!.*(?:draw|create|\+\d|haste|double strike|counter on|unless|\bif\b))[^.]*(?:regenerate|prevent (?:all|the next|half)|prevent \d+ of|can't be blocked|can't block|can't attack (?:you|or block)|can't be the target|damage can't be prevented|gains? (?:hexproof|indestructible|protection))[^.]*\.${'$'}""",
         // What the opponents do in their turns, and what happens to a blocker.
         """^(?:(?:when|whenever) (?:an opponent (?!loses|is dealt)|an? [\w ]*(?:an opponent|your opponents) controls? |one or more [\w ]*(?:an opponent|your opponents) controls? |[^,.]* (?:attacks?|damage to|damage is dealt to) you\b(?! control)|this creature (?:blocks|is dealt damage|becomes the target))|if an opponent would|your opponents can't|each opponent can't|at the beginning of combat on each opponent's turn|untap [^.]*during each other player's untap step)""",
+        // Attacks on us that cost something (since 1.153).
+        """^creatures can't attack you(?: or planeswalkers you control)? unless [^.]*\.${'$'}""",
         // Cards that never reach the graveyard.
         """^if [^,.]* would be put into a graveyard from anywhere, (?:exile it instead|reveal [^.]*)\.${'$'}""",
     ).map { Regex(it, RegexOption.IGNORE_CASE) }

@@ -14,19 +14,19 @@ How to use this file:
 (Trimmed on 2026-11-02 and tidied on 2026-11-12: finished plans and design notes were removed; they are in the git
 history, the release notes and `web/README.md`.)
 
-## Right now (2026-12-25, app 1.152)
-- **Newest: app 1.152 + website (2026-12-25):** win-turn simulator v31: several hundred more card lines read (see "phase 8" below).
-- **Before that: app 1.151 (2026-12-23):** the life tracker's review. The website still writes a game's length as "7 turns"
+## Right now (2026-12-25, app 1.153)
+- **Newest: app 1.153 + website (2026-12-25):** win-turn simulator v32: hundreds more card lines read (see "phase 9" below).
+- **Before that: 1.152 (2026-12-25)** the same for the first part (v31); app 1.151 (2026-12-23) was the life tracker's review. The website still writes a game's length as "7 turns"
   where the app now says "7 rounds".
-- **Safety net:** `WinSimCoverageTest` reads 7,098 cards; `docs/win-turn-coverage.md` lists by mechanic what isn't read yet
-  (1,950 of 9,320 lines). Lines that can't matter (plain mana, removal, protection, opponents' turns) no longer count.
-- **Win turn:** all planned phases (1-8) are done; the leftovers are rare or one of a kind.
+- **Safety net:** `WinSimCoverageTest` reads 11,314 cards; `docs/win-turn-coverage.md` lists by mechanic what isn't read yet
+  (3,209 of 13,769 lines). Lines that can't matter (plain mana, removal, protection, opponents' turns) no longer count.
+- **Win turn:** all planned phases (1-9) are done; the leftovers are rare or one of a kind.
 - **Helpers:** never Claude models; Vibe first (Mistral 5 Flash, then DeepSeek on Mistral), OpenCode Go only backup.
-- **Health check (1.152):** only User-Agent 1.152; no new field or address.
-- **Waiting on the owner:** update phones to 1.152; try the life tracker in a real game; look at the new light theme and the ⋮
+- **Health check (1.153):** only User-Agent 1.153; no new field or address.
+- **Waiting on the owner:** update phones to 1.153; try the life tracker in a real game; look at the new light theme and the ⋮
   menu; from before: the collection search, Browse cards by price ↓ with "I own", 3-player table, Kept chats, Neon/Vercel usage
   (`bytesOut.yesterday.top` on `/api/health`), Zur's combo share, playtester checks, email/"Forgot password?", Archidekt Compare.
-- **Expected to look odd:** win turns recompute once per deck (model v31), so some show ↻/old numbers until done; decks with
+- **Expected to look odd:** win turns recompute once per deck (model v32), so some show ↻/old numbers until done; decks with
   "whenever a creature enters, draw a card" or looting get slightly slower (they drew too much before); a game paused on 1.150
   keeps its monarch with a player who is out until someone takes it; decks with artifacts or enchantments that become a land:
   the chance to cast the commander on time still counts such cards as lands; "I own"/"I don't own" on Browse cards read "N
@@ -62,17 +62,22 @@ deck measured before and after at 10,000 games. In this order, each with its own
 2. **The own life total** (phase 5 below): done (1.146).
 3. **Combat and turn structure** (phase 6 below): done (1.148, 1.149).
 4. **Mulligans** (phase 7): done (1.150). (Opponents' cards and removal: out, the simulator assumes zero interaction; owner, 2026-12-22.)
-5. **The cards most played that weren't read** (phase 8 below): done (1.152).
+5. **The cards most played that weren't read** (phases 8 and 9 below): done (1.152, 1.153).
+
+### Win-turn simulator, phase 9: a wider test and the old leftovers (DONE in 1.153, win turn v32)
+The test's cards went from 7,098 to 11,314 (the most played Commander cards). The new lines are read in `say153` (rewording),
+`readEffect153`, `readText153`, `readCost153`, `read153` and `readX`; the game's part is `effect153`, `fundFor` (mana for life,
+cards, counters; untappers), `comeBack` (undying and the like), `copied`, `landsTogether` and `thaw`. `WinSim153Test` has the
+main ones with their condition met and not met.
+Still unread, for later (all rare or one of a kind): Scapeshift, Force of Will's exiled card, spells that make a creature come
+back once (Undying Malice), The Ozolith, station lands, Cabal Stronghold, Treasure Vault, roles, Foods that tap for mana,
+channel and cycling triggers, draws in an opponent's turn, prevented damage, copies of copies (Twinning Staff). Conditional
+lands (Verges, Tainted Wood) count as always giving their colours. Rolling dice stays out.
 
 ### Win-turn simulator, phase 8: the most played unread lines (DONE in 1.152, win turn v31)
 Sorted by how much Commander plays them. A line is read by rewording it to one the reader knows (`say152`) or by a new effect
 (`readEffect152`, `readText152`); `WinSim152Test` has the main ones with their condition met and not met.
-Still unread, for later (all rare or one of a kind): Dark Depths, lands that copy lands (Thespian's Stage, Vesuva), Urza's lands,
-Isochron Scepter, Lion's Eye Diamond, Scapeshift, energy, Voltaic Key and other untappers, more copies of a copy (Twinning
-Staff, Lithoform Engine), channel and cycling triggers, max speed's double draw, free spells for a sacrificed or exiled card
-(the Flares, Force of Will), X reanimation, undying, persist and "return it to the battlefield" when it dies, counters that
-move on when a creature dies (The Ozolith), roles, experience counters, cards drawn in an opponent's upkeep, damage that is
-prevented or dealt to our own creatures. Rolling dice stays out.
+What was left is in phase 9.
 
 ### Win-turn simulator, phase 7: mulligans (DONE in 1.150, win turn v30)
 `Openings` in `WinOdds.kt`: one rule for every deck. The weights come from 8,000 random hands on each of 40 decks (set on half, checked
@@ -218,6 +223,8 @@ decks lose in ways a real player would avoid (Shrine Gate Win by turn 12: 96% �
   full-screen pictures. The life tracker stays on the phone.
 
 ## Done
+- 1.153 (2026-12-25): win turn v32: tests with 11,314 cards; free and cheaper spells, exile and graveyard, creatures from the
+  library, X spells, energy, experience, creatures that come back, extra mana, Urza's lands and Dark Depths (phase 9).
 - 1.152 (2026-12-25): win turn v31: several hundred more lines read, the most played first (phase 8); triggers that drew every
   turn draw only when they happen; `WinSimCoverageTest` leaves out lines that can't matter.
 - 1.151 (2026-12-23): life tracker review: a running game is never replaced unasked, undo leaves settings alone, "Dead?" and
