@@ -14,19 +14,22 @@ How to use this file:
 (Trimmed on 2026-11-02 and tidied on 2026-11-12: finished plans and design notes were removed; they are in the git
 history, the release notes and `web/README.md`.)
 
-## Right now (2026-12-25, app 1.153)
-- **Newest: app 1.153 + website (2026-12-25):** win-turn simulator v32: hundreds more card lines read (see "phase 9" below).
-- **Before that: 1.152 (2026-12-25)** the same for the first part (v31); app 1.151 (2026-12-23) was the life tracker's review. The website still writes a game's length as "7 turns"
-  where the app now says "7 rounds".
+## Right now (2026-12-25, app 1.154)
+- **Newest: app 1.154 + website (2026-12-25):** win-turn simulator v33: opponents who play their own game, dice and coins, lands
+  with a condition and hundreds more lines (see "phase 10" below).
+- **The website's win turn failed for most decks in 1.152 and 1.153** (a text pattern only Android knows); repaired on 2026-12-25
+  before 1.154. `web/test/winodds-allcards.test.ts` now plays all saved cards through the website's build.
+- **Before that:** 1.152 and 1.153 (more card lines), 1.151 (2026-12-23, the life tracker's review). The website still writes a
+  game's length as "7 turns" where the app now says "7 rounds".
 - **Safety net:** `WinSimCoverageTest` reads 11,314 cards; `docs/win-turn-coverage.md` lists by mechanic what isn't read yet
-  (3,209 of 13,769 lines). Lines that can't matter (plain mana, removal, protection, opponents' turns) no longer count.
-- **Win turn:** all planned phases (1-9) are done; the leftovers are rare or one of a kind.
+  (2,671 of 13,283 lines that can matter).
+- **Win turn:** all planned phases (1-10) are done; what's left is a long tail of cards that are each almost one of a kind.
 - **Helpers:** never Claude models; Vibe first (Mistral 5 Flash, then DeepSeek on Mistral), OpenCode Go only backup.
-- **Health check (1.153):** only User-Agent 1.153; no new field or address.
-- **Waiting on the owner:** update phones to 1.153; try the life tracker in a real game; look at the new light theme and the ⋮
+- **Health check (1.154):** only User-Agent 1.154; no new field or address.
+- **Waiting on the owner:** update phones to 1.154; try the life tracker in a real game; look at the new light theme and the ⋮
   menu; from before: the collection search, Browse cards by price ↓ with "I own", 3-player table, Kept chats, Neon/Vercel usage
   (`bytesOut.yesterday.top` on `/api/health`), Zur's combo share, playtester checks, email/"Forgot password?", Archidekt Compare.
-- **Expected to look odd:** win turns recompute once per deck (model v32), so some show ↻/old numbers until done; decks with
+- **Expected to look odd:** win turns recompute once per deck (model v33), so some show ↻/old numbers until done; decks with
   "whenever a creature enters, draw a card" or looting get slightly slower (they drew too much before); a game paused on 1.150
   keeps its monarch with a player who is out until someone takes it; decks with artifacts or enchantments that become a land:
   the chance to cast the commander on time still counts such cards as lands; "I own"/"I don't own" on Browse cards read "N
@@ -63,16 +66,27 @@ deck measured before and after at 10,000 games. In this order, each with its own
 3. **Combat and turn structure** (phase 6 below): done (1.148, 1.149).
 4. **Mulligans** (phase 7): done (1.150). (Opponents' cards and removal: out, the simulator assumes zero interaction; owner, 2026-12-22.)
 5. **The cards most played that weren't read** (phases 8 and 9 below): done (1.152, 1.153).
+6. **What was still left out** (phase 10 below): done (1.154).
+
+### Win-turn simulator, phase 10: what was left out (DONE in 1.154, win turn v33)
+Owner: "Plan to include what's not included"; "Green light for both, one release". In `WinOdds.kt`: `words154` (rewording, made
+once), `readEffect154`, `readFoe`, `read154Hand`, `readGated`, `readBand`; in the game `foe()` and what follows it. `WinSim154Test`
+has each effect with its condition met and not met.
+- **Opponents play their own game**, only when a card looks at it: one card drawn and one land a turn, one spell a turn from
+  turn 2, a tax paid half the time, one 3/3 from turn 4 (to take, copy or sacrifice), 92 cards in the library. They never block,
+  remove or damage anything (owner, 2026-12-22).
+- **Can't change the win turn**, so not counted as unread (each with its reason in `WinSimCoverageTest.cantMatter`): ward,
+  vigilance, "can't be countered", what only slows opponents, and the like.
+- **Still unread:** cards cast from an opponent's library or graveyard, rad counters, mana kept between phases, damage to every
+  creature and player at once, X in a cycling cost (Shark Typhoon), copies of lands, and many cards that are one of a kind. An "if …" at the
+  beginning of a step that the reader doesn't know (about 120 cards) counts as met.
 
 ### Win-turn simulator, phase 9: a wider test and the old leftovers (DONE in 1.153, win turn v32)
 The test's cards went from 7,098 to 11,314 (the most played Commander cards). The new lines are read in `say153` (rewording),
 `readEffect153`, `readText153`, `readCost153`, `read153` and `readX`; the game's part is `effect153`, `fundFor` (mana for life,
 cards, counters; untappers), `comeBack` (undying and the like), `copied`, `landsTogether` and `thaw`. `WinSim153Test` has the
 main ones with their condition met and not met.
-Still unread, for later (all rare or one of a kind): Scapeshift, Force of Will's exiled card, spells that make a creature come
-back once (Undying Malice), The Ozolith, station lands, Cabal Stronghold, Treasure Vault, roles, Foods that tap for mana,
-channel and cycling triggers, draws in an opponent's turn, prevented damage, copies of copies (Twinning Staff). Conditional
-lands (Verges, Tainted Wood) count as always giving their colours. Rolling dice stays out.
+Its leftovers were done in phase 10.
 
 ### Win-turn simulator, phase 8: the most played unread lines (DONE in 1.152, win turn v31)
 Sorted by how much Commander plays them. A line is read by rewording it to one the reader knows (`say152`) or by a new effect
@@ -95,8 +109,8 @@ Zero interaction stays the rule (owner,
 **Release B, "the turn": DONE in 1.149 (win turn v29).** Still unread, for later: picking from exiled cards after combat
   (Florian, Fireglass Mentor), a permanent from the hand (Kona), "dealt damage by a Zombie" (Lost Monarch of Ifnir),
   venturing when creature cards reach the graveyard (Sefris) or an artifact untaps (Immovable Rod). Only Lost Mine of
-  Phandelver and the Undercity are played, by one fixed way through. Rolling dice, coin flips and taking creatures: out.
-- **Out:** rolling dice, coin flips, taking creatures from opponents.
+  Phandelver and the Undercity are played, by one fixed way through. Rolling dice, coin flips and taking creatures: phase 10.
+- **Out then, done in phase 10:** rolling dice, coin flips, taking creatures from opponents.
 
 ### Win-turn simulator, phase 5: the own life total (DONE in 1.146)
 - **Rule (owner, 2026-12-22):** the simulator assumes zero interaction from opponents, so nothing they do costs life. "40
@@ -223,6 +237,8 @@ decks lose in ways a real player would avoid (Shrine Gate Win by turn 12: 96% �
   full-screen pictures. The life tracker stays on the phone.
 
 ## Done
+- 1.154 (2026-12-25): win turn v33: opponents who play their own game, dice and coins, lands with a condition, cycling and
+  channel, stations, Scapeshift, The Ozolith and more (phase 10); the website's win turn repaired (failed since 1.152).
 - 1.153 (2026-12-25): win turn v32: tests with 11,314 cards; free and cheaper spells, exile and graveyard, creatures from the
   library, X spells, energy, experience, creatures that come back, extra mana, Urza's lands and Dark Depths (phase 9).
 - 1.152 (2026-12-25): win turn v31: several hundred more lines read, the most played first (phase 8); triggers that drew every

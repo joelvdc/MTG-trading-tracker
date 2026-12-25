@@ -98,21 +98,23 @@ class WinOddsRealDecksTest {
         // Version 30: opening hands are judged as a whole, a point or three sooner for each deck.
         // Version 31 (several hundred more lines read): Quintorius' graveyard cards and lands, Poly Jace's Archfiend of
         // Despair (what an opponent lost, once more), Terra and Auntie Plague a point here and there.
+        // Version 33: opponents play their own game: Auntie Plague's Persistent Constrictor and Ammit Eternal see their upkeeps
+        // and spells; Terra's Accursed Marauder costs a creature of its own too; Poly Jace a point here and there.
         val PINS = mapOf(
             "Quintorius (upgraded precon)" to Triple(
                 listOf(0, 0, 0, 0, 0, 1, 8, 42, 82, 95, 99, 99, 99, 100, 100),
                 List(TURNS) { 0 },
                 mapOf("combat" to 98, "drain" to 2)),
             "Auntie Plague" to Triple(
-                listOf(0, 0, 0, 0, 0, 2, 5, 10, 18, 40, 67, 85, 93, 96, 98),
-                listOf(0, 0, 0, 0, 0, 2, 5, 9, 15, 23, 28, 33, 35, 36, 36),
-                mapOf("combat" to 61, "commander" to 26, "drain" to 13)),
+                listOf(0, 0, 0, 0, 0, 2, 5, 10, 19, 44, 70, 86, 94, 97, 99),
+                listOf(0, 0, 0, 0, 0, 2, 5, 9, 15, 23, 28, 33, 34, 35, 35),
+                mapOf("combat" to 59, "commander" to 26, "drain" to 15)),
             "Poly Jace" to Triple(
-                listOf(0, 0, 0, 0, 0, 0, 1, 3, 18, 43, 73, 90, 97, 99, 99),
+                listOf(0, 0, 0, 0, 0, 0, 1, 4, 19, 45, 74, 91, 98, 99, 99),
                 List(TURNS) { 0 },
                 mapOf("combat" to 87, "drain" to 13)),
             "Terra" to Triple(
-                listOf(0, 0, 0, 0, 0, 0, 3, 23, 61, 90, 98, 99, 100, 100, 100),
+                listOf(0, 0, 0, 0, 0, 0, 2, 22, 60, 90, 98, 99, 99, 100, 100),
                 List(TURNS) { 0 },
                 mapOf("combat" to 76, "commander" to 18, "drain" to 6)),
         )

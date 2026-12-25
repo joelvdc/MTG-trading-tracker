@@ -52,19 +52,69 @@ class WinSimCoverageTest {
         // A plain mana ability: known from the colours the card makes.
         """^(?!.*(?:for each|equal to|\bx\b|activate only if|additional|instead|devotion))(?:[\w' ]+ — )?(?:\{[^}]+\},? )*\{t\}(?:, pay \d+ life)?: add [^.]+\.(?: (?:this|it) (?:land|artifact|creature|deals) [^.]*\.| spend this mana only [^.]+\.)?${'$'}""",
         // Keywords that only matter in a fight with other creatures.
-        """^(?:flash|flying|reach|menace|deathtouch|first strike|trample|defender|hexproof(?: from [^,]+)?|shroud|indestructible|fear|intimidate|shadow|skulk|horsemanship|islandwalk|swampwalk|forestwalk|mountainwalk|plainswalk|changeling|devoid|protection from [^,]+|ward[^,]*|convoke|partner)(?:[,;] (?:flash|flying|reach|menace|deathtouch|first strike|trample|defender|hexproof(?: from [^,]+)?|shroud|indestructible|fear|intimidate|shadow|skulk|horsemanship|islandwalk|swampwalk|forestwalk|mountainwalk|plainswalk|changeling|devoid|protection from [^,]+|ward[^,]*|convoke|partner))*${'$'}""",
+        """^(?:vigilance|flash|flying|reach|menace|deathtouch|first strike|trample|defender|hexproof(?: from [^,]+)?|shroud|indestructible|fear|intimidate|shadow|skulk|horsemanship|islandwalk|swampwalk|forestwalk|mountainwalk|plainswalk|changeling|devoid|protection from [^,]+|ward[^,]*|convoke|partner)(?:[,;] (?:vigilance|flash|flying|reach|menace|deathtouch|first strike|trample|defender|hexproof(?: from [^,]+)?|shroud|indestructible|fear|intimidate|shadow|skulk|horsemanship|islandwalk|swampwalk|forestwalk|mountainwalk|plainswalk|changeling|devoid|protection from [^,]+|ward[^,]*|convoke|partner))*${'$'}""",
         // Spells that can't be countered.
         """^(?:this spell|[^.]*spells you (?:cast|control)) can't be (?:countered|copied)[^.]*\.${'$'}""",
         // A choice without an effect of its own.
         """^as [^.]+ enters(?: or is turned face up)?, choose (?:an? |two )(?:creature types?|colors?|opponent|basic land types?|card types?|nonland card name|player)[^.]*\.${'$'}""",
-        // Removal, theft and counterspells: there are no opponents' cards here.
-        """^(?:•\s*)?(?:(?:when(?:ever)?|at the beginning of) (?!you)[^,.]+, |\{[^:]*: |channel — [^:]*: )?(?:you may )?(?:destroy|exile|counter|tap|gain control of) (?:up to (?:one|two|three|x) )?(?:other )?(?:target|all|each|another target) (?!.*(?:you control|you own|your graveyard|you may cast|you may play|creature or player|for each|return|manifest|untap|counter on))[^.]*\.(?: (?:it|they|that \w+|its controller|their controllers?|that \w+'s controller|activate only|this ability|then that \w+) [^.]*\.)*${'$'}""",
+        // Removal and counterspells: the opponents' cards never stand in our way.
+        """^(?:•\s*)?(?:(?:when(?:ever)?|at the beginning of) (?!you)[^,.]+, |\{[^:]*: |channel — [^:]*: )?(?:you may )?(?:destroy|exile|counter|tap) (?:up to (?:one|two|three|x) )?(?:other )?(?:target|all|each|another target) (?!.*(?:you control|you own|your graveyard|you may cast|you may play|creature or player|for each|return|manifest|untap|counter on))[^.]*\.(?: (?:it|they|that \w+|its controller|their controllers?|that \w+'s controller|activate only|this ability|then that \w+) [^.]*\.)*${'$'}""",
         // Damage to creatures only.
         """^(?:•\s*)?(?!.*(?:player|opponent|you control))(?:(?:when|whenever) this [^,.]+, )?(?:this \w+|[A-Z][^.,]*|it) deals? (?:\S+|damage equal to [^.]+?) (?:damage )?to (?:target|each|up to (?:one|two) target) (?:other )?(?:(?:attacking|blocking|tapped|nonland|other) )*(?:creature|planeswalker|creature or planeswalker)(?: [^.]*)?\.${'$'}""",
         // Blocking, prevention and protection.
         """^(?:•\s*)?(?!.*(?:draw|create|\+\d|haste|double strike|counter on|unless|\bif\b))[^.]*(?:regenerate|prevent (?:all|the next|half)|prevent \d+ of|can't be blocked|can't block|can't attack (?:you|or block)|can't be the target|damage can't be prevented|gains? (?:hexproof|indestructible|protection))[^.]*\.${'$'}""",
-        // What the opponents do in their turns, and what happens to a blocker.
-        """^(?:(?:when|whenever) (?:an opponent (?!loses|is dealt)|an? [\w ]*(?:an opponent|your opponents) controls? |one or more [\w ]*(?:an opponent|your opponents) controls? |[^,.]* (?:attacks?|damage to|damage is dealt to) you\b(?! control)|this creature (?:blocks|is dealt damage|becomes the target))|if an opponent would|your opponents can't|each opponent can't|at the beginning of combat on each opponent's turn|untap [^.]*during each other player's untap step)""",
+        // Opponents who attack, block, target or pay for it: they never do. Since 1.154 their spells, cards, lands and creatures count.
+        """^(?:(?:when|whenever) (?:an opponent (?:attacks|blocks|targets|activates|taps|searches|shuffles|gains|commits|scries|becomes)|[^,.]* (?:attacks?|damage to|damage is dealt to) you\b(?! control)|(?![^,.]*attacks or)[^,.]* blocks\b|[^,.]*becomes blocked|this creature (?:blocks|becomes the target)|[^,.]*becomes the target of a spell or ability an opponent controls)|if an opponent would|your opponents can't|each opponent can't|(?:enchanted|target) player can't|at the beginning of combat on each opponent's turn|untap [^.]*during each other player's untap step)""",
+        // One spell a turn each: the second never comes.
+        """^whenever (?:an opponent|another player) casts their second spell""",
+        // Evasion and staying power: nobody blocks or destroys anything.
+        """^(?:•\s*)?(?:\{[^:]*: )?(?!.*(?:haste|double strike|lifelink|vigilance|create|draw|counter on (?:target|each|it(?! has))|\+[1-9x]\d*/|base power|becomes|can attack|exert|instead)).{0,90}?\b(?:gains?|have|has|get \+0/\+\w+(?: and gain)?) (?:(?:flying|reach|menace|deathtouch|first strike|trample|defender|hexproof(?: from [^,.]+?)?|shroud|indestructible|fear|intimidate|shadow|skulk|horsemanship|[a-z]+walk|protection from [^,.]+?|ward(?: \{\d\}|—[^.]+)?|banding|changeling)(?:,? and |, )?)+(?: until end of turn| as long as [^.]+)?\.(?: (?:it|they|this|activate|that creature)[^.]*(?:block|sorcery|target|indestructible|hexproof|damage)[^.]*\.)*${'$'}""",
+        // An opponent's creature or permanent made harmless.
+        """^(?!.*(?:draw a card|create|you gain|you control|return)).*(?:\bloses? all (?:other )?(?:abilities|card types)|loses all abilities)""",
+        // What opponents' cards lose or can't do.
+        """^(?:\{[^:]*: )?(?:until end of turn, )?(?:creatures|permanents|spells)(?: and spells)? (?:your opponents|an opponent|target opponent) (?:control|cast)s? (?:lose|can't|that|cost|enter|don't|get -)""",
+        // Back to an opponent's hand.
+        """^(?:•\s*)?(?:\{[^:]*: )?return (?:up to (?:one|two|three) )?(?:target|all|each|x target) (?!.*(?:you control|your graveyard|you own|draw|create|you gain|you may))[^.]*to (?:its|their) owners?'s?'? hands?\.(?: then that.*)?${'$'}""",
+        // Damage to our creatures: nobody deals any.
+        """^(?:[\w' ]+ — )?whenever (?:this creature|[A-Z][\w', ]+|equipped creature|enchanted creature|an? [\w ]*you control|a creature) is dealt (?:combat |excess )?damage\b""",
+        // Damage that would be dealt to us or our creatures.
+        """^(?:•\s*)?(?:if (?:a source would deal |noncombat |combat )?damage would be dealt to (?:you|this|another|enchanted|equipped|a |an |[A-Z])(?!.*opponent)|if a source would deal damage to (?:you|another|a |this)[^.]*prevent|all (?:combat )?damage that would be dealt to you|whenever damage that would be dealt to you is prevented|the next time [^.]*would deal damage to you)""",
+        // The game can't be lost: nobody attacks us.
+        """^(?:•\s*)?(?:you can't lose the game|if you would lose the game|(?:until [^,]+, )?your life total can't change|all permanents you control phase out|target creature phases out|(?:exile|sacrifice) [^:]+: you can't lose)""",
+        // Cards of an opponent that go elsewhere.
+        """^if an? .*?(?:an opponent('s graveyard)?|opponents? control|graveyard from anywhere).* would (?:be put|die)|^if a (?:nontoken )?creature (?:an opponent controls )?would die, exile it instead|^if a card would be put into an opponent's graveyard""",
+        // Counterspells: nothing of theirs stops us.
+        """^(?:\+ \{[^}]+\} — |•\s*)?(?:\{[^:]*: |[^:]*sacrifice this \w+: )?counter (?:up to one )?target (?!.*(?:draw|create|you gain|you get|add |put a|you may cast|you may play))""",
+        // Removal that gives its owner something.
+        """^(?:•\s*)?(?:destroy|exile) (?:up to (?:one|two|three) )?(?:target|all|each|x target) (?!.*(?:you control|you own|your graveyard|you gain|you may|draw|you create|a copy|when you do))[^.]*\. (?:for each [^.]*, )?(?:its|their|that \w+'s) (?:controller|owner)s? [^.]*\.""",
+        // Goading and forced attacks.
+        """^(?:•\s*)?(?:[^.]*, )?goad (?:target|each|all|it|up to)[^.]*\.${'$'}|^[A-Z][^.]* attacks each combat if able[^.]*\.${'$'}""",
+        // A permanent given up for a few life points doesn't win sooner.
+        """^(?:\{[^:]*, )?sacrifice (?:this \w+|[A-Z][\w', ]+): you gain \d+ life\.${'$'}""",
+        // Nobody gains life but us.
+        """^(?:players|your opponents|each opponent|enchanted player) can't gain life|^if (?:a player|an opponent) would gain life|: your opponents can't gain life""",
+        // Counters that only protect.
+        """^[^.]*\bputs? an? (?:indestructible|shield|hexproof|deathtouch|reach|trample|flying|menace|first strike) counter on [^.]*\.${'$'}""",
+        // Cards put back into the library.
+        """^(?:•\s*)?(?:\{[^:]*: )?(?:(?:target player|you) )?(?:shuffles?|puts?) (?:any number of |up to \w+ )?(?:target |their )?(?:cards?|graveyard)[^.]* (?:from (?:your|a|their) graveyard )?(?:into|on the bottom of) (?:your|their|its owner's) library[^.]*\.${'$'}""",
+        // A cheap way to use a card that only removes or blocks.
+        """^evoke—exile an? \w+ card from your hand""",
+        // Blocking more, and damage as though it weren't blocked.
+        """can block an additional|as though (?:it|they) weren't blocked|assigns? (?:no )?combat damage equal to its toughness only""",
+        // Ward, whatever it costs.
+        "^(?:vigilance, )?ward(?: |—).*",
+        // Can't be blocked: nobody blocks.
+        "^(?!.*(?:gains? haste|\\+[1-9x]|counters? on (?:target|each)|draw))(?:[^,.:]* (?:can't|can’t) be blocked[^.]*\\.|(?:\\{[^:]*: )[^,.]*can't be blocked this turn[^.]*\\.)$",
+        // Cards that stop spells no mana was spent on, or creatures that weren't cast: theirs, and ours are cast.
+        "if no mana was spent to cast it, counter that spell|wasn't cast, exile it instead",
+        // A card in hand instead of a card in play for the opponents' lands, or none at all.
+        "^(?:\\{[^:]*: )?destroy target nonbasic land an opponent controls",
+        // A win by drawing the last card: those decks win with a combo, and combos are counted by themselves.
+        "^if you would draw a card while your library has no cards in it, you win the game",
+        // Spells that can't be countered.
+        "^(?!.*(?:draw|\\+\\d)).*can't be countered[^.]*\\.$",
+        // The rules about legends and hand sizes of others.
+        """^the \"legend rule\" doesn't apply[^.]*\.${'$'}|^each opponent's maximum hand size is reduced""",
         // Attacks on us that cost something (since 1.153).
         """^creatures can't attack you(?: or planeswalkers you control)? unless [^.]*\.${'$'}""",
         // Cards that never reach the graveyard.

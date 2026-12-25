@@ -94,4 +94,8 @@ comparison itself since 1.92 and stops before publishing if they differ; the loc
   `WinOddsRealDecksTest`, `./gradlew -p web/winodds-kt copyToWeb` and the two sample files in `web/test/fixtures`.
 - Opening hands: `WinOddsCalc.Openings` (weights measured over random hands of many decks). A test that compares two cards
   passes `keep = WinOddsCalc.KEEP_ALL`, so both decks play the same hands.
+- `web/test/winodds-allcards.test.ts` plays the same saved cards through the website's build: browsers accept fewer text
+  patterns than Android (no `\z`, no `MatchGroup.range`).
+- Text patterns are made once (a `private val` or a `Rule` in `words154`), never inside a function that runs for every line.
+- Opponents (since 1.154): `foe…` in the game plays their draw, land and spell only when a card looks at it (`Features.foes`).
 - Kotlin/JS doesn't accept a property and a function without parameters of the same name in the simulator's classes.
