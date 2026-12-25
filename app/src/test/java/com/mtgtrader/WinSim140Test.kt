@@ -55,9 +55,11 @@ class WinSim140Test {
         assertEquals(Need(Check.DRAWN, 2), need("you've drawn more than one card this turn"))
         assertEquals(Need(Check.GAINED, 3), need("you gained 3 or more life this turn"))
         assertEquals(Need(Check.HAND_MOST, 1), need("you have one or fewer cards in hand"))
+        // Since 1.152.
+        assertEquals(Check.CONTROL, need("you control seven or more lands with different names")?.check)
         // What it can't tell stays as it was: the opponents' side, and kinds the battlefield doesn't know.
         listOf(
-            "an opponent controls more lands than you", "you control seven or more lands with different names", "you control a snow permanent",
+            "an opponent controls more lands than you", "you control a snow permanent",
             "you control the creature with the greatest power", "you do", "able",
         ).forEach { assertNull(it, need(it)) }
     }

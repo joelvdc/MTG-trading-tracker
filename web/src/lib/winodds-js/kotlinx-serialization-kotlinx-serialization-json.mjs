@@ -444,9 +444,9 @@ function Companion_getInstance_3() {
 }
 function JsonObject$toString$lambda(_destruct__k2r9zo) {
   // Inline function 'kotlin.collections.component1' call
-  var k = _destruct__k2r9zo.y1();
+  var k = _destruct__k2r9zo.z1();
   // Inline function 'kotlin.collections.component2' call
-  var v = _destruct__k2r9zo.z1();
+  var v = _destruct__k2r9zo.a2();
   // Inline function 'kotlin.text.buildString' call
   // Inline function 'kotlin.contracts.contract' call
   // Inline function 'kotlin.apply' call
@@ -469,21 +469,21 @@ protoOf(JsonObject).hashCode = function () {
   return hashCode(this.e16_1);
 };
 protoOf(JsonObject).toString = function () {
-  var tmp = this.e16_1.f2();
+  var tmp = this.e16_1.g2();
   return joinToString(tmp, ',', '{', '}', VOID, VOID, JsonObject$toString$lambda);
 };
 protoOf(JsonObject).f16 = function (key) {
-  return this.e16_1.a2(key);
+  return this.e16_1.b2(key);
 };
-protoOf(JsonObject).a2 = function (key) {
+protoOf(JsonObject).b2 = function (key) {
   if (!(!(key == null) ? typeof key === 'string' : false))
     return false;
   return this.f16((!(key == null) ? typeof key === 'string' : false) ? key : THROW_CCE());
 };
 protoOf(JsonObject).ic = function (key) {
-  return this.e16_1.c2(key);
+  return this.e16_1.d2(key);
 };
-protoOf(JsonObject).c2 = function (key) {
+protoOf(JsonObject).d2 = function (key) {
   if (!(!(key == null) ? typeof key === 'string' : false))
     return null;
   return this.ic((!(key == null) ? typeof key === 'string' : false) ? key : THROW_CCE());
@@ -491,17 +491,17 @@ protoOf(JsonObject).c2 = function (key) {
 protoOf(JsonObject).r = function () {
   return this.e16_1.r();
 };
-protoOf(JsonObject).f2 = function () {
-  return this.e16_1.f2();
+protoOf(JsonObject).g2 = function () {
+  return this.e16_1.g2();
 };
-protoOf(JsonObject).d2 = function () {
-  return this.e16_1.d2();
+protoOf(JsonObject).e2 = function () {
+  return this.e16_1.e2();
 };
 protoOf(JsonObject).p = function () {
   return this.e16_1.p();
 };
-protoOf(JsonObject).e2 = function () {
-  return this.e16_1.e2();
+protoOf(JsonObject).f2 = function () {
+  return this.e16_1.f2();
 };
 function Companion_0() {
 }
@@ -539,9 +539,9 @@ protoOf(JsonArray).u = function (element) {
   return this.h16(element instanceof JsonElement ? element : THROW_CCE());
 };
 protoOf(JsonArray).i16 = function (elements) {
-  return this.g16_1.w1(elements);
+  return this.g16_1.x1(elements);
 };
-protoOf(JsonArray).w1 = function (elements) {
+protoOf(JsonArray).x1 = function (elements) {
   return this.i16(elements);
 };
 protoOf(JsonArray).q = function (index) {
@@ -564,8 +564,8 @@ protoOf(JsonArray).m = function () {
 protoOf(JsonArray).s = function (index) {
   return this.g16_1.s(index);
 };
-protoOf(JsonArray).x1 = function (fromIndex, toIndex) {
-  return this.g16_1.x1(fromIndex, toIndex);
+protoOf(JsonArray).y1 = function (fromIndex, toIndex) {
+  return this.g16_1.y1(fromIndex, toIndex);
 };
 protoOf(JsonArray).p = function () {
   return this.g16_1.p();
@@ -1137,7 +1137,7 @@ function _get_original__l7ku1m($this) {
   // Inline function 'kotlin.getValue' call
   var this_0 = $this.i17_1;
   original$factory();
-  return this_0.z1();
+  return this_0.a2();
 }
 function defer$1($deferred) {
   this.i17_1 = lazy($deferred);
@@ -1454,7 +1454,7 @@ function decodeCaseInsensitive(_this__u8e3s4, descriptor) {
 }
 function getJsonNameIndexSlowPath(_this__u8e3s4, json, name) {
   _init_properties_JsonNamesMap_kt__cbbp0k();
-  var tmp0_elvis_lhs = deserializationNamesMap(json, _this__u8e3s4).c2(name);
+  var tmp0_elvis_lhs = deserializationNamesMap(json, _this__u8e3s4).d2(name);
   return tmp0_elvis_lhs == null ? -3 : tmp0_elvis_lhs;
 }
 function serializationNamesIndices(_this__u8e3s4, json, strategy) {
@@ -1544,11 +1544,11 @@ function buildDeserializationNamesMap$putOrThrow(_this__u8e3s4, $this_buildDeser
   var entity = equals($this_buildDeserializationNamesMap.bm(), ENUM_getInstance()) ? 'enum value' : 'property';
   // Inline function 'kotlin.collections.contains' call
   // Inline function 'kotlin.collections.containsKey' call
-  if ((isInterface(_this__u8e3s4, KtMap) ? _this__u8e3s4 : THROW_CCE()).a2(name)) {
+  if ((isInterface(_this__u8e3s4, KtMap) ? _this__u8e3s4 : THROW_CCE()).b2(name)) {
     throw new JsonException("The suggested name '" + name + "' for " + entity + ' ' + $this_buildDeserializationNamesMap.fm(index) + ' is already one of the names for ' + entity + ' ' + ($this_buildDeserializationNamesMap.fm(getValue(_this__u8e3s4, name)) + ' in ' + toString($this_buildDeserializationNamesMap)));
   }
   // Inline function 'kotlin.collections.set' call
-  _this__u8e3s4.k2(name, index);
+  _this__u8e3s4.l2(name, index);
 }
 function deserializationNamesMap$lambda($descriptor, $this_deserializationNamesMap) {
   return function () {
@@ -1713,7 +1713,7 @@ function readObject($this) {
     // Inline function 'kotlinx.serialization.json.internal.JsonTreeReader.readObject.<anonymous>' call
     var element = $this.z19();
     // Inline function 'kotlin.collections.set' call
-    result.k2(key, element);
+    result.l2(key, element);
     lastToken = $this.q19_1.a1a();
     var tmp0_subject = lastToken;
     if (tmp0_subject !== 4)
@@ -1918,7 +1918,7 @@ protoOf($readObjectCOROUTINE$0).y8 = function () {
           var element = suspendResult;
           var this_0 = this.n1a_1;
           var key = this.o1a_1;
-          this_0.k2(key, element);
+          this_0.l2(key, element);
           this.m1a_1 = this.l1a_1.q19_1.a1a();
           var tmp0_subject = this.m1a_1;
           if (tmp0_subject === 4) {
@@ -2102,12 +2102,12 @@ protoOf(DescriptorSchemaCache).h1b = function (descriptor, key, value) {
   // Inline function 'kotlin.collections.set' call
   // Inline function 'kotlin.collections.getOrPut' call
   var this_0 = this.u18_1;
-  var value_0 = this_0.c2(descriptor);
+  var value_0 = this_0.d2(descriptor);
   var tmp;
   if (value_0 == null) {
     // Inline function 'kotlinx.serialization.json.internal.DescriptorSchemaCache.set.<anonymous>' call
     var answer = createMapForCache(2);
-    this_0.k2(descriptor, answer);
+    this_0.l2(descriptor, answer);
     tmp = answer;
   } else {
     tmp = value_0;
@@ -2115,7 +2115,7 @@ protoOf(DescriptorSchemaCache).h1b = function (descriptor, key, value) {
   var this_1 = tmp;
   var key_0 = key instanceof Key ? key : THROW_CCE();
   var value_1 = !(value == null) ? value : THROW_CCE();
-  this_1.k2(key_0, value_1);
+  this_1.l2(key_0, value_1);
 };
 protoOf(DescriptorSchemaCache).v18 = function (descriptor, key, defaultValue) {
   var tmp0_safe_receiver = this.i1b(descriptor, key);
@@ -2131,12 +2131,12 @@ protoOf(DescriptorSchemaCache).v18 = function (descriptor, key, defaultValue) {
   return value;
 };
 protoOf(DescriptorSchemaCache).i1b = function (descriptor, key) {
-  var tmp0_safe_receiver = this.u18_1.c2(descriptor);
+  var tmp0_safe_receiver = this.u18_1.d2(descriptor);
   var tmp;
   if (tmp0_safe_receiver == null) {
     tmp = null;
   } else {
-    tmp = tmp0_safe_receiver.c2(key instanceof Key ? key : THROW_CCE());
+    tmp = tmp0_safe_receiver.d2(key instanceof Key ? key : THROW_CCE());
   }
   var tmp_0 = tmp;
   return !(tmp_0 == null) ? tmp_0 : null;
@@ -2453,7 +2453,7 @@ protoOf(StreamingJsonDecoder).tn = function (descriptor) {
   this.h14_1.k1b(newMode.v1b_1);
   checkLeadingComma(this);
   var tmp;
-  switch (newMode.o2_1) {
+  switch (newMode.p2_1) {
     case 1:
     case 2:
     case 3:
@@ -2509,7 +2509,7 @@ protoOf(StreamingJsonDecoder).fo = function (descriptor, index, deserializer, pr
 };
 protoOf(StreamingJsonDecoder).ko = function (descriptor) {
   var index;
-  switch (this.g14_1.o2_1) {
+  switch (this.g14_1.p2_1) {
     case 0:
       index = decodeObjectIndex(this, descriptor);
       break;
@@ -2530,17 +2530,17 @@ protoOf(StreamingJsonDecoder).hn = function () {
 };
 protoOf(StreamingJsonDecoder).in = function () {
   var value = this.h14_1.r16();
-  if (!value.equals(toLong(value.g3()))) {
+  if (!value.equals(toLong(value.h3()))) {
     this.h14_1.t18("Failed to parse byte for input '" + value.toString() + "'");
   }
-  return value.g3();
+  return value.h3();
 };
 protoOf(StreamingJsonDecoder).jn = function () {
   var value = this.h14_1.r16();
-  if (!value.equals(toLong(value.h3()))) {
+  if (!value.equals(toLong(value.i3()))) {
     this.h14_1.t18("Failed to parse short for input '" + value.toString() + "'");
   }
-  return value.h3();
+  return value.i3();
 };
 protoOf(StreamingJsonDecoder).kn = function () {
   var value = this.h14_1.r16();
@@ -2758,7 +2758,7 @@ function StreamingJsonEncoder(composer, json, mode, modeReuseCache) {
   this.n19_1 = false;
   this.o19_1 = null;
   this.p19_1 = null;
-  var i = this.j19_1.o2_1;
+  var i = this.j19_1.p2_1;
   if (!(this.k19_1 == null)) {
     if (!(this.k19_1[i] === null) || !(this.k19_1[i] === this)) {
       this.k19_1[i] = this;
@@ -2787,7 +2787,7 @@ protoOf(StreamingJsonEncoder).kp = function (serializer, value) {
       tmp = !this.c16().x13_1.b16_1.equals(ClassDiscriminatorMode_NONE_getInstance());
     } else {
       var tmp_0;
-      switch (this.c16().x13_1.b16_1.o2_1) {
+      switch (this.c16().x13_1.b16_1.p2_1) {
         case 0:
         case 2:
           tmp_0 = false;
@@ -2860,7 +2860,7 @@ protoOf(StreamingJsonEncoder).tn = function (descriptor) {
     return this;
   }
   var tmp1_safe_receiver = this.k19_1;
-  var tmp2_elvis_lhs = tmp1_safe_receiver == null ? null : tmp1_safe_receiver[newMode.o2_1];
+  var tmp2_elvis_lhs = tmp1_safe_receiver == null ? null : tmp1_safe_receiver[newMode.p2_1];
   return tmp2_elvis_lhs == null ? new StreamingJsonEncoder(this.h19_1, this.i19_1, newMode, this.k19_1) : tmp2_elvis_lhs;
 };
 protoOf(StreamingJsonEncoder).un = function (descriptor) {
@@ -2871,7 +2871,7 @@ protoOf(StreamingJsonEncoder).un = function (descriptor) {
   }
 };
 protoOf(StreamingJsonEncoder).mo = function (descriptor, index) {
-  switch (this.j19_1.o2_1) {
+  switch (this.j19_1.p2_1) {
     case 1:
       if (!this.h19_1.k17_1) {
         this.h19_1.q17(_Char___init__impl__6a9atx(44));
@@ -3189,7 +3189,7 @@ function AbstractJsonTreeDecoder(json, value, polymorphicDiscriminator) {
 protoOf(AbstractJsonTreeDecoder).c16 = function () {
   return this.d1c_1;
 };
-protoOf(AbstractJsonTreeDecoder).z1 = function () {
+protoOf(AbstractJsonTreeDecoder).a2 = function () {
   return this.e1c_1;
 };
 protoOf(AbstractJsonTreeDecoder).io = function () {
@@ -3207,7 +3207,7 @@ protoOf(AbstractJsonTreeDecoder).i1c = function () {
     tmp = this.j1c(tmp0_safe_receiver);
   }
   var tmp1_elvis_lhs = tmp;
-  return tmp1_elvis_lhs == null ? this.z1() : tmp1_elvis_lhs;
+  return tmp1_elvis_lhs == null ? this.a2() : tmp1_elvis_lhs;
 };
 protoOf(AbstractJsonTreeDecoder).h1c = function (currentTag) {
   return this.h11() + ('.' + currentTag);
@@ -3676,7 +3676,7 @@ protoOf(AbstractJsonTreeDecoder).s1c = function (tag) {
       } else {
         tmp_1 = tmp0_elvis_lhs;
       }
-      tmp$ret$4 = tmp_1.k1_1;
+      tmp$ret$4 = tmp_1.l1_1;
       break $l$block;
     } catch ($p) {
       if ($p instanceof IllegalArgumentException) {
@@ -3741,7 +3741,7 @@ protoOf(AbstractJsonTreeDecoder).t11 = function (tag, inlineDescriptor) {
   return this.u1c((!(tag == null) ? typeof tag === 'string' : false) ? tag : THROW_CCE(), inlineDescriptor);
 };
 protoOf(AbstractJsonTreeDecoder).qn = function (descriptor) {
-  return !(this.f11() == null) ? protoOf(NamedValueDecoder).qn.call(this, descriptor) : (new JsonPrimitiveDecoder(this.c16(), this.z1(), this.f1c_1)).qn(descriptor);
+  return !(this.f11() == null) ? protoOf(NamedValueDecoder).qn.call(this, descriptor) : (new JsonPrimitiveDecoder(this.c16(), this.a2(), this.f1c_1)).qn(descriptor);
 };
 function coerceInputValue_0($this, descriptor, index, tag) {
   var tmp$ret$1;
@@ -3812,7 +3812,7 @@ function JsonTreeDecoder(json, value, polymorphicDiscriminator, polyDescriptor) 
   this.d1d_1 = 0;
   this.e1d_1 = false;
 }
-protoOf(JsonTreeDecoder).z1 = function () {
+protoOf(JsonTreeDecoder).a2 = function () {
   return this.b1d_1;
 };
 protoOf(JsonTreeDecoder).ko = function (descriptor) {
@@ -3826,8 +3826,8 @@ protoOf(JsonTreeDecoder).ko = function (descriptor) {
     var tmp_0;
     // Inline function 'kotlin.collections.contains' call
     // Inline function 'kotlin.collections.containsKey' call
-    var this_0 = this.z1();
-    if ((isInterface(this_0, KtMap) ? this_0 : THROW_CCE()).a2(name)) {
+    var this_0 = this.a2();
+    if ((isInterface(this_0, KtMap) ? this_0 : THROW_CCE()).b2(name)) {
       tmp_0 = true;
     } else {
       tmp_0 = absenceIsNull(this, descriptor, index);
@@ -3852,12 +3852,12 @@ protoOf(JsonTreeDecoder).b11 = function (descriptor, index) {
   if (strategy == null) {
     if (!this.g1c_1.w15_1)
       return baseName;
-    if (this.z1().d2().u(baseName))
+    if (this.a2().e2().u(baseName))
       return baseName;
   }
   var deserializationNamesMap_0 = deserializationNamesMap(this.c16(), descriptor);
   // Inline function 'kotlin.collections.find' call
-  var this_0 = this.z1().d2();
+  var this_0 = this.a2().e2();
   var tmp$ret$1;
   $l$block: {
     // Inline function 'kotlin.collections.firstOrNull' call
@@ -3865,7 +3865,7 @@ protoOf(JsonTreeDecoder).b11 = function (descriptor, index) {
     while (tmp0_iterator.n()) {
       var element = tmp0_iterator.o();
       // Inline function 'kotlinx.serialization.json.internal.JsonTreeDecoder.elementName.<anonymous>' call
-      if (deserializationNamesMap_0.c2(element) === index) {
+      if (deserializationNamesMap_0.d2(element) === index) {
         tmp$ret$1 = element;
         break $l$block;
       }
@@ -3884,7 +3884,7 @@ protoOf(JsonTreeDecoder).b11 = function (descriptor, index) {
   return fallbackName == null ? baseName : fallbackName;
 };
 protoOf(JsonTreeDecoder).j1c = function (tag) {
-  return getValue(this.z1(), tag);
+  return getValue(this.a2(), tag);
 };
 protoOf(JsonTreeDecoder).tn = function (descriptor) {
   if (descriptor === this.c1d_1) {
@@ -3919,21 +3919,21 @@ protoOf(JsonTreeDecoder).un = function (descriptor) {
   if (strategy == null && !this.g1c_1.w15_1) {
     tmp_1 = jsonCachedSerialNames(descriptor);
   } else if (!(strategy == null)) {
-    tmp_1 = deserializationNamesMap(this.c16(), descriptor).d2();
+    tmp_1 = deserializationNamesMap(this.c16(), descriptor).e2();
   } else {
     var tmp_2 = jsonCachedSerialNames(descriptor);
     // Inline function 'kotlin.collections.orEmpty' call
     var tmp0_safe_receiver = get_schemaCache(this.c16()).i1b(descriptor, get_JsonDeserializationNamesKey());
-    var tmp0_elvis_lhs = tmp0_safe_receiver == null ? null : tmp0_safe_receiver.d2();
+    var tmp0_elvis_lhs = tmp0_safe_receiver == null ? null : tmp0_safe_receiver.e2();
     var tmp$ret$0 = tmp0_elvis_lhs == null ? emptySet() : tmp0_elvis_lhs;
     tmp_1 = plus_0(tmp_2, tmp$ret$0);
   }
   var names = tmp_1;
-  var _iterator__ex2g4s = this.z1().d2().m();
+  var _iterator__ex2g4s = this.a2().e2().m();
   while (_iterator__ex2g4s.n()) {
     var key = _iterator__ex2g4s.o();
     if (!names.u(key) && !(key === this.f1c_1)) {
-      throw UnknownKeyException(key, this.z1().toString());
+      throw UnknownKeyException(key, this.a2().toString());
     }
   }
 };
@@ -3943,7 +3943,7 @@ function JsonTreeListDecoder(json, value) {
   this.m1d_1 = this.l1d_1.p();
   this.n1d_1 = -1;
 }
-protoOf(JsonTreeListDecoder).z1 = function () {
+protoOf(JsonTreeListDecoder).a2 = function () {
   return this.l1d_1;
 };
 protoOf(JsonTreeListDecoder).b11 = function (descriptor, index) {
@@ -3965,7 +3965,7 @@ function JsonPrimitiveDecoder(json, value, polymorphicDiscriminator) {
   this.u1d_1 = value;
   this.u11('primitive');
 }
-protoOf(JsonPrimitiveDecoder).z1 = function () {
+protoOf(JsonPrimitiveDecoder).a2 = function () {
   return this.u1d_1;
 };
 protoOf(JsonPrimitiveDecoder).ko = function (descriptor) {
@@ -3984,11 +3984,11 @@ protoOf(JsonPrimitiveDecoder).j1c = function (tag) {
 function JsonTreeMapDecoder(json, value) {
   JsonTreeDecoder.call(this, json, value);
   this.f1e_1 = value;
-  this.g1e_1 = toList(this.f1e_1.d2());
+  this.g1e_1 = toList(this.f1e_1.e2());
   this.h1e_1 = imul(this.g1e_1.p(), 2);
   this.i1e_1 = -1;
 }
-protoOf(JsonTreeMapDecoder).z1 = function () {
+protoOf(JsonTreeMapDecoder).a2 = function () {
   return this.f1e_1;
 };
 protoOf(JsonTreeMapDecoder).b11 = function (descriptor, index) {
@@ -4244,13 +4244,13 @@ function consumeNumericLiteral$calculateExponent(exponentAccumulator, isExponent
     case false:
       // Inline function 'kotlin.math.pow' call
 
-      var x = -exponentAccumulator.i3();
+      var x = -exponentAccumulator.j3();
       tmp = Math.pow(10.0, x);
       break;
     case true:
       // Inline function 'kotlin.math.pow' call
 
-      var x_0 = exponentAccumulator.i3();
+      var x_0 = exponentAccumulator.j3();
       tmp = Math.pow(10.0, x_0);
       break;
     default:
@@ -4616,12 +4616,12 @@ protoOf(AbstractJsonLexer).r16 = function () {
     if (hasExponent) {
       // Inline function 'kotlin.Long.plus' call
       // Inline function 'kotlin.Long.times' call
-      exponentAccumulator = exponentAccumulator.v2(toLong(10)).g(toLong(digit));
+      exponentAccumulator = exponentAccumulator.w2(toLong(10)).g(toLong(digit));
       continue $l$loop_4;
     }
     // Inline function 'kotlin.Long.minus' call
     // Inline function 'kotlin.Long.times' call
-    accumulator = accumulator.v2(toLong(10)).u2(toLong(digit));
+    accumulator = accumulator.w2(toLong(10)).v2(toLong(digit));
     if (accumulator.e1(new Long(0, 0)) > 0) {
       this.t18('Numeric value overflow');
     }
@@ -4641,8 +4641,8 @@ protoOf(AbstractJsonLexer).r16 = function () {
   }
   this.n14_1 = current;
   if (hasExponent) {
-    var doubleAccumulator = accumulator.i3() * consumeNumericLiteral$calculateExponent(exponentAccumulator, isExponentPositive);
-    if (doubleAccumulator > (new Long(-1, 2147483647)).i3() || doubleAccumulator < (new Long(0, -2147483648)).i3()) {
+    var doubleAccumulator = accumulator.j3() * consumeNumericLiteral$calculateExponent(exponentAccumulator, isExponentPositive);
+    if (doubleAccumulator > (new Long(-1, 2147483647)).j3() || doubleAccumulator < (new Long(0, -2147483648)).j3()) {
       this.t18('Numeric value overflow');
     }
     // Inline function 'kotlin.math.floor' call
@@ -4655,7 +4655,7 @@ protoOf(AbstractJsonLexer).r16 = function () {
   if (isNegative) {
     tmp_0 = accumulator;
   } else if (!accumulator.equals(new Long(0, -2147483648))) {
-    tmp_0 = accumulator.y2();
+    tmp_0 = accumulator.z2();
   } else {
     this.t18('Numeric value overflow');
   }

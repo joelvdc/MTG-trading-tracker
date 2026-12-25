@@ -7,6 +7,7 @@ import java.lang.reflect.Modifier
 import java.util.Collections
 import java.util.IdentityHashMap
 import java.util.TreeMap
+import java.util.concurrent.ConcurrentHashMap
 import java.util.zip.GZIPInputStream
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.builtins.ListSerializer
@@ -46,6 +47,28 @@ class WinSimCoverageTest {
         RegexOption.IGNORE_CASE,
     )
 
+    /** Lines that can't matter for that turn: nobody stops us and the opponents' cards aren't there. Since 1.152. */
+    private val cantMatter = listOf(
+        // A plain mana ability: known from the colours the card makes.
+        """^(?!.*(?:for each|equal to|\bx\b|activate only if|additional|instead|devotion))(?:[\w' ]+ — )?(?:\{[^}]+\},? )*\{t\}(?:, pay \d+ life)?: add [^.]+\.(?: (?:this|it) (?:land|artifact|creature|deals) [^.]*\.| spend this mana only [^.]+\.)?${'$'}""",
+        // Keywords that only matter in a fight with other creatures.
+        """^(?:flash|flying|reach|menace|deathtouch|first strike|trample|defender|hexproof(?: from [^,]+)?|shroud|indestructible|fear|intimidate|shadow|skulk|horsemanship|islandwalk|swampwalk|forestwalk|mountainwalk|plainswalk|changeling|devoid|protection from [^,]+|ward[^,]*|convoke|partner)(?:[,;] (?:flash|flying|reach|menace|deathtouch|first strike|trample|defender|hexproof(?: from [^,]+)?|shroud|indestructible|fear|intimidate|shadow|skulk|horsemanship|islandwalk|swampwalk|forestwalk|mountainwalk|plainswalk|changeling|devoid|protection from [^,]+|ward[^,]*|convoke|partner))*${'$'}""",
+        // Spells that can't be countered.
+        """^(?:this spell|[^.]*spells you (?:cast|control)) can't be (?:countered|copied)[^.]*\.${'$'}""",
+        // A choice without an effect of its own.
+        """^as [^.]+ enters(?: or is turned face up)?, choose (?:an? |two )(?:creature types?|colors?|opponent|basic land types?|card types?|nonland card name|player)[^.]*\.${'$'}""",
+        // Removal, theft and counterspells: there are no opponents' cards here.
+        """^(?:•\s*)?(?:(?:when(?:ever)?|at the beginning of) (?!you)[^,.]+, |\{[^:]*: |channel — [^:]*: )?(?:you may )?(?:destroy|exile|counter|tap|gain control of) (?:up to (?:one|two|three|x) )?(?:other )?(?:target|all|each|another target) (?!.*(?:you control|you own|your graveyard|you may cast|you may play|creature or player|for each|return|manifest|untap|counter on))[^.]*\.(?: (?:it|they|that \w+|its controller|their controllers?|that \w+'s controller|activate only|this ability|then that \w+) [^.]*\.)*${'$'}""",
+        // Damage to creatures only.
+        """^(?:•\s*)?(?!.*(?:player|opponent|you control))(?:(?:when|whenever) this [^,.]+, )?(?:this \w+|[A-Z][^.,]*|it) deals? (?:\S+|damage equal to [^.]+?) (?:damage )?to (?:target|each|up to (?:one|two) target) (?:other )?(?:(?:attacking|blocking|tapped|nonland|other) )*(?:creature|planeswalker|creature or planeswalker)(?: [^.]*)?\.${'$'}""",
+        // Blocking, prevention and protection.
+        """^(?:•\s*)?(?!.*(?:draw|create|\+\d|haste|double strike|counter on|unless|\bif\b))[^.]*(?:regenerate|prevent (?:all|the next|half)|prevent \d+ of|can't be blocked|can't block|can't attack (?:you|or block)|can't be the target|damage can't be prevented|gains? (?:hexproof|indestructible|protection))[^.]*\.${'$'}""",
+        // What the opponents do in their turns, and what happens to a blocker.
+        """^(?:(?:when|whenever) (?:an opponent (?!loses|is dealt)|an? [\w ]*(?:an opponent|your opponents) controls? |one or more [\w ]*(?:an opponent|your opponents) controls? |[^,.]* (?:attacks?|damage to|damage is dealt to) you\b(?! control)|this creature (?:blocks|is dealt damage|becomes the target))|if an opponent would|your opponents can't|each opponent can't|at the beginning of combat on each opponent's turn|untap [^.]*during each other player's untap step)""",
+        // Cards that never reach the graveyard.
+        """^if [^,.]* would be put into a graveyard from anywhere, (?:exile it instead|reveal [^.]*)\.${'$'}""",
+    ).map { Regex(it, RegexOption.IGNORE_CASE) }
+
     /** What the win turn knows about the card with this text, as field name to value. */
     private fun read(c: Card, text: String): Map<String, String> {
         val card = StatsCard(c.name, c.name, 1, c.cmc, c.type, false, c.type, c.cost, c.produced, text, null, c.pt, c.loyalty, c.back)
@@ -59,7 +82,7 @@ class WinSimCoverageTest {
         for (f in fields(o.javaClass)) f.get(o)?.let { value(it, prefix + f.name, depth, out, seen) }
     }
 
-    private val known = HashMap<Class<*>, List<java.lang.reflect.Field>>()
+    private val known = ConcurrentHashMap<Class<*>, List<java.lang.reflect.Field>>()
 
     /** Not the card's own text and name, nor values worked out from the others, nor whether a loss is damage (an effect by itself it isn't). */
     private fun fields(c: Class<*>) = known.getOrPut(c) {
@@ -84,15 +107,15 @@ class WinSimCoverageTest {
     /** The lines that matter: all of them, and those the win turn doesn't read. */
     private fun lines(): Pair<Int, List<Line>> {
         val found = cards.parallelStream().map { c ->
-            val full = synchronized(known) { read(c, c.text) }
+            val full = read(c, c.text)
             val lines = c.text.split('\n')
             var all = 0
             val unread = ArrayList<Line>()
             lines.forEachIndexed { i, raw ->
                 val line = raw.replace(Regex("\\([^)]*\\)"), "").trim()
-                if (!matters.containsMatchIn(line)) return@forEachIndexed
+                if (!matters.containsMatchIn(line) || cantMatter.any { it.containsMatchIn(line) }) return@forEachIndexed
                 all++
-                val without = synchronized(known) { read(c, lines.filterIndexed { j, _ -> j != i }.joinToString("\n").trim()) }
+                val without = read(c, lines.filterIndexed { j, _ -> j != i }.joinToString("\n").trim())
                 if (without == full) unread += Line(c, i + 1, line)
             }
             all to unread

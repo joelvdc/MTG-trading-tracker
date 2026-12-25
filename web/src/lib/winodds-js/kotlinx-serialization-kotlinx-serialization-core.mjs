@@ -407,7 +407,7 @@ protoOf(PolymorphicSerializer).wk = function () {
   // Inline function 'kotlin.getValue' call
   var this_0 = this.kl_1;
   descriptor$factory();
-  return this_0.z1();
+  return this_0.a2();
 };
 protoOf(PolymorphicSerializer).toString = function () {
   return 'kotlinx.serialization.PolymorphicSerializer(baseClass: ' + toString(this.il_1) + ')';
@@ -443,7 +443,7 @@ protoOf(SealedClassSerializer).wk = function () {
   // Inline function 'kotlin.getValue' call
   var this_0 = this.pl_1;
   descriptor$factory_0();
-  return this_0.z1();
+  return this_0.a2();
 };
 function descriptor$factory_0() {
   return getPropertyCallableRef('descriptor', 1, KProperty1, function (receiver) {
@@ -1113,7 +1113,7 @@ function _get__hashCode__tgwhef($this) {
   // Inline function 'kotlin.getValue' call
   var this_0 = $this.cn_1;
   _hashCode$factory();
-  return this_0.z1();
+  return this_0.a2();
 }
 function SerialDescriptorImpl$_hashCode$delegate$lambda(this$0) {
   return function () {
@@ -1177,7 +1177,7 @@ protoOf(SerialDescriptorImpl).fm = function (index) {
   return getChecked(this.wm_1, index);
 };
 protoOf(SerialDescriptorImpl).gm = function (name) {
-  var tmp0_elvis_lhs = this.an_1.c2(name);
+  var tmp0_elvis_lhs = this.an_1.d2(name);
   return tmp0_elvis_lhs == null ? -3 : tmp0_elvis_lhs;
 };
 protoOf(SerialDescriptorImpl).hm = function (index) {
@@ -1512,7 +1512,7 @@ protoOf(AbstractDecoder).nn = function () {
 };
 protoOf(AbstractDecoder).on = function () {
   var tmp = this.en();
-  return tmp instanceof Char ? tmp.k1_1 : THROW_CCE();
+  return tmp instanceof Char ? tmp.l1_1 : THROW_CCE();
 };
 protoOf(AbstractDecoder).pn = function () {
   var tmp = this.en();
@@ -2095,13 +2095,13 @@ protoOf(ArrayListSerializer).yq = function (_this__u8e3s4) {
   return this.xq((!(_this__u8e3s4 == null) ? isInterface(_this__u8e3s4, KtList) : false) ? _this__u8e3s4 : THROW_CCE());
 };
 protoOf(ArrayListSerializer).zq = function (_this__u8e3s4, size) {
-  return _this__u8e3s4.i5(size);
+  return _this__u8e3s4.j5(size);
 };
 protoOf(ArrayListSerializer).ar = function (_this__u8e3s4, size) {
   return this.zq(_this__u8e3s4 instanceof ArrayList ? _this__u8e3s4 : THROW_CCE(), size);
 };
 protoOf(ArrayListSerializer).br = function (_this__u8e3s4, index, element) {
-  _this__u8e3s4.i2(index, element);
+  _this__u8e3s4.j2(index, element);
 };
 protoOf(ArrayListSerializer).cr = function (_this__u8e3s4, index, element) {
   var tmp = _this__u8e3s4 instanceof ArrayList ? _this__u8e3s4 : THROW_CCE();
@@ -2205,7 +2205,7 @@ protoOf(HashMapSerializer).ds = function (_this__u8e3s4) {
 };
 protoOf(HashMapSerializer).es = function (_this__u8e3s4) {
   // Inline function 'kotlin.collections.iterator' call
-  return _this__u8e3s4.f2().m();
+  return _this__u8e3s4.g2().m();
 };
 protoOf(HashMapSerializer).fs = function (_this__u8e3s4) {
   return this.es((!(_this__u8e3s4 == null) ? isInterface(_this__u8e3s4, KtMap) : false) ? _this__u8e3s4 : THROW_CCE());
@@ -2252,7 +2252,7 @@ protoOf(LinkedHashMapSerializer).ds = function (_this__u8e3s4) {
 };
 protoOf(LinkedHashMapSerializer).es = function (_this__u8e3s4) {
   // Inline function 'kotlin.collections.iterator' call
-  return _this__u8e3s4.f2().m();
+  return _this__u8e3s4.g2().m();
 };
 protoOf(LinkedHashMapSerializer).fs = function (_this__u8e3s4) {
   return this.es((!(_this__u8e3s4 == null) ? isInterface(_this__u8e3s4, KtMap) : false) ? _this__u8e3s4 : THROW_CCE());
@@ -2327,13 +2327,13 @@ protoOf(ReferenceArraySerializer).yq = function (_this__u8e3s4) {
   return this.bt((!(_this__u8e3s4 == null) ? isArray(_this__u8e3s4) : false) ? _this__u8e3s4 : THROW_CCE());
 };
 protoOf(ReferenceArraySerializer).ct = function (_this__u8e3s4, size) {
-  return _this__u8e3s4.i5(size);
+  return _this__u8e3s4.j5(size);
 };
 protoOf(ReferenceArraySerializer).ar = function (_this__u8e3s4, size) {
   return this.ct(_this__u8e3s4 instanceof ArrayList ? _this__u8e3s4 : THROW_CCE(), size);
 };
 protoOf(ReferenceArraySerializer).dt = function (_this__u8e3s4, index, element) {
-  _this__u8e3s4.i2(index, element);
+  _this__u8e3s4.j2(index, element);
 };
 protoOf(ReferenceArraySerializer).cr = function (_this__u8e3s4, index, element) {
   var tmp = _this__u8e3s4 instanceof ArrayList ? _this__u8e3s4 : THROW_CCE();
@@ -2404,7 +2404,7 @@ protoOf(MapLikeSerializer).ns = function (decoder, index, builder, checkIndex) {
   var vIndex = tmp;
   var tmp_0;
   var tmp_1;
-  if (builder.a2(key)) {
+  if (builder.b2(key)) {
     var tmp_2 = this.ls_1.wk().bm();
     tmp_1 = !(tmp_2 instanceof PrimitiveKind);
   } else {
@@ -2417,7 +2417,7 @@ protoOf(MapLikeSerializer).ns = function (decoder, index, builder, checkIndex) {
   }
   var value = tmp_0;
   // Inline function 'kotlin.collections.set' call
-  builder.k2(key, value);
+  builder.l2(key, value);
 };
 protoOf(MapLikeSerializer).jr = function (decoder, index, builder, checkIndex) {
   return this.ns(decoder, index, (!(builder == null) ? isInterface(builder, KtMutableMap) : false) ? builder : THROW_CCE(), checkIndex);
@@ -2437,9 +2437,9 @@ protoOf(MapLikeSerializer).hr = function (encoder, value) {
     var element = tmp0_iterator.o();
     // Inline function 'kotlinx.serialization.internal.MapLikeSerializer.serialize.<anonymous>.<anonymous>' call
     // Inline function 'kotlin.collections.component1' call
-    var k = element.y1();
+    var k = element.z1();
     // Inline function 'kotlin.collections.component2' call
-    var v = element.z1();
+    var v = element.a2();
     var tmp = this.wk();
     var _unary__edvuaz = index;
     index = _unary__edvuaz + 1 | 0;
@@ -2626,14 +2626,14 @@ function prepareHighMarksArray($this, elementsCount) {
   var elementsInLastSlot = elementsCount & 63;
   var highMarks = longArray(slotsCount);
   if (!(elementsInLastSlot === 0)) {
-    highMarks[get_lastIndex(highMarks)] = (new Long(-1, -1)).a3(elementsCount);
+    highMarks[get_lastIndex(highMarks)] = (new Long(-1, -1)).b3(elementsCount);
   }
   return highMarks;
 }
 function markHigh($this, index) {
   var slot = (index >>> 6 | 0) - 1 | 0;
   var offsetInSlot = index & 63;
-  $this.xt_1[slot] = $this.xt_1[slot].e3((new Long(1, 0)).a3(offsetInSlot));
+  $this.xt_1[slot] = $this.xt_1[slot].f3((new Long(1, 0)).b3(offsetInSlot));
 }
 function nextUnmarkedHighIndex($this) {
   var inductionVariable = 0;
@@ -2645,8 +2645,8 @@ function nextUnmarkedHighIndex($this) {
       var slotOffset = imul(slot + 1 | 0, 64);
       var slotMarks = $this.xt_1[slot];
       while (!slotMarks.equals(new Long(-1, -1))) {
-        var indexInSlot = countTrailingZeroBits(slotMarks.z2());
-        slotMarks = slotMarks.e3((new Long(1, 0)).a3(indexInSlot));
+        var indexInSlot = countTrailingZeroBits(slotMarks.a3());
+        slotMarks = slotMarks.f3((new Long(1, 0)).b3(indexInSlot));
         var index = slotOffset + indexInSlot | 0;
         if ($this.vt_1($this.ut_1, index)) {
           $this.xt_1[slot] = slotMarks;
@@ -2669,7 +2669,7 @@ function ElementMarker(descriptor, readIfAbsent) {
     if (elementsCount === 64) {
       tmp_0 = new Long(0, 0);
     } else {
-      tmp_0 = (new Long(-1, -1)).a3(elementsCount);
+      tmp_0 = (new Long(-1, -1)).b3(elementsCount);
     }
     tmp.wt_1 = tmp_0;
     this.xt_1 = Companion_getInstance_7().tt_1;
@@ -2680,7 +2680,7 @@ function ElementMarker(descriptor, readIfAbsent) {
 }
 protoOf(ElementMarker).yt = function (index) {
   if (index < 64) {
-    this.wt_1 = this.wt_1.e3((new Long(1, 0)).a3(index));
+    this.wt_1 = this.wt_1.f3((new Long(1, 0)).b3(index));
   } else {
     markHigh(this, index);
   }
@@ -2688,8 +2688,8 @@ protoOf(ElementMarker).yt = function (index) {
 protoOf(ElementMarker).zt = function () {
   var elementsCount = this.ut_1.dm();
   while (!this.wt_1.equals(new Long(-1, -1))) {
-    var index = countTrailingZeroBits(this.wt_1.z2());
-    this.wt_1 = this.wt_1.e3((new Long(1, 0)).a3(index));
+    var index = countTrailingZeroBits(this.wt_1.a3());
+    this.wt_1 = this.wt_1.f3((new Long(1, 0)).b3(index));
     if (this.vt_1(this.ut_1, index)) {
       return index;
     }
@@ -2991,7 +2991,7 @@ protoOf(ObjectSerializer).wk = function () {
   // Inline function 'kotlin.getValue' call
   var this_0 = this.mv_1;
   descriptor$factory_1();
-  return this_0.z1();
+  return this_0.a2();
 };
 protoOf(ObjectSerializer).ml = function (encoder, value) {
   encoder.tn(this.wk()).un(this.wk());
@@ -3189,13 +3189,13 @@ function _get_childSerializers__7vnyfa($this) {
   // Inline function 'kotlin.getValue' call
   var this_0 = $this.wu_1;
   childSerializers$factory();
-  return this_0.z1();
+  return this_0.a2();
 }
 function _get__hashCode__tgwhef_0($this) {
   // Inline function 'kotlin.getValue' call
   var this_0 = $this.yu_1;
   _hashCode$factory_0();
-  return this_0.z1();
+  return this_0.a2();
 }
 function buildIndices($this) {
   var indices = HashMap_init_$Create$();
@@ -3207,7 +3207,7 @@ function buildIndices($this) {
       inductionVariable = inductionVariable + 1 | 0;
       // Inline function 'kotlin.collections.set' call
       var key = $this.ru_1[i];
-      indices.k2(key, i);
+      indices.l2(key, i);
     }
      while (inductionVariable <= last);
   return indices;
@@ -3301,13 +3301,13 @@ protoOf(PluginGeneratedSerialDescriptor).em = function () {
   return tmp0_elvis_lhs == null ? emptyList() : tmp0_elvis_lhs;
 };
 protoOf(PluginGeneratedSerialDescriptor).dn = function () {
-  return this.vu_1.d2();
+  return this.vu_1.e2();
 };
 protoOf(PluginGeneratedSerialDescriptor).zu = function () {
   // Inline function 'kotlin.getValue' call
   var this_0 = this.xu_1;
   typeParameterDescriptors$factory();
-  return this_0.z1();
+  return this_0.a2();
 };
 protoOf(PluginGeneratedSerialDescriptor).av = function (name, isOptional) {
   this.qu_1 = this.qu_1 + 1 | 0;
@@ -3332,7 +3332,7 @@ protoOf(PluginGeneratedSerialDescriptor).fm = function (index) {
   return getChecked(this.ru_1, index);
 };
 protoOf(PluginGeneratedSerialDescriptor).gm = function (name) {
-  var tmp0_elvis_lhs = this.vu_1.c2(name);
+  var tmp0_elvis_lhs = this.vu_1.d2(name);
   return tmp0_elvis_lhs == null ? -3 : tmp0_elvis_lhs;
 };
 protoOf(PluginGeneratedSerialDescriptor).equals = function (other) {
@@ -4353,7 +4353,7 @@ function get_BUILTIN_SERIALIZERS() {
 var BUILTIN_SERIALIZERS;
 function builtinSerializerOrNull(_this__u8e3s4) {
   _init_properties_Primitives_kt__k0eto4();
-  var tmp = get_BUILTIN_SERIALIZERS().c2(_this__u8e3s4);
+  var tmp = get_BUILTIN_SERIALIZERS().d2(_this__u8e3s4);
   return (tmp == null ? true : isInterface(tmp, KSerializer)) ? tmp : THROW_CCE();
 }
 function StringSerializer() {
@@ -4389,7 +4389,7 @@ protoOf(CharSerializer).d10 = function (encoder, value) {
   return encoder.wo(value);
 };
 protoOf(CharSerializer).xk = function (encoder, value) {
-  return this.d10(encoder, value instanceof Char ? value.k1_1 : THROW_CCE());
+  return this.d10(encoder, value instanceof Char ? value.l1_1 : THROW_CCE());
 };
 protoOf(CharSerializer).e10 = function (decoder) {
   return decoder.on();
@@ -4636,7 +4636,7 @@ function PrimitiveDescriptorSafe(serialName, kind) {
 }
 function checkName(serialName) {
   _init_properties_Primitives_kt__k0eto4();
-  var values = get_BUILTIN_SERIALIZERS().e2();
+  var values = get_BUILTIN_SERIALIZERS().f2();
   var _iterator__ex2g4s = values.m();
   while (_iterator__ex2g4s.n()) {
     var primitive = _iterator__ex2g4s.o();
@@ -4753,7 +4753,7 @@ protoOf(TaggedDecoder).q11 = function (tag) {
 };
 protoOf(TaggedDecoder).r11 = function (tag) {
   var tmp = this.i11(tag);
-  return tmp instanceof Char ? tmp.k1_1 : THROW_CCE();
+  return tmp instanceof Char ? tmp.l1_1 : THROW_CCE();
 };
 protoOf(TaggedDecoder).s11 = function (tag) {
   var tmp = this.i11(tag);
@@ -4863,7 +4863,7 @@ protoOf(TaggedDecoder).u11 = function (name) {
   this.d11_1.h(name);
 };
 protoOf(TaggedDecoder).v11 = function () {
-  var r = this.d11_1.j2(get_lastIndex_0(this.d11_1));
+  var r = this.d11_1.k2(get_lastIndex_0(this.d11_1));
   this.e11_1 = true;
   return r;
 };
@@ -4876,10 +4876,10 @@ function MapEntry(key, value) {
   this.w11_1 = key;
   this.x11_1 = value;
 }
-protoOf(MapEntry).y1 = function () {
+protoOf(MapEntry).z1 = function () {
   return this.w11_1;
 };
-protoOf(MapEntry).z1 = function () {
+protoOf(MapEntry).a2 = function () {
   return this.x11_1;
 };
 protoOf(MapEntry).toString = function () {
@@ -4919,13 +4919,13 @@ protoOf(MapEntrySerializer_0).wk = function () {
   return this.a12_1;
 };
 protoOf(MapEntrySerializer_0).b12 = function (_this__u8e3s4) {
-  return _this__u8e3s4.y1();
+  return _this__u8e3s4.z1();
 };
 protoOf(MapEntrySerializer_0).c12 = function (_this__u8e3s4) {
   return this.b12((!(_this__u8e3s4 == null) ? isInterface(_this__u8e3s4, Entry) : false) ? _this__u8e3s4 : THROW_CCE());
 };
 protoOf(MapEntrySerializer_0).d12 = function (_this__u8e3s4) {
-  return _this__u8e3s4.z1();
+  return _this__u8e3s4.a2();
 };
 protoOf(MapEntrySerializer_0).e12 = function (_this__u8e3s4) {
   return this.d12((!(_this__u8e3s4 == null) ? isInterface(_this__u8e3s4, Entry) : false) ? _this__u8e3s4 : THROW_CCE());
@@ -5245,48 +5245,48 @@ protoOf(SerialModuleImpl).rl = function () {
 protoOf(SerialModuleImpl).rp = function (baseClass, value) {
   if (!baseClass.k9(value))
     return null;
-  var tmp0_safe_receiver = this.h13_1.c2(baseClass);
-  var tmp = tmp0_safe_receiver == null ? null : tmp0_safe_receiver.c2(getKClassFromExpression(value));
+  var tmp0_safe_receiver = this.h13_1.d2(baseClass);
+  var tmp = tmp0_safe_receiver == null ? null : tmp0_safe_receiver.d2(getKClassFromExpression(value));
   var registered = (!(tmp == null) ? isInterface(tmp, SerializationStrategy) : false) ? tmp : null;
   if (!(registered == null))
     return registered;
-  var tmp_0 = this.i13_1.c2(baseClass);
+  var tmp_0 = this.i13_1.d2(baseClass);
   var tmp1_safe_receiver = (!(tmp_0 == null) ? typeof tmp_0 === 'function' : false) ? tmp_0 : null;
   return tmp1_safe_receiver == null ? null : tmp1_safe_receiver(value);
 };
 protoOf(SerialModuleImpl).qp = function (baseClass, serializedClassName) {
-  var tmp0_safe_receiver = this.j13_1.c2(baseClass);
+  var tmp0_safe_receiver = this.j13_1.d2(baseClass);
   var tmp;
   if (tmp0_safe_receiver == null) {
     tmp = null;
   } else {
     // Inline function 'kotlin.collections.get' call
-    tmp = (isInterface(tmp0_safe_receiver, KtMap) ? tmp0_safe_receiver : THROW_CCE()).c2(serializedClassName);
+    tmp = (isInterface(tmp0_safe_receiver, KtMap) ? tmp0_safe_receiver : THROW_CCE()).d2(serializedClassName);
   }
   var tmp_0 = tmp;
   var registered = (!(tmp_0 == null) ? isInterface(tmp_0, KSerializer) : false) ? tmp_0 : null;
   if (!(registered == null))
     return registered;
-  var tmp_1 = this.k13_1.c2(baseClass);
+  var tmp_1 = this.k13_1.d2(baseClass);
   var tmp1_safe_receiver = (!(tmp_1 == null) ? typeof tmp_1 === 'function' : false) ? tmp_1 : null;
   return tmp1_safe_receiver == null ? null : tmp1_safe_receiver(serializedClassName);
 };
 protoOf(SerialModuleImpl).tl = function (kClass, typeArgumentsSerializers) {
-  var tmp0_safe_receiver = this.g13_1.c2(kClass);
+  var tmp0_safe_receiver = this.g13_1.d2(kClass);
   var tmp = tmp0_safe_receiver == null ? null : tmp0_safe_receiver.m13(typeArgumentsSerializers);
   return (tmp == null ? true : isInterface(tmp, KSerializer)) ? tmp : null;
 };
 protoOf(SerialModuleImpl).f13 = function (collector) {
   // Inline function 'kotlin.collections.forEach' call
   // Inline function 'kotlin.collections.iterator' call
-  var tmp0_iterator = this.g13_1.f2().m();
+  var tmp0_iterator = this.g13_1.g2().m();
   while (tmp0_iterator.n()) {
     var element = tmp0_iterator.o();
     // Inline function 'kotlinx.serialization.modules.SerialModuleImpl.dumpTo.<anonymous>' call
     // Inline function 'kotlin.collections.component1' call
-    var kclass = element.y1();
+    var kclass = element.z1();
     // Inline function 'kotlin.collections.component2' call
-    var serial = element.z1();
+    var serial = element.a2();
     if (serial instanceof Argless) {
       var tmp = isInterface(kclass, KClass) ? kclass : THROW_CCE();
       var tmp_0 = serial.p13_1;
@@ -5301,24 +5301,24 @@ protoOf(SerialModuleImpl).f13 = function (collector) {
   }
   // Inline function 'kotlin.collections.forEach' call
   // Inline function 'kotlin.collections.iterator' call
-  var tmp0_iterator_0 = this.h13_1.f2().m();
+  var tmp0_iterator_0 = this.h13_1.g2().m();
   while (tmp0_iterator_0.n()) {
     var element_0 = tmp0_iterator_0.o();
     // Inline function 'kotlinx.serialization.modules.SerialModuleImpl.dumpTo.<anonymous>' call
     // Inline function 'kotlin.collections.component1' call
-    var baseClass = element_0.y1();
+    var baseClass = element_0.z1();
     // Inline function 'kotlin.collections.component2' call
-    var classMap = element_0.z1();
+    var classMap = element_0.a2();
     // Inline function 'kotlin.collections.forEach' call
     // Inline function 'kotlin.collections.iterator' call
-    var tmp0_iterator_1 = classMap.f2().m();
+    var tmp0_iterator_1 = classMap.g2().m();
     while (tmp0_iterator_1.n()) {
       var element_1 = tmp0_iterator_1.o();
       // Inline function 'kotlinx.serialization.modules.SerialModuleImpl.dumpTo.<anonymous>.<anonymous>' call
       // Inline function 'kotlin.collections.component1' call
-      var actualClass = element_1.y1();
+      var actualClass = element_1.z1();
       // Inline function 'kotlin.collections.component2' call
-      var serializer = element_1.z1();
+      var serializer = element_1.a2();
       var tmp_1 = isInterface(baseClass, KClass) ? baseClass : THROW_CCE();
       var tmp_2 = isInterface(actualClass, KClass) ? actualClass : THROW_CCE();
       // Inline function 'kotlinx.serialization.internal.cast' call
@@ -5328,27 +5328,27 @@ protoOf(SerialModuleImpl).f13 = function (collector) {
   }
   // Inline function 'kotlin.collections.forEach' call
   // Inline function 'kotlin.collections.iterator' call
-  var tmp0_iterator_2 = this.i13_1.f2().m();
+  var tmp0_iterator_2 = this.i13_1.g2().m();
   while (tmp0_iterator_2.n()) {
     var element_2 = tmp0_iterator_2.o();
     // Inline function 'kotlinx.serialization.modules.SerialModuleImpl.dumpTo.<anonymous>' call
     // Inline function 'kotlin.collections.component1' call
-    var baseClass_0 = element_2.y1();
+    var baseClass_0 = element_2.z1();
     // Inline function 'kotlin.collections.component2' call
-    var provider = element_2.z1();
+    var provider = element_2.a2();
     var tmp_3 = isInterface(baseClass_0, KClass) ? baseClass_0 : THROW_CCE();
     collector.s13(tmp_3, typeof provider === 'function' ? provider : THROW_CCE());
   }
   // Inline function 'kotlin.collections.forEach' call
   // Inline function 'kotlin.collections.iterator' call
-  var tmp0_iterator_3 = this.k13_1.f2().m();
+  var tmp0_iterator_3 = this.k13_1.g2().m();
   while (tmp0_iterator_3.n()) {
     var element_3 = tmp0_iterator_3.o();
     // Inline function 'kotlinx.serialization.modules.SerialModuleImpl.dumpTo.<anonymous>' call
     // Inline function 'kotlin.collections.component1' call
-    var baseClass_1 = element_3.y1();
+    var baseClass_1 = element_3.z1();
     // Inline function 'kotlin.collections.component2' call
-    var provider_0 = element_3.z1();
+    var provider_0 = element_3.a2();
     var tmp_4 = isInterface(baseClass_1, KClass) ? baseClass_1 : THROW_CCE();
     collector.t13(tmp_4, typeof provider_0 === 'function' ? provider_0 : THROW_CCE());
   }

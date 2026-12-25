@@ -143,8 +143,8 @@ class Release161Test {
         assertEquals(false, t.enterTriggers[0].another)
         val odds = odds(listOf(tremors, bears(41)))
         assertTrue("${odds.damage}", (odds.damage[WinOddsCalc.TRIGGERS] ?: 0) > 0)
-        // "Whenever a creature you control enters, draw a card" is read as before.
-        assertEquals(1, classify(card("Drawer", "Enchantment", "{2}{W}", "Whenever a creature you control enters, draw a card.")).drawTurn)
+        // "Whenever a creature you control enters, draw a card" draws when one enters (every turn until 1.152).
+        assertEquals(1, classify(card("Drawer", "Enchantment", "{2}{W}", "Whenever a creature you control enters, draw a card.")).reactions.single().does.draw)
     }
 
     @Test fun nestingDovehawkPopulatesAndGrows() {

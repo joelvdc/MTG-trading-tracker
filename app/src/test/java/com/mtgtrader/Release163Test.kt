@@ -47,7 +47,7 @@ class Release163Test {
 
     @Test fun invasionOfIkoriaBringsOutABigCreature() {
         val w = classify(ikoria)
-        assertEquals("non-human", w.xCreature)
+        assertEquals("nonhuman", w.xCreature)
         assertTrue(w.xCreatureGraveyard)
         val giant = card("Giant", "Creature — Giant", "{6}{B}{G}", "", "12/12", quantity = 12)
         val with = odds(listOf(ikoria, giant, card("Bear", "Creature — Bear", "{1}{G}", "", "2/2", quantity = 10)))

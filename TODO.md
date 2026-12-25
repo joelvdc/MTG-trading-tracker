@@ -14,28 +14,24 @@ How to use this file:
 (Trimmed on 2026-11-02 and tidied on 2026-11-12: finished plans and design notes were removed; they are in the git
 history, the release notes and `web/README.md`.)
 
-## Right now (2026-12-23, app 1.151)
-- **Newest: app 1.151 (2026-12-23):** the life tracker's review: 11 bugs, the design points, the monarch, the initiative
-  and the mana pool (`Release1151Test` has a test for each). No database, sync or website change. The website still
-  writes a game's length as "7 turns" where the app now says "7 rounds".
-- **Before that: app 1.150 + website (2026-12-23):** win-turn simulator v30 (phase 7): which opening hands are kept.
-- **Safety net:** `WinSimCoverageTest` reads 7,098 cards; `docs/win-turn-coverage.md` lists by mechanic what isn't read
-  yet (3,274 of 10,789 lines; 622 cards about the turn were added).
-- **Win turn:** all planned phases (1-7) are done; what isn't read yet is in the coverage list.
+## Right now (2026-12-25, app 1.152)
+- **Newest: app 1.152 + website (2026-12-25):** win-turn simulator v31: several hundred more card lines read (see "phase 8" below).
+- **Before that: app 1.151 (2026-12-23):** the life tracker's review. The website still writes a game's length as "7 turns"
+  where the app now says "7 rounds".
+- **Safety net:** `WinSimCoverageTest` reads 7,098 cards; `docs/win-turn-coverage.md` lists by mechanic what isn't read yet
+  (1,950 of 9,320 lines). Lines that can't matter (plain mana, removal, protection, opponents' turns) no longer count.
+- **Win turn:** all planned phases (1-8) are done; the leftovers are rare or one of a kind.
 - **Helpers:** never Claude models; Vibe first (Mistral 5 Flash, then DeepSeek on Mistral), OpenCode Go only backup.
-- **Health check (1.151):** only User-Agent 1.151; no new field or address.
-- **Waiting on the owner:** update phones to 1.151 and try the life tracker in a real game; look at the new light theme and the ⋮ menu; from before: the collection search, Browse cards by price ↓ with
-  "I own", 3-player table, Kept chats, Neon/Vercel usage (`bytesOut.yesterday.top` on `/api/health`), Zur's combo
-  share, playtester checks, email/"Forgot password?", Archidekt Compare.
-- **Expected to look odd:** a game paused on 1.150 keeps its monarch with a player who is out until someone takes it; win turns recompute once per deck (model v30), so some show ↻/old numbers until done; nearly every deck wins a little sooner; decks
-  that draw many cards without lifting the hand limit get slower (seven cards are kept); decks
-  with creatures that keep others home (Stormtide Leviathan) get slower; decks that
-  pay or lose a lot of their own life get slower, and some games are lost to it; decks
-  with artifacts or enchantments that become a land get slightly slower (they were played as lands before); the chance to
-  cast the commander on time still counts such cards as lands; "I own"/"I don't own"
-  on Browse cards read "N shown" (they filter Scryfall's pages); with price ↑ cards without a price come first
-  (Scryfall's order); the app's deck search counts `*` power as 0; the collection search reads cards without fetched
-  details as having no type or text until their details arrive.
+- **Health check (1.152):** only User-Agent 1.152; no new field or address.
+- **Waiting on the owner:** update phones to 1.152; try the life tracker in a real game; look at the new light theme and the ⋮
+  menu; from before: the collection search, Browse cards by price ↓ with "I own", 3-player table, Kept chats, Neon/Vercel usage
+  (`bytesOut.yesterday.top` on `/api/health`), Zur's combo share, playtester checks, email/"Forgot password?", Archidekt Compare.
+- **Expected to look odd:** win turns recompute once per deck (model v31), so some show ↻/old numbers until done; decks with
+  "whenever a creature enters, draw a card" or looting get slightly slower (they drew too much before); a game paused on 1.150
+  keeps its monarch with a player who is out until someone takes it; decks with artifacts or enchantments that become a land:
+  the chance to cast the commander on time still counts such cards as lands; "I own"/"I don't own" on Browse cards read "N
+  shown" (they filter Scryfall's pages); with price ↑ cards without a price come first (Scryfall's order); the app's deck search
+  counts `*` power as 0; the collection search reads cards without fetched details as having no type or text until they arrive.
 
 ## Finished: deck builder parity (green light 2026-11-15, all five releases done 2026-11-16)
 Owner: "keep improving" local and imported decks against Archidekt/Moxfield. Green light for everything; DeepSeek
@@ -66,8 +62,17 @@ deck measured before and after at 10,000 games. In this order, each with its own
 2. **The own life total** (phase 5 below): done (1.146).
 3. **Combat and turn structure** (phase 6 below): done (1.148, 1.149).
 4. **Mulligans** (phase 7): done (1.150). (Opponents' cards and removal: out, the simulator assumes zero interaction; owner, 2026-12-22.)
-- **Left over from phase 3, still unread:** rolling a d20, "loses half their life", counters towards a goal
-  (Beastmaster Ascension), impulse draws on a hit, sacrificing a land or token from a land (Fountainport), threshold on rituals (Cabal Ritual), Urza's lands.
+5. **The cards most played that weren't read** (phase 8 below): done (1.152).
+
+### Win-turn simulator, phase 8: the most played unread lines (DONE in 1.152, win turn v31)
+Sorted by how much Commander plays them. A line is read by rewording it to one the reader knows (`say152`) or by a new effect
+(`readEffect152`, `readText152`); `WinSim152Test` has the main ones with their condition met and not met.
+Still unread, for later (all rare or one of a kind): Dark Depths, lands that copy lands (Thespian's Stage, Vesuva), Urza's lands,
+Isochron Scepter, Lion's Eye Diamond, Scapeshift, energy, Voltaic Key and other untappers, more copies of a copy (Twinning
+Staff, Lithoform Engine), channel and cycling triggers, max speed's double draw, free spells for a sacrificed or exiled card
+(the Flares, Force of Will), X reanimation, undying, persist and "return it to the battlefield" when it dies, counters that
+move on when a creature dies (The Ozolith), roles, experience counters, cards drawn in an opponent's upkeep, damage that is
+prevented or dealt to our own creatures. Rolling dice stays out.
 
 ### Win-turn simulator, phase 7: mulligans (DONE in 1.150, win turn v30)
 `Openings` in `WinOdds.kt`: one rule for every deck. The weights come from 8,000 random hands on each of 40 decks (set on half, checked
@@ -213,6 +218,8 @@ decks lose in ways a real player would avoid (Shrine Gate Win by turn 12: 96% �
   full-screen pictures. The life tracker stays on the phone.
 
 ## Done
+- 1.152 (2026-12-25): win turn v31: several hundred more lines read, the most played first (phase 8); triggers that drew every
+  turn draw only when they happen; `WinSimCoverageTest` leaves out lines that can't matter.
 - 1.151 (2026-12-23): life tracker review: a running game is never replaced unasked, undo leaves settings alone, "Dead?" and
   draws, totals that keep their size, bigger next-turn button, symbols, less text, monarch, initiative and mana pool.
 - 1.150 (2026-12-23): win turn v30: opening hands judged as a whole, the least useful cards put back, cards that begin the

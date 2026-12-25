@@ -94,21 +94,23 @@ class WinOddsRealDecksTest {
         // Terra's damage also varied from run to run until then: a tie for the creature to untap (Fear of Missing Out) was
         // settled by memory order, now by the board's.
         // Version 30: opening hands are judged as a whole, a point or three sooner for each deck.
+        // Version 31 (several hundred more lines read): Quintorius' graveyard cards and lands, Poly Jace's Archfiend of
+        // Despair (what an opponent lost, once more), Terra and Auntie Plague a point here and there.
         val PINS = mapOf(
             "Quintorius (upgraded precon)" to Triple(
-                listOf(0, 0, 0, 0, 0, 0, 5, 34, 73, 91, 98, 99, 99, 100, 100),
+                listOf(0, 0, 0, 0, 0, 1, 8, 42, 82, 95, 99, 99, 99, 100, 100),
                 List(TURNS) { 0 },
-                mapOf("combat" to 99, "drain" to 1)),
+                mapOf("combat" to 98, "drain" to 2)),
             "Auntie Plague" to Triple(
-                listOf(0, 0, 0, 0, 0, 2, 6, 10, 18, 35, 64, 83, 93, 96, 98),
-                listOf(0, 0, 0, 0, 0, 2, 5, 9, 15, 23, 30, 36, 39, 39, 39),
-                mapOf("combat" to 61, "commander" to 25, "drain" to 14)),
+                listOf(0, 0, 0, 0, 0, 2, 5, 10, 18, 39, 67, 85, 93, 96, 98),
+                listOf(0, 0, 0, 0, 0, 2, 5, 9, 15, 22, 28, 33, 35, 35, 36),
+                mapOf("combat" to 61, "commander" to 26, "drain" to 13)),
             "Poly Jace" to Triple(
-                listOf(0, 0, 0, 0, 0, 0, 1, 3, 15, 38, 66, 86, 95, 99, 99),
+                listOf(0, 0, 0, 0, 0, 0, 1, 3, 18, 43, 73, 90, 97, 99, 99),
                 List(TURNS) { 0 },
-                mapOf("combat" to 95, "drain" to 5)),
+                mapOf("combat" to 87, "drain" to 13)),
             "Terra" to Triple(
-                listOf(0, 0, 0, 0, 0, 0, 3, 20, 60, 90, 98, 99, 100, 100, 100),
+                listOf(0, 0, 0, 0, 0, 0, 3, 23, 60, 90, 98, 99, 100, 100, 100),
                 List(TURNS) { 0 },
                 mapOf("combat" to 76, "commander" to 18, "drain" to 6)),
         )

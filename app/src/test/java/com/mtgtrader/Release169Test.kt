@@ -72,7 +72,7 @@ class Release169Test {
         assertTrue(akroma.pumpSpell)
         val jeska = classify(card("Jeska's Will", "Sorcery", "{2}{R}", "Choose one. If you control a commander as you cast this spell, you may choose both instead.\n• Add {R} for each card in target opponent's hand.\n• Exile the top three cards of your library. You may play them this turn."))
         assertEquals(5, jeska.ritual.single().second)
-        assertEquals(2, jeska.drawOnce)
+        assertEquals(3, jeska.onEnter.impulse)
         val immolation = classify(card("Soul Immolation", "Sorcery", "{3}{R}{R}", "As an additional cost to cast this spell, blight X. X can't be greater than the greatest toughness among creatures you control. (Put X -1/-1 counters on a creature you control.)\nSoul Immolation deals X damage to each opponent and each creature they control."))
         assertTrue(immolation.blightX)
         assertEquals(0, immolation.onEnter.minusOwn)
