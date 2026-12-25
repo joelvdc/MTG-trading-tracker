@@ -352,26 +352,6 @@ function get_indices(_this__u8e3s4) {
 function get_indices_0(_this__u8e3s4) {
   return new IntRange(0, get_lastIndex_0(_this__u8e3s4));
 }
-function toList_0(_this__u8e3s4) {
-  switch (_this__u8e3s4.length) {
-    case 0:
-      return emptyList();
-    case 1:
-      return listOf(_this__u8e3s4[0]);
-    default:
-      return toMutableList_0(_this__u8e3s4);
-  }
-}
-function toList_1(_this__u8e3s4) {
-  switch (_this__u8e3s4.length) {
-    case 0:
-      return emptyList();
-    case 1:
-      return listOf(_this__u8e3s4[0]);
-    default:
-      return toMutableList_1(_this__u8e3s4);
-  }
-}
 function filterNotNull(_this__u8e3s4) {
   return filterNotNullTo(_this__u8e3s4, ArrayList_init_$Create$());
 }
@@ -442,6 +422,26 @@ function max(_this__u8e3s4) {
     }
      while (!(i === last));
   return max;
+}
+function toList_0(_this__u8e3s4) {
+  switch (_this__u8e3s4.length) {
+    case 0:
+      return emptyList();
+    case 1:
+      return listOf(_this__u8e3s4[0]);
+    default:
+      return toMutableList_0(_this__u8e3s4);
+  }
+}
+function toList_1(_this__u8e3s4) {
+  switch (_this__u8e3s4.length) {
+    case 0:
+      return emptyList();
+    case 1:
+      return listOf(_this__u8e3s4[0]);
+    default:
+      return toMutableList_1(_this__u8e3s4);
+  }
 }
 function contains_0(_this__u8e3s4, element) {
   return indexOf(_this__u8e3s4, element) >= 0;
@@ -531,6 +531,21 @@ function get_lastIndex(_this__u8e3s4) {
 function get_lastIndex_0(_this__u8e3s4) {
   return _this__u8e3s4.length - 1 | 0;
 }
+function filterNotNullTo(_this__u8e3s4, destination) {
+  var inductionVariable = 0;
+  var last = _this__u8e3s4.length;
+  while (inductionVariable < last) {
+    var element = _this__u8e3s4[inductionVariable];
+    inductionVariable = inductionVariable + 1 | 0;
+    if (!(element == null)) {
+      destination.h(element);
+    }
+  }
+  return destination;
+}
+function get_lastIndex_1(_this__u8e3s4) {
+  return _this__u8e3s4.length - 1 | 0;
+}
 function toMutableList_0(_this__u8e3s4) {
   var list = ArrayList_init_$Create$_0(_this__u8e3s4.length);
   var inductionVariable = 0;
@@ -552,21 +567,6 @@ function toMutableList_1(_this__u8e3s4) {
     list.h(item);
   }
   return list;
-}
-function filterNotNullTo(_this__u8e3s4, destination) {
-  var inductionVariable = 0;
-  var last = _this__u8e3s4.length;
-  while (inductionVariable < last) {
-    var element = _this__u8e3s4[inductionVariable];
-    inductionVariable = inductionVariable + 1 | 0;
-    if (!(element == null)) {
-      destination.h(element);
-    }
-  }
-  return destination;
-}
-function get_lastIndex_1(_this__u8e3s4) {
-  return _this__u8e3s4.length - 1 | 0;
 }
 function indexOf_0(_this__u8e3s4, element) {
   var inductionVariable = 0;
@@ -737,9 +737,6 @@ function toBooleanArray(_this__u8e3s4) {
     result[tmp1] = element;
   }
   return result;
-}
-function getOrNull_0(_this__u8e3s4, index) {
-  return (0 <= index ? index < _this__u8e3s4.p() : false) ? _this__u8e3s4.q(index) : null;
 }
 function toSet_0(_this__u8e3s4) {
   if (isInterface(_this__u8e3s4, Collection)) {
@@ -932,6 +929,9 @@ function contains_6(_this__u8e3s4, element) {
 }
 function lastOrNull(_this__u8e3s4) {
   return _this__u8e3s4.r() ? null : _this__u8e3s4.q(_this__u8e3s4.p() - 1 | 0);
+}
+function getOrNull_0(_this__u8e3s4, index) {
+  return (0 <= index ? index < _this__u8e3s4.p() : false) ? _this__u8e3s4.q(index) : null;
 }
 function last(_this__u8e3s4) {
   if (_this__u8e3s4.r())
@@ -3608,17 +3608,17 @@ function mapCapacity(expectedSize) {
 function mapOf(pair) {
   return hashMapOf([pair]);
 }
-function checkIndexOverflow(index) {
-  if (index < 0) {
-    throwIndexOverflow();
-  }
-  return index;
-}
 function checkCountOverflow(count) {
   if (count < 0) {
     throwCountOverflow();
   }
   return count;
+}
+function checkIndexOverflow(index) {
+  if (index < 0) {
+    throwIndexOverflow();
+  }
+  return index;
 }
 function sortWith_0(_this__u8e3s4, comparator) {
   collectionsSort(_this__u8e3s4, comparator);
@@ -8629,25 +8629,6 @@ function collectionToArrayCommonImpl(collection) {
 function emptyList() {
   return EmptyList_getInstance();
 }
-function binarySearch(_this__u8e3s4, element, fromIndex, toIndex) {
-  fromIndex = fromIndex === VOID ? 0 : fromIndex;
-  toIndex = toIndex === VOID ? _this__u8e3s4.p() : toIndex;
-  rangeCheck_0(_this__u8e3s4.p(), fromIndex, toIndex);
-  var low = fromIndex;
-  var high = toIndex - 1 | 0;
-  while (low <= high) {
-    var mid = (low + high | 0) >>> 1 | 0;
-    var midVal = _this__u8e3s4.q(mid);
-    var cmp = compareValues(midVal, element);
-    if (cmp < 0)
-      low = mid + 1 | 0;
-    else if (cmp > 0)
-      high = mid - 1 | 0;
-    else
-      return mid;
-  }
-  return -(low + 1 | 0) | 0;
-}
 function listOf_0(elements) {
   return elements.length > 0 ? asList(elements) : emptyList();
 }
@@ -8670,6 +8651,25 @@ function listOfNotNull_0(element) {
 }
 function arrayListOf(elements) {
   return elements.length === 0 ? ArrayList_init_$Create$() : ArrayList_init_$Create$_1(new ArrayAsCollection(elements, true));
+}
+function binarySearch(_this__u8e3s4, element, fromIndex, toIndex) {
+  fromIndex = fromIndex === VOID ? 0 : fromIndex;
+  toIndex = toIndex === VOID ? _this__u8e3s4.p() : toIndex;
+  rangeCheck_0(_this__u8e3s4.p(), fromIndex, toIndex);
+  var low = fromIndex;
+  var high = toIndex - 1 | 0;
+  while (low <= high) {
+    var mid = (low + high | 0) >>> 1 | 0;
+    var midVal = _this__u8e3s4.q(mid);
+    var cmp = compareValues(midVal, element);
+    if (cmp < 0)
+      low = mid + 1 | 0;
+    else if (cmp > 0)
+      high = mid - 1 | 0;
+    else
+      return mid;
+  }
+  return -(low + 1 | 0) | 0;
 }
 function EmptyList() {
   EmptyList_instance = this;
@@ -8752,14 +8752,6 @@ function EmptyList_getInstance() {
     new EmptyList();
   return EmptyList_instance;
 }
-function rangeCheck_0(size, fromIndex, toIndex) {
-  if (fromIndex > toIndex)
-    throw IllegalArgumentException_init_$Create$_0('fromIndex (' + fromIndex + ') is greater than toIndex (' + toIndex + ').');
-  else if (fromIndex < 0)
-    throw IndexOutOfBoundsException_init_$Create$_0('fromIndex (' + fromIndex + ') is less than zero.');
-  else if (toIndex > size)
-    throw IndexOutOfBoundsException_init_$Create$_0('toIndex (' + toIndex + ') is greater than size (' + size + ').');
-}
 function ArrayAsCollection(values, isVarargs) {
   this.ce_1 = values;
   this.de_1 = isVarargs;
@@ -8812,6 +8804,14 @@ protoOf(ArrayAsCollection).x1 = function (elements) {
 protoOf(ArrayAsCollection).m = function () {
   return arrayIterator(this.ce_1);
 };
+function rangeCheck_0(size, fromIndex, toIndex) {
+  if (fromIndex > toIndex)
+    throw IllegalArgumentException_init_$Create$_0('fromIndex (' + fromIndex + ') is greater than toIndex (' + toIndex + ').');
+  else if (fromIndex < 0)
+    throw IndexOutOfBoundsException_init_$Create$_0('fromIndex (' + fromIndex + ') is less than zero.');
+  else if (toIndex > size)
+    throw IndexOutOfBoundsException_init_$Create$_0('toIndex (' + toIndex + ') is greater than size (' + size + ').');
+}
 function EmptyIterator() {
 }
 protoOf(EmptyIterator).n = function () {
@@ -8843,11 +8843,11 @@ function optimizeReadOnlyList(_this__u8e3s4) {
       return _this__u8e3s4;
   }
 }
-function throwIndexOverflow() {
-  throw ArithmeticException_init_$Create$_0('Index overflow has happened.');
-}
 function throwCountOverflow() {
   throw ArithmeticException_init_$Create$_0('Count overflow has happened.');
+}
+function throwIndexOverflow() {
+  throw ArithmeticException_init_$Create$_0('Index overflow has happened.');
 }
 function asCollection(_this__u8e3s4) {
   return new ArrayAsCollection(_this__u8e3s4, false);

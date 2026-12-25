@@ -503,17 +503,6 @@ protoOf(JsonObject).p = function () {
 protoOf(JsonObject).f2 = function () {
   return this.e16_1.f2();
 };
-function get_jsonObject(_this__u8e3s4) {
-  _init_properties_JsonElement_kt__7cbdc2();
-  var tmp0_elvis_lhs = _this__u8e3s4 instanceof JsonObject ? _this__u8e3s4 : null;
-  var tmp;
-  if (tmp0_elvis_lhs == null) {
-    error(_this__u8e3s4, 'JsonObject');
-  } else {
-    tmp = tmp0_elvis_lhs;
-  }
-  return tmp;
-}
 function Companion_0() {
 }
 var Companion_instance_0;
@@ -596,6 +585,17 @@ protoOf(JsonPrimitive).toString = function () {
 function get_doubleOrNull(_this__u8e3s4) {
   _init_properties_JsonElement_kt__7cbdc2();
   return toDoubleOrNull(_this__u8e3s4.l16());
+}
+function get_jsonObject(_this__u8e3s4) {
+  _init_properties_JsonElement_kt__7cbdc2();
+  var tmp0_elvis_lhs = _this__u8e3s4 instanceof JsonObject ? _this__u8e3s4 : null;
+  var tmp;
+  if (tmp0_elvis_lhs == null) {
+    error(_this__u8e3s4, 'JsonObject');
+  } else {
+    tmp = tmp0_elvis_lhs;
+  }
+  return tmp;
 }
 function error(_this__u8e3s4, element) {
   _init_properties_JsonElement_kt__7cbdc2();

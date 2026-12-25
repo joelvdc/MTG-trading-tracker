@@ -6139,7 +6139,7 @@ object WinOddsCalc {
     private fun kinds152(words: String): List<String> {
         val t = words.replace(Regex("instant (?:or|and/or|and) sorcery"), "instant|sorcery")
         val any = Regex(" (?:and/or|or|and) ").containsMatchIn(t)
-        return t.split(if (any) Regex(",? (?:and/or|or|and) (?:an? )?|, (?:an? )?") else Regex("\\z")).map { k -> k.split(Regex("[ ,]+")).filter { it.isNotEmpty() }.joinToString("&") }.filter { it.isNotEmpty() }
+        return (if (any) t.split(Regex(",? (?:and/or|or|and) (?:an? )?|, (?:an? )?")) else listOf(t)).map { k -> k.split(Regex("[ ,]+")).filter { it.isNotEmpty() }.joinToString("&") }.filter { it.isNotEmpty() }
     }
 
     /** What comes back from the graveyard, or goes there from the library (since 1.152). */
@@ -8264,8 +8264,16 @@ object WinOddsCalc {
 
         fun copyTarget(who: Who, user: Entry?): Entry? = board.filter { fits(who, it, user) }.maxByOrNull(::copyWorth)?.takeIf { copyWorth(it) > 0 }
 
+        /** [ready], where a spell that itself casts one for free doesn't ask again (it went round without end; since 1.154). */
+        private var picking = false
+        private fun worthFree(c: WinCard): Boolean {
+            if (picking) return false
+            picking = true
+            return try { ready(c) } finally { picking = false }
+        }
+
         /** The spell in hand a "cast it without paying" is best used for. */
-        fun freePick(most: Int, kind: String?): WinCard? = hand.filter { it.manaValue in 1..most && castKind(it, kind) && useful(it, spellTriggers, creatureTriggers, fodder) && ready(it) && !holding(it) }.maxByOrNull { it.manaValue }
+        fun freePick(most: Int, kind: String?): WinCard? = hand.filter { it.manaValue in 1..most && castKind(it, kind) && useful(it, spellTriggers, creatureTriggers, fodder) && worthFree(it) && !holding(it) }.maxByOrNull { it.manaValue }
 
         fun castFree(most: Int, kind: String?) {
             if (cascading > 6) return
