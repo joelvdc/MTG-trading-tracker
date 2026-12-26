@@ -942,7 +942,7 @@ fun DeckScreen(nav: NavController, deckId: Long) {
                             }
                             item(key = "stats_win") {
                                 if (statCards.any { it.commander }) Box(Modifier.alpha(if (winStale) 0.5f else 1f)) {
-                                    WinningCard(win, statCards.count { it.oracleText == null })
+                                    WinningCard(win, statCards.count { it.oracleText == null }, d.bracket)
                                 }
                             }
                         }

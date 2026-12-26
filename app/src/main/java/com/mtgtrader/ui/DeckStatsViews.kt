@@ -520,7 +520,7 @@ private fun OddsRow(
  * wins), where the damage came from, and what was counted. [win] is null while it's worked out.
  */
 @Composable
-internal fun WinningCard(win: com.mtgtrader.data.WinOdds?, missing: Int) = StatsCardBox("Winning the game") {
+internal fun WinningCard(win: com.mtgtrader.data.WinOdds?, missing: Int, bracket: Int? = null) = StatsCardBox("Winning the game") {
     var about by rememberSaveable { mutableStateOf(false) }
     if (win == null) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -532,6 +532,8 @@ internal fun WinningCard(win: com.mtgtrader.data.WinOdds?, missing: Int) = Stats
     }
     val marks = winMarks(win)
     Text(winHeadline(win, marks), style = MaterialTheme.typography.bodyMedium)
+    // What WotC says to expect in the deck's bracket (since 1.156).
+    com.mtgtrader.data.Brackets.turnsText(bracket)?.let { Note("Bracket $bracket: $it") }
     val turns = win.window
     val labelWidth = 72.dp
     Row {

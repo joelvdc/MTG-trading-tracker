@@ -96,7 +96,7 @@ turn on two-step login with an authenticator app.
   High-Power, Unlimited) from its list: game changers (1–3 → Clash, 4–6 → High-Power, 7+ → Unlimited) and the fast
   mana ones among them (any → High-Power, 4+ → Unlimited), two-card combos Commander Spellbook tags Ruthless, Spicy or
   Powerful (→ High-Power; combos of three or more cards never raise the bracket), two or more extra turns, land denial
-  (→ Unlimited), with the reasons ("Why bracket 4"), a **salt sum** like Archidekt's (lands included) with its saltiest cards, and a simulated **win turn** (combos
+  (→ Unlimited), with the reasons ("Why bracket 4") and the turns to expect in that bracket, a **salt sum** like Archidekt's (lands included) with its saltiest cards, and a simulated **win turn** (combos
   played in Commander Spellbook's order, each piece starting where Spellbook says: hand, battlefield, graveyard, library
   or exile, and a piece that has to enter can be blinked to enter again; attack pumps such as melee, lieutenants, battle
   cry and myriad count, and Niko's Shards turn into copies of your best attacker; reanimation respects power and mana

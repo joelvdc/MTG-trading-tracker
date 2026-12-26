@@ -95,6 +95,15 @@ export function bracketName(b: number | null | undefined): string | null {
 }
 
 /**
+ * "around 7 turns of setup before losing": about how many turns a player should get in bracket [b] (WotC, 14 Dec 2026;
+ * the app's Brackets.turnsText). WotC gives no number for bracket 5: null. Information only, it never changes a bracket.
+ */
+export function bracketTurns(b: number | null | undefined): string | null {
+  const turns = b === 1 ? 9 : b === 2 ? 8 : b === 3 ? 7 : b === 4 ? 5 : null;
+  return turns === null ? null : `around ${turns} turns of setup before losing`;
+}
+
+/**
  * The website's own estimate of the deck's bracket (its rating, localratings.ts): the bracket of its own card, else the
  * bracket last kept on the deck. null when the deck has no estimate yet.
  */

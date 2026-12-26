@@ -3,7 +3,7 @@
 import { num } from "@/lib/money";
 import { useEffect, useId, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
-import { bracketName, bracketReasons, comboData, tagName, type Deck, type SaltCard } from "@/lib/deckshared";
+import { bracketName, bracketReasons, bracketTurns, comboData, tagName, type Deck, type SaltCard } from "@/lib/deckshared";
 import type { RoleCount } from "@/lib/deckroles";
 import type { SaltSum } from "@/lib/localratings";
 import { winWindow, type WinResult } from "@/lib/winodds";
@@ -264,12 +264,13 @@ class CardDrawing {
   private body(data: SaltCard) {
     this.tiles(data);
     const bracket = data.bracket ?? null;
-    // Why the bracket, in one or two lines; the Game Changers have their own block below.
+    // Why the bracket, in one or two lines (the Game Changers have their own block below), then the turns to expect in it.
     const why = bracketReasons(data, bracket).filter((l) => !(l.includes("Game Changer") && data.gameChangers.length > 0));
-    if (why.length) {
+    const turns = bracketTurns(bracket);
+    if (why.length || turns) {
       this.rule();
       this.label(`Why bracket ${bracket}`);
-      for (const l of why.slice(0, 2)) this.y += this.wrappedAt(l, PAD, this.y, INNER, INK, 1);
+      for (const l of [...why.slice(0, 2), ...(turns ? [`Expect ${turns}`] : [])]) this.y += this.wrappedAt(l, PAD, this.y, INNER, INK, 1);
     }
     if (this.card.win) {
       this.rule();

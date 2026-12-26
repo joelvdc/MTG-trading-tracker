@@ -383,12 +383,14 @@ object CardSheets {
 
         override fun body(data: SaltCard) {
             tiles(data)
-            // Why the bracket, in one or two lines; the Game Changers have their own block below.
+            // Why the bracket, in one or two lines (the Game Changers have their own block below), then the turns to
+            // expect in it (since 1.156).
             val why = data.bracketReasons(data.bracket).filterNot { it.contains("Game Changer") && data.gameChangers.isNotEmpty() }
-            if (why.isNotEmpty()) {
+            val expect = Brackets.turnsText(data.bracket)?.let { "Expect $it" }
+            if (why.isNotEmpty() || expect != null) {
                 rule()
                 label("Why bracket ${data.bracket}")
-                why.take(2).forEach { y += p.wrapped(it, PAD, y, INNER, BODY_PT, INK, 1, BODY_LH) }
+                (why.take(2) + listOfNotNull(expect)).forEach { y += p.wrapped(it, PAD, y, INNER, BODY_PT, INK, 1, BODY_LH) }
             }
             card.win?.let { rule(); speed(it) }
             rule()

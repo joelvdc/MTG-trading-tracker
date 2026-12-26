@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { bracketReasons, decodeSalt, GROUP_TITLES, type SaltCard, type SaltCombo } from "@/lib/deckshared";
+import { bracketReasons, bracketTurns, decodeSalt, GROUP_TITLES, type SaltCard, type SaltCombo } from "@/lib/deckshared";
 
 function saltCard(over: Partial<SaltCard> = {}): SaltCard {
   const base = decodeSalt(
@@ -12,6 +12,13 @@ function saltCard(over: Partial<SaltCard> = {}): SaltCard {
 function combo(cards: string[], over: Partial<SaltCombo> = {}): SaltCombo {
   return { cards, counts: cards.length === 2, results: [], needsBoard: false, spellbookUri: null, prerequisites: [], ...over };
 }
+
+describe("bracketTurns", () => {
+  it("gives each bracket its turns; bracket 5 and no bracket have none (as the app's Release1156Test)", () => {
+    const text = (n: number) => `around ${n} turns of setup before losing`;
+    expect([1, 2, 3, 4, 5, null].map(bracketTurns)).toEqual([text(9), text(8), text(7), text(5), null, null]);
+  });
+});
 
 describe("bracketReasons", () => {
   it("uses the rating's own lines when it has some", () => {

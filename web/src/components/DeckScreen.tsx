@@ -1176,6 +1176,7 @@ export function DeckScreen({ source }: { source: { kind: "deck"; id: string } | 
               cards={view.stats}
               identity={d.colorIdentity}
               win={win}
+              bracket={bracket}
             />
           )}
         </details>

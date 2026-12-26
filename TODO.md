@@ -14,11 +14,13 @@ How to use this file:
 (Trimmed on 2026-11-02 and tidied on 2026-11-12: finished plans and design notes were removed; they are in the git
 history, the release notes and `web/README.md`.)
 
-## Right now (2026-12-25, app 1.155)
-- **Newest: app 1.155 + website (2026-12-25):** win-turn simulator v34: an "if …" the app can't check counts as not met (before:
+## Right now (2026-12-26, app 1.156)
+- **Newest: app 1.156 + website (2026-12-26):** the win turn section and the bracket cards say how many turns Wizards expects in the
+  bracket (around 9, 8, 7, 5; none for bracket 5). Information only, on purpose: no "too fast" warning, no effect on the bracket.
+- **Before that:** 1.155 (2026-12-25): win-turn simulator v34: an "if …" the app can't check counts as not met (before:
   always met, about 260 cards), some forty more conditions checked, "you win the game" cards with such a condition really win
   (see "phase 11" below).
-- **Before that:** 1.154 (opponents who play their own game, dice, lands with a condition).
+- **And** 1.154 (opponents who play their own game, dice, lands with a condition).
 - **The website's win turn failed for most decks in 1.152 and 1.153** (a text pattern only Android knows); repaired on 2026-12-25
   before 1.154. `web/test/winodds-allcards.test.ts` now plays all saved cards through the website's build.
 - **Earlier:** 1.152 and 1.153 (more card lines), 1.151 (2026-12-23, the life tracker's review). The website still writes a
@@ -27,8 +29,8 @@ history, the release notes and `web/README.md`.)
   (2,756 of 13,283 lines that can matter; 85 more than in 1.154, on purpose: they used to be read without their condition).
 - **Win turn:** all planned phases (1-11) are done; what's left is a long tail of cards that are each almost one of a kind.
 - **Helpers:** never Claude models; Vibe first (Mistral 5 Flash, then DeepSeek on Mistral), OpenCode Go only backup.
-- **Health check (1.155):** only User-Agent 1.155; no new field or address.
-- **Waiting on the owner:** update phones to 1.155; try the life tracker in a real game; look at the new light theme and the ⋮
+- **Health check (1.156):** User-Agent 1.156, and it compares the expected turns when Wizards announces new brackets.
+- **Waiting on the owner:** update phones to 1.156; try the life tracker in a real game; look at the new light theme and the ⋮
   menu; from before: the collection search, Browse cards by price ↓ with "I own", 3-player table, Kept chats, Neon/Vercel usage
   (`bytesOut.yesterday.top` on `/api/health`), Zur's combo share, playtester checks, email/"Forgot password?", Archidekt Compare.
 - **Expected to look odd:** win turns recompute once per deck (model v34), so some show ↻/old numbers until done; a deck with such cards can get slightly slower; decks with
@@ -248,6 +250,7 @@ decks lose in ways a real player would avoid (Shrine Gate Win by turn 12: 96% �
   full-screen pictures. The life tracker stays on the phone.
 
 ## Done
+- 1.156 (2026-12-26): the turns Wizards expects in each bracket, in the win turn section and on the bracket cards.
 - 1.155 (2026-12-25): win turn v34: an "if …" the app can't check counts as not met, some forty more conditions checked, win cards
   with a condition (phase 11).
 - 1.154 (2026-12-25): win turn v33: opponents who play their own game, dice and coins, lands with a condition, cycling and

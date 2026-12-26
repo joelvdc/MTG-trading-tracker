@@ -2,6 +2,7 @@
 
 import { num } from "@/lib/money";
 import { Fragment, useEffect, useMemo, useState } from "react";
+import { bracketTurns } from "@/lib/deckshared";
 import { costs, curve, sources, type StatsCard } from "@/lib/deckstats";
 import { calculate, type ManaOdds } from "@/lib/manaodds";
 import { WIN_SLOW_NOTE, winAbout, winDamageNote, winWindow, type WinResult } from "@/lib/winodds";
@@ -48,10 +49,12 @@ export function DeckStatsPanel({
   cards,
   identity,
   win,
+  bracket,
 }: {
   cards: StatsCard[];
   identity: string;
   win: WinState;
+  bracket: number | null;
 }) {
   const [landsOnly, setLandsOnly] = useStored("landsOnly", false);
   const [colourless, setColourless] = useStored("colourless", true);
@@ -257,7 +260,7 @@ export function DeckStatsPanel({
         </Fold>
       )}
 
-      {hasCommander && <WinningBlock win={win} missing={cards.filter((c) => c.typeLine === null).length} />}
+      {hasCommander && <WinningBlock win={win} bracket={bracket} missing={cards.filter((c) => c.typeLine === null).length} />}
     </div>
   );
 }
@@ -276,7 +279,7 @@ function heat(p: number): { background: string; color?: string } {
  * (gold), 9 in 10 games, the share of games won by each turn (and by a combo), where the damage came from and what
  * was counted. Worked out by the app's own code in this browser.
  */
-function WinningBlock({ win, missing }: { win: WinState; missing: number }) {
+function WinningBlock({ win, missing, bracket }: { win: WinState; missing: number; bracket: number | null }) {
   const [about, setAbout] = useState(false);
   return (
     <Fold title="Winning the game" className="stat-block odds-block">
@@ -293,7 +296,7 @@ function WinningBlock({ win, missing }: { win: WinState; missing: number }) {
                 : `Playing the deck: ${num(win.started)} of ${num(win.games)} games… (in this browser; kept here afterwards)`}
             </p>
           </div>
-          {win.estimate && <WinningTable w={win.estimate} about={about} setAbout={setAbout} />}
+          {win.estimate && <WinningTable w={win.estimate} bracket={bracket} about={about} setAbout={setAbout} />}
         </>
       ) : win.status === "off" ? (
         <p className="muted small">Playing the deck 10,000 times… (about ten seconds, in this browser; kept here afterwards)</p>
@@ -302,14 +305,14 @@ function WinningBlock({ win, missing }: { win: WinState; missing: number }) {
       ) : win.win === null ? (
         <p className="muted small">Too few cards to play.</p>
       ) : (
-        <WinningTable w={win.win} about={about} setAbout={setAbout} />
+        <WinningTable w={win.win} bracket={bracket} about={about} setAbout={setAbout} />
       )}
       {missing > 0 && win.status === "done" && <p className="muted small">{missing === 1 ? "1 card is" : `${missing} cards are`} still waiting for details from Scryfall and {missing === 1 ? "doesn't" : "don't"} count yet.</p>}
     </Fold>
   );
 }
 
-function WinningTable({ w, about, setAbout }: { w: WinResult; about: boolean; setAbout: (f: (a: boolean) => boolean) => void }) {
+function WinningTable({ w, bracket, about, setAbout }: { w: WinResult; bracket: number | null; about: boolean; setAbout: (f: (a: boolean) => boolean) => void }) {
   const marks = new Map<number, string>();
   if (w.firstWin !== null) marks.set(w.firstWin, FIRST_WIN);
   if (w.fourInTen !== null) marks.set(w.fourInTen, FOUR_IN_TEN);
@@ -328,6 +331,7 @@ function WinningTable({ w, about, setAbout }: { w: WinResult; about: boolean; se
         {w.fourInTen !== null ? <>Wins by {turn(w.fourInTen)}</> : <>{w.odds.byTurn[w.odds.byTurn.length - 1]}% of games won by turn {w.odds.byTurn.length}</>}
         {w.nineInTen !== null && <>; 9 in 10 by turn {w.nineInTen}</>}.
       </p>
+      {bracketTurns(bracket) && <p className="muted small">Bracket {bracket}: {bracketTurns(bracket)}</p>}
       <div className="table-wrap">
         <table className="odds-table">
           <thead>

@@ -1036,7 +1036,7 @@ class ScreenshotTest {
             MtgColors(dark = true) {
                 Surface(Modifier.fillMaxWidth(), color = MaterialTheme.colorScheme.background) {
                     Column(Modifier.padding(horizontal = 12.dp)) {
-                        com.mtgtrader.ui.WinningCard(win(auntieTurns, mapOf("combat" to 77, "commander" to 23), 20, combo = auntieCombo), missing = 0)
+                        com.mtgtrader.ui.WinningCard(win(auntieTurns, mapOf("combat" to 77, "commander" to 23), 20, combo = auntieCombo), missing = 0, bracket = 3)
                         com.mtgtrader.ui.WinningCard(win(slowTurns, mapOf("combat" to 72, "commander" to 28), 21), missing = 2)
                         com.mtgtrader.ui.WinningCard(null, missing = 0)
                     }

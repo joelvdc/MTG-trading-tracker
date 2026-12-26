@@ -247,6 +247,21 @@ object Brackets {
         5 -> "Unlimited"
         else -> null
     }
+
+    /**
+     * About how many turns of setup a player should get before losing (WotC, 14 Dec 2026; as the website's
+     * bracketTurns). WotC gives no number for bracket 5. Information only: it never changes a deck's bracket.
+     */
+    fun turns(bracket: Int?): Int? = when (bracket) {
+        1 -> 9
+        2 -> 8
+        3 -> 7
+        4 -> 5
+        else -> null
+    }
+
+    /** "around 7 turns of setup before losing", or null without a number. Since 1.156. */
+    fun turnsText(bracket: Int?): String? = turns(bracket)?.let { "around $it turns of setup before losing" }
 }
 
 object DeckLinks {
