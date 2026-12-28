@@ -243,50 +243,53 @@ fun DecksScreen(nav: NavController) {
             Box(Modifier.fillMaxSize().padding(pad), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
             return@Scaffold
         }
-        LazyColumn(
-            Modifier.padding(pad),
-            contentPadding = PaddingValues(start = 12.dp, end = 12.dp, top = 4.dp, bottom = 100.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            job?.let { j -> item(key = "job") { JobCard(j, onStop = c.decks::stop) } }
-            // Whose Archidekt decks are yours (since 1.107): until it's set, they count as followed decks.
-            if (ownUser.isBlank() && list.any { !it.local }) item(key = "username") {
-                Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer)) {
-                    Column(Modifier.fillMaxWidth().padding(start = 12.dp, end = 4.dp, top = 12.dp, bottom = 4.dp)) {
-                        Text("Which Archidekt decks are yours?", style = MaterialTheme.typography.titleSmall)
-                        Text(
-                            "Set your Archidekt username: until then your Archidekt decks count as followed decks and don't hold cards in your collection.",
-                            style = MaterialTheme.typography.bodySmall,
-                            modifier = Modifier.padding(top = 4.dp, end = 8.dp),
+        // The progress sits above the list, so it shows wherever the list is scrolled (since 1.157).
+        Column(Modifier.padding(pad)) {
+            job?.let { j -> Box(Modifier.padding(horizontal = 12.dp, vertical = 4.dp)) { JobCard(j, onStop = c.decks::stop) } }
+            LazyColumn(
+                Modifier.weight(1f),
+                contentPadding = PaddingValues(start = 12.dp, end = 12.dp, top = 4.dp, bottom = 100.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                // Whose Archidekt decks are yours (since 1.107): until it's set, they count as followed decks.
+                if (ownUser.isBlank() && list.any { !it.local }) item(key = "username") {
+                    Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer)) {
+                        Column(Modifier.fillMaxWidth().padding(start = 12.dp, end = 4.dp, top = 12.dp, bottom = 4.dp)) {
+                            Text("Which Archidekt decks are yours?", style = MaterialTheme.typography.titleSmall)
+                            Text(
+                                "Set your Archidekt username: until then your Archidekt decks count as followed decks and don't hold cards in your collection.",
+                                style = MaterialTheme.typography.bodySmall,
+                                modifier = Modifier.padding(top = 4.dp, end = 8.dp),
+                            )
+                            TextButton(onClick = { askingUsername = true }, modifier = Modifier.align(Alignment.End)) { Text("Set username") }
+                        }
+                    }
+                }
+                if (list.isEmpty() && job == null) {
+                    item(key = "empty") {
+                        EmptyState(
+                            "No decks yet",
+                            "Import a public deck with its Archidekt link, or share it to this app from Archidekt.",
                         )
-                        TextButton(onClick = { askingUsername = true }, modifier = Modifier.align(Alignment.End)) { Text("Set username") }
                     }
                 }
-            }
-            if (list.isEmpty() && job == null) {
-                item(key = "empty") {
-                    EmptyState(
-                        "No decks yet",
-                        "Import a public deck with its Archidekt link, or share it to this app from Archidekt.",
-                    )
-                }
-            }
-            // Three sections (since 1.46): the user's own Archidekt decks, other people's, and local decks; since 1.83
-            // a fourth with the retired decks.
-            val groups = list.groupBy { DeckGroup.of(it, owner) }
-            for (g in DeckGroup.entries) {
-                val inGroup = groups[g].orEmpty()
-                if (inGroup.isEmpty() || (g == DeckGroup.RETIRED && hideRetired)) continue
-                val folded = groupKey(g) in collapsed
-                item(key = "g_${g.name}") {
-                    val title = if (g == DeckGroup.OWN && owner != null) "${g.title} · $owner" else g.title
-                    SectionHeading(com.mtgtrader.data.DeckSection("$title", emptyList()), null, folded, count = inGroup.size) {
-                        c.settings.setDeckCollapsed(if (folded) collapsed - groupKey(g) else collapsed + groupKey(g))
+                // Three sections (since 1.46): the user's own Archidekt decks, other people's, and local decks; since 1.83
+                // a fourth with the retired decks.
+                val groups = list.groupBy { DeckGroup.of(it, owner) }
+                for (g in DeckGroup.entries) {
+                    val inGroup = groups[g].orEmpty()
+                    if (inGroup.isEmpty() || (g == DeckGroup.RETIRED && hideRetired)) continue
+                    val folded = groupKey(g) in collapsed
+                    item(key = "g_${g.name}") {
+                        val title = if (g == DeckGroup.OWN && owner != null) "${g.title} · $owner" else g.title
+                        SectionHeading(com.mtgtrader.data.DeckSection("$title", emptyList()), null, folded, count = inGroup.size) {
+                            c.settings.setDeckCollapsed(if (folded) collapsed - groupKey(g) else collapsed + groupKey(g))
+                        }
                     }
-                }
-                if (!folded) {
-                    items(inGroup, key = { it.archidektId }) { deck ->
-                        DeckRow(deck, showModified = sort == DeckSort.MODIFIED, waiting = waiting[deck.archidektId] ?: 0, illegal = deck.archidektId in illegal) { nav.navigate("deck/${deck.archidektId}") }
+                    if (!folded) {
+                        items(inGroup, key = { it.archidektId }) { deck ->
+                            DeckRow(deck, showModified = sort == DeckSort.MODIFIED, waiting = waiting[deck.archidektId] ?: 0, illegal = deck.archidektId in illegal) { nav.navigate("deck/${deck.archidektId}") }
+                        }
                     }
                 }
             }

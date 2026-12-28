@@ -557,13 +557,7 @@ private fun AiRecsOptions(
                 Switch(checked = keepBracket, onCheckedChange = onKeepBracket, enabled = !asking)
             }
             picker?.let { AiModelPicker(it, enabled = !asking, onService = onService) }
-            Button(onClick = onAsk, enabled = !asking) { Text(if (asked) "Ask again" else "Ask") }
-            if (asking) {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    CircularProgressIndicator(Modifier.size(16.dp))
-                    Text("Thinking…", style = MaterialTheme.typography.bodyMedium)
-                }
-            }
+            Button(onClick = onAsk, enabled = !asking) { BusyLabel(asking, "Thinking…", if (asked) "Ask again" else "Ask") }
             error?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error) }
         }
     }

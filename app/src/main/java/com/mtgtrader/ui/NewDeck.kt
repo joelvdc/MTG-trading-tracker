@@ -5,13 +5,10 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -25,7 +22,6 @@ import androidx.compose.material.icons.filled.Person
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItem
@@ -214,11 +210,6 @@ fun PasteDeckDialog(onDismiss: () -> Unit, onCreated: (Long) -> Unit) {
                         RadioRow("The website's auto categories", !useTags) { useTags = false }
                     }
                 }
-                if (busy) Row(verticalAlignment = Alignment.CenterVertically) {
-                    CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
-                    Spacer(Modifier.width(8.dp))
-                    Text("Looking up the cards…", style = MaterialTheme.typography.bodySmall)
-                }
             }
         },
         confirmButton = {
@@ -236,7 +227,7 @@ fun PasteDeckDialog(onDismiss: () -> Unit, onCreated: (Long) -> Unit) {
                         }
                         busy = false
                     }
-                }) { Text("Read", fontWeight = FontWeight.SemiBold) }
+                }) { BusyLabel(busy, "Reading…", "Read", FontWeight.SemiBold) }
             } else {
                 TextButton(enabled = !busy && p.found.isNotEmpty() && name.isNotBlank(), onClick = {
                     busy = true
@@ -248,7 +239,7 @@ fun PasteDeckDialog(onDismiss: () -> Unit, onCreated: (Long) -> Unit) {
                             busy = false
                         }
                     }
-                }) { Text("Make deck", fontWeight = FontWeight.SemiBold) }
+                }) { BusyLabel(busy, "Making…", "Make deck", FontWeight.SemiBold) }
             }
         },
         dismissButton = { TextButton(onClick = onDismiss, enabled = !busy) { Text("Cancel") } },

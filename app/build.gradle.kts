@@ -23,8 +23,8 @@ android {
         applicationId = "com.mtgtrader"
         minSdk = 26
         targetSdk = 35
-        versionCode = 163
-        versionName = "1.156"
+        versionCode = 164
+        versionName = "1.157"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 

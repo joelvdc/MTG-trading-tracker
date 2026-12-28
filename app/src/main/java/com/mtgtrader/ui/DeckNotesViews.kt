@@ -734,10 +734,6 @@ fun NewPackageFromTextDialog(onDismiss: () -> Unit, onSaved: (message: String) -
                     maxLines = 8,
                     modifier = Modifier.fillMaxWidth(),
                 )
-                if (busy) Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
-                    Text("Looking the cards up…", style = MaterialTheme.typography.bodySmall)
-                }
                 error?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error) }
             }
         },
@@ -769,7 +765,7 @@ fun NewPackageFromTextDialog(onDismiss: () -> Unit, onSaved: (message: String) -
                     }
                 },
                 enabled = name.isNotBlank() && text.isNotBlank() && !busy,
-            ) { Text("Save") }
+            ) { BusyLabel(busy, "Saving…", "Save") }
         },
         dismissButton = { TextButton(onClick = onDismiss, enabled = !busy) { Text("Cancel") } },
     )
@@ -857,7 +853,9 @@ fun DeckSnapshotsSheet(
     var renaming by remember { mutableStateOf<DeckSnapshots.Snapshot?>(null) }
     var deleting by remember { mutableStateOf<DeckSnapshots.Snapshot?>(null) }
     var busy by remember { mutableStateOf(false) }
-    var message by remember { mutableStateOf<String?>(null) }
+    // The snapshot being copied as a deck, and the one whose copy failed: both show on its own row (since 1.157).
+    var copying by remember { mutableStateOf<String?>(null) }
+    var notCopied by remember { mutableStateOf<String?>(null) }
     fun side(s: DeckSnapshots.Snapshot) = SnapSide(s.name, s.bracket, s.winTurn, s.eur, s.cards)
 
     ModalBottomSheet(onDismissRequest = onDismiss) {
@@ -880,13 +878,9 @@ fun DeckSnapshotsSheet(
                         name = ""
                     }
                 },
-                enabled = !busy,
+                enabled = !busy && copying == null,
                 modifier = Modifier.padding(top = 8.dp),
-            ) { Text("Take snapshot") }
-            if (busy) Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
-            }
-            message?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+            ) { BusyLabel(busy, "Saving…", "Take snapshot") }
             if (snapshots.isEmpty()) {
                 Text(
                     "No snapshots yet.",
@@ -910,36 +904,41 @@ fun DeckSnapshotsSheet(
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
+                        if (notCopied == s.id) {
+                            Text("Scryfall didn't find its cards.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
+                        }
                     }
-                    Box {
+                    if (copying == s.id) Box(Modifier.size(48.dp), contentAlignment = Alignment.Center) {
+                        CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
+                    } else Box {
                         IconButton(onClick = { menuFor = s.id }) { Icon(Icons.Default.MoreVert, "Snapshot menu") }
                         DropdownMenu(expanded = menuFor == s.id, onDismissRequest = { menuFor = null }) {
                             DropdownMenuItem(
                                 text = { Text("Compare") },
-                                onClick = { menuFor = null; message = null; picking = s },
+                                onClick = { menuFor = null; notCopied = null; picking = s },
                             )
                             DropdownMenuItem(
                                 text = { Text("Rename") },
-                                onClick = { menuFor = null; message = null; renaming = s },
+                                onClick = { menuFor = null; notCopied = null; renaming = s },
                             )
                             DropdownMenuItem(
                                 text = { Text("Copy as a local deck") },
-                                enabled = !busy,
+                                enabled = !busy && copying == null,
                                 onClick = {
                                     menuFor = null
-                                    message = null
+                                    notCopied = null
                                     scope.launch {
-                                        busy = true
+                                        copying = s.id
                                         val id = c.deckEditor.copySnapshot(deck, s)
-                                        busy = false
-                                        if (id == null) message = "Scryfall didn't find its cards."
+                                        copying = null
+                                        if (id == null) notCopied = s.id
                                         else onOpenDeck(id)
                                     }
                                 },
                             )
                             DropdownMenuItem(
                                 text = { Text("Delete") },
-                                onClick = { menuFor = null; message = null; deleting = s },
+                                onClick = { menuFor = null; notCopied = null; deleting = s },
                             )
                         }
                     }

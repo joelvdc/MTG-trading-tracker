@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -84,8 +83,11 @@ internal class UpgradesState {
     var keepBracket by mutableStateOf(true)
     var wishes by mutableStateOf("")
 
-    /** The website is thinking: a spinner and "Thinking…" show, and nothing else can be asked. */
+    /** The website is thinking, or the swaps are being applied: the button pressed says so, and nothing else can be asked. */
     var working by mutableStateOf(false)
+
+    /** Whether [working] and [error] are about applying the swaps (the button at the bottom) instead of asking. Since 1.157. */
+    var applying by mutableStateOf(false)
 
     /** What the website said when it couldn't suggest swaps. */
     var error by mutableStateOf<String?>(null)
@@ -170,6 +172,7 @@ fun UpgradesScreen(nav: NavController, deckId: Long) {
     fun ask() {
         val all = choices.map { it.key }.toSet()
         val ticked = state.ticked ?: all
+        state.applying = false
         state.working = true
         state.error = null
         scope.launch {
@@ -206,6 +209,7 @@ fun UpgradesScreen(nav: NavController, deckId: Long) {
     fun applySwaps(d: Deck) {
         val swaps = state.chosen().mapNotNull { s -> s.add.card?.let { s.cut.name to it } }
         if (swaps.isEmpty()) return
+        state.applying = true
         state.working = true
         state.error = null
         scope.launch {
@@ -342,15 +346,9 @@ internal fun UpgradesContent(
         )
         picker?.let { AiModelPicker(it, enabled = !state.working, onService = onService) }
         Button(onClick = onAsk, enabled = !state.working && ticked.isNotEmpty()) {
-            Text(if (answer == null) "Ask" else "Ask again")
+            BusyLabel(state.working && !state.applying, "Thinking…", if (answer == null) "Ask" else "Ask again")
         }
-        if (state.working) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                CircularProgressIndicator(Modifier.size(16.dp))
-                Text("Thinking…", style = MaterialTheme.typography.bodyMedium)
-            }
-        }
-        state.error?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error) }
+        state.error?.takeIf { !state.applying }?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error) }
         if (answer != null) {
             roleLine?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
             answer.swaps.forEachIndexed { i, swap ->
@@ -365,7 +363,10 @@ internal fun UpgradesContent(
             }
             if (answer.swaps.isNotEmpty()) {
                 Text(aiNote(answer.model, answer.seconds, answer.left), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                Button(onClick = onApply, enabled = !state.working && state.tickedSwaps.isNotEmpty()) { Text(applyLabel) }
+                Button(onClick = onApply, enabled = !state.working && state.tickedSwaps.isNotEmpty()) {
+                    BusyLabel(state.working && state.applying, "Applying…", applyLabel)
+                }
+                state.error?.takeIf { state.applying }?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error) }
             }
         }
     }

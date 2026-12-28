@@ -849,9 +849,10 @@ fun DeckScreen(nav: NavController, deckId: Long) {
                     onClose = ::closeSearch,
                 )
             }
+            // Above the list too: the progress shows wherever the deck is scrolled, also while searching (since 1.157).
+            job?.takeIf { it.deckId == deckId }?.let { j -> Box(Modifier.padding(horizontal = 12.dp, vertical = 4.dp)) { JobCard(j) } }
             LazyColumn(Modifier.weight(1f), state = listState, contentPadding = PaddingValues(start = 12.dp, end = 12.dp, top = 4.dp, bottom = 88.dp)) {
                 if (!searchActive) {
-                    job?.takeIf { it.deckId == deckId }?.let { j -> item(key = "job") { Box(Modifier.padding(bottom = 8.dp)) { JobCard(j) } } }
                     if (waiting > 0) {
                         item(key = "waiting") { UnsentBanner(waiting, onKeep = { confirmDetach = true }, onDiscard = { confirmReload = true }) }
                     }

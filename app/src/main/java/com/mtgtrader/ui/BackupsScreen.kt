@@ -133,84 +133,89 @@ fun BackupsScreen(nav: NavController) {
             )
         },
     ) { pad ->
-        LazyColumn(Modifier.padding(pad), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            item(key = "intro") {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(
-                        "All your data, made each day something changed and before big changes.",
-                        style = MaterialTheme.typography.bodyMedium,
-                    )
-                    Text(
-                        "Kept: the latest ${BackupRetention.KEEP_LATEST}, then one a week for ${BackupRetention.KEEP_WEEKS} weeks. Your own stay until deleted.",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                    (working ?: busy)?.let {
-                        Text(it, color = MaterialTheme.colorScheme.primary)
-                        LinearProgressIndicator(Modifier.fillMaxWidth())
-                    }
-                    lastError?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Button(onClick = {
-                            scope.launch {
-                                try {
-                                    val places = c.backups.create(BackupReason.MANUAL)
-                                    toast("Backup made (${places.joinToString(" and ") { it.label }})")
-                                } catch (e: Exception) {
-                                    toast("The backup failed: ${e.message}")
-                                }
-                            }
-                        }, enabled = working == null) { Text("Back up now") }
-                        OutlinedButton(onClick = { exporter.launch(c.backups.suggestedFileName()) }) { Text("Save to a file…") }
-                    }
-                    OutlinedButton(onClick = { importer.launch(arrayOf("*/*")) }) { Text("Restore from a file…") }
-
-                    HorizontalDivider(Modifier.padding(vertical = 8.dp))
-                    Text("Where they're saved", style = MaterialTheme.typography.titleSmall)
-                    Text(
-                        if (folder == null) "In the app's storage: lost if you uninstall the app. Pick a folder to keep them safe. " +
-                            "For Nextcloud, let the Nextcloud app auto-upload that folder."
-                        else "In the folder you picked. For Nextcloud, let the Nextcloud app auto-upload it.",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        OutlinedButton(onClick = { folderPicker.launch(null) }) { Text(if (folder == null) "Choose a folder…" else "Change folder…") }
-                        if (folder != null) TextButton(onClick = { c.backups.folder = null; folder = null }) { Text("Use the app's storage") }
-                    }
-                    if (syncStatus.website) NextcloudCopyNote()
-                    HorizontalDivider(Modifier.padding(vertical = 8.dp))
-                    Text("Restore points", style = MaterialTheme.typography.titleMedium)
-                    note?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
+        // The progress sits above the list, so it shows from any restore point (since 1.157).
+        Column(Modifier.padding(pad)) {
+            (working ?: busy)?.let {
+                Column(Modifier.padding(horizontal = 16.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(it, color = MaterialTheme.colorScheme.primary)
+                    LinearProgressIndicator(Modifier.fillMaxWidth())
                 }
             }
-            val l = list
-            when {
-                l == null -> item(key = "loading") { LinearProgressIndicator(Modifier.fillMaxWidth()) }
-                l.isEmpty() -> item(key = "none") {
-                    Text("No backups yet.", color = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
-                else -> items(l, key = { it.place.name + it.ref }) { b ->
-                    Row(
-                        Modifier.fillMaxWidth().clickable { opened = b }.padding(vertical = 6.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(12.dp),
-                    ) {
-                        Icon(
-                            when (b.place) {
-                                BackupPlace.PHONE -> Icons.Default.PhoneAndroid
-                                BackupPlace.FOLDER -> Icons.Default.Folder
-                            },
-                            b.place.label,
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                item(key = "intro") {
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text(
+                            "All your data, made each day something changed and before big changes.",
+                            style = MaterialTheme.typography.bodyMedium,
                         )
-                        Column(Modifier.weight(1f)) {
-                            Text(Fmt.dateTime(b.createdAt), fontWeight = if (b.manual) FontWeight.SemiBold else null)
-                            Text(
-                                b.reason + (if (b.manual) " · kept" else "") + " · " + size(b.size),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        Text(
+                            "Kept: the latest ${BackupRetention.KEEP_LATEST}, then one a week for ${BackupRetention.KEEP_WEEKS} weeks. Your own stay until deleted.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                        lastError?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Button(onClick = {
+                                scope.launch {
+                                    try {
+                                        val places = c.backups.create(BackupReason.MANUAL)
+                                        toast("Backup made (${places.joinToString(" and ") { it.label }})")
+                                    } catch (e: Exception) {
+                                        toast("The backup failed: ${e.message}")
+                                    }
+                                }
+                            }, enabled = working == null) { Text("Back up now") }
+                            OutlinedButton(onClick = { exporter.launch(c.backups.suggestedFileName()) }) { Text("Save to a file…") }
+                        }
+                        OutlinedButton(onClick = { importer.launch(arrayOf("*/*")) }) { Text("Restore from a file…") }
+
+                        HorizontalDivider(Modifier.padding(vertical = 8.dp))
+                        Text("Where they're saved", style = MaterialTheme.typography.titleSmall)
+                        Text(
+                            if (folder == null) "In the app's storage: lost if you uninstall the app. Pick a folder to keep them safe. " +
+                                "For Nextcloud, let the Nextcloud app auto-upload that folder."
+                            else "In the folder you picked. For Nextcloud, let the Nextcloud app auto-upload it.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            OutlinedButton(onClick = { folderPicker.launch(null) }) { Text(if (folder == null) "Choose a folder…" else "Change folder…") }
+                            if (folder != null) TextButton(onClick = { c.backups.folder = null; folder = null }) { Text("Use the app's storage") }
+                        }
+                        if (syncStatus.website) NextcloudCopyNote()
+                        HorizontalDivider(Modifier.padding(vertical = 8.dp))
+                        Text("Restore points", style = MaterialTheme.typography.titleMedium)
+                        note?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
+                    }
+                }
+                val l = list
+                when {
+                    l == null -> item(key = "loading") { LinearProgressIndicator(Modifier.fillMaxWidth()) }
+                    l.isEmpty() -> item(key = "none") {
+                        Text("No backups yet.", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                    else -> items(l, key = { it.place.name + it.ref }) { b ->
+                        Row(
+                            Modifier.fillMaxWidth().clickable { opened = b }.padding(vertical = 6.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        ) {
+                            Icon(
+                                when (b.place) {
+                                    BackupPlace.PHONE -> Icons.Default.PhoneAndroid
+                                    BackupPlace.FOLDER -> Icons.Default.Folder
+                                },
+                                b.place.label,
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
+                            Column(Modifier.weight(1f)) {
+                                Text(Fmt.dateTime(b.createdAt), fontWeight = if (b.manual) FontWeight.SemiBold else null)
+                                Text(
+                                    b.reason + (if (b.manual) " · kept" else "") + " · " + size(b.size),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
                         }
                     }
                 }

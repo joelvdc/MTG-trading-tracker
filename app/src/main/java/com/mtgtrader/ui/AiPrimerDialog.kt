@@ -7,12 +7,11 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Checkbox
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -71,7 +70,7 @@ class AiPrimerState(hasMine: Boolean = false) {
     /** Improve the owner's primer instead of starting from nothing (only offered when there is one). */
     var keepMine by mutableStateOf(true)
 
-    /** The website is writing: a spinner and "Writing…" show, and the choices wait. */
+    /** The website is writing: its button shows a spinner and "Writing…", and the choices wait. */
     var working by mutableStateOf(false)
 
     /** What the website said when writing failed. */
@@ -171,11 +170,17 @@ internal fun AiPrimerDialogFrame(
         onDismissRequest = { if (!state.working) onDismiss() },
         title = { Text("Write with AI") },
         text = {
-            Column(Modifier.heightIn(max = 440.dp).verticalScroll(rememberScrollState())) {
-                AiPrimerOptions(state, picker, onService)
+            Column {
+                // Above the choices and outside their scrolling, so it's always in view (since 1.157).
+                state.error?.let {
+                    Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(bottom = 8.dp))
+                }
+                Column(Modifier.heightIn(max = 440.dp).verticalScroll(rememberScrollState())) {
+                    AiPrimerOptions(state, picker, onService)
+                }
             }
         },
-        confirmButton = { TextButton(onClick = onWrite, enabled = !state.working) { Text("Write") } },
+        confirmButton = { TextButton(onClick = onWrite, enabled = !state.working) { BusyLabel(state.working, "Writing…", "Write") } },
         dismissButton = { TextButton(onClick = onDismiss, enabled = !state.working) { Text("Cancel") } },
     )
 }
@@ -210,13 +215,6 @@ internal fun AiPrimerOptions(state: AiPrimerState, picker: AiModelPickerState, o
             ) {
                 Checkbox(checked = state.keepMine, onCheckedChange = { state.keepMine = it }, enabled = !state.working)
                 Text("Start from my primer", style = MaterialTheme.typography.bodyMedium)
-            }
-        }
-        state.error?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error) }
-        if (state.working) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                CircularProgressIndicator(Modifier.size(16.dp))
-                Text("Writing…", style = MaterialTheme.typography.bodyMedium)
             }
         }
     }

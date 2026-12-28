@@ -12,12 +12,10 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -176,10 +174,7 @@ fun PasteCardsDialog(deckId: Long, onDismiss: () -> Unit, onAdded: (message: Str
                     FilterChip(selected = maybeboard, onClick = { maybeboard = true; preview = null }, label = { Text("Maybeboard") })
                 }
                 if (hasTags) SwitchLine("Use the list's tags as categories", useTags) { useTags = it }
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedButton(onClick = ::check, enabled = text.isNotBlank() && !busy) { Text("Check") }
-                    if (busy) CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
-                }
+                OutlinedButton(onClick = ::check, enabled = text.isNotBlank() && !busy && !adding) { BusyLabel(busy, "Checking…", "Check") }
                 error?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error) }
                 checked?.let { pv ->
                     Text("$toAdd card" + (if (toAdd == 1) "" else "s") + " found", style = MaterialTheme.typography.bodyMedium)
@@ -216,12 +211,14 @@ fun PasteCardsDialog(deckId: Long, onDismiss: () -> Unit, onAdded: (message: Str
                 },
                 enabled = checked != null && toAdd > 0 && !busy && !adding,
             ) {
-                Text(
+                BusyLabel(
+                    adding,
+                    "Adding…",
                     when {
                         checked == null -> "Add"
                         checked.inDeck.isNotEmpty() -> "Add the new cards"
                         else -> if (toAdd == 1) "Add 1 card" else "Add $toAdd cards"
-                    }
+                    },
                 )
             }
         },
