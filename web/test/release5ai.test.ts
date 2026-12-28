@@ -15,10 +15,24 @@ vi.mock("@/lib/auth", async (importOriginal) => {
   };
 });
 
+// What the cards do: the website's kept card texts, so no test asks Scryfall for them.
+const cardTexts = vi.hoisted(() => ({ byId: {} as Record<string, unknown>, fail: false }));
+vi.mock("@/lib/deckdetails", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@/lib/deckdetails")>();
+  return {
+    ...actual,
+    ensureDeckDetails: async () => {
+      if (cardTexts.fail) throw new Error("Scryfall is away");
+      return cardTexts.byId;
+    },
+  };
+});
+
 import { accountStore, resetMemoryStore } from "@/lib/accounts";
-import { aiConfigured, deckPrimerInput, forgetModelLists, listModels, websiteAccess, writePrimer, type AiAccess } from "@/lib/aiprimer";
-import { buildPrompt, cleanPrimer, DEFAULT_MODEL, DEFAULT_SECTIONS, AI_PROVIDERS, MAX_PER_DAY, type AiOptions, type PrimerInput } from "@/lib/aiprimershared";
+import { aiConfigured, deckPrimerInput, forgetModelLists, listModels, primerCardText, websiteAccess, writePrimer, type AiAccess } from "@/lib/aiprimer";
+import { buildPrompt, CARD_TEXT_RULES, cleanPrimer, DEFAULT_MODEL, DEFAULT_SECTIONS, AI_PROVIDERS, MAX_PER_DAY, NO_CARD_TEXT_RULE, type AiOptions, type PrimerInput } from "@/lib/aiprimershared";
 import { USER_AGENT } from "@/lib/config";
+import type { DeckInfo } from "@/lib/deckdetails";
 import { syncDecks } from "@/lib/decks";
 import type { DeckCard } from "@/lib/deckshared";
 import { encode, type SyncFile } from "@/lib/syncfile";
@@ -260,6 +274,55 @@ describe("buildPrompt", () => {
   });
 });
 
+describe("the cards' texts (2026-12-28)", () => {
+  const info = (over: Partial<DeckInfo>): DeckInfo => ({ t: "", v: 0, i: "", m: "", p: "", o: null, k: null, pt: null, l: null, oi: null, g: false, at: NOW, ...over });
+  const niko = info({ t: "Legendary Creature — Human Wizard", m: "{2}{W}{U}", pt: "3/4", o: "When Niko enters, create two Shard tokens.\n{2}, {T}: Exile target nonlegendary creature you control." });
+
+  it("writes a card on one line, both faces, and leaves basics and unknown cards out", () => {
+    expect(primerCardText(niko)).toBe("{2}{W}{U} | Legendary Creature — Human Wizard | 3/4 | When Niko enters, create two Shard tokens. {2}, {T}: Exile target nonlegendary creature you control.");
+    expect(primerCardText(info({ t: "Creature — Elf // Land", m: "{G}", pt: "1/1", bs: "", o: "Reach\n//\n{T}: Add {G}." }))).toBe("{G} | Creature — Elf // Land | 1/1 | Reach // {T}: Add {G}.");
+    expect(primerCardText(info({ t: "Legendary Planeswalker — Jace", m: "{3}{U}", l: "4", o: "+1: Draw a card." }))).toBe("{3}{U} | Legendary Planeswalker — Jace | loyalty 4 | +1: Draw a card.");
+    expect(primerCardText(info({ t: "Basic Land — Island", o: "({T}: Add {U}.)" }))).toBeNull();
+    expect(primerCardText(info({ t: "Basic Snow Land — Island" }))).toBeNull();
+    expect(primerCardText(info({}))).toBeNull();
+    expect(primerCardText(undefined)).toBeNull();
+  });
+
+  it("puts the main deck's texts in the input, the commander first", () => {
+    const f = appFile();
+    deckOf(f).cards = [
+      deckCard("Sol Ring", 1, { id: "b", category: "Ramp", types: "Artifact" }),
+      deckCard("Island", 9, { id: "c", category: "Lands", types: "Basic Land — Island" }),
+      deckCard("Maybe Rock", 1, { id: "d", category: "Ramp", types: "Artifact", maybeboard: true }),
+      deckCard("Niko, Light of Hope", 1, { id: "a", category: "Commander", types: "Legendary Creature", commander: true }),
+    ];
+    const byName: Record<string, DeckInfo> = {
+      "Sol Ring": info({ t: "Artifact", m: "{1}", o: "{T}: Add {C}{C}." }),
+      Island: info({ t: "Basic Land — Island" }),
+      "Maybe Rock": info({ t: "Artifact" }),
+      "Niko, Light of Hope": niko,
+    };
+    const byId = Object.fromEntries(deckOf(f).cards.map((c) => [c.card.scryfallId, byName[c.card.name]]));
+    expect(deckPrimerInput(f, ID, {}, byId)!.cardTexts!.map((c) => c.name)).toEqual(["Niko, Light of Hope", "Sol Ring"]);
+    expect(deckPrimerInput(f, ID, {})!.cardTexts).toEqual([]);
+  });
+
+  it("tells the AI to go by the texts, also over the primer it starts from", () => {
+    const withTexts = { ...input, cardTexts: [{ name: "Sol Ring", text: "{1} | Artifact | {T}: Add {C}{C}." }] };
+    const p = buildPrompt(withTexts, options({ startFrom: "Sol Ring gains life" }));
+    expect(p.user).toContain("- Sol Ring | {1} | Artifact | {T}: Add {C}{C}.");
+    expect(p.user.indexOf("What the cards do")).toBeLessThan(p.user.indexOf("Start from the owner's current primer"));
+    expect(p.user).toContain("Correct or drop everything in it that the cards' texts contradict");
+    expect(p.system).toContain(CARD_TEXT_RULES);
+    expect(p.system).not.toContain(NO_CARD_TEXT_RULE);
+    const without = buildPrompt(input, options({ startFrom: "Mine" }));
+    expect(without.system).toContain(NO_CARD_TEXT_RULE);
+    expect(without.system).not.toContain(CARD_TEXT_RULES);
+    expect(without.user).not.toContain("What the cards do");
+    expect(without.user).not.toContain("contradict");
+  });
+});
+
 describe("cleanPrimer", () => {
   it("removes fences, fixes bullets and headings, and drops HTML", () => {
     expect(cleanPrimer("```markdown\n# Plan\n- one\n```")).toBe("# Plan\n- one");
@@ -317,7 +380,7 @@ describe("writePrimer", () => {
     expect(headers["User-Agent"]).toBe(USER_AGENT);
     const body = JSON.parse(String(full.calls[0].init.body)) as { model: string; max_tokens: number; temperature: number; stream: boolean; messages: { role: string; content: string }[] };
     expect(body.model).toBe("some-other-model");
-    expect(body.max_tokens).toBe(16000);
+    expect(body.max_tokens).toBe(24000);
     expect(body.temperature).toBe(0.7);
     // The whole answer, not a stream: reading chunks is only a fallback.
     expect(body.stream).toBe(false);
@@ -326,7 +389,7 @@ describe("writePrimer", () => {
 
     const short = fakeFetch(() => chatAnswer("ok"));
     await writePrimer(OWNER(), input, options({ length: "SHORT" }), "m", short.fn);
-    expect((JSON.parse(String(short.calls[0].init.body)) as { max_tokens: number }).max_tokens).toBe(8000);
+    expect((JSON.parse(String(short.calls[0].init.body)) as { max_tokens: number }).max_tokens).toBe(20000);
   });
 
   it("takes a content that comes as parts", async () => {
@@ -485,7 +548,7 @@ describe("writePrimer", () => {
     expect(websiteAccess()).toBeNull();
   });
 
-  it("gives up after 100 seconds", async () => {
+  it("gives up after 240 seconds", async () => {
     vi.useFakeTimers();
     const { fn } = fakeFetch(
       (_url, init) =>
@@ -495,7 +558,7 @@ describe("writePrimer", () => {
     );
     const answer = writePrimer(OWNER(), input, options(), "m", fn);
     const failed = expect(answer).rejects.toThrow("The AI took too long; try again.");
-    await vi.advanceTimersByTimeAsync(100_000);
+    await vi.advanceTimersByTimeAsync(240_000);
     await failed;
   });
 });
@@ -621,7 +684,7 @@ describe("the AI primer route", () => {
     expect(calls).toHaveLength(1);
     const sent = JSON.parse(String(calls[0].init.body)) as { model: string; max_tokens: number; messages: { content: string }[] };
     expect(sent.model).toBe("my-model");
-    expect(sent.max_tokens).toBe(8000);
+    expect(sent.max_tokens).toBe(20000);
     expect(sent.messages[1].content).toContain("Focus: cEDH");
     expect(sent.messages[1].content).toContain("## Game plan");
     expect(sent.messages[1].content).toContain("## Weak spots");
@@ -648,6 +711,29 @@ describe("the AI primer route", () => {
     expect(spy).toHaveBeenCalledTimes(1);
   });
 
+  it("sends the AI what the cards do, and still writes when the texts can't be had", async () => {
+    const card = syncDecks(appFile()).find((d) => d.deck.archidektId === ID)!.cards.find((c) => !c.maybeboard)!;
+    await store.putSync(ACCOUNT.accountId, encode(appFile()), null, NOW);
+    const { fn, calls } = fakeFetch(() => chatAnswer("Plan"));
+    vi.stubGlobal("fetch", fn);
+    const system = (n: number) => (JSON.parse(String(calls[n].init.body)) as { messages: { content: string }[] }).messages.map((m) => m.content);
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    try {
+      cardTexts.byId = { [card.card.scryfallId]: { t: "Artifact", m: "{1}", o: "A text only this test has.", pt: null, l: null } };
+      expect((await callRoute({})).status).toBe(200);
+      expect(system(0)[0]).toContain(CARD_TEXT_RULES);
+      expect(system(0)[1]).toContain(`- ${card.card.name} | {1} | Artifact | A text only this test has.`);
+      cardTexts.fail = true;
+      expect((await callRoute({})).status).toBe(200);
+      expect(system(1)[0]).toContain(NO_CARD_TEXT_RULE);
+      expect(warn).toHaveBeenCalledTimes(1);
+    } finally {
+      cardTexts.byId = {};
+      cardTexts.fail = false;
+      warn.mockRestore();
+    }
+  });
+
   it("uses the defaults for unknown options", async () => {
     await store.putSync(ACCOUNT.accountId, encode(appFile()), null, NOW);
     const { fn, calls } = fakeFetch(() => chatAnswer("ok"));
@@ -658,7 +744,7 @@ describe("the AI primer route", () => {
     expect(((await answer.json()) as { model: string }).model).toBe(DEFAULT_MODEL);
     const sent = JSON.parse(String(calls[0].init.body)) as { model: string; max_tokens: number; messages: { content: string }[] };
     expect(sent.model).toBe(DEFAULT_MODEL);
-    expect(sent.max_tokens).toBe(16000);
+    expect(sent.max_tokens).toBe(24000);
     expect(sent.messages[1].content).toContain("Focus: Casual");
     expect(sent.messages[1].content).toContain("700–1200 words");
     expect(sent.messages[1].content.match(/## Game plan/g)).toHaveLength(1);

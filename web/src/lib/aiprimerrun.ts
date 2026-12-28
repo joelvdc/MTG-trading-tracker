@@ -7,6 +7,7 @@ import { deckPrimerInput, writePrimer } from "./aiprimer";
 import { aiRunFor } from "./airouteshared";
 import { DEFAULT_SECTIONS, FOCUS_LABELS, SECTION_LABELS, type AiFocus, type AiLength, type AiOptions, type AiSection } from "./aiprimershared";
 import { categoriesByName } from "./autocategories";
+import { ensureDeckDetails } from "./deckdetails";
 import { syncDecks } from "./decks";
 import { parseCardTags } from "./deckroles";
 import { prefs, type SyncFile } from "./syncfile";
@@ -56,7 +57,8 @@ function startFromOf(value: unknown): string | null {
  * start-from text, checked and defaulted; one AI request, then the account's count for the UTC day goes up by one.
  * Null when [file] has no such deck (the route answers its own 404); an EditError says what else went wrong. Whose key
  * it runs on and which model writes it is decided exactly as the other AI features decide it (aiRunFor): the body's own
- * service and model when it names them, otherwise the account's saved default model for the primer.
+ * service and model when it names them, otherwise the account's saved default model for the primer. [timeoutMs] is how
+ * long the AI may take, when the caller can't wait as long as the website's own page.
  */
 export async function runPrimer(
   account: { accountId: number; admin: boolean },
@@ -65,6 +67,7 @@ export async function runPrimer(
   deckId: unknown,
   body: Record<string, unknown>,
   fetchFn: typeof fetch = fetch,
+  timeoutMs?: number,
 ): Promise<PrimerRunAnswer | null> {
   // Whose key the request runs on and the model it writes with, decided before anything of the deck is read.
   const { access, model, effort } = await aiRunFor(account, store, body, "primer");
@@ -84,16 +87,19 @@ export async function runPrimer(
   if (!synced) return null;
   // The cards' own tags and their automatic categories, as the deck GET route passes them, so the roles line is filled.
   const cardTags = parseCardTags(prefs(file).cardTags);
-  let autoByName: Record<string, string[]> = {};
-  try {
-    autoByName = await categoriesByName([...new Set(synced.cards.map((c) => c.card.name))]);
-  } catch {
-    autoByName = {};
-  }
-  const input = deckPrimerInput(file, id, { cardTags, auto: autoByName });
+  // And what each card does, so the AI needn't guess; Scryfall is only asked for the cards the website doesn't keep yet.
+  const ids = [...new Set(synced.cards.filter((c) => !c.maybeboard).map((c) => c.card.scryfallId))];
+  const [autoByName, info] = await Promise.all([
+    categoriesByName([...new Set(synced.cards.map((c) => c.card.name))]).catch((): Record<string, string[]> => ({})),
+    ensureDeckDetails(ids, Date.now() + 10_000, { tokens: false }).catch((e: unknown): Awaited<ReturnType<typeof ensureDeckDetails>> => {
+      console.warn(`aiprimer: no card texts: ${e instanceof Error ? e.message : String(e)}`);
+      return {};
+    }),
+  ]);
+  const input = deckPrimerInput(file, id, { cardTags, auto: autoByName }, info);
   if (!input) return null;
 
-  const answer = await writePrimer(access, input, options, model, fetchFn, effort);
+  const answer = await writePrimer(access, input, options, model, fetchFn, effort, timeoutMs);
   const left = await finishAiUse(store, use.key, use.used);
   return { text: answer.text, model, left, seconds: answer.seconds, outputTokens: answer.outputTokens, reasoningTokens: answer.reasoningTokens };
 }

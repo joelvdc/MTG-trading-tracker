@@ -5,6 +5,8 @@ import type { AccountStore } from "./accounts";
 import { withEffort } from "./aimodels";
 import { AI_PROVIDERS, buildPrompt, cleanPrimer, isAiProvider, modelSettings, REASONING_EFFORT, type AiOptions, type AiProvider, type PrimerInput, type ReasoningEffort } from "./aiprimershared";
 import { USER_AGENT } from "./config";
+import type { DeckInfo } from "./deckdetails";
+import { FACE_BREAK } from "./deckstats";
 import { deckView, syncDecks, type DeckViewExtras } from "./decks";
 import { allCombos, bracketName, comboPiecesText, comboResultText, deckBracket, sections } from "./deckshared";
 import { seal, unseal } from "./session";
@@ -38,14 +40,19 @@ const SERVICES: Record<AiProvider, { modelsUrl: string; chatUrl: string; keyChec
 
 /** The model list rarely changes and the services ask for slow callers to be kind: one look an hour per instance. */
 const MODELS_TTL_MS = 3_600_000;
-/** Vercel's function may run for 120 s (the route's maxDuration); the request itself gives up before that. */
+/** The routes' maxDuration is longer than this; the request itself gives up before that. */
 const ANSWER_TIMEOUT_MS = 100_000;
+/** A primer is thought out from every card's text, which took Mistral 5 Flash up to two minutes, so it gets longer. */
+const PRIMER_TIMEOUT_MS = 240_000;
+/** The same for a primer a phone asked for: the app stops waiting after 130 s. */
+export const PHONE_PRIMER_TIMEOUT_MS = 115_000;
 const MODELS_TIMEOUT_MS = 30_000;
 /**
  * How much room the answer gets. A thinking model's reasoning counts against max_tokens, so a small budget can end the
- * answer before a word of it is written: generous for both lengths.
+ * answer before a word of it is written: generous for both lengths. Reading the cards' texts, Mistral 5 Flash used up to
+ * 14,000 on "low" (2026-12-28), most of it thinking, so a short primer needs nearly as much as a full one.
  */
-const MAX_TOKENS = { SHORT: 8000, FULL: 16000 } as const;
+const MAX_TOKENS = { SHORT: 20000, FULL: 24000 } as const;
 
 /** The model list of each service the website has a key for, kept for an hour (the website's own lists only). */
 const modelsCache = new Map<AiProvider, { at: number; models: string[] }>();
@@ -396,6 +403,8 @@ export interface ChatRequestOptions {
   warnLabel?: string;
   /** What this request's conversation id starts with ("primer" for the deck page's primer). */
   sessionLabel?: string;
+  /** How long a chatRequest waits for the whole answer; ANSWER_TIMEOUT_MS when left out. */
+  timeoutMs?: number;
   /** Stops a chatRequest when the caller no longer waits for it. */
   signal?: AbortSignal;
 }
@@ -431,7 +440,7 @@ export async function chatRequest(
   const stop = () => controller.abort();
   if (options.signal?.aborted) stop();
   options.signal?.addEventListener("abort", stop);
-  const timer = setTimeout(stop, ANSWER_TIMEOUT_MS);
+  const timer = setTimeout(stop, options.timeoutMs ?? ANSWER_TIMEOUT_MS);
   const startedAt = Date.now();
   try {
     const res = await sendChat(access, messages, options, false, controller.signal, fetchFn);
@@ -706,6 +715,7 @@ export async function writePrimer(
   model: string,
   fetchFn: typeof fetch = fetch,
   effort: ReasoningEffort = REASONING_EFFORT.primer,
+  timeoutMs: number = PRIMER_TIMEOUT_MS,
 ): Promise<PrimerAnswer> {
   const prompt = buildPrompt(input, options);
   const reply = await chatRequest(
@@ -715,7 +725,7 @@ export async function writePrimer(
       { role: "user", content: prompt.user },
     ],
     // A primer may be playful, gets the room its length needs, and is logged and named as the primer's own request.
-    { ...withEffort({ maxTokens: MAX_TOKENS[options.length], temperature: 0.7 }, effort), model, warnLabel: "aiprimer", sessionLabel: "primer" },
+    { ...withEffort({ maxTokens: MAX_TOKENS[options.length], temperature: 0.7 }, effort), model, warnLabel: "aiprimer", sessionLabel: "primer", timeoutMs },
     fetchFn,
   );
   const text = cleanPrimer(reply.text);
@@ -728,12 +738,20 @@ function bracketText(b: number | null): string | null {
   return b != null ? `Bracket ${b}${bracketName(b) ? ` (${bracketName(b)})` : ""}` : null;
 }
 
+/** What a card does, on one line, as the prompt shows it; null for a basic land or a card without known details. */
+export function primerCardText(d: DeckInfo | undefined): string | null {
+  if (!d || d.t === "" || /\bBasic\b.*\bLand\b/.test(d.t)) return null;
+  const numbers = [d.pt ?? (d.l ? `loyalty ${d.l}` : d.d ? `defense ${d.d}` : ""), d.bs ?? ""].filter((x) => x !== "").join(" // ");
+  const text = (d.o ?? "").split(FACE_BREAK).join(" // ").replace(/\s+/g, " ").trim();
+  return [d.m, d.t, numbers, text].filter((x) => x !== "").join(" | ");
+}
+
 /**
- * A deck as the prompt sees it: its commanders, its main deck by category, its roles, bracket, combos and the owner's
- * card notes. No prices and nothing about the collection. Pass the same extras the deck GET route does, so the roles
- * line is filled in.
+ * A deck as the prompt sees it: its commanders, its main deck by category, its roles, bracket, combos, the owner's
+ * card notes and, from [info] (by Scryfall id), what each card does. No prices and nothing about the collection. Pass
+ * the same extras the deck GET route does, so the roles line is filled in.
  */
-export function deckPrimerInput(file: SyncFile, id: number, extras: DeckViewExtras): PrimerInput | null {
+export function deckPrimerInput(file: SyncFile, id: number, extras: DeckViewExtras, info: Record<string, DeckInfo> = {}): PrimerInput | null {
   const sd = syncDecks(file).find((x) => x.deck.archidektId === id);
   const view = deckView(file, id, null, null, null, extras);
   if (!view) return null;
@@ -743,6 +761,12 @@ export function deckPrimerInput(file: SyncFile, id: number, extras: DeckViewExtr
     const what = comboResultText(c);
     return what ? `${comboPiecesText(c)}: ${what}` : comboPiecesText(c);
   });
+  // One line a card, the commanders first; two printings of a card say the same.
+  const cardTexts = new Map<string, string>();
+  for (const c of [...(sd?.cards ?? [])].filter((x) => !x.maybeboard).sort((a, b) => Number(b.commander) - Number(a.commander))) {
+    const text = primerCardText(info[c.card.scryfallId]);
+    if (text && !cardTexts.has(c.card.name)) cardTexts.set(c.card.name, text);
+  }
   return {
     deckName: d.name,
     commanders: main.filter((r) => r.commander).map((r) => r.name),
@@ -753,5 +777,6 @@ export function deckPrimerInput(file: SyncFile, id: number, extras: DeckViewExtr
     combos,
     // The notes of the cards the primer is about; the maybeboard's own notes would name cards the list doesn't have.
     notes: main.flatMap((r) => (r.note ? [{ name: r.name, note: r.note }] : [])),
+    cardTexts: [...cardTexts].map(([name, text]) => ({ name, text })),
   };
 }

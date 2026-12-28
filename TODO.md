@@ -14,10 +14,14 @@ How to use this file:
 (Trimmed on 2026-11-02 and tidied on 2026-11-12: finished plans and design notes were removed; they are in the git
 history, the release notes and `web/README.md`.)
 
-## Right now (2026-12-26, app 1.156)
-- **Newest: app 1.156 + website (2026-12-26):** the win turn section and the bracket cards say how many turns Wizards expects in the
+## Right now (2026-12-28, app 1.156)
+- **Newest: website only (2026-12-28):** AI primers now get every card's official text (before: only the names, so models made up what
+  newer commanders do). Tried on two decks with Mistral 5 Flash: right, but it takes 40-100 s. The website waits 240 s; a phone gets
+  115 s, because the app stops at 130 s (`AI_READ_SECONDS` in `WebAccount.kt`; could go up in a next app release).
+- **Asked, not decided:** a Game Changer chip in the collection's filter (`is:gamechanger` in the search field already does it).
+- **Before that: app 1.156 + website (2026-12-26):** the win turn section and the bracket cards say how many turns Wizards expects in the
   bracket (around 9, 8, 7, 5; none for bracket 5). Information only, on purpose: no "too fast" warning, no effect on the bracket.
-- **Before that:** 1.155 (2026-12-25): win-turn simulator v34: an "if …" the app can't check counts as not met (before:
+- **And** 1.155 (2026-12-25): win-turn simulator v34: an "if …" the app can't check counts as not met (before:
   always met, about 260 cards), some forty more conditions checked, "you win the game" cards with such a condition really win
   (see "phase 11" below).
 - **And** 1.154 (opponents who play their own game, dice, lands with a condition).
@@ -30,7 +34,7 @@ history, the release notes and `web/README.md`.)
 - **Win turn:** all planned phases (1-11) are done; what's left is a long tail of cards that are each almost one of a kind.
 - **Helpers:** never Claude models; Vibe first (Mistral 5 Flash, then DeepSeek on Mistral), OpenCode Go only backup.
 - **Health check (1.156):** User-Agent 1.156, and it compares the expected turns when Wizards announces new brackets.
-- **Waiting on the owner:** update phones to 1.156; try the life tracker in a real game; look at the new light theme and the ⋮
+- **Waiting on the owner:** write the AI primers again, from scratch (the old ones can hold made-up cards); update phones to 1.156; try the life tracker in a real game; look at the new light theme and the ⋮
   menu; from before: the collection search, Browse cards by price ↓ with "I own", 3-player table, Kept chats, Neon/Vercel usage
   (`bytesOut.yesterday.top` on `/api/health`), Zur's combo share, playtester checks, email/"Forgot password?", Archidekt Compare.
 - **Expected to look odd:** win turns recompute once per deck (model v34), so some show ↻/old numbers until done; a deck with such cards can get slightly slower; decks with

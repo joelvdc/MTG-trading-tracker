@@ -6,6 +6,12 @@ import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from "vites
 // from the website's copy of the account's sync file. No test talks to the network (every fetch is a fake), and a key
 // never appears in an answer.
 
+// What the cards do: a primer looks it up first, and no test asks Scryfall for it.
+vi.mock("@/lib/deckdetails", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@/lib/deckdetails")>();
+  return { ...actual, ensureDeckDetails: async () => ({}) };
+});
+
 import { accountStore, resetMemoryStore, type AccountStore } from "@/lib/accounts";
 import { DEFAULT_AI_LIMITS } from "@/lib/ailimits";
 import { sealAiKey } from "@/lib/aiprimer";
@@ -233,7 +239,7 @@ describe("writing a primer from the phone", () => {
     expect(calls[0].url).toBe("https://opencode.ai/inference/go/openai/v1/chat/completions");
     const request = sent(calls[0]);
     expect(request.model).toBe("my-model");
-    expect(request.max_tokens).toBe(8000);
+    expect(request.max_tokens).toBe(20000);
     expect(request.temperature).toBe(0.7);
     expect(request.messages.map((m) => m.role)).toEqual(["system", "user"]);
     expect(request.messages[1].content).toContain("Focus: cEDH");
@@ -259,7 +265,7 @@ describe("writing a primer from the phone", () => {
     expect(headerOf(calls[0], "Authorization")).toBe(`Bearer ${OR_KEY}`);
     // Written with the service's own model, tuned for a tuned deck.
     expect(sent(calls[0]).model).toBe(AI_PROVIDERS.openrouter.defaultModel);
-    expect(sent(calls[0]).max_tokens).toBe(16000);
+    expect(sent(calls[0]).max_tokens).toBe(24000);
     expect(sent(calls[0]).messages[1].content).toContain("Focus: Casual");
     for (const c of calls) expect(JSON.stringify(c.init)).not.toContain(WEBSITE_KEY);
 

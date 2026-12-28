@@ -149,6 +149,12 @@ vi.mock("@/lib/legalstore", async (importOriginal) => {
   return { ...actual, rulesFor: async () => new Map() };
 });
 
+// What the cards do: a primer looks it up first, and no test asks Scryfall for it.
+vi.mock("@/lib/deckdetails", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@/lib/deckdetails")>();
+  return { ...actual, ensureDeckDetails: async () => ({}) };
+});
+
 import { accountStore, resetMemoryStore, type AccountStore } from "@/lib/accounts";
 import { DEFAULT_AI_LIMITS } from "@/lib/ailimits";
 import { sealAiKey } from "@/lib/aiprimer";

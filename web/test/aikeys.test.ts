@@ -15,6 +15,12 @@ vi.mock("@/lib/auth", async (importOriginal) => {
   return { ...actual, currentAccount: async () => who.current };
 });
 
+// What the cards do: a primer looks it up first, and no test asks Scryfall for it.
+vi.mock("@/lib/deckdetails", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@/lib/deckdetails")>();
+  return { ...actual, ensureDeckDetails: async () => ({}) };
+});
+
 import { accountStore, resetMemoryStore } from "@/lib/accounts";
 import { accessFor, cleanAiKey, forgetModelLists, listModels, openAiKey, sealAiKey, websiteAccess, writePrimer, type AiAccess } from "@/lib/aiprimer";
 import { AI_PROVIDERS, DEFAULT_MODEL, type AiOptions, type PrimerInput } from "@/lib/aiprimershared";

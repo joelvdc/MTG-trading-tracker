@@ -93,6 +93,11 @@ export interface PrimerInput {
   /** One line each, like "Sol Ring + X: infinite mana". */
   combos: string[];
   notes: { name: string; note: string }[];
+  /**
+   * What each card does, one line a card: "{2}{W}{U} | Legendary Creature — Human Wizard | 3/4 | its rules text". Without
+   * them a model guesses from a card's name, and gets newer cards wrong (2026-12-28). Left out when none could be had.
+   */
+  cardTexts?: { name: string; text: string }[];
 }
 
 const SYSTEM_PROMPT = [
@@ -105,6 +110,19 @@ const SYSTEM_PROMPT = [
   "Write the name of every card from the decklist in double square brackets, exactly as it is written in the list, like [[Sol Ring]]; cards that aren't in the list (upgrade ideas) go without brackets.",
   "Don't invent cards that aren't in the list (upgrade ideas excepted).",
 ].join(" ");
+
+/** Added to the system text when the prompt has the cards' texts. */
+export const CARD_TEXT_RULES = [
+  "Under \"What the cards do\" you get the cards' official text. Rely only on that text for what a card does, never on memory or on what its name suggests; if a card has no text there, don't say what it does.",
+  "Work out the game plan from the commander's text first, then from the cards that work with it.",
+  // The rules Mistral 5 Flash got wrong with the texts in hand. As plain facts on purpose: asked to check every claim or
+  // to leave out what it isn't sure of, it often thought past two minutes (2026-12-28).
+  "A permanent that becomes a copy of a creature hasn't entered the battlefield, so \"when this enters\" abilities don't trigger for it. A token that is exiled doesn't come back.",
+  "Name a card only where it matters to the advice.",
+].join(" ");
+
+/** Added instead when no card text could be had. */
+export const NO_CARD_TEXT_RULE = "You don't get the cards' texts: say what a card does only when you are sure of it, and never guess from its name.";
 
 /** The prompt for one primer: the system text fixes the format, the user text says what to write about. */
 export function buildPrompt(input: PrimerInput, options: AiOptions): { system: string; user: string } {
@@ -125,10 +143,16 @@ export function buildPrompt(input: PrimerInput, options: AiOptions): { system: s
   deck.push(`Decklist:\n${list}`);
   parts.push(deck.join("\n"));
 
-  if (options.startFrom && options.startFrom.trim() !== "") {
-    parts.push(`Start from the owner's current primer below: keep what's right, improve and fill in the rest.\n\n${options.startFrom.trim()}`);
+  const texts = input.cardTexts ?? [];
+  if (texts.length > 0) {
+    parts.push(`What the cards do (name | mana cost | type | power/toughness or loyalty | text):\n${texts.map((c) => `- ${c.name} | ${c.text}`).join("\n")}`);
   }
-  return { system: SYSTEM_PROMPT, user: parts.join("\n\n") };
+
+  if (options.startFrom && options.startFrom.trim() !== "") {
+    parts.push(`Start from the owner's current primer below: keep what's right, improve and fill in the rest.${texts.length > 0 ? " Correct or drop everything in it that the cards' texts contradict, the game plan included." : ""}\n\n${options.startFrom.trim()}`);
+  }
+  if (texts.length > 0) parts.push("Write the primer now, without going through the cards one by one first.");
+  return { system: `${SYSTEM_PROMPT} ${texts.length > 0 ? CARD_TEXT_RULES : NO_CARD_TEXT_RULE}`, user: parts.join("\n\n") };
 }
 
 /**
@@ -212,7 +236,7 @@ export function modelSettings(model: string): ModelSettings {
 
 /**
  * The thinking levels a picker offers for [model] in [feature]. Max is for rules questions only: their answers stream
- * for up to 270 s, while a primer or a list of upgrades must be whole within 100 s.
+ * for up to 270 s, while a primer must be whole within 240 s (115 s for a phone) and a list of upgrades within 100 s.
  */
 export function effortLevels(model: string, feature: keyof typeof REASONING_EFFORT): ReasoningEffort[] {
   const levels = modelSettings(model).levels;

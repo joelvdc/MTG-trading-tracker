@@ -8,8 +8,8 @@ import { isUser } from "@/lib/session";
 import { loadSync } from "@/lib/store";
 
 export const dynamic = "force-dynamic";
-// One AI answer may take up to 100 s (lib/aiprimer.ts), so the function may run a little longer.
-export const maxDuration = 120;
+// The card texts come first, and the AI's answer may then take up to 240 s (lib/aiprimer.ts).
+export const maxDuration = 300;
 
 type Params = { params: Promise<{ id: string }> };
 

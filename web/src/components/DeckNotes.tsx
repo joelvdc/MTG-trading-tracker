@@ -594,7 +594,7 @@ function WriteWithAi({ deckId, text, onWritten, onError }: { deckId: number; tex
           )}
           <div className="primer-ai-row">
             <button type="button" className="btn small-btn" disabled={busy || picker.switching} onClick={write}>
-              {busy ? "Writing… (up to a minute)" : "Write"}
+              {busy ? "Writing… (up to 2 minutes)" : "Write"}
             </button>
           </div>
         </div>
