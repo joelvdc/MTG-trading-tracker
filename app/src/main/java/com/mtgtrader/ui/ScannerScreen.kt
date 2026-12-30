@@ -16,10 +16,15 @@ import androidx.compose.runtime.produceState
 import com.mtgtrader.data.PriceSet
 import android.Manifest
 import android.content.pm.PackageManager
+import android.hardware.camera2.CameraCharacteristics
+import android.hardware.camera2.CameraMetadata
 import android.os.SystemClock
 import android.util.Size
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.annotation.OptIn
+import androidx.camera.camera2.interop.Camera2CameraInfo
+import androidx.camera.camera2.interop.ExperimentalCamera2Interop
 import androidx.camera.core.Camera
 import androidx.camera.core.CameraSelector
 import androidx.camera.core.FocusMeteringAction
@@ -82,6 +87,7 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size as GSize
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
@@ -106,8 +112,11 @@ import com.mtgtrader.data.PriceType
 import com.mtgtrader.scan.CardRecognizer
 import com.mtgtrader.scan.CardTextAnalyzer
 import com.mtgtrader.scan.Identified
+import com.mtgtrader.scan.LastScanned
+import com.mtgtrader.scan.RefocusTimer
 import com.mtgtrader.scan.ScanClues
 import com.mtgtrader.scan.ScanGuide
+import com.mtgtrader.scan.ScanZoom
 import com.mtgtrader.scan.SetSymbolMatcher
 import com.mtgtrader.data.LANGUAGES
 import com.mtgtrader.data.Settings
@@ -117,6 +126,8 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import java.util.concurrent.Executors
+import kotlin.math.abs
+import kotlin.math.min
 
 data class ScannedEntry(
     val card: CardRef,
@@ -169,8 +180,10 @@ class ScanController(
     private var busy = false
     private var candidateId: String? = null
     private var hits = 0
-    private var lastAddedId: String? = null
-    private var lastSeen = 0L
+    private val last = LastScanned()
+
+    /** The scanned card whose guessed printing is being put right, so that happens only once. */
+    private var corrected: ScannedEntry? = null
 
     val analyzer = CardTextAnalyzer { clues -> onClues(clues) }
 
@@ -179,15 +192,15 @@ class ScanController(
         if (busy) return
         val now = SystemClock.elapsedRealtime()
         if (!clues.hasAnything) {
-            if (now - lastSeen > 1500) {
-                lastAddedId = null
+            if (last.unreadable(analyzer.look, now)) {
                 candidateId = null
                 hits = 0
                 if (pending == null) status = "Hold a card inside the frame"
             }
             return
         }
-        lastSeen = now
+        last.busy(now)
+        val look = analyzer.look
         busy = true
         analyzer.paused.set(true)
         scope.launch {
@@ -199,7 +212,6 @@ class ScanController(
                     return@launch
                 }
                 val card = found.card
-                lastSeen = SystemClock.elapsedRealtime()
                 // Only the name was read: cut the set symbol out of a coming frame to tell the printings apart.
                 if (!found.exactPrinting && symbols != null && card.id != symbolFor) {
                     symbolFor = card.id
@@ -210,16 +222,24 @@ class ScanController(
                     candidateId = card.id
                     hits = 1
                 }
-                if (hits >= 2 && card.id != lastAddedId) {
-                    lastAddedId = card.id
+                val still = last.isStillThere(card.name)
+                if (hits >= 2 && !still) {
+                    last.scanned(card.name, look, SystemClock.elapsedRealtime())
                     if (autoAdd) add(found, clues.language) else {
                         pending = found to clues.language
                         status = "Found ${card.displayName} — tap Add"
                     }
-                } else if (card.id == lastAddedId && autoAdd) {
-                    status = "${card.displayName} added — show the next card"
+                } else if (still) {
+                    last.scanned(card.name, look, SystemClock.elapsedRealtime())
+                    val waiting = pending
+                    if (hits >= 2 && found.exactPrinting) {
+                        if (waiting == null) correctGuess(card.toRef())
+                        else if (!waiting.first.exactPrinting && waiting.first.card.name == card.name) pending = found to clues.language
+                    }
+                    if (autoAdd) status = "${card.displayName} added — show the next card"
                 }
             } finally {
+                last.busy(SystemClock.elapsedRealtime())
                 busy = false
                 analyzer.paused.set(false)
             }
@@ -242,6 +262,14 @@ class ScanController(
         if (!found.exactPrinting) matchSymbol(entry)
     }
 
+    /** The card just added with a guessed printing now shows its real one: correct it instead of adding the card again. */
+    private fun correctGuess(card: CardRef) {
+        val e = added.firstOrNull() ?: return
+        if (e.card.name != card.name || e.exactPrinting || e.bySymbol || e.card.scryfallId == card.scryfallId || corrected == e) return
+        corrected = e
+        changePrinting(e, card, e.finish)
+    }
+
     /** Swaps a guessed printing for the one whose set symbol was photographed, when that's clear. */
     private fun matchSymbol(e: ScannedEntry) {
         val matcher = symbols ?: return
@@ -254,7 +282,8 @@ class ScanController(
             val photo = analyzer.symbol?.second ?: return@launch
             val match = runCatching { matcher.match(e.card.name, photo, e.card.scryfallId) }.getOrNull() ?: return@launch
             val i = added.indexOf(e)
-            if (i < 0) return@launch // undone or changed by hand meanwhile
+            if (i < 0 || corrected == e) return@launch // undone or changed meanwhile
+            corrected = e
             if (match.card.id == e.card.scryfallId) added[i] = e.copy(bySymbol = true)
             else {
                 changePrinting(e, match.card.toRef(), e.finish, bySymbol = true)
@@ -282,7 +311,7 @@ class ScanController(
     fun undo(e: ScannedEntry) = scope.launch {
         repo.undoAdd(e.result)
         added.remove(e)
-        if (lastAddedId == e.card.scryfallId) lastAddedId = null
+        if (last.isStillThere(e.card.name)) last.forget()
     }
 }
 
@@ -539,7 +568,7 @@ private fun PrintingPicker(entry: ScannedEntry, priceType: PriceType, onPick: (C
     )
 }
 @Composable
-private fun CameraPreview(analyzer: ImageAnalysis.Analyzer, torch: Boolean) {
+private fun CameraPreview(analyzer: CardTextAnalyzer, torch: Boolean) {
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
     val previewView = remember {
@@ -584,6 +613,44 @@ private fun CameraPreview(analyzer: ImageAnalysis.Analyzer, torch: Boolean) {
         }
     }
     LaunchedEffect(camera, torch) { camera?.cameraControl?.enableTorch(torch) }
+    val timer = remember { RefocusTimer() }
+    var ring by remember { mutableStateOf<FocusRing?>(null) }
+    var focusCount by remember { mutableStateOf(0) }
+
+    /** Focuses at a point and keeps it there; when that fails the camera goes back to choosing its focus itself. */
+    fun focusAt(pos: Offset, showRing: Boolean) {
+        val control = camera?.cameraControl ?: return
+        val id = ++focusCount
+        ring = if (showRing) FocusRing(pos, focused = false) else null
+        val point = previewView.meteringPointFactory.createPoint(pos.x, pos.y)
+        val result = control.startFocusAndMetering(FocusMeteringAction.Builder(point).disableAutoCancel().build())
+        result.addListener({
+            if (id == focusCount) { // else a newer attempt replaced this one
+                val ok = runCatching { result.get().isFocusSuccessful }.getOrDefault(false)
+                if (!ok) control.cancelFocusAndMetering()
+                if (showRing) ring = if (ok) FocusRing(pos, focused = true) else null
+            }
+        }, ContextCompat.getMainExecutor(context))
+    }
+    LaunchedEffect(ring) {
+        if (ring?.focused == true) {
+            delay(1000)
+            ring = null
+        }
+    }
+    LaunchedEffect(camera) {
+        val c = camera ?: return@LaunchedEffect
+        val wanted = scanZoom(c)
+        while (true) {
+            delay(250)
+            // Checked again and again: the camera forgets its zoom while the app is in the background.
+            val state = c.cameraInfo.zoomState.value
+            val zoom = min(wanted, state?.maxZoomRatio ?: 1f)
+            if (zoom > 1f && state != null && abs(state.zoomRatio - zoom) > 0.02f) c.cameraControl.setZoomRatio(zoom)
+            val due = timer.due(SystemClock.elapsedRealtime(), analyzer.lastFrame, analyzer.lastRead, analyzer.paused.get())
+            if (due && previewView.width > 0) focusAt(Offset(previewView.width / 2f, previewView.height / 2f), showRing = false)
+        }
+    }
 
     Box(Modifier.fillMaxSize()) {
         AndroidView({ previewView }, Modifier.fillMaxSize())
@@ -592,24 +659,52 @@ private fun CameraPreview(analyzer: ImageAnalysis.Analyzer, torch: Boolean) {
                 .fillMaxSize()
                 .pointerInput(camera) {
                     detectTapGestures { pos ->
-                        val point = previewView.meteringPointFactory.createPoint(pos.x, pos.y)
-                        camera?.cameraControl?.startFocusAndMetering(FocusMeteringAction.Builder(point).build())
+                        timer.tapped(SystemClock.elapsedRealtime())
+                        focusAt(pos, showRing = true)
                     }
                 },
         ) {
-            val g = ScanGuide.boxFor(size.width, size.height)
-            val dim = Color.Black.copy(alpha = 0.45f)
-            drawRect(dim, Offset.Zero, GSize(size.width, g.top))
-            drawRect(dim, Offset(0f, g.bottom), GSize(size.width, size.height - g.bottom))
-            drawRect(dim, Offset(0f, g.top), GSize(g.left, g.height))
-            drawRect(dim, Offset(g.right, g.top), GSize(size.width - g.right, g.height))
-            drawRoundRect(
-                Color.White,
-                Offset(g.left, g.top),
-                GSize(g.width, g.height),
-                CornerRadius(12f, 12f),
-                style = Stroke(width = 3.dp.toPx()),
-            )
+            drawScanFrame(ring)
         }
     }
 }
+
+/** Where the owner tapped to focus; [focused] once the camera says it's sharp. */
+internal data class FocusRing(val at: Offset, val focused: Boolean)
+
+/** The card frame over the camera picture, with the ring of a tap to focus. */
+internal fun DrawScope.drawScanFrame(ring: FocusRing?) {
+    val g = ScanGuide.boxFor(size.width, size.height)
+    val dim = Color.Black.copy(alpha = 0.45f)
+    drawRect(dim, Offset.Zero, GSize(size.width, g.top))
+    drawRect(dim, Offset(0f, g.bottom), GSize(size.width, size.height - g.bottom))
+    drawRect(dim, Offset(0f, g.top), GSize(g.left, g.height))
+    drawRect(dim, Offset(g.right, g.top), GSize(size.width - g.right, g.height))
+    drawRoundRect(
+        Color.White,
+        Offset(g.left, g.top),
+        GSize(g.width, g.height),
+        CornerRadius(12f, 12f),
+        style = Stroke(width = 3.dp.toPx()),
+    )
+    ring?.let {
+        // A dark edge keeps the ring visible on a white card.
+        drawCircle(Color.Black.copy(alpha = 0.5f), 30.dp.toPx(), it.at, style = Stroke(width = 5.dp.toPx()))
+        drawCircle(if (it.focused) Color(0xFF4CD964) else Color.White, 30.dp.toPx(), it.at, style = Stroke(width = 3.dp.toPx()))
+    }
+}
+
+/** The zoom the back camera needs to focus on a card that fills the frame; 1 when the phone doesn't report real distances. */
+@OptIn(ExperimentalCamera2Interop::class)
+private fun scanZoom(camera: Camera): Float = runCatching {
+    val info = Camera2CameraInfo.from(camera.cameraInfo)
+    val calibration = info.getCameraCharacteristic(CameraCharacteristics.LENS_INFO_FOCUS_DISTANCE_CALIBRATION)
+    if (calibration == null || calibration == CameraMetadata.LENS_INFO_FOCUS_DISTANCE_CALIBRATION_UNCALIBRATED) return 1f
+    val sensor = info.getCameraCharacteristic(CameraCharacteristics.SENSOR_INFO_PHYSICAL_SIZE)
+    ScanZoom.ratioFor(
+        info.getCameraCharacteristic(CameraCharacteristics.LENS_INFO_MINIMUM_FOCUS_DISTANCE),
+        info.getCameraCharacteristic(CameraCharacteristics.LENS_INFO_AVAILABLE_FOCAL_LENGTHS)?.firstOrNull(),
+        sensor?.width,
+        sensor?.height,
+    )
+}.getOrDefault(1f)

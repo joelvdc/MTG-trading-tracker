@@ -51,8 +51,9 @@ turn on two-step login with an authenticator app.
   you pull them; copies only in other decks and cards you don't own are listed apart.
 
 **Scanning and orders**
-- Scan a pile of cards with the camera, then send them to a binder, a trade or a deck. Type what you paid for a scanned
-  card and it goes along into the binder.
+- Scan a pile of cards with the camera, then send them to a binder, a trade or a deck. Tap the
+  card to focus on it; a card you keep pointing at is added once. Type what you paid for a scanned card and it goes
+  along into the binder.
 - Import a CardTrader or Cardmarket order with its prices, or a Commander precon. A card's page lists the orders it
   came in (date, order, copies, price each); tap one to open the order.
 - **Check an order:** compare the scanned cards with the order file to find missing cards, wrong languages or

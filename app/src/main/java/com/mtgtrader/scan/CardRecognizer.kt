@@ -70,6 +70,20 @@ class CardTextAnalyzer(private val onClues: (ScanClues) -> Unit) : ImageAnalysis
     private val recognizer = TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS)
     val paused = AtomicBoolean(false)
 
+    /** When the camera last gave a picture, and when a card could last be read in one (elapsed realtime, 0 = not yet). */
+    @Volatile
+    var lastFrame = 0L
+        private set
+
+    @Volatile
+    var lastRead = 0L
+        private set
+
+    /** What the frame looked like in the picture that was read last. */
+    @Volatile
+    var look: CardLook? = null
+        private set
+
     /** Set when a card's printing was only guessed from its name: the next frame's set symbol is cut out into [symbol]. */
     val symbolWanted = AtomicBoolean(false)
 
@@ -79,6 +93,7 @@ class CardTextAnalyzer(private val onClues: (ScanClues) -> Unit) : ImageAnalysis
 
     @OptIn(ExperimentalGetImage::class)
     override fun analyze(proxy: ImageProxy) {
+        lastFrame = SystemClock.elapsedRealtime()
         val media = proxy.image
         if (media == null || paused.get()) {
             proxy.close()
@@ -87,6 +102,13 @@ class CardTextAnalyzer(private val onClues: (ScanClues) -> Unit) : ImageAnalysis
         val rotation = proxy.imageInfo.rotationDegrees
         val w = if (rotation % 180 == 0) proxy.width else proxy.height
         val h = if (rotation % 180 == 0) proxy.height else proxy.width
+        look = runCatching {
+            val plane = media.planes[0] // the brightness of every point
+            val light = plane.buffer
+            CardLook.of(proxy.width, proxy.height, rotation) { x, y ->
+                light.get(y * plane.rowStride + x * plane.pixelStride).toInt() and 0xFF
+            }
+        }.getOrNull()
         val frame = if (symbolWanted.get()) runCatching { upright(proxy.toBitmap(), rotation) }.getOrNull() else null
         recognizer.process(InputImage.fromMediaImage(media, rotation))
             .addOnSuccessListener { text ->
@@ -103,7 +125,9 @@ class CardTextAnalyzer(private val onClues: (ScanClues) -> Unit) : ImageAnalysis
                     }
                     frame.recycle()
                 }
-                onClues(CardTextParser.parse(lines, guide))
+                val clues = CardTextParser.parse(lines, guide)
+                if (clues.hasAnything) lastRead = SystemClock.elapsedRealtime()
+                onClues(clues)
             }
             .addOnFailureListener { frame?.recycle() }
             .addOnCompleteListener { proxy.close() }

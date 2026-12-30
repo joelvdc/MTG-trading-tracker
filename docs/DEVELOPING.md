@@ -89,6 +89,9 @@ comparison itself since 1.92 and stops before publishing if they differ; the loc
   signature). Boot it only when Gradle isn't running (see Memory above).
 - Git Bash needs `MSYS_NO_PATHCONV=1` for adb device paths. If screenshots come back frozen or blank, restart it with
   `-gpu swiftshader_indirect`.
+- Trying the scanner: start it with `-camera-back "imagefile:C:/.../card.png"` (an upright 3:4 picture; the emulator shows a cut of
+  it, right of the middle). The file is read again each time the camera opens, so replace it while the app is in the background.
+  Reading one picture takes 10-17 s there, and the camera has no zoom or real focus.
 
 ## Win-turn simulator checks
 - `WinSimCoverageTest` reads about 11,300 saved cards and compares which lines the win turn uses with
