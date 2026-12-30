@@ -133,7 +133,8 @@ fun RecommendationsScreen(nav: NavController, deckId: Long) {
     val deck by remember { c.db.deckDao().observe(deckId) }.collectAsStateWithLifecycle(null)
     val source by c.settings.recSource.collectAsStateWithLifecycle()
     val recView by c.settings.recView.collectAsStateWithLifecycle()
-    val usage by remember { c.db.deckDao().observeUsage() }.collectAsStateWithLifecycle(emptyList())
+    val ownUser by c.settings.ownArchidektUser.collectAsStateWithLifecycle()
+    val usage by remember(ownUser) { c.db.deckDao().observeUsage(ownUser.trim()) }.collectAsStateWithLifecycle(emptyList())
     val usageByName = remember(usage) { DeckUsage.byName(usage) }
     val priceType by c.settings.priceType.collectAsStateWithLifecycle()
     val ownedList by remember { c.db.collectionDao().observeOwnedByName() }.collectAsStateWithLifecycle(emptyList())
@@ -339,7 +340,8 @@ fun AllDeckRecommendationsScreen(nav: NavController) {
     val chosen by c.settings.recSource.collectAsStateWithLifecycle()
     val source = if (chosen == RecSource.AI) RecSource.EDHREC else chosen
     val recView by c.settings.recView.collectAsStateWithLifecycle()
-    val usage by remember { c.db.deckDao().observeUsage() }.collectAsStateWithLifecycle(emptyList())
+    val ownUser by c.settings.ownArchidektUser.collectAsStateWithLifecycle()
+    val usage by remember(ownUser) { c.db.deckDao().observeUsage(ownUser.trim()) }.collectAsStateWithLifecycle(emptyList())
     val usageByName = remember(usage) { DeckUsage.byName(usage) }
     val priceType by c.settings.priceType.collectAsStateWithLifecycle()
     val decks by remember { c.db.deckDao().observeAll() }.collectAsStateWithLifecycle(emptyList())

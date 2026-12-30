@@ -464,6 +464,7 @@ fun TradeEditorScreen(nav: NavController, tradeId: Long) {
         val getN = t.get.sumOf { it.quantity }
         val giveN = t.give.sumOf { it.quantity }
         var binder by remember { mutableStateOf(BinderChoice()) }
+        val short by produceState(emptyList<Pair<TradeItem, Int>>(), t) { value = c.repo.shortForTrade(t.give) }
         AlertDialog(
             onDismissRequest = { confirmApply = false },
             title = { Text("Update collection?") },
@@ -473,6 +474,12 @@ fun TradeEditorScreen(nav: NavController, tradeId: Long) {
                         "This adds the ${plural(getN, "card")} you get to your collection and removes the ${plural(giveN, "card")} you give " +
                             "(taken from ${Binder.UNSORTED_NAME} first).\n\nYou can undo this later from this screen."
                     )
+                    if (short.isNotEmpty()) {
+                        Text(
+                            "Not enough in your collection: " + short.joinToString { (i, n) -> "$n× ${i.card.name}" + if (i.foil) " (${i.card.finishName(i.finish).lowercase()})" else "" },
+                            color = MaterialTheme.colorScheme.error,
+                        )
+                    }
                     if (getN > 0) {
                         BinderPicker(
                             label = "Put the cards you get in",

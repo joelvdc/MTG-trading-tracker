@@ -14,10 +14,15 @@ How to use this file:
 (Trimmed on 2026-11-02 and tidied on 2026-11-12: finished plans and design notes were removed; they are in the git
 history, the release notes and `web/README.md`.)
 
-## Right now (2026-12-28, app 1.157)
-- **Newest: app 1.157 (2026-12-28):** progress is always in view: above the lists (Decks, deck page, Backups) and in the button pressed
+## Right now (2026-12-30, app 1.158)
+- **Newest: app 1.158 + website (2026-12-30), after a review by Mistral:** website backups restore again (the backup format now
+  follows the sync format), conditions apart in trades, a warning before giving more copies than owned (app only), CSV prices
+  averaged, other players' decks left out of "Cards in several decks".
+- **From that review, left as it is on purpose:** two phones adding the same card offline keep one stack (adding them up could double
+  a collection at the first sync); no 9.999 limit in the app; no price-drop alerts for owned cards, trade suggestions or sync messages.
+- **Before that: app 1.157 (2026-12-28):** progress is always in view: above the lists (Decks, deck page, Backups) and in the button pressed
   (`BusyLabel` in `ui/Progress.kt`: use it for new buttons that wait; never put progress as an item in a list).
-- **Before that: website only (2026-12-28):** AI primers now get every card's official text (before: only the names, so models made up what
+- **And** website only (2026-12-28): AI primers now get every card's official text (before: only the names, so models made up what
   newer commanders do). Tried on two decks with Mistral 5 Flash: right, but it takes 40-100 s. The website waits 240 s; a phone gets
   115 s, because the app stops at 130 s (`AI_READ_SECONDS` in `WebAccount.kt`; could go up in a next app release).
 - **Asked, not decided:** a Game Changer chip in the collection's filter (`is:gamechanger` in the search field already does it).
@@ -35,8 +40,8 @@ history, the release notes and `web/README.md`.)
   (2,756 of 13,283 lines that can matter; 85 more than in 1.154, on purpose: they used to be read without their condition).
 - **Win turn:** all planned phases (1-11) are done; what's left is a long tail of cards that are each almost one of a kind.
 - **Helpers:** never Claude models; Vibe first (Mistral 5 Flash, then DeepSeek on Mistral), OpenCode Go only backup.
-- **Health check (1.157):** User-Agent 1.157, and it compares the expected turns when Wizards announces new brackets.
-- **Waiting on the owner:** write the AI primers again, from scratch (the old ones can hold made-up cards); update phones to 1.157; try the life tracker in a real game; look at the new light theme and the ⋮
+- **Health check (1.158):** User-Agent 1.158, and it compares the expected turns when Wizards announces new brackets.
+- **Waiting on the owner:** write the AI primers again, from scratch (the old ones can hold made-up cards); update all phones to 1.158 (older ones can't restore its backups); try the life tracker in a real game; look at the new light theme and the ⋮
   menu; from before: the collection search, Browse cards by price ↓ with "I own", 3-player table, Kept chats, Neon/Vercel usage
   (`bytesOut.yesterday.top` on `/api/health`), Zur's combo share, playtester checks, email/"Forgot password?", Archidekt Compare.
 - **Expected to look odd:** win turns recompute once per deck (model v34), so some show ↻/old numbers until done; a deck with such cards can get slightly slower; decks with
@@ -256,6 +261,7 @@ decks lose in ways a real player would avoid (Shrine Gate Win by turn 12: 96% �
   full-screen pictures. The life tracker stays on the phone.
 
 ## Done
+- 1.158 (2026-12-30): website backups restore again, conditions apart in trades, warning before giving too many, CSV prices.
 - 1.157 (2026-12-28): progress always in view, above the lists and in the button pressed.
 - 1.156 (2026-12-26): the turns Wizards expects in each bracket, in the win turn section and on the bracket cards.
 - 1.155 (2026-12-25): win turn v34: an "if …" the app can't check counts as not met, some forty more conditions checked, win cards

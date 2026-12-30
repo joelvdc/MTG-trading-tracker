@@ -608,7 +608,6 @@ export function addBought(
   rates: PriceFile["rates"] | null,
   makeUid: () => string = newUid,
 ): string | null {
-  const before = new Map(collection(file).map((s) => [s.item.uid, s.item.quantity]));
   const { uid } = applyCollectionEdit(
     file,
     {
@@ -629,7 +628,7 @@ export function addBought(
   if (b.price === null) return uid;
   const it = collection(file).find((s) => s.item.uid === uid)?.item;
   if (!it) return uid;
-  const had = before.get(uid) ?? 0;
+  const had = it.quantity - b.quantity;
   const paid = cents(b.price);
   const typed = b.typed && b.typed.currency !== "EUR" ? b.typed : null;
   if (had <= 0 || it.purchasePrice == null) {

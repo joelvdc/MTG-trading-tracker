@@ -77,6 +77,12 @@ export function groupOf(d: Deck, owner: string | null): DeckGroup {
   return owner && d.owner.toLowerCase() === owner.toLowerCase() ? "OWN" : "OTHERS";
 }
 
+/**
+ * Whether a deck's cards count as used (DeckDao.observeUsage): not retired and not another user's; without an own
+ * username nobody can tell whose the Archidekt decks are, so they all count.
+ */
+const countsForCards = (d: Deck, owner: string | null) => !d.retired && (owner === null || groupOf(d, owner) !== "OTHERS");
+
 /** When a deck last changed: Archidekt's date for an Archidekt deck, the last change anywhere for a local one (the app's Deck.modifiedAt). */
 export function modifiedAtOf(d: Deck): number | null {
   return d.archidektId < 0 ? (d.updatedAt > 0 ? d.updatedAt : null) : (d.archidektUpdatedAt ?? null);
@@ -392,12 +398,12 @@ export interface SharedCard {
 
 /**
  * Cards that are in more than one deck (DeckDao.observeUsage + DeckUsage.byName): the main deck only, basic lands left
- * out, by name; most decks first, then by name. The decks are in name order.
+ * out, by name; most decks first, then by name. The decks are in name order. Other users' decks don't count (app 1.158).
  */
 export function sharedCards(file: SyncFile): SharedCard[] {
   const owned = ownedByName(file);
   const by = new Map<string, SharedCard>();
-  const decks = [...syncDecks(file)].filter((d) => !d.deck.retired).sort((a, b) => caseless(a.deck.name, b.deck.name));
+  const decks = syncDecks(file).filter((d) => countsForCards(d.deck, deckOwner(file))).sort((a, b) => caseless(a.deck.name, b.deck.name));
   for (const { deck, cards } of decks) {
     const here = new Map<string, { name: string; quantity: number; imageUrl: string | null }>();
     for (const c of cards) {
@@ -434,9 +440,10 @@ export interface CardUse {
  */
 export function cardUse(file: SyncFile, name: string): CardUse {
   const k = name.toLowerCase();
+  const owner = deckOwner(file);
   const uses: CardUse["uses"] = [];
   for (const { deck, cards } of syncDecks(file)) {
-    if (deck.retired) continue;
+    if (!countsForCards(deck, owner)) continue;
     let quantity = 0;
     for (const c of cards) {
       if (c.maybeboard || isBasicName(c.card.name)) continue;

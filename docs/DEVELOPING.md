@@ -37,6 +37,9 @@ For any assistant (Claude Code, Cline, …) or person working on this repository
   `./gradlew recordRoborazziDebug`, then keep only the pictures that really changed
   (`git checkout -- app/src/test/screenshots/` for the rest; recording rewrites every picture with invisible
   differences). They run in UTC with English formats, so pictures pass on GitHub's Linux machines and on the PC.
+- Tests that show a screen use this project's `createComposeRule` (`ComposeRule.kt`), not Compose's own: a screen change that
+  comes just between two tests otherwise blocks every later one (AppNotIdleException after a minute each, GitHub 2026-12-28).
+  In such a test an answer from the database may need `shadowOf(Looper.getMainLooper()).idle()` inside `waitUntil`.
 - Website: in `web/`, `npm test` and `npm run typecheck` (there is no lint set up).
 - GitHub's **Tests** check (`.github/workflows/tests.yml`) runs the app checks and the website's `npm test` and
   `npm run typecheck` on every pull request and every push to `main` (since 2026-11-13). A red mark after a push to
@@ -53,6 +56,7 @@ For any assistant (Claude Code, Cline, …) or person working on this repository
   1. `WRITE_WEB_FIXTURES=1 ./gradlew testDebugUnitTest --tests '*WebSyncFixtureTest*'` (writes `web/test/fixtures/app-sync.json`)
   2. `WRITE_WEB_FIXTURES=1 npm test` in `web/` (writes `web-edited-sync.json`)
   3. Run both test suites again without the variable.
+  The backup format (`BackupFile.FORMAT`) follows the sync format by itself since 1.158: the website's backups are sync files.
 - **Outside services** (Scryfall, Cardmarket, Archidekt, Commander Spellbook, …) or new synced fields: update
   `docs/health-check-instructions.txt` (the weekly health check reads it from `main`).
 - Scryfall rejects the default OkHttp User-Agent: every request sends `MTGTraderAndroid/1.0`.

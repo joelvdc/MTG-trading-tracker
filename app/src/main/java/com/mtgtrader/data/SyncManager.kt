@@ -57,19 +57,20 @@ data class FirstChoice(val phone: SyncSummary, val nextcloud: SyncSummary)
 data class OlderPhone(val name: String, val seenAt: Long, val acknowledged: Boolean = false)
 
 /** What a copy of the data holds, to help pick a [FirstSync]. */
-data class SyncSummary(val cards: Int, val binders: Int, val decks: Int, val trades: Int, val scans: Int) {
+data class SyncSummary(val cards: Int, val binders: Int, val decks: Int, val trades: Int, val scans: Int, val wishlist: Int = 0) {
     override fun toString() = listOfNotNull(
         count(cards, "card"),
         binders.takeIf { it > 0 }?.let { count(it, "binder") },
         decks.takeIf { it > 0 }?.let { count(it, "deck") },
         trades.takeIf { it > 0 }?.let { count(it, "trade") },
         scans.takeIf { it > 0 }?.let { count(it, "scanned card") },
+        wishlist.takeIf { it > 0 }?.let { count(it, "wishlist card") },
     ).joinToString(", ")
 
     private fun count(n: Int, what: String) = "$n $what" + if (n == 1) "" else "s"
 
     companion object {
-        fun of(d: SyncData) = SyncSummary(d.collection.sumOf { it.item.quantity }, d.binders.size, d.decks.size, d.trades.size, d.scans.sumOf { it.quantity })
+        fun of(d: SyncData) = SyncSummary(d.collection.sumOf { it.item.quantity }, d.binders.size, d.decks.size, d.trades.size, d.scans.sumOf { it.quantity }, d.wishlist.size)
     }
 }
 
@@ -105,7 +106,7 @@ class SyncManager(
     val status: StateFlow<SyncStatus> = _status
 
     init {
-        db.invalidationTracker.addObserver(object : InvalidationTracker.Observer(arrayOf("collection", "binders", "trades", "trade_items", "decks", "deck_cards", "scans", "wishlist", "players", "player_decks", "games", "paused_games", "sync_deletions", "trade_skips")) {
+        db.invalidationTracker.addObserver(object : InvalidationTracker.Observer(arrayOf("collection", "binders", "trades", "trade_items", "decks", "deck_cards", "scans", "wishlist", "orders", "players", "player_decks", "games", "paused_games", "sync_deletions", "trade_skips")) {
             override fun onInvalidated(tables: Set<String>) = onDataChanged()
         })
     }

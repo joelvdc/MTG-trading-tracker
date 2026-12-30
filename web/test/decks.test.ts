@@ -3,7 +3,7 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { statsCard, toDeckInfo, type ScryDeckCard } from "@/lib/deckdetails";
 import { copyDeck } from "@/lib/deckedit";
-import { decksView, deckView, ruleZeroDecks, sharedCards, syncDecks } from "@/lib/decks";
+import { cardUse, decksView, deckView, ruleZeroDecks, sharedCards, syncDecks } from "@/lib/decks";
 import { decodeSalt, missingPlan, sections, tagsByCard } from "@/lib/deckshared";
 import { costs, curve, fetches, sources, tokens, type StatsCard } from "@/lib/deckstats";
 import { parse, type Json } from "@/lib/syncfile";
@@ -81,6 +81,12 @@ describe("deck stats (the app's DeckStats)", () => {
       expect(s.uses.length).toBeGreaterThan(1);
       expect(s.need).toBe(s.uses.reduce((n, u) => n + u.quantity, 0));
     }
+    // Another player's deck doesn't count, once the site knows which decks are yours (app 1.158).
+    const card = shared[0].name;
+    expect(cardUse(f, card).uses).toHaveLength(2);
+    (f.data.prefs as unknown as { values: Record<string, string> }).values.ownArchidektUser = "somebody-else";
+    expect(sharedCards(f)).toEqual([]);
+    expect(cardUse(f, card).uses.map((u) => u.deckName)).toEqual(["Copy"]);
     expect(ruleZeroDecks(f).decks.every((d) => d.salt !== null)).toBe(true);
   });
 });

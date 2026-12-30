@@ -169,7 +169,7 @@ class MtgRepository(
     suspend fun addToTrade(
         tradeId: Long, side: String, card: CardRef, finish: Finish, language: String = "EN", qty: Int = 1, condition: String = "NM",
     ): AddResult {
-        val existing = trades.findSame(tradeId, side, card.scryfallId, finish.foil, finish.etched, language)
+        val existing = trades.findSame(tradeId, side, card.scryfallId, finish.foil, finish.etched, language, condition)
         if (existing != null) {
             trades.updateItem(existing.copy(quantity = existing.quantity + qty))
             return AddResult(existing.id, AddedTo.TRADE)
@@ -555,6 +555,17 @@ class MtgRepository(
         trades.update(t.trade.copy(applied = true, appliedAt = System.currentTimeMillis(), binderId = binderId))
         missing
     }
+
+    /**
+     * Which of the given cards ([give]) the collection holds too few of, each with how many copies are short: [applyTrade] takes any
+     * condition and language of a printing and finish, so they count together. Since 1.158.
+     */
+    suspend fun shortForTrade(give: List<TradeItem>): List<Pair<TradeItem, Int>> =
+        give.groupBy { Triple(it.card.scryfallId, it.foil, it.etched) }.values.mapNotNull { lines ->
+            val i = lines.first()
+            val short = lines.sumOf { it.quantity } - coll.findAny(i.card.scryfallId, i.foil, i.etched).sumOf { it.quantity }
+            if (short > 0) i to short else null
+        }
 
     /** Reverses what [applyTrade] did, so the trade can be edited again. */
     suspend fun revertTrade(tradeId: Long) = db.withTransaction {
@@ -986,6 +997,7 @@ class MtgRepository(
         val lines = rows.drop(1).mapNotNull { r ->
             fun v(i: Int?) = i?.let { r.getOrNull(it)?.trim() }?.takeIf { it.isNotEmpty() }
             val qty = v(iQty)?.toIntOrNull() ?: 1
+            if (qty < 1) return@mapNotNull null
             val finishText = v(iFoil)?.lowercase()
             val finish = when {
                 finishText == "etched" -> Finish.ETCHED
@@ -999,10 +1011,10 @@ class MtgRepository(
             val num = v(iNum)
             val name = v(iName)
             val binder = v(iBinder)
-            val paid = v(iPaid)?.replace(",", ".")?.toDoubleOrNull()?.takeIf { it > 0 }
+            val paid = Csv.amount(v(iPaid))?.takeIf { it > 0 }
             val notes = v(iNotes)
             val marks = Marks(signed = csvFlag(v(iSigned)), altered = csvFlag(v(iAltered)))
-            val typed = TypedPrice.of(v(iTyped)?.replace(",", ".")?.toDoubleOrNull(), v(iTypedCur)?.uppercase())?.takeIf { paid != null }
+            val typed = TypedPrice.of(Csv.amount(v(iTyped)), v(iTypedCur)?.uppercase())?.takeIf { paid != null }
             when {
                 id != null -> Line(ScryfallApi.idIdentifier(id), "id:$id", qty, finish, cond, lang, binder, paid, notes, marks, typed)
                 set != null && num != null ->
@@ -1034,13 +1046,8 @@ class MtgRepository(
                     ?.let { name -> binderIds.getOrPut(name.lowercase()) { createBinder(name) } }
                     ?: if (l.binder != null) Binder.UNSORTED else defaultBinder
                 val ref = c.toRef()
-                val r = addToCollection(ref, ref.resolveFinish(l.finish), l.cond, l.lang, l.qty, binder, l.marks)
-                if (l.paid != null || l.notes != null) {
-                    coll.byId(r.itemId)?.let { item ->
-                        val priced = if (item.purchasePrice == null && l.paid != null) item.withPaid(l.paid, l.typed) else item
-                        coll.update(priced.copy(notes = item.notes ?: l.notes))
-                    }
-                }
+                val id = addBought(ref, ref.resolveFinish(l.finish), l.cond, l.lang, l.qty, binder, l.marks, l.paid, l.typed)
+                if (l.notes != null) coll.byId(id)?.let { item -> if (item.notes == null) coll.update(item.copy(notes = l.notes)) }
                 imported += l.qty
             }
         }
@@ -1057,19 +1064,21 @@ class MtgRepository(
      * Adds copies bought at [price] each. A stack that already held copies gets the average paid,
      * weighted by copies (since 1.32; before, it kept the price it had); without a price on one side,
      * every copy carries the other's. [typed] is the price as typed; prices typed in two currencies are kept in
-     * [currency] (by default the stack's, see [PurchasePrices.joinedTyped]).
+     * [currency] (by default the stack's, see [PurchasePrices.joinedTyped]). Returns the stack's id. A CSV import does the
+     * same since 1.158.
      */
     private suspend fun addBought(
         card: CardRef, finish: Finish, condition: String, language: String, qty: Int, binderId: Long, marks: Marks, price: Double?,
         typed: TypedPrice? = null, currency: AppCurrency? = null,
-    ) {
+    ): Long {
         val r = addToCollection(card, finish, condition, language, qty, binderId, marks)
-        if (price == null) return
+        if (price == null) return r.itemId
         coll.byId(r.itemId)?.let { item ->
             val (eur, asTyped) = PurchasePrices.joinedTyped(item.quantity - qty, item.purchasePrice, item.typedPaid, qty, price, typed, currency)
             val joined = item.withPaid(eur, asTyped)
             if (joined != item) coll.update(joined)
         }
+        return r.itemId
     }
 
     /** Copies about to be added with what was paid, to see whether they join a stack priced in another currency. Since 1.60. */

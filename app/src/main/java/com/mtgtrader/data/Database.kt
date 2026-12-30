@@ -189,9 +189,9 @@ interface TradeDao {
 
     @Query(
         """SELECT * FROM trade_items WHERE tradeId = :tradeId AND side = :side AND scryfallId = :sid
-           AND foil = :foil AND etched = :etched AND language = :lang AND customPrice IS NULL LIMIT 1"""
+           AND foil = :foil AND etched = :etched AND language = :lang AND condition = :condition AND customPrice IS NULL LIMIT 1"""
     )
-    suspend fun findSame(tradeId: Long, side: String, sid: String, foil: Boolean, etched: Boolean, lang: String): TradeItem?
+    suspend fun findSame(tradeId: Long, side: String, sid: String, foil: Boolean, etched: Boolean, lang: String, condition: String): TradeItem?
 
     @Query("SELECT * FROM trade_items")
     suspend fun allItems(): List<TradeItem>
@@ -384,14 +384,17 @@ interface DeckDao {
     )
     fun observeActiveDeckCards(owner: String): Flow<List<ActiveDeckCard>>
 
-    /** Every card name with the decks it's in (and how many copies each), for "used in several decks". */
+    /**
+     * Every card name with the decks it's in (and how many copies each), for "used in several decks". Other users' decks
+     * don't count (since 1.158); without your Archidekt username ([owner] "") nobody can tell whose they are, so all do.
+     */
     @Query(
         """SELECT c.name AS name, c.deckId AS deckId, d.name AS deckName, SUM(c.quantity) AS quantity, MAX(c.imageUrl) AS imageUrl
            FROM deck_cards c JOIN decks d ON d.archidektId = c.deckId
-           WHERE c.maybeboard = 0 AND d.retired = 0
+           WHERE c.maybeboard = 0 AND d.retired = 0 AND (d.archidektId < 0 OR :owner = '' OR d.owner = :owner COLLATE NOCASE)
            GROUP BY c.name COLLATE NOCASE, c.deckId ORDER BY d.name COLLATE NOCASE"""
     )
-    fun observeUsage(): Flow<List<DeckUse>>
+    fun observeUsage(owner: String): Flow<List<DeckUse>>
 
     @Query("SELECT * FROM decks ORDER BY name COLLATE NOCASE")
     suspend fun all(): List<Deck>

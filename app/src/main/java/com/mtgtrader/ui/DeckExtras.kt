@@ -177,7 +177,8 @@ fun MissingCardsScreen(nav: NavController, deckId: Long) {
 @Composable
 fun SharedCardsScreen(nav: NavController) {
     val c = LocalContext.current.container
-    val uses by remember { c.db.deckDao().observeUsage() }.collectAsStateWithLifecycle(null)
+    val ownUser by c.settings.ownArchidektUser.collectAsStateWithLifecycle()
+    val uses by remember(ownUser) { c.db.deckDao().observeUsage(ownUser.trim()) }.collectAsStateWithLifecycle(null)
     val ownedList by remember { c.db.collectionDao().observeOwnedByName() }.collectAsStateWithLifecycle(null)
     var onlyShort by rememberSaveable { mutableStateOf(false) }
     var open by rememberSaveable { mutableStateOf<String?>(null) }
@@ -262,7 +263,8 @@ fun SharedCardsScreen(nav: NavController) {
 @Composable
 fun DeckUsageLine(cardName: String, exceptDeck: Long? = null, prefix: String = "In your decks", showNone: Boolean = false) {
     val c = LocalContext.current.container
-    val uses by remember { c.db.deckDao().observeUsage() }.collectAsStateWithLifecycle<List<DeckUse>?>(null)
+    val ownUser by c.settings.ownArchidektUser.collectAsStateWithLifecycle()
+    val uses by remember(ownUser) { c.db.deckDao().observeUsage(ownUser.trim()) }.collectAsStateWithLifecycle<List<DeckUse>?>(null)
     val basic = remember(cardName) { DeckToCollection.isBasic(cardName) }
     val here = remember(uses, cardName, exceptDeck, basic) {
         val u = uses ?: return@remember null

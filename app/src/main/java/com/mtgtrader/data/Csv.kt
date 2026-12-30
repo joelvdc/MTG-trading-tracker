@@ -3,6 +3,18 @@ package com.mtgtrader.data
 import java.util.Locale
 
 object Csv {
+    /**
+     * An amount in a file, however it writes thousands and decimals: "1.5", "1,50", "1.234,56" and "1,234.56" (the last
+     * sign is the decimal one; a sign that comes back only groups thousands). Null when it isn't a number. Since 1.158.
+     */
+    fun amount(text: String?): Double? {
+        val t = text?.filterNot { it.isWhitespace() || it == '\u00a0' } ?: return null
+        val last = t.indexOfLast { it == ',' || it == '.' }
+        if (last < 0) return t.toDoubleOrNull()
+        val decimal = t.count { it == t[last] } == 1
+        return t.filterIndexed { i, c -> (c != ',' && c != '.') || (decimal && i == last) }.replace(',', '.').toDoubleOrNull()
+    }
+
     private fun escape(s: String) =
         if (s.any { it == ',' || it == '"' || it == '\n' || it == '\r' }) "\"" + s.replace("\"", "\"\"") + "\"" else s
 

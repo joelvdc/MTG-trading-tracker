@@ -255,9 +255,9 @@ export function applyTradeEdit(
       const lang = language(edit.language ?? "EN");
       const cond = condition(edit.condition ?? "NM");
       const qty = quantity(edit.quantity ?? 1);
-      // Like the app's addToTrade: the same card, finish and language on the same side gets more copies.
+      // Like the app's addToTrade: the same card, finish, language and (since 1.158) condition on the same side gets more copies.
       const same = t.items.find(
-        ({ item: i }) => i.side === edit.side && i.card.scryfallId === card.scryfallId && i.foil === (f !== "NONFOIL") && i.etched === (f === "ETCHED") && i.language === lang,
+        ({ item: i }) => i.side === edit.side && i.card.scryfallId === card.scryfallId && i.foil === (f !== "NONFOIL") && i.etched === (f === "ETCHED") && i.language === lang && (i.condition ?? "NM") === cond,
       );
       if (same) same.item.quantity = Math.min(MAX_QUANTITY, same.item.quantity + qty);
       else {

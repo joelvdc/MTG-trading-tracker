@@ -3,6 +3,7 @@ package com.mtgtrader
 import com.mtgtrader.data.Binder
 import com.mtgtrader.data.NetworkMonitor
 import com.mtgtrader.data.NextcloudClient
+import com.mtgtrader.data.PurchaseOrder
 import com.mtgtrader.data.SyncFile
 import com.mtgtrader.data.SyncManager
 import com.mtgtrader.data.SyncStore
@@ -156,6 +157,18 @@ class Release192Test {
         val until = System.currentTimeMillis() + 10_000
         while (System.currentTimeMillis() < until && "Made meanwhile" !in binderNamesOnSite()) Thread.sleep(50)
         assertTrue("Made meanwhile" in binderNamesOnSite())
+    }
+
+    /** An order read into the history changes nothing else; until 1.157 it waited for the hourly sync. */
+    @Test
+    fun aRememberedOrderStartsASync() = runBlocking {
+        val sync = manager(debounceMs = 200)
+        binder("First")
+        assertTrue(sync.sync())
+        c.repo.recordOrders(listOf(PurchaseOrder(shop = "CardTrader", number = "7", title = "Order 7", date = "2026-12-30", paid = 3.0, cards = 1, lines = "[]")))
+        val until = System.currentTimeMillis() + 10_000
+        while (System.currentTimeMillis() < until && site.file().data.orders.isEmpty()) Thread.sleep(50)
+        assertEquals(listOf("7"), site.file().data.orders.map { it.number })
     }
 
     @Test

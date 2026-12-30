@@ -1,8 +1,9 @@
 // Importing a collection CSV (ManaBox, Moxfield, Archidekt, the app's own export…), following the app's
 // MtgRepository.importCollectionCsv and Csv.kt: the same columns, the same condition and language names, one Scryfall
 // lookup per printing, binders found or made by name, a purchase price and notes only where the pile has none.
-import { LANGUAGES, resolveFinish } from "./cards";
+import { LANGUAGES } from "./cards";
 import { applyCollectionEdit } from "./collection";
+import { addBought } from "./orders";
 import type { PriceFile } from "./prices";
 import type { Finish } from "./pricing";
 import { binders as bindersOf, collection, type CardRef, type SyncFile, newUid } from "./syncfile";
@@ -102,6 +103,19 @@ export interface ImportLine {
 }
 
 /** The CSV's card lines; rows with no id, set+number or name are left out. */
+/**
+ * An amount in a file, however it writes thousands and decimals: "1.5", "1,50", "1.234,56" and "1,234.56" (the last sign
+ * is the decimal one; a sign that comes back only groups thousands). Null when it isn't a number. The app's Csv.amount.
+ */
+export function csvAmount(text: string | undefined): number | null {
+  const t = (text ?? "").replace(/\s/g, "");
+  if (t === "") return null;
+  const last = Math.max(t.lastIndexOf(","), t.lastIndexOf("."));
+  const decimal = last >= 0 && t.indexOf(t[last]) === last;
+  const n = Number(decimal ? `${t.slice(0, last).replace(/[.,]/g, "")}.${t.slice(last + 1)}` : t.replace(/[.,]/g, ""));
+  return Number.isFinite(n) ? n : null;
+}
+
 export function readCsv(text: string): ImportLine[] {
   const clean = text.replace(/^﻿/, "");
   const rows = parseCsv(clean, csvDelimiter(clean)).filter((r) => r.some((x) => x.trim() !== ""));
@@ -129,11 +143,6 @@ export function readCsv(text: string): ImportLine[] {
   const iNotes = col("notes", "note");
   const iSigned = col("signed");
   const iAltered = col("altered");
-  const num = (s: string | undefined) => {
-    if (s === undefined) return null;
-    const n = Number(s.replace(",", "."));
-    return Number.isFinite(n) ? n : null;
-  };
   const out: ImportLine[] = [];
   for (const r of rows.slice(1)) {
     const v = (i: number) => {
@@ -145,9 +154,9 @@ export function readCsv(text: string): ImportLine[] {
     if (qty < 1) continue;
     const ft = v(iFoil)?.toLowerCase();
     const finish: Finish = ft === "etched" ? "ETCHED" : ft && ["foil", "true", "yes", "1"].includes(ft) ? "FOIL" : "NONFOIL";
-    const paidRaw = num(v(iPaid));
+    const paidRaw = csvAmount(v(iPaid));
     const paid = paidRaw !== null && paidRaw > 0 ? paidRaw : null;
-    const typedAmount = num(v(iTyped));
+    const typedAmount = csvAmount(v(iTyped));
     const typedCur = v(iTypedCur)?.toUpperCase();
     const typed = paid !== null && typedAmount !== null && (typedCur === "DKK" || typedCur === "USD") ? { amount: typedAmount, currency: typedCur } : null;
     const base = {
@@ -241,34 +250,30 @@ export function applyImport(
       if (res.missing.length < 20) res.missing.push("name" in l.ident ? l.ident.name : "id" in l.ident ? l.ident.id : `${l.ident.set.toUpperCase()} #${l.ident.collector_number}`);
       continue;
     }
-    const { uid } = applyCollectionEdit(
+    // A pile the copies join gets the average price paid, as with orders (since 1.158; before, it kept its own).
+    const uid = addBought(
       file,
       {
-        type: "add",
         card,
-        quantity: l.qty,
-        finish: resolveFinish(card, l.finish),
+        foil: l.finish !== "NONFOIL",
+        finish: l.finish,
         condition: l.condition,
         language: l.language,
+        quantity: l.qty,
         binder: binderFor(l.binder),
         signed: l.signed,
         altered: l.altered,
+        price: l.paid,
+        typed: l.typed,
       },
       now,
       rates,
       makeUid,
     );
-    if (l.paid !== null || l.notes !== null) {
+    if (l.notes !== null) {
+      // collection() hands out the file's own objects, so this change is in the file.
       const it = collection(file).find((s) => s.item.uid === uid)?.item;
-      if (it) {
-        if (it.purchasePrice == null && l.paid !== null) {
-          it.purchasePrice = Math.round(l.paid * 100) / 100;
-          it.paidTyped = l.typed?.amount ?? null;
-          it.paidCurrency = l.typed?.currency ?? null;
-        }
-        if (it.notes == null && l.notes !== null) it.notes = l.notes.slice(0, 1000);
-        // collection() hands out the file's own objects, so these changes are in the file.
-      }
+      if (it && it.notes == null) it.notes = l.notes.slice(0, 1000);
     }
     res.imported += l.qty;
   }

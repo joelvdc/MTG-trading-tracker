@@ -14,7 +14,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.test.*
-import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
@@ -173,6 +172,8 @@ class Release1151Test {
         compose.waitForIdle()
         compose.onNodeWithText("Save and rematch").performScrollTo().performClick()
         compose.waitUntil(10_000) { store.live.value?.uid.let { it != null && it != uid } }
+        // The window closes just after the new game starts, on another thread: a tap before that would only close it.
+        compose.waitUntil(10_000) { shadowOf(android.os.Looper.getMainLooper()).idle(); compose.onAllNodesWithText("Save and rematch").fetchSemanticsNodes().isEmpty() }
         compose.mainClock.advanceTimeBy(8_000)
         compose.waitForIdle()
         pauseAndLeave()

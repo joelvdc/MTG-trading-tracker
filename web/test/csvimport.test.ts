@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { applyImport, identifiers, keyCards, parseCondition, parseCsv, parseLanguage, readCsv } from "@/lib/csvimport";
+import { applyImport, csvAmount, identifiers, keyCards, parseCondition, parseCsv, parseLanguage, readCsv } from "@/lib/csvimport";
 import { binders, collection, parse, type CardRef, type SyncFile } from "@/lib/syncfile";
 
 const appFile = (): SyncFile => parse(readFileSync(path.join(__dirname, "fixtures", "app-sync.json"), "utf8"));
@@ -71,7 +71,7 @@ describe("CSV import", () => {
     expect(collection(f).length).toBe(before + 3);
   });
 
-  it("puts lines without a binder in the chosen binder and keeps an existing pile's price", () => {
+  it("puts lines without a binder in the chosen binder and averages the price of a pile they join", () => {
     const f = appFile();
     const main = binders(f)[0].uid!;
     const lines = readCsv("Scryfall ID,Quantity,Purchase price\n44444444-4444-4444-4444-444444444444,1,2\n44444444-4444-4444-4444-444444444444,1,9\n");
@@ -79,6 +79,15 @@ describe("CSV import", () => {
     expect(r.imported).toBe(2);
     const pile = collection(f).filter((s) => s.item.card.scryfallId === bolt.scryfallId && s.binder === main);
     expect(pile).toHaveLength(1);
-    expect(pile[0].item).toMatchObject({ quantity: 2, purchasePrice: 2 });
+    expect(pile[0].item).toMatchObject({ quantity: 2, purchasePrice: 5.5 });
+    // Copies without a price take the pile's.
+    applyImport(f, readCsv("Scryfall ID,Quantity\n44444444-4444-4444-4444-444444444444,2\n"), keyCards([bolt]), main, NOW, null, uids);
+    expect(pile[0].item).toMatchObject({ quantity: 4, purchasePrice: 5.5 });
+  });
+
+  it("reads prices with either decimal sign", () => {
+    const read = ["1.5", "1,50", "1.234,56", "1,234.56", "1,234,567", "12", "abc", "", undefined].map(csvAmount);
+    expect(read).toEqual([1.5, 1.5, 1234.56, 1234.56, 1234567, 12, null, null, null]);
+    expect(readCsv('Name,Purchase price\nBolt,"1,234.56"\n')[0].paid).toBe(1234.56);
   });
 });

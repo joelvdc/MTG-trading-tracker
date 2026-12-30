@@ -61,13 +61,13 @@ describe("trades on the website", () => {
     expect(trades(file).map((x) => x.trade.uid)).toEqual([...trades(file).map((x) => x.trade.uid)].sort());
   });
 
-  it("add more copies to the same line, like the app", () => {
+  it("add more copies to the same line, but keep another condition apart, like the app", () => {
     const file = appFile();
     applyTradeEdit(file, { type: "addLine", uid: BOB, side: "GET", card: bolt, finish: "NONFOIL", quantity: 2 }, NOW, null);
     applyTradeEdit(file, { type: "addLine", uid: BOB, side: "GET", card: bolt, finish: "NONFOIL", condition: "EX" }, NOW + 1, null);
+    applyTradeEdit(file, { type: "addLine", uid: BOB, side: "GET", card: bolt, finish: "NONFOIL" }, NOW + 2, null);
     const lines = trades(file).find((x) => x.trade.uid === BOB)!.items.filter((i) => i.item.card.name === "Lightning Bolt");
-    expect(lines).toHaveLength(1);
-    expect(lines[0].item.quantity).toBe(3);
+    expect(lines.map((l) => [l.item.condition, l.item.quantity]).sort()).toEqual([["EX", 1], ["NM", 3]]);
   });
 
   it("change a line: copies, condition, finish (with that finish's prices) and an agreed price in kroner", () => {

@@ -33,7 +33,9 @@ data class SyncData(
     /** Games paused to be continued on any phone; since 1.51 (file format 11). */
     val pausedGames: List<PausedGame> = emptyList(),
 ) {
-    val isEmpty get() = binders.isEmpty() && collection.isEmpty() && trades.isEmpty() && decks.isEmpty() && scans.isEmpty()
+    /** Nothing of the user's own (players don't count: the app makes "Me" itself). The wishlist and what follows since 1.158. */
+    val isEmpty get() = binders.isEmpty() && collection.isEmpty() && trades.isEmpty() && decks.isEmpty() && scans.isEmpty() &&
+        wishlist.isEmpty() && orders.isEmpty() && friendDecks.isEmpty() && games.isEmpty() && pausedGames.isEmpty()
 
     /** Sorted into the canonical order (see [SyncData]). */
     fun sorted() = copy(

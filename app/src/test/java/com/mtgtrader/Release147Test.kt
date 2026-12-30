@@ -271,7 +271,7 @@ class Release147Test {
 @org.junit.runner.RunWith(org.robolectric.RobolectricTestRunner::class)
 @org.robolectric.annotation.Config(sdk = [34])
 class Release147DragTest {
-    @get:org.junit.Rule val compose = androidx.compose.ui.test.junit4.createComposeRule()
+    @get:org.junit.Rule val compose = createComposeRule()
 
     @Test
     fun aDragKeepsGoingUntilTheFingerLifts() {

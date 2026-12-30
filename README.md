@@ -59,7 +59,8 @@ turn on two-step login with an authenticator app.
   printings, with a problem report for the shop.
 
 **Trades**
-- Both sides with their value and whether the trade is fair; completing it updates the collection.
+- Both sides with their value and whether the trade is fair; completing it updates the collection (with a warning when
+  you give more copies than you own).
 - A **trade binder** suggests spare copies to trade, keeping what your decks need.
 
 **Wishlist**

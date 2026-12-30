@@ -108,7 +108,8 @@ fun BrowseCardsScreen(nav: NavController) {
     val recView by c.settings.recView.collectAsStateWithLifecycle()
     val priceType by c.settings.priceType.collectAsStateWithLifecycle()
     val decks by remember { c.db.deckDao().observeAll() }.collectAsStateWithLifecycle(emptyList())
-    val usage by remember { c.db.deckDao().observeUsage() }.collectAsStateWithLifecycle(emptyList())
+    val ownUser by c.settings.ownArchidektUser.collectAsStateWithLifecycle()
+    val usage by remember(ownUser) { c.db.deckDao().observeUsage(ownUser.trim()) }.collectAsStateWithLifecycle(emptyList())
     val usageByName = remember(usage) { DeckUsage.byName(usage) }
     val ownedList by remember { c.db.collectionDao().observeOwnedByName() }.collectAsStateWithLifecycle(emptyList())
     val owned = remember(ownedList) { ownedList.groupBy { nameKey(it.name) }.mapValues { (_, v) -> v.sumOf { it.qty } } }
