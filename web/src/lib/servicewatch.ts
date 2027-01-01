@@ -1,11 +1,11 @@
-// How the website's own requests to EDHREC and Archidekt went (since app 1.105). The weekly health check doesn't fetch
-// those services (their terms forbid automated requests): the website notes what the real requests, made when a person
+// How the website's own requests to EDHREC and Archidekt (since app 1.105) and Commander Spellbook (since 1.160) went.
+// The weekly health check doesn't fetch the first two (their terms forbid automated requests): the website notes what the real requests, made when a person
 // taps something, answered, and /api/health reports it. Kept in the jobs table, like the nightly job and the AI check.
 import { accountStore, type AccountStore } from "./accounts";
 
-export type WatchedService = "edhrec" | "archidekt";
+export type WatchedService = "edhrec" | "archidekt" | "spellbook";
 
-export const WATCHED: WatchedService[] = ["edhrec", "archidekt"];
+export const WATCHED: WatchedService[] = ["edhrec", "archidekt", "spellbook"];
 
 /** What one service's last requests showed: when it last answered, when it last failed, and the latest problem. */
 interface ServiceNote {
@@ -64,6 +64,7 @@ export async function serviceNotes(
   const out: Record<WatchedService, { lastOkAgeHours: number | null; lastFailAgeHours: number | null; failsSinceOk: number; problem: string | null } | null> = {
     edhrec: null,
     archidekt: null,
+    spellbook: null,
   };
   if (!store) return out;
   for (const service of WATCHED) {

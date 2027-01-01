@@ -187,8 +187,8 @@ data class SaltCombo(
     /** Whether it wins the game, from the app's rating. */
     val wins: Boolean? = null,
     /**
-     * Commander Spellbook's bracket tag ("R" Ruthless, "S" Spicy, "P" Powerful, "O" Oddball, "C" Core, "E" Exhibition,
-     * "B" Banned): its lowest bracket is the deck's floor. Since 1.120 (rating version 4).
+     * Commander Spellbook's old bracket tag ("R" Ruthless, "S" Spicy, "P" Powerful, "O" Oddball, "C" Core, "E"
+     * Exhibition, "B" Banned): only in rating versions 4 to 6 (since 1.120).
      */
     val bracketTag: String? = null,
     /**
@@ -206,15 +206,43 @@ data class SaltCombo(
      * 1.121.
      */
     val exiledBy: List<String> = emptyList(),
+    /** The lowest bracket Commander Spellbook allows it in without reserve (1: any; 6: none). Since 1.160 (rating version 7). */
+    val bracketFrom: Int? = null,
+    /** The lowest bracket it leaves to a judgement call, when that's below [bracketFrom]. Since 1.160. */
+    val judgementFrom: Int? = null,
 ) {
     /** How many pieces it needs: its cards and the "any card of this kind" pieces. */
     val pieces get() = cards.size + extras.size
 
-    /** Commander Spellbook's tag as a word ("Spicy"), or null without one. Since 1.120. */
-    val tagName get() = TAG_NAMES[bracketTag]
+    /**
+     * Commander Spellbook's verdict in words, as the website's comboRating: "bracket 4+", "bracket 4+, judgement call
+     * below", "any bracket"; a rating from before version 7 gives its tag ("Spicy (bracket 3-4)"). null without one.
+     */
+    val ratingText: String?
+        get() {
+            val from = bracketFrom ?: return TAG_TEXTS[bracketTag]
+            val own = when {
+                from <= 1 -> "any bracket"
+                from == 5 -> "bracket 5 only"
+                from > 5 -> "not allowed in any bracket"
+                else -> "bracket $from+"
+            }
+            val call = judgementFrom?.takeIf { it < from } ?: return own
+            return "$own, judgement call " + when (call) { 1 -> "below"; from - 1 -> "in $call"; else -> "in $call-${from - 1}" }
+        }
 
-    /** The tag with Commander Spellbook's bracket range ("Spicy (bracket 3-4)"), as the website's tagText. Since 1.123. */
-    val tagText get() = TAG_TEXTS[bracketTag]
+    /** The same in a word or two for the bracket card ("4+", "judgement call"), as the website's comboRatingShort. */
+    val ratingShort: String?
+        get() {
+            val from = bracketFrom ?: return TAG_NAMES[bracketTag]
+            return when {
+                judgementFrom != null && judgementFrom < from -> "judgement call"
+                from <= 1 -> "any bracket"
+                from == 5 -> "5 only"
+                from > 5 -> "not allowed"
+                else -> "$from+"
+            }
+        }
 
     /** Its pieces in words ("A + B + any Man-Land that Enters Untapped"), [shown] being the cards to name. */
     fun piecesText(shown: List<String> = cards) = (shown + extras.map { "any $it" }).joinToString(" + ")
@@ -236,7 +264,7 @@ data class SaltCombo(
     }
 }
 
-/** Commander Spellbook's bracket tags as words. */
+/** Commander Spellbook's old bracket tags as words. */
 private val TAG_NAMES = mapOf("R" to "Ruthless", "S" to "Spicy", "P" to "Powerful", "O" to "Oddball", "C" to "Core", "E" to "Exhibition", "B" to "Banned")
 
 /** The same with their bracket ranges: the texts of TAG_INFO in web/src/lib/deckshared.ts. */

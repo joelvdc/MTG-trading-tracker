@@ -18,7 +18,7 @@ class Release1135Test {
 
     @Test
     fun `a rating of version 5 is asked for again`() {
-        assertEquals(6, LocalRating.RATING_VERSION)
+        assertEquals(7, LocalRating.RATING_VERSION)
     }
 
     @Test

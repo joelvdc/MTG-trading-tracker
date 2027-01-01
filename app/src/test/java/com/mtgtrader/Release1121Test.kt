@@ -29,7 +29,7 @@ class Release1121Test {
         SaltCombo(listOf(a, b), results = listOf("win-game"), zones = zones, reenters = reenters, exiledBy = exiledBy)
 
     @Test fun ratingVersionAndPlan() {
-        assertEquals(6, LocalRating.RATING_VERSION)
+        assertEquals(7, LocalRating.RATING_VERSION)
         assertEquals(34, WinOddsCalc.VERSION)
         val p = WinOddsCalc.plan(
             SaltCombo(

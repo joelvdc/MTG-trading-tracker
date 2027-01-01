@@ -65,12 +65,13 @@ describe("how the website's own requests to EDHREC and Archidekt went", () => {
     expect(await serviceNotes(NOW, store)).toEqual({
       edhrec: { lastOkAgeHours: 3, lastFailAgeHours: 2, failsSinceOk: 1, problem: "answered 429" },
       archidekt: null,
+      spellbook: null,
     });
   });
 
   it("reads a stored note with the wrong types defensively", async () => {
     const store = fakeStore({ "svc-edhrec": { at: NOW, info: { okAt: "yesterday", failAt: null, failsSinceOk: -3, problem: 42 } } });
-    expect(await serviceNotes(NOW, store)).toEqual({ edhrec: { lastOkAgeHours: null, lastFailAgeHours: null, failsSinceOk: 0, problem: null }, archidekt: null });
+    expect(await serviceNotes(NOW, store)).toEqual({ edhrec: { lastOkAgeHours: null, lastFailAgeHours: null, failsSinceOk: 0, problem: null }, archidekt: null, spellbook: null });
   });
 
   it("never throws: neither a broken store nor none at all", async () => {
@@ -84,8 +85,8 @@ describe("how the website's own requests to EDHREC and Archidekt went", () => {
     };
     await expect(noteService("edhrec", null, NOW, broken)).resolves.toBeUndefined();
     await expect(noteService("edhrec", "couldn't be reached", NOW, broken)).resolves.toBeUndefined();
-    expect(await serviceNotes(NOW, broken)).toEqual({ edhrec: null, archidekt: null });
+    expect(await serviceNotes(NOW, broken)).toEqual({ edhrec: null, archidekt: null, spellbook: null });
     await expect(noteService("edhrec", null, NOW, null)).resolves.toBeUndefined();
-    expect(await serviceNotes(NOW, null)).toEqual({ edhrec: null, archidekt: null });
+    expect(await serviceNotes(NOW, null)).toEqual({ edhrec: null, archidekt: null, spellbook: null });
   });
 });

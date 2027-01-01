@@ -6,12 +6,14 @@
 // The four axes (interaction, consistency, efficiency, manabase) were tried and didn't predict the power level, so
 // they're no longer worked out: axes stays empty and the "how it plays" bars stay hidden.
 import { isBasic, type StatsCard } from "./deckstats";
-import { comboPieces, comboPiecesText, saltKey, tagFloor, tagText, type SaltCard, type SaltCombo } from "./deckshared";
+import { comboPieces, comboPiecesText, comboRating, comboStrength, saltKey, type SaltCard, type SaltCombo } from "./deckshared";
 import { reentering, type SpellbookCombo } from "./spellbook";
 
+// Version 7 (2027-01-01): Commander Spellbook's verdict per combo (the brackets it rules out or leaves to a judgement
+// call) in place of its tags, which are gone.
 // Version 6 (2026-12-17): the Commander brackets of 14 Dec 2026 (Game Changers 0-3 for bracket 3, 4-6 for 4; fast mana
 // Game Changers; two-card combos only; no tutor rule; bracket 5 reachable).
-export const RATING_VERSION = 6;
+export const RATING_VERSION = 7;
 
 /** The app's SaltCard.CURRENT: a salt card without it is treated as old data. */
 export const SALT_CARD_VERSION = 4;
@@ -100,15 +102,15 @@ const lines = (text: string) =>
     .filter((l) => l);
 
 /**
- * Whether a combo counts for the bracket (rating version 6, the brackets of 14 Dec 2026, which bar two-card combos that
- * loop, lock or win below bracket 4): exactly two pieces (two cards; two cards plus "any card of a type" is three), and
- * Commander Spellbook tags it Ruthless, Spicy or Powerful. One without a tag counts when it wins the game. Combos of
- * three or more pieces never count: they're allowed in every bracket.
+ * Whether a combo counts for the bracket (the brackets of 14 Dec 2026, which bar two-card combos that loop, lock or win
+ * below bracket 4): exactly two pieces (two cards; two cards plus "any card of a type" is three), and Commander Spellbook
+ * rules it out of bracket 3 or leaves that to a judgement call (owner, 2027-01-01: those count too). When Spellbook
+ * didn't say, it counts when it wins the game. Combos of three or more pieces never count.
  */
 export function comboCounts(combo: SpellbookCombo): boolean {
   if (combo.cards.length + combo.templates.length !== 2) return false;
-  if (!combo.bracketTag) return comboWins(combo);
-  return tagFloor(combo.bracketTag) >= 3;
+  if (combo.bracketFrom === null) return comboWins(combo);
+  return combo.bracketFrom > 3;
 }
 
 function saltCombo(combo: SpellbookCombo, cmc: Map<string, number>): SaltCombo {
@@ -123,7 +125,8 @@ function saltCombo(combo: SpellbookCombo, cmc: Map<string, number>): SaltCombo {
     prerequisites: [...lines(combo.notablePrerequisites), ...lines(combo.easyPrerequisites)],
     manaValue: combo.cards.reduce((s, n) => s + (cmc.get(saltKey(n)) ?? 0), 0),
     wins: comboWins(combo),
-    ...(combo.bracketTag ? { bracketTag: combo.bracketTag } : {}),
+    ...(combo.bracketFrom !== null ? { bracketFrom: combo.bracketFrom } : {}),
+    ...(combo.judgementFrom !== null ? { judgementFrom: combo.judgementFrom } : {}),
     ...(combo.zones.some((z) => z) ? { zones: combo.zones } : {}),
     ...(combo.manaNeeded ? { manaNeeded: combo.manaNeeded } : {}),
     // The cards whose entering starts the combo (rating version 5), so the simulator knows it can blink them.
@@ -135,7 +138,9 @@ function saltCombo(combo: SpellbookCombo, cmc: Map<string, number>): SaltCombo {
 // ---- Bracket ------------------------------------------------------------------------------------------------------
 
 const comboName = (c: SaltCombo) => comboPiecesText(c);
-const tagLine = (c: SaltCombo) => `${comboName(c)}: ${tagText(c.bracketTag) ?? "no Spellbook rating"}`;
+const ratingLine = (c: SaltCombo) => `${comboName(c)}: ${comboRating(c) ?? "no Spellbook rating"}`;
+/** A combo bracket 4 doesn't allow either (it denies lands, for example). Only ruled out: a judgement call there stays 4. */
+const onlyIn5 = (c: SaltCombo) => (c.judgementFrom ?? c.bracketFrom ?? 0) >= 5;
 
 /** The first three lines, then "and <k> more …" (only when the third isn't the last). */
 function atMostThree(combos: SaltCombo[], line: (c: SaltCombo) => string, more: string): string[] {
@@ -153,9 +158,9 @@ interface BracketPlan {
 const listed = (n: number, one: string, many: string, names: string[]) => `${n} ${n === 1 ? one : many}: ${names.join(", ")}`;
 
 /**
- * The deck's bracket by the brackets of 14 Dec 2026 (rating version 6), between 2 and 5: 1-3 Game Changers make 3, 4-6
+ * The deck's bracket by the brackets of 14 Dec 2026 (rating version 7), between 2 and 5: 1-3 Game Changers make 3, 4-6
  * make 4, 7 or more 5; a Game Changer from the fast mana category makes 4, four of them 5; a two-card combo that counts
- * ([comboCounts]) makes 4; mass land denial 5; two or more extra-turn cards 4. Bracket 1 is a deck's theme, not its
+ * ([comboCounts]) makes 4, or 5 when Commander Spellbook rules it out of bracket 4 too; mass land denial 5; two or more extra-turn cards 4. Bracket 1 is a deck's theme, not its
  * cards, so it is never estimated.
  */
 function bracketOf(all: SaltCombo[], gameChangers: string[], fastManaGc: string[], mld: string[], extraTurns: string[]): BracketPlan {
@@ -168,7 +173,9 @@ function bracketOf(all: SaltCombo[], gameChangers: string[], fastManaGc: string[
     reason(fastManaGc.length >= b.fastManaGcFor5 ? 5 : 4, listed(fastManaGc.length, "fast mana Game Changer", "fast mana Game Changers", fastManaGc));
   }
   const counted = all.filter((c) => c.counts);
-  if (counted.length > 0) reason(4, ...atMostThree(counted, tagLine, "two-card combos"));
+  for (const [level, combos] of [[5, counted.filter(onlyIn5)], [4, counted.filter((c) => !onlyIn5(c))]] as const) {
+    if (combos.length > 0) reason(level, ...atMostThree(combos, ratingLine, "two-card combos"));
+  }
   if (mld.length > 0) reason(5, `Mass land denial: ${mld.join(", ")}`);
   if (extraTurns.length >= b.extraTurnsFor4) reason(4, listed(extraTurns.length, "extra-turn card", "extra-turn cards", extraTurns));
   const bracket = Math.min(5, Math.max(2, ...reasons.map((r) => r.level)));
@@ -264,16 +271,16 @@ export function rateDeck(cards: StatsCard[], facts: Map<string, CardFact>, combo
     const k = saltKey(c.name);
     if (!cmc.has(k)) cmc.set(k, c.cmc);
   }
-  // Those that count first, then the strongest tag, then the fewest pieces, then as Commander Spellbook listed them.
+  // Those that count first, then the strictest verdict, then the fewest pieces, then as Commander Spellbook listed them.
   const all = combos
     .map((c, i) => ({ c: saltCombo(c, cmc), i }))
     .sort(
       (x, y) =>
-        Number(y.c.counts) - Number(x.c.counts) || tagFloor(y.c.bracketTag) - tagFloor(x.c.bracketTag) || comboPieces(x.c) - comboPieces(y.c) || x.i - y.i,
+        Number(y.c.counts) - Number(x.c.counts) || comboStrength(y.c) - comboStrength(x.c) || comboPieces(x.c) - comboPieces(y.c) || x.i - y.i,
     )
     .map((x) => x.c);
   const twoCardCombos = all.filter((c) => c.counts).map((c) => c.cards);
-  const earlyCombos = all.filter((c) => tagFloor(c.bracketTag) >= 4).map((c) => c.cards);
+  const earlyCombos = all.filter((c) => c.bracketFrom != null && c.bracketFrom >= 4 && c.judgementFrom == null).map((c) => c.cards);
   const winningTwo = all.filter((c) => c.counts && c.wins === true);
 
   const fastManaGc = cards.filter((c) => factOf(c, facts).gameChanger && has(c, GC_FAST_MANA_TAG, facts)).map(nameOf).sort();

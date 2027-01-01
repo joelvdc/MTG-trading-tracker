@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { StatsCard } from "@/lib/deckstats";
-import { decodeSalt, tagFloor, tagName, tagsByCard, tagText } from "@/lib/deckshared";
+import { comboRating, comboRatingShort, decodeSalt, tagsByCard, type SaltCombo } from "@/lib/deckshared";
 import { featureLabel, rateDeck, RATING_VERSION, ratingListKey, saltIntensity, saltSumOf, type CardFact } from "@/lib/localratings";
 import type { SpellbookCombo } from "@/lib/spellbook";
 
@@ -31,6 +31,12 @@ const facts = (m: Record<string, Partial<CardFact>>): Map<string, CardFact> => {
 
 const plains = (n: number) => card("Plains", { quantity: n, typeLine: "Basic Land — Plains", producedMana: "W" });
 
+// Commander Spellbook's verdicts: ruled out below bracket 4, a judgement call there, fine everywhere, only in 5.
+const OUT = { bracketFrom: 4, judgementFrom: null };
+const CALL = { bracketFrom: 4, judgementFrom: 1 };
+const FINE = { bracketFrom: 1, judgementFrom: null };
+const ONLY5 = { bracketFrom: 5, judgementFrom: null };
+
 function combo(id: string, cards: string[], features: string[], over: Partial<SpellbookCombo> = {}): SpellbookCombo {
   return {
     id,
@@ -40,7 +46,8 @@ function combo(id: string, cards: string[], features: string[], over: Partial<Sp
     features,
     notablePrerequisites: "",
     easyPrerequisites: "",
-    bracketTag: null,
+    bracketFrom: null,
+    judgementFrom: null,
     manaNeeded: "",
     steps: "",
     exiledBy: cards.map(() => ""),
@@ -95,54 +102,63 @@ describe("the bracket", () => {
     expect(rateDeck(cards.slice(1, 2), fast(0), [], null).bracket).toBe(3);
   });
 
-  it("counts a combo only when its tag is bracket 3 or higher", () => {
+  it("counts a combo that bracket 3 doesn't allow or leaves to a judgement call", () => {
     const cards = deck([{ name: "A", cmc: 1, typeLine: "Creature" }, { name: "B", cmc: 1, typeLine: "Creature" }], facts({}));
-    const counts = (tag: string | null) => rateDeck(cards, facts({}), [combo("c", ["A", "B"], ["Infinite untap"], { bracketTag: tag })], null).combos[0].counts;
-    for (const tag of ["R", "S", "P"]) expect(counts(tag), tag).toBe(true);
-    for (const tag of ["O", "C", "E", "B", null]) expect(counts(tag), String(tag)).toBe(false);
+    const counts = (v: Partial<SpellbookCombo>) => rateDeck(cards, facts({}), [combo("c", ["A", "B"], ["Infinite untap"], v)], null).combos[0].counts;
+    expect(counts(OUT)).toBe(true);
+    expect(counts(CALL)).toBe(true);
+    expect(counts({ bracketFrom: 4, judgementFrom: 3 })).toBe(true);
+    expect(counts(ONLY5)).toBe(true);
+    expect(counts(FINE)).toBe(false);
+    // Ruled out of 1 and 2 only: bracket 3 allows it.
+    expect(counts({ bracketFrom: 3, judgementFrom: null })).toBe(false);
   });
 
-  it("a Ruthless (R) combo is bracket 4, with its tag in words", () => {
+  it("a combo bracket 4 doesn't allow either is bracket 5; a judgement call there stays 4", () => {
+    const cards = deck([{ name: "A", cmc: 1, typeLine: "Creature" }, { name: "B", cmc: 1, typeLine: "Creature" }, { name: "C", cmc: 1, typeLine: "Creature" }], facts({}));
+    const r = rateDeck(cards, facts({}), [combo("a", ["A", "B"], ["Win the game"], CALL), combo("b", ["A", "C"], ["Lock"], ONLY5)], null);
+    expect(r.bracket).toBe(5);
+    expect(r.bracketWhy).toEqual(["A + C: bracket 5 only", "A + B: bracket 4+, judgement call below"]);
+    expect(rateDeck(cards, facts({}), [combo("b", ["A", "C"], ["Lock"], { bracketFrom: 5, judgementFrom: 4 })], null).bracket).toBe(4);
+  });
+
+  it("a combo ruled out below bracket 4 is bracket 4, with the verdict in words", () => {
     const cards = deck([{ name: "A", cmc: 4, typeLine: "Creature" }, { name: "B", cmc: 4, typeLine: "Creature" }], facts({}));
-    const r = rateDeck(cards, facts({}), [combo("1", ["A", "B"], ["Win the game"], { bracketTag: "R" })], null);
+    const r = rateDeck(cards, facts({}), [combo("1", ["A", "B"], ["Win the game"], OUT)], null);
     expect(r.bracket).toBe(4);
-    expect(r.bracketWhy).toEqual(["A + B: Ruthless (bracket 4+)"]);
+    expect(r.bracketWhy).toEqual(["A + B: bracket 4+"]);
     expect(r.twoCardCombos).toEqual([["A", "B"]]);
     expect(r.earlyCombos).toEqual([["A", "B"]]);
     expect(r.effects.combos).toBe(1);
   });
 
-  it("a Spicy (S) or Powerful (P) two-card combo is bracket 4; a combo of three cards never counts, whatever its tag", () => {
+  it("a judgement call on a two-card combo is bracket 4; a combo of three cards never counts, whatever the verdict", () => {
     const cards = deck(
       [{ name: "A", cmc: 1, typeLine: "Creature" }, { name: "B", cmc: 1, typeLine: "Creature" }, { name: "C", cmc: 1, typeLine: "Creature" }],
       facts({}),
     );
-    for (const tag of ["S", "R"]) {
-      const three = rateDeck(cards, facts({}), [combo("s", ["A", "B", "C"], ["Win the game"], { bracketTag: tag })], null);
-      expect(three.bracket, tag).toBe(2);
-      expect(three.combos[0].counts, tag).toBe(false);
+    for (const v of [OUT, CALL]) {
+      const three = rateDeck(cards, facts({}), [combo("s", ["A", "B", "C"], ["Win the game"], v)], null);
+      expect(three.bracket).toBe(2);
+      expect(three.combos[0].counts).toBe(false);
     }
-    const s = rateDeck(cards, facts({}), [combo("s", ["A", "B"], ["Infinite untap"], { bracketTag: "S" })], null);
+    const s = rateDeck(cards, facts({}), [combo("s", ["A", "B"], ["Infinite untap"], CALL)], null);
     expect(s.bracket).toBe(4);
-    expect(s.bracketWhy).toEqual(["A + B: Spicy (bracket 3-4)"]);
-    const p = rateDeck(cards, facts({}), [combo("p", ["A", "B"], ["Infinite untap"], { bracketTag: "P" })], null);
-    expect(p.bracket).toBe(4);
-    expect(p.bracketWhy).toEqual(["A + B: Powerful (bracket 3+)"]);
+    expect(s.bracketWhy).toEqual(["A + B: bracket 4+, judgement call below"]);
+    expect(s.earlyCombos).toEqual([]);
   });
 
-  it("Oddball, Core, Exhibition and Banned combos stay at bracket 2, even when they win", () => {
+  it("a combo that's fine in any bracket stays at bracket 2, even when it wins", () => {
     const cards = deck([{ name: "A", cmc: 1, typeLine: "Creature" }, { name: "B", cmc: 1, typeLine: "Creature" }], facts({}));
-    for (const tag of ["O", "C", "E", "B"]) {
-      const r = rateDeck(cards, facts({}), [combo("t", ["A", "B"], ["Win the game"], { bracketTag: tag })], null);
-      expect(r.bracket, String(tag)).toBe(2);
-      expect(r.bracketWhy, String(tag)).toEqual(["No Game Changers or two-card combos"]);
-      expect(r.twoCardCombos, String(tag)).toEqual([]);
-      expect(r.earlyCombos, String(tag)).toEqual([]);
-      expect(r.effects.combos, String(tag)).toBeUndefined();
-    }
+    const r = rateDeck(cards, facts({}), [combo("t", ["A", "B"], ["Win the game"], FINE)], null);
+    expect(r.bracket).toBe(2);
+    expect(r.bracketWhy).toEqual(["No Game Changers or two-card combos"]);
+    expect(r.twoCardCombos).toEqual([]);
+    expect(r.earlyCombos).toEqual([]);
+    expect(r.effects.combos).toBeUndefined();
   });
 
-  it("a two-card combo without a Spellbook tag counts only when it wins", () => {
+  it("a two-card combo without a Spellbook verdict counts only when it wins", () => {
     const cards = deck([{ name: "A", cmc: 1, typeLine: "Creature" }, { name: "B", cmc: 1, typeLine: "Creature" }], facts({}));
     const wins = rateDeck(cards, facts({}), [combo("w", ["A", "B"], ["Win the game"])], null);
     expect(wins.bracket).toBe(4);
@@ -161,18 +177,18 @@ describe("the bracket", () => {
     expect(r.combos[0].extras).toEqual(["Man-Land that Enters Untapped"]);
     expect(tagsByCard(decodeSalt(JSON.stringify(r))!).get("springheart nantuko")).toEqual(["OTHER_COMBO_3"]);
 
-    // With a tag that counts, the reason names the "any card of this kind" piece too.
-    const two = rateDeck(cards, facts({}), [combo("x", ["Springheart Nantuko"], ["Infinite untap"], { templates: ["Man-Land that Enters Untapped"], bracketTag: "S" })], null);
+    // With a verdict that counts, the reason names the "any card of this kind" piece too.
+    const two = rateDeck(cards, facts({}), [combo("x", ["Springheart Nantuko"], ["Infinite untap"], { templates: ["Man-Land that Enters Untapped"], ...CALL })], null);
     expect(two.combos[0].counts).toBe(true);
-    expect(two.bracketWhy).toEqual(["Springheart Nantuko + any Man-Land that Enters Untapped: Spicy (bracket 3-4)"]);
+    expect(two.bracketWhy).toEqual(["Springheart Nantuko + any Man-Land that Enters Untapped: bracket 4+, judgement call below"]);
     expect(decodeSalt(JSON.stringify(two))?.combos[0].extras).toEqual(["Man-Land that Enters Untapped"]);
   });
 
   it("knows what a combo wins and what it results in, whatever its bracket", () => {
     const cards = deck([{ name: "A", cmc: 2, typeLine: "Artifact" }, { name: "B", cmc: 2, typeLine: "Creature" }], facts({}));
-    const r = rateDeck(cards, facts({}), [combo("u", ["A", "B"], ["Infinite untap"], { bracketTag: "P" })], null);
+    const r = rateDeck(cards, facts({}), [combo("u", ["A", "B"], ["Infinite untap"], CALL)], null);
     expect(r.bracket).toBe(4);
-    expect(r.bracketWhy).toEqual(["A + B: Powerful (bracket 3+)"]);
+    expect(r.bracketWhy).toEqual(["A + B: bracket 4+, judgement call below"]);
     expect(r.combos[0].wins).toBe(false);
     expect(r.combos[0].manaValue).toBe(4);
     expect(r.combos[0].results).toEqual(["infinite-untap"]);
@@ -181,7 +197,7 @@ describe("the bracket", () => {
 
   it("infinite mana, creature tokens and lifegain count as winning", () => {
     for (const feature of ["Infinite colorless mana", "Infinite creature tokens", "Infinite lifegain", "Infinite green mana", "Infinite life loss", "Infinite turns"]) {
-      const r = rateDeck(deck([{ name: "A", cmc: 1, typeLine: "Artifact" }, { name: "B", cmc: 1, typeLine: "Artifact" }], facts({})), facts({}), [combo("w", ["A", "B"], [feature], { bracketTag: "R" })], null);
+      const r = rateDeck(deck([{ name: "A", cmc: 1, typeLine: "Artifact" }, { name: "B", cmc: 1, typeLine: "Artifact" }], facts({})), facts({}), [combo("w", ["A", "B"], [feature], OUT)], null);
       expect(r.bracket, feature).toBe(4);
       expect(r.combos[0].wins, feature).toBe(true);
     }
@@ -191,11 +207,11 @@ describe("the bracket", () => {
 
   it("a hyphenated word before the result still wins: infinite self-mill", () => {
     const cards = deck([{ name: "A", cmc: 1, typeLine: "Artifact" }, { name: "B", cmc: 1, typeLine: "Artifact" }], facts({}));
-    const r = rateDeck(cards, facts({}), [combo("h", ["A", "B"], ["Infinite self-mill"], { bracketTag: "R" })], null);
+    const r = rateDeck(cards, facts({}), [combo("h", ["A", "B"], ["Infinite self-mill"], OUT)], null);
     expect(r.combos[0].wins).toBe(true);
     expect(r.bracket).toBe(4);
     expect(r.earlyCombos).toEqual([["A", "B"]]);
-    expect(r.bracketWhy).toEqual(["A + B: Ruthless (bracket 4+)"]);
+    expect(r.bracketWhy).toEqual(["A + B: bracket 4+"]);
   });
 
   it("combos: the first three lines, then how many more", () => {
@@ -204,7 +220,7 @@ describe("the bracket", () => {
       names.map((n) => ({ name: n, cmc: 2, typeLine: "Artifact" })),
       facts({}),
     );
-    const tag = { bracketTag: "P" };
+    const tag = CALL;
     const combos = [
       combo("1", ["A", "B"], ["Infinite untap"], tag),
       combo("2", ["A", "C"], ["Infinite untap"], tag),
@@ -215,9 +231,9 @@ describe("the bracket", () => {
     const r = rateDeck(cards, facts({}), combos, null);
     expect(r.bracket).toBe(4);
     expect(r.bracketWhy).toEqual([
-      "A + B: Powerful (bracket 3+)",
-      "A + C: Powerful (bracket 3+)",
-      "D + E: Powerful (bracket 3+)",
+      "A + B: bracket 4+, judgement call below",
+      "A + C: bracket 4+, judgement call below",
+      "D + E: bracket 4+, judgement call below",
       "and 2 more two-card combos",
     ]);
   });
@@ -269,9 +285,9 @@ describe("the bracket", () => {
   it("lists every reason once, the strongest first", () => {
     const cards = deck([{ name: "A", cmc: 2, typeLine: "Creature" }, { name: "B", cmc: 2, typeLine: "Creature" }], facts({}));
     const f = facts({ A: { gameChanger: true }, B: { tags: ["mass-land-denial"] } });
-    const r = rateDeck(cards, f, [combo("e", ["A", "B"], ["Win the game"], { bracketTag: "R" })], null);
+    const r = rateDeck(cards, f, [combo("e", ["A", "B"], ["Win the game"], OUT)], null);
     expect(r.bracket).toBe(5);
-    expect(r.bracketWhy).toEqual(["Mass land denial: B", "A + B: Ruthless (bracket 4+)", "1 Game Changer: A"]);
+    expect(r.bracketWhy).toEqual(["Mass land denial: B", "A + B: bracket 4+", "1 Game Changer: A"]);
   });
 
   it("never below 2 or above 5", () => {
@@ -314,7 +330,7 @@ describe("effects, lists and combos", () => {
     const c = combo("abc", ["Thopter Foundry", "Sword of the Meek"], ["Win the game", "Infinite creature tokens", "Infinite ETB", "Infinite death triggers", "Infinite damage"], {
       notablePrerequisites: "All permanents on the battlefield.\nNone.",
       easyPrerequisites: "",
-      bracketTag: "R",
+      ...OUT,
       zones: ["B", "H"],
       manaNeeded: "{3}",
     });
@@ -330,7 +346,8 @@ describe("effects, lists and combos", () => {
     expect(s.counts).toBe(true);
     expect(s.manaValue).toBe(0);
     expect(s.wins).toBe(true);
-    expect(s.bracketTag).toBe("R");
+    expect(s.bracketFrom).toBe(4);
+    expect("judgementFrom" in s).toBe(false);
     expect(s.zones).toEqual(["B", "H"]);
     expect(s.manaNeeded).toBe("{3}");
   });
@@ -388,18 +405,18 @@ describe("effects, lists and combos", () => {
     expect(plain.combos[0].wins).toBe(false);
   });
 
-  it("puts those that count first, then the strongest tag, then the fewest pieces, then Commander Spellbook's order", () => {
+  it("puts those that count first, then the strictest verdict, then the fewest pieces, then Commander Spellbook's order", () => {
     const cards = [card("A"), card("B"), card("C")];
     const r = rateDeck(cards, facts({}), [
-      combo("2", ["A", "B", "C"], ["Infinite untap"], { bracketTag: "R" }),
-      combo("1", ["A", "B"], ["Infinite untap"], { bracketTag: "P" }),
-      combo("0", ["B", "C", "A"], ["Infinite untap"], { bracketTag: "S" }),
+      combo("2", ["A", "B", "C"], ["Infinite untap"], OUT),
+      combo("1", ["A", "B"], ["Infinite untap"], CALL),
+      combo("0", ["B", "C", "A"], ["Infinite untap"], CALL),
     ], null);
-    expect(r.combos.map((c) => c.bracketTag)).toEqual(["P", "R", "S"]);
-    // The same floor: the fewest pieces first.
+    expect(r.combos.map((c) => c.spellbookUri?.match(/combo\/(.)/)?.[1])).toEqual(["1", "2", "0"]);
+    // The same verdict: the fewest pieces first.
     const same = rateDeck(cards, facts({}), [
-      combo("3", ["A", "B", "C"], ["Infinite untap"], { bracketTag: "S" }),
-      combo("4", ["B", "C"], ["Infinite untap"], { bracketTag: "S" }),
+      combo("3", ["A", "B", "C"], ["Infinite untap"], CALL),
+      combo("4", ["B", "C"], ["Infinite untap"], CALL),
     ], null);
     expect(same.combos.map((c) => c.cards.length)).toEqual([2, 3]);
   });
@@ -504,8 +521,8 @@ describe("tutors", () => {
 });
 
 describe("the rating", () => {
-  it("says it's the app's, with rating version 6", () => {
-    expect(RATING_VERSION).toBe(6);
+  it("says it's the app's, with rating version 7", () => {
+    expect(RATING_VERSION).toBe(7);
     const r = rateDeck([card("Bear"), plains(1)], facts({}), [], null);
     expect(r.source).toBe("app");
     expect(r.version).toBe(4);
@@ -546,10 +563,10 @@ describe("decodeSalt", () => {
     expect(back.combos[0].wins).toBe(true);
   });
 
-  it("keeps the bracket tag, the zones, the mana, the re-entering cards and the exiles", () => {
+  it("keeps the verdict, the zones, the mana, the re-entering cards and the exiles", () => {
     const r = rateDeck([card("Bear"), card("Sword of the Meek")], facts({}), [
       combo("c", ["Bear", "Sword of the Meek"], ["Win the game"], {
-        bracketTag: "S",
+        ...CALL,
         zones: ["H", "B"],
         manaNeeded: "{4}{W}",
         exiledBy: ["", "Isochron Scepter"],
@@ -557,7 +574,7 @@ describe("decodeSalt", () => {
       }),
     ], null);
     const c = decodeSalt(JSON.stringify(r))!.combos[0];
-    expect(c.bracketTag).toBe("S");
+    expect([c.bracketFrom, c.judgementFrom]).toEqual([4, 1]);
     expect(c.zones).toEqual(["H", "B"]);
     expect(c.manaNeeded).toBe("{4}{W}");
     expect(c.reenters).toEqual(["Bear"]);
@@ -575,8 +592,9 @@ describe("decodeSalt", () => {
     expect(old.ratingVersion).toBeNull();
     expect(old.combos[0].manaValue).toBeNull();
     expect(old.combos[0].wins).toBeNull();
-    // Old data has no tag, zones, needed mana, re-entering cards or exiles: the keys stay away.
+    // Old data has no verdict, zones, needed mana, re-entering cards or exiles: the keys stay away.
     expect("bracketTag" in old.combos[0]).toBe(false);
+    expect("bracketFrom" in old.combos[0]).toBe(false);
     expect("zones" in old.combos[0]).toBe(false);
     expect("manaNeeded" in old.combos[0]).toBe(false);
     expect("reenters" in old.combos[0]).toBe(false);
@@ -584,41 +602,25 @@ describe("decodeSalt", () => {
   });
 });
 
-describe("the bracket tags", () => {
-  it("takes the lowest bracket of the tag's range as its floor", () => {
-    expect(tagFloor("R")).toBe(4);
-    expect(tagFloor("S")).toBe(3);
-    expect(tagFloor("P")).toBe(3);
-    expect(tagFloor("O")).toBe(2);
-    expect(tagFloor("C")).toBe(2);
-    expect(tagFloor("E")).toBe(1);
-    expect(tagFloor("B")).toBe(0);
-    expect(tagFloor(null)).toBe(0);
-    expect(tagFloor(undefined)).toBe(0);
-    expect(tagFloor("X")).toBe(0);
+describe("the verdict in words", () => {
+  const c = (over: Partial<SaltCombo>): SaltCombo => ({ cards: ["A", "B"], counts: true, results: [], needsBoard: false, spellbookUri: null, prerequisites: [], ...over });
+
+  it("says the lowest bracket and where it's a judgement call", () => {
+    expect(comboRating(c(OUT))).toBe("bracket 4+");
+    expect(comboRating(c(CALL))).toBe("bracket 4+, judgement call below");
+    expect(comboRating(c({ bracketFrom: 4, judgementFrom: 3 }))).toBe("bracket 4+, judgement call in 3");
+    expect(comboRating(c({ bracketFrom: 4, judgementFrom: 2 }))).toBe("bracket 4+, judgement call in 2-3");
+    expect(comboRating(c(FINE))).toBe("any bracket");
+    expect(comboRating(c(ONLY5))).toBe("bracket 5 only");
+    expect(comboRating(c({ bracketFrom: 6 }))).toBe("not allowed in any bracket");
+    expect(comboRating(c({}))).toBeNull();
   });
 
-  it("names the tag with its bracket range", () => {
-    expect(tagText("R")).toBe("Ruthless (bracket 4+)");
-    expect(tagText("S")).toBe("Spicy (bracket 3-4)");
-    expect(tagText("P")).toBe("Powerful (bracket 3+)");
-    expect(tagText("O")).toBe("Oddball (bracket 2-3)");
-    expect(tagText("C")).toBe("Core (bracket 2+)");
-    expect(tagText("E")).toBe("Exhibition (any bracket)");
-    expect(tagText("B")).toBe("Banned in Commander");
-    expect(tagText(null)).toBeNull();
-    expect(tagText("X")).toBeNull();
-  });
-
-  it("names the tag in one word", () => {
-    expect(tagName("R")).toBe("Ruthless");
-    expect(tagName("S")).toBe("Spicy");
-    expect(tagName("P")).toBe("Powerful");
-    expect(tagName("O")).toBe("Oddball");
-    expect(tagName("C")).toBe("Core");
-    expect(tagName("E")).toBe("Exhibition");
-    expect(tagName("B")).toBe("Banned");
-    expect(tagName(null)).toBeNull();
-    expect(tagName("X")).toBeNull();
+  it("says it shortly on the bracket card", () => {
+    expect(comboRatingShort(c(OUT))).toBe("4+");
+    expect(comboRatingShort(c(CALL))).toBe("judgement call");
+    expect(comboRatingShort(c(FINE))).toBe("any bracket");
+    expect(comboRatingShort(c(ONLY5))).toBe("5 only");
+    expect(comboRatingShort(c({}))).toBeNull();
   });
 });

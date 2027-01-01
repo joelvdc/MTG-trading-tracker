@@ -2146,7 +2146,7 @@ fun BracketTags(tags: Set<BracketTag>) {
 /**
  * One of the card's combos: the other cards, whether it counts for the bracket and what it does, with a
  * link to it on Commander Spellbook. Since 1.46. Since 1.122 also for the whole deck (no [cardName])
- * and with its tag.
+ * and with Spellbook's verdict.
  */
 @Composable
 internal fun ComboLine(cardName: String?, combo: SaltCombo, onOpen: ((String) -> Unit)?) {
@@ -2166,7 +2166,7 @@ internal fun ComboLine(cardName: String?, combo: SaltCombo, onOpen: ((String) ->
             Text(
                 listOfNotNull(
                     if (combo.counts) "Counts for the bracket" else "Doesn't count for the bracket",
-                    combo.tagText ?: if (combo.spellbookUri != null) "no Spellbook rating" else null,
+                    combo.ratingText ?: if (combo.spellbookUri != null) "no Spellbook rating" else null,
                     combo.resultText.takeIf { it.isNotEmpty() },
                 ).joinToString(" · "),
                 style = MaterialTheme.typography.labelSmall,

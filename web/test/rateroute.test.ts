@@ -77,7 +77,7 @@ describe("/api/rate", () => {
     expect(rated.salt).toBe(2.5);
     expect(rated.bracket).toBe(3);
     expect(facts).toHaveBeenCalledTimes(1);
-    expect(combos).toHaveBeenCalledWith(["Cmdr"], [{ name: "Rhystic Study", quantity: 1 }]);
+    expect(combos.mock.calls[0].slice(0, 2)).toEqual([["Cmdr"], [{ name: "Rhystic Study", quantity: 1 }]]);
     // The same list again is answered from the kept answer: Commander Spellbook isn't asked twice.
     const again = await ask(COMPLETE);
     expect(((await again.json()) as { saltCard: string }).saltCard).toBe(saltCard);

@@ -905,20 +905,20 @@ class ScreenshotTest {
         compose.onRoot().captureRoboImage("src/test/screenshots/combo_flags.png", roborazziOptions = screenshotOptions)
     }
 
-    /** 1.122: the deck page's Combos section: every combo in the deck, those that count for the bracket first, with its Spellbook tag. */
+    /** 1.122: the deck page's Combos section: every combo in the deck, those that count for the bracket first, with Spellbook's verdict. */
     @Test fun deckCombos() {
         val combos = listOf(
             com.mtgtrader.data.SaltCombo(
                 listOf("Ondu Spiritdancer", "Secret Arcade // Dusty Parlor"),
-                counts = true, results = listOf("infinite-etb", "infinite-tokens"), spellbookUri = "x", bracketTag = "S",
+                counts = true, results = listOf("infinite-etb", "infinite-tokens"), spellbookUri = "x", bracketFrom = 4, judgementFrom = 1,
             ),
             com.mtgtrader.data.SaltCombo(
                 listOf("Devoted Druid", "Mikaeus, the Unhallowed", "Yawgmoth, Thran Physician"),
-                counts = true, results = listOf("win-game"), spellbookUri = "x", bracketTag = "R",
+                counts = true, results = listOf("win-game"), spellbookUri = "x", bracketFrom = 4,
             ),
             com.mtgtrader.data.SaltCombo(
                 listOf("Arboreal Grazer", "Retreat to Coralhelm"),
-                extras = listOf("Man-Land that Enters Untapped"), counts = false, needsBoard = true, spellbookUri = "x", bracketTag = "C",
+                extras = listOf("Man-Land that Enters Untapped"), counts = false, needsBoard = true, spellbookUri = "x", bracketFrom = 1,
             ),
         )
         compose.setContent {

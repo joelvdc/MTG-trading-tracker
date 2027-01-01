@@ -134,8 +134,14 @@ export interface SaltCombo {
   manaValue?: number | null;
   /** Whether it wins the game by itself; null when not known. */
   wins?: boolean | null;
-  /** Commander Spellbook's bracket tag letter ("R", "S", "P", "O", "C", "E" or "B"). Since rating version 4. */
+  /** Commander Spellbook's old bracket tag letter ("R", "S", "P", "O", "C", "E" or "B"): only in rating versions 4 to 6. */
   bracketTag?: string | null;
+  /**
+   * The lowest bracket Commander Spellbook allows it in without reserve (1: any; 6: none), and the lowest one it leaves
+   * to a judgement call, when that's lower. Since rating version 7.
+   */
+  bracketFrom?: number | null;
+  judgementFrom?: number | null;
   /**
    * Where each card must be when the combo starts, one entry per card of cards and in the same order: "H", "B", "C",
    * "G", "L" or "E", several when any of them works. Since rating version 4.
@@ -217,6 +223,8 @@ export function decodeSalt(text: string | null | undefined): SaltCard | null {
         cards: c.cards ?? [],
         ...(c.extras?.length ? { extras: c.extras } : {}),
         ...(c.bracketTag ? { bracketTag: c.bracketTag } : {}),
+        ...(c.bracketFrom ? { bracketFrom: c.bracketFrom } : {}),
+        ...(c.judgementFrom ? { judgementFrom: c.judgementFrom } : {}),
         ...(c.zones?.length ? { zones: c.zones } : {}),
         ...(c.manaNeeded ? { manaNeeded: c.manaNeeded } : {}),
         ...(c.reenters?.length ? { reenters: c.reenters } : {}),
@@ -289,7 +297,7 @@ export const comboPieces = (c: SaltCombo) => c.cards.length + (c.extras?.length 
 /** The combo's pieces in words: "A + B + any Man-Land that Enters Untapped". */
 export const comboPiecesText = (c: SaltCombo, cards: string[] = c.cards) => [...cards, ...(c.extras ?? []).map((e) => `any ${e}`)].join(" + ");
 
-// Commander Spellbook's bracket tags: the word and the bracket range it stands for.
+// Commander Spellbook's old bracket tags (gone since the end of 2026, still in ratings made before): the word and the bracket range it stands for.
 const TAG_INFO: Record<string, { name: string; text: string }> = {
   R: { name: "Ruthless", text: "Ruthless (bracket 4+)" },
   S: { name: "Spicy", text: "Spicy (bracket 3-4)" },
@@ -300,33 +308,29 @@ const TAG_INFO: Record<string, { name: string; text: string }> = {
   B: { name: "Banned", text: "Banned in Commander" },
 };
 
-/** The bracket floor a Commander Spellbook tag sets: the lowest bracket of the tag's range; 0 when none. */
-export function tagFloor(tag: string | null | undefined): number {
-  switch (tag) {
-    case "R":
-      return 4;
-    case "S":
-    case "P":
-      return 3;
-    case "O":
-    case "C":
-      return 2;
-    case "E":
-      return 1;
-    default:
-      return 0;
-  }
+/**
+ * Commander Spellbook's verdict on a combo in words, as the app's SaltCombo.ratingText: "bracket 4+", "bracket 4+,
+ * judgement call below", "any bracket"; a rating from before version 7 gives its tag. null when there is none.
+ */
+export function comboRating(c: SaltCombo): string | null {
+  const from = c.bracketFrom;
+  if (from == null) return (c.bracketTag && TAG_INFO[c.bracketTag]?.text) || null;
+  const own = from <= 1 ? "any bracket" : from === 5 ? "bracket 5 only" : from > 5 ? "not allowed in any bracket" : `bracket ${from}+`;
+  const call = c.judgementFrom;
+  if (call == null || call >= from) return own;
+  return `${own}, judgement call ${call === 1 ? "below" : call === from - 1 ? `in ${call}` : `in ${call}-${from - 1}`}`;
 }
 
-/** The tag in words: "Ruthless", "Spicy", "Banned"…; null when there is none. */
-export function tagName(tag: string | null | undefined): string | null {
-  return (tag && TAG_INFO[tag]?.name) || null;
+/** The same in a word or two for the bracket card ("4+", "judgement call"), as the app's SaltCombo.ratingShort. */
+export function comboRatingShort(c: SaltCombo): string | null {
+  const from = c.bracketFrom;
+  if (from == null) return (c.bracketTag && TAG_INFO[c.bracketTag]?.name) || null;
+  if (c.judgementFrom != null && c.judgementFrom < from) return "judgement call";
+  return from <= 1 ? "any bracket" : from === 5 ? "5 only" : from > 5 ? "not allowed" : `${from}+`;
 }
 
-/** The tag in words with Commander Spellbook's bracket range, e.g. "Spicy (bracket 3-4)"; null when none. */
-export function tagText(tag: string | null | undefined): string | null {
-  return (tag && TAG_INFO[tag]?.text) || null;
-}
+/** How strict the verdict is, to put the strictest first: by its bracket, one with a judgement call after one without. */
+export const comboStrength = (c: SaltCombo): number => (c.bracketFrom ?? 0) * 2 - (c.judgementFrom != null ? 1 : 0);
 
 // ---- Why that bracket ----------------------------------------------------------------------------------------------
 

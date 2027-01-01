@@ -74,12 +74,12 @@ class Release1120Test {
         assertEquals("S", c.bracketTag)
         assertEquals(listOf("H", "B"), c.zones)
         assertEquals("{4}{W}", c.manaNeeded)
-        assertEquals("Spicy", c.tagName)
+        assertEquals("Spicy", c.ratingShort)
         assertEquals(c, card.comboFor(listOf("b", "A")))
         // Older data has none of them.
         val old = SaltCard.decode("""{"combos":[{"cards":["A","B"]}]}""")!!.combos.single()
         assertNull(old.bracketTag)
         assertEquals(emptyList<String>(), old.zones)
-        assertNull(old.tagName)
+        assertNull(old.ratingShort)
     }
 }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { findCombos, parseCombos, reentering } from "@/lib/spellbook";
+import { findCombos, parseCombos, parseVerdicts, reentering } from "@/lib/spellbook";
 
 // Modelled on backend.commanderspellbook.com/find-my-combos: only the fields the rating reads.
 const answer = {
@@ -15,7 +15,7 @@ const answer = {
         produces: [{ feature: { name: "Win the game" } }, { feature: { name: "Infinite creature tokens" } }],
         notablePrerequisites: "All permanents on the battlefield.",
         easyPrerequisites: "3 mana available. Thopter Foundry does not have summoning sickness.",
-        bracketTag: "B",
+        bracket: 1,
         manaNeeded: "{3}",
         salt: 4.2,
         description:
@@ -28,7 +28,7 @@ const answer = {
         produces: [{ feature: { name: "Infinite colorless mana" } }],
         notablePrerequisites: "",
         easyPrerequisites: "",
-        bracketTag: null,
+        bracket: 1,
         manaNeeded: "",
         salt: null,
       },
@@ -41,7 +41,7 @@ const answer = {
         produces: [{ feature: { name: "Infinite mana" } }],
         notablePrerequisites: "",
         easyPrerequisites: "",
-        bracketTag: "P",
+        bracket: 1,
         manaNeeded: "{2}",
         salt: 1.5,
         description: "Cast Isochron Scepter by paying {2}.\nTap Isochron Scepter to copy Dramatic Reversal.",
@@ -52,32 +52,52 @@ const answer = {
   },
 };
 
-function fakeFetch(status: number, body: unknown, seen: { url?: string; init?: RequestInit } = {}): typeof fetch {
+// Modelled on backend.commanderspellbook.com/estimate-bracket (2027-01-01).
+const reason = (rule: string, notAllowed: number[], judgementCall: number[], variants: string[], cards: string[] = []) => ({ rule, notAllowed, judgementCall, cards, variants });
+const judged = {
+  bracket: 4,
+  verdicts: [],
+  reasons: [
+    reason("game_changers", [1, 2], [], [], ["Thopter Foundry"]),
+    reason("two_card_combo", [1, 2, 3], [], ["1234-5678"]),
+    reason("win_from_one_permanent", [], [1, 2, 3], ["1234-5678"]),
+    reason("contextual_two_card_combo", [], [1, 2, 3], ["aa11-bb22"]),
+  ],
+};
+
+type Answer = { status?: number; body: unknown };
+
+/** Answers find-my-combos with [found] and estimate-bracket with [brackets]. */
+function fakeFetch(found: Answer, brackets: Answer, seen: { url: string; init?: RequestInit }[] = []): typeof fetch {
   return (async (url: string, init?: RequestInit) => {
-    seen.url = url;
-    seen.init = init;
+    seen.push({ url, init });
+    const { status = 200, body } = url.endsWith("/estimate-bracket") ? brackets : found;
     return { ok: status >= 200 && status < 300, status, json: async () => body } as Response;
   }) as unknown as typeof fetch;
 }
 
 describe("Commander Spellbook's combos", () => {
   it("posts the deck and maps the answer", async () => {
-    const seen: { url?: string; init?: RequestInit } = {};
-    const combos = await findCombos(["Saffi Eriksdotter"], [{ name: "Thopter Foundry", quantity: 1 }, { name: "Sword of the Meek", quantity: 1 }], fakeFetch(200, answer, seen));
-    expect(seen.url).toBe("https://backend.commanderspellbook.com/find-my-combos");
-    expect(seen.init?.method).toBe("POST");
-    expect(seen.init?.cache).toBe("no-store");
-    const headers = seen.init?.headers as Record<string, string>;
-    expect(headers["Content-Type"]).toBe("application/json");
-    expect(headers.Accept).toBe("application/json");
-    expect(headers["User-Agent"]).toBe("MTGTrader/1.0 (+https://mtgtrader.vercel.app)");
-    expect(JSON.parse(String(seen.init?.body))).toEqual({
-      commanders: [{ card: "Saffi Eriksdotter" }],
-      main: [
-        { card: "Thopter Foundry", quantity: 1 },
-        { card: "Sword of the Meek", quantity: 1 },
-      ],
-    });
+    const seen: { url: string; init?: RequestInit }[] = [];
+    const notes: (string | null)[] = [];
+    const combos = await findCombos(["Saffi Eriksdotter"], [{ name: "Thopter Foundry", quantity: 1 }, { name: "Sword of the Meek", quantity: 1 }], fakeFetch({ body: answer }, { body: judged }, seen), (p) => notes.push(p));
+    expect(notes).toEqual([null]);
+    expect(seen.map((x) => x.url)).toEqual(["https://backend.commanderspellbook.com/find-my-combos", "https://backend.commanderspellbook.com/estimate-bracket"]);
+    for (const { init } of seen) {
+      expect(init?.method).toBe("POST");
+      expect(init?.cache).toBe("no-store");
+      const headers = init?.headers as Record<string, string>;
+      expect(headers["Content-Type"]).toBe("application/json");
+      expect(headers.Accept).toBe("application/json");
+      expect(headers["User-Agent"]).toBe("MTGTrader/1.0 (+https://mtgtrader.vercel.app)");
+      expect(JSON.parse(String(init?.body))).toEqual({
+        commanders: [{ card: "Saffi Eriksdotter" }],
+        main: [
+          { card: "Thopter Foundry", quantity: 1 },
+          { card: "Sword of the Meek", quantity: 1 },
+        ],
+      });
+    }
     expect(combos).toEqual([
       {
         id: "1234-5678",
@@ -87,7 +107,8 @@ describe("Commander Spellbook's combos", () => {
         features: ["Win the game", "Infinite creature tokens"],
         notablePrerequisites: "All permanents on the battlefield.",
         easyPrerequisites: "3 mana available. Thopter Foundry does not have summoning sickness.",
-        bracketTag: "B",
+        bracketFrom: 4,
+        judgementFrom: null,
         manaNeeded: "{3}",
         steps: "Cast Thopter Foundry by paying {3}.\nActivate Thopter Foundry by sacrificing Sword of the Meek.\nRepeat step 2 using the Thopter token.",
         exiledBy: ["", ""],
@@ -102,7 +123,8 @@ describe("Commander Spellbook's combos", () => {
         features: ["Infinite colorless mana"],
         notablePrerequisites: "",
         easyPrerequisites: "",
-        bracketTag: null,
+        bracketFrom: 1,
+        judgementFrom: null,
         manaNeeded: "",
         // No description and no exile state to read.
         steps: "",
@@ -117,7 +139,8 @@ describe("Commander Spellbook's combos", () => {
         features: ["Infinite mana"],
         notablePrerequisites: "",
         easyPrerequisites: "",
-        bracketTag: "P",
+        bracketFrom: 4,
+        judgementFrom: 1,
         manaNeeded: "{2}",
         steps: "Cast Isochron Scepter by paying {2}.\nTap Isochron Scepter to copy Dramatic Reversal.",
         // "exiled by Isochron Scepter." without its full stop, and nothing for the Scepter itself.
@@ -132,8 +155,48 @@ describe("Commander Spellbook's combos", () => {
     expect(parseCombos({})).toEqual([]);
   });
 
-  it("throws when Commander Spellbook fails", async () => {
-    await expect(findCombos(["X"], [], fakeFetch(500, {}))).rejects.toThrow("Commander Spellbook didn't answer (HTTP 500).");
+  it("throws when either answer fails for now, or the combos can't be read, and says what was wrong", async () => {
+    const notes: (string | null)[] = [];
+    const ask = (found: Answer, brackets: Answer) => findCombos(["X"], [], fakeFetch(found, brackets), (p) => notes.push(p));
+    await expect(ask({ status: 500, body: {} }, { body: judged })).rejects.toThrow("Commander Spellbook didn't answer (HTTP 500).");
+    await expect(ask({ body: answer }, { status: 503, body: {} })).rejects.toThrow("Commander Spellbook didn't answer (HTTP 503).");
+    await expect(ask({ body: answer }, { status: 429, body: {} })).rejects.toThrow("HTTP 429");
+    await expect(ask({ body: { combos: [] } }, { body: judged })).rejects.toThrow("answer changed");
+    expect(notes).toEqual([
+      "Commander Spellbook didn't answer (HTTP 500).",
+      "Commander Spellbook didn't answer (HTTP 503).",
+      "Commander Spellbook didn't answer (HTTP 429).",
+      "Commander Spellbook's answer changed: no list of combos.",
+    ]);
+  });
+
+  it("gives the combos without brackets when only those can't be read any more, and says so", async () => {
+    for (const [brackets, problem] of [
+      [{ body: { bracketTag: "R" } }, "estimate-bracket: answer changed"],
+      [{ status: 404, body: {} }, "estimate-bracket: HTTP 404"],
+    ] as [Answer, string][]) {
+      const notes: (string | null)[] = [];
+      const combos = await findCombos(["X"], [], fakeFetch({ body: answer }, brackets), (p) => notes.push(p));
+      expect(combos.map((c) => [c.bracketFrom, c.judgementFrom])).toEqual([[null, null], [null, null], [null, null]]);
+      expect(notes).toEqual([problem]);
+    }
+  });
+});
+
+describe("Commander Spellbook's verdicts", () => {
+  it("joins every reason about a combo", () => {
+    // Karn + Mycosynth Lattice: a lock (out of 1-2, a judgement call in 3) that also denies lands (out of 1-4).
+    const v = parseVerdicts({ reasons: [reason("lock", [1, 2], [3], ["karn", "chasm"]), reason("mass_land_denial", [1, 2, 3, 4], [], ["karn"])] })!;
+    expect(v.get("karn")).toEqual({ bracketFrom: 5, judgementFrom: null });
+    expect(v.get("chasm")).toEqual({ bracketFrom: 4, judgementFrom: 3 });
+    expect(v.get("other")).toBeUndefined();
+  });
+
+  it("is null when the answer has another shape", () => {
+    expect(parseVerdicts({ reasons: [] })).toEqual(new Map());
+    for (const bad of [null, {}, { reasons: {} }, { reasons: [{ notAllowed: [1], variants: ["a"] }] }, { reasons: [reason("x", [0], [], ["a"])] }, { reasons: [{ ...reason("x", [1], [], []), variants: [1] }] }]) {
+      expect(parseVerdicts(bad)).toBeNull();
+    }
   });
 });
 

@@ -1036,8 +1036,8 @@ export function DeckScreen({ source }: { source: { kind: "deck"; id: string } | 
               ))}
             </ul>
             <p className="muted small">
-              Found by Commander Spellbook. Red: counts for the bracket (two cards, or early
-              in the game); blue: doesn&apos;t.
+              Found by Commander Spellbook. Red: counts for the bracket (two cards that bracket 3
+              doesn&apos;t allow, or only as a judgement call); blue: doesn&apos;t.
             </p>
           </details>
         )}

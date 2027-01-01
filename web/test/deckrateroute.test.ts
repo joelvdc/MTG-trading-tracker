@@ -124,7 +124,7 @@ describe("POST /api/decks/[id]/rate", () => {
     expect(typeof card.bracket).toBe("number");
     expect(deck.bracketBaseline).toBe(card.bracket);
     expect(deck.bracketRealistic).toBeNull();
-    expect(combos).toHaveBeenCalledWith(["Cmdr"], [{ name: "Bear", quantity: 1 }]);
+    expect(combos.mock.calls[0].slice(0, 2)).toEqual([["Cmdr"], [{ name: "Bear", quantity: 1 }]]);
   });
 
   it("rates a local deck of an older Nextcloud account too", async () => {

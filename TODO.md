@@ -14,11 +14,15 @@ How to use this file:
 (Trimmed on 2026-11-02 and tidied on 2026-11-12: finished plans and design notes were removed; they are in the git
 history, the release notes and `web/README.md`.)
 
-## Right now (2026-12-30, app 1.159)
-- **Newest: app 1.159 (2026-12-30), the scanner:** tap to focus shows a ring, it focuses by itself (`RefocusTimer`), zooms in on phones
+## Right now (2027-01-01, app 1.160)
+- **Newest: app 1.160 + website (2027-01-01), combo ratings:** Commander Spellbook dropped its tag letters (found by the health check of
+  2027-01-01). The website now asks `estimate-bracket` too, and keeps per combo `bracketFrom` and `judgementFrom` (rating version 7).
+  Judgement calls count for bracket 4 (owner, 2027-01-01). If only those brackets can't be read, the "does it win" rule is used and
+  `/api/health` says so under `services.spellbook`.
+- **Before that: app 1.159 (2026-12-30), the scanner:** tap to focus shows a ring, it focuses by itself (`RefocusTimer`), zooms in on phones
   that can't focus close by (`ScanZoom`, at most 1.8×), and adds a card once while it stays in view (`LastScanned`, `CardLook`). Real
   focusing and the zoom can't be tried on the emulator: the owner's phone has to show whether they help.
-- **Before that: app 1.158 + website (2026-12-30), after a review by Mistral:** website backups restore again (the backup format now
+- **And** app 1.158 + website (2026-12-30), after a review by Mistral: website backups restore again (the backup format now
   follows the sync format), conditions apart in trades, a warning before giving more copies than owned (app only), CSV prices
   averaged, other players' decks left out of "Cards in several decks".
 - **From that review, left as it is on purpose:** two phones adding the same card offline keep one stack (adding them up could double
@@ -43,11 +47,11 @@ history, the release notes and `web/README.md`.)
   (2,756 of 13,283 lines that can matter; 85 more than in 1.154, on purpose: they used to be read without their condition).
 - **Win turn:** all planned phases (1-11) are done; what's left is a long tail of cards that are each almost one of a kind.
 - **Helpers:** never Claude models; Vibe first (Mistral 5 Flash, then DeepSeek on Mistral), OpenCode Go only backup.
-- **Health check (1.159):** User-Agent 1.159; since 1.158 it compares the expected turns when Wizards announces new brackets.
-- **Waiting on the owner:** scan a few cards with 1.159 (focus, zoom, no doubles); write the AI primers again, from scratch (the old ones can hold made-up cards); update all phones to 1.159 (those before 1.158 can't restore its backups); try the life tracker in a real game; look at the new light theme and the ⋮
+- **Health check (1.160):** User-Agent 1.160, Spellbook's new brackets, `services.spellbook`; since 1.158 it compares the expected turns when Wizards announces new brackets.
+- **Waiting on the owner:** scan a few cards with 1.159 (focus, zoom, no doubles); write the AI primers again, from scratch (the old ones can hold made-up cards); update all phones to 1.160 (older ones keep asking for new ratings; those before 1.158 can't restore its backups); try the life tracker in a real game; look at the new light theme and the ⋮
   menu; from before: the collection search, Browse cards by price ↓ with "I own", 3-player table, Kept chats, Neon/Vercel usage
   (`bytesOut.yesterday.top` on `/api/health`), Zur's combo share, playtester checks, email/"Forgot password?", Archidekt Compare.
-- **Expected to look odd:** win turns recompute once per deck (model v34), so some show ↻/old numbers until done; a deck with such cards can get slightly slower; decks with
+- **Expected to look odd:** every deck is rated again once (rating version 7); win turns recompute once per deck after that, so some show ↻/old numbers until done; a deck with such cards can get slightly slower; decks with
   "whenever a creature enters, draw a card" or looting get slightly slower (they drew too much before); a game paused on 1.150
   keeps its monarch with a player who is out until someone takes it; decks with artifacts or enchantments that become a land:
   the chance to cast the commander on time still counts such cards as lands; "I own"/"I don't own" on Browse cards read "N
@@ -264,6 +268,7 @@ decks lose in ways a real player would avoid (Shrine Gate Win by turn 12: 96% �
   full-screen pictures. The life tracker stays on the phone.
 
 ## Done
+- 1.160 (2027-01-01): combos follow Commander Spellbook's new brackets; judgement calls count, bracket 5 when 4 doesn't allow it.
 - 1.159 (2026-12-30): scanner: tap to focus with a ring, focuses by itself, zoom when needed, a card in view is added once.
 - 1.158 (2026-12-30): website backups restore again, conditions apart in trades, warning before giving too many, CSV prices.
 - 1.157 (2026-12-28): progress always in view, above the lists and in the button pressed.

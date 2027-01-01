@@ -408,7 +408,7 @@ object CardSheets {
                 val lh = p.lineHeight(BODY_LH)
                 val fit = ((room - 0.5f) / lh).toInt().coerceAtLeast(1)
                 val shown = if (combos.size <= fit) combos else combos.take((fit - 1).coerceAtLeast(1))
-                shown.forEach { c -> bodyLine(c.joinToString(" + ") + (data.comboFor(c)?.tagName?.let { " · $it" } ?: "")); newLine() }
+                shown.forEach { c -> bodyLine(c.joinToString(" + ") + (data.comboFor(c)?.ratingShort?.let { " · $it" } ?: "")); newLine() }
                 if (shown.size < combos.size) { bodyLine("+${combos.size - shown.size} more", colour = GREY); newLine() }
             }
             // The saltiest cards, when there's room left for their two lines.

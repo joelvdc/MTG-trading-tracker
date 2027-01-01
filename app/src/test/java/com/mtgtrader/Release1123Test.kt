@@ -86,10 +86,10 @@ class Release1123Test {
     )!!
 
     @Test fun combosShowTheirTagWithItsBracket() {
-        assertEquals("Spicy (bracket 3-4)", SaltCombo(listOf("A", "B"), bracketTag = "S").tagText)
-        assertEquals("Ruthless (bracket 4+)", SaltCombo(listOf("A", "B"), bracketTag = "R").tagText)
-        assertEquals("Exhibition (any bracket)", SaltCombo(listOf("A", "B"), bracketTag = "E").tagText)
-        assertNull(SaltCombo(listOf("A", "B")).tagText)
+        assertEquals("Spicy (bracket 3-4)", SaltCombo(listOf("A", "B"), bracketTag = "S").ratingText)
+        assertEquals("Ruthless (bracket 4+)", SaltCombo(listOf("A", "B"), bracketTag = "R").ratingText)
+        assertEquals("Exhibition (any bracket)", SaltCombo(listOf("A", "B"), bracketTag = "E").ratingText)
+        assertNull(SaltCombo(listOf("A", "B")).ratingText)
     }
 
     /** The rating's fingerprint is the website's (web/src/lib/winturns.ts saltHash, worked out there for this text). */

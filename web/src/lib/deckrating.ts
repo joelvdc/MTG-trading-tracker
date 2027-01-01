@@ -8,6 +8,7 @@ import { syncDecks } from "./decks";
 import { decodeSalt, type SaltCard } from "./deckshared";
 import type { StatsCard } from "./deckstats";
 import { rateDeck, RATING_VERSION, ratingListKey } from "./localratings";
+import { noteService } from "./servicewatch";
 import { findCombos } from "./spellbook";
 import { bump, type Json, type SyncFile } from "./syncfile";
 
@@ -22,10 +23,18 @@ export async function rateCards(cards: StatsCard[], identity: string | null): Pr
   // A table built before FACTS_SINCE lacks the salt-only rows: it rates decks wrong, so it is not ready.
   if (!stats.cards || stats.updatedAt === null || stats.updatedAt < FACTS_SINCE) throw new Error("Card facts aren't ready yet.");
   const facts = await cardFactsByName([...new Set(cards.map((c) => c.name))]);
+  // How it went is kept for /api/health, so a changed answer is seen there.
+  let problem: string | null | undefined;
   const combos = await findCombos(
     cards.filter((c) => c.commander).map((c) => c.name),
     cards.filter((c) => !c.commander).map((c) => ({ name: c.name, quantity: c.quantity })),
-  );
+    fetch,
+    (p) => {
+      problem = p;
+    },
+  ).finally(async () => {
+    if (problem !== undefined) await noteService("spellbook", problem);
+  });
   return rateDeck(cards, facts, combos, identity);
 }
 
