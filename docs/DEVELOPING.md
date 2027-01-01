@@ -33,6 +33,11 @@ For any assistant (Claude Code, Cline, …) or person working on this repository
 ## Checks
 - App, everything: `./gradlew testDebugUnitTest verifyRoborazziDebug assembleDebug` (`assembleRelease` on the PC
   before a local release). Run it once and wait; don't poll or loop it.
+  Never add `--rerun-tasks`: it compiles the debug and release versions at once and the Kotlin compiler runs out of memory (an
+  hour of nothing, 2027-01-01). To repeat the tests: `testDebugUnitTest --rerun`. After a stopped build, compile first, one at a
+  time: `compileDebugKotlin`, then `compileReleaseKotlin`.
+- `Release1158Test.theUpdateCollectionWindowWarns` timed out once in a full run (2027-01-01) and passed 6 times after that: look
+  at its wait for the database if it happens again.
 - Screenshot tests (Roborazzi, `app/src/test/screenshots/`): after an approved visual change run
   `./gradlew recordRoborazziDebug`, then keep only the pictures that really changed
   (`git checkout -- app/src/test/screenshots/` for the rest; recording rewrites every picture with invisible
